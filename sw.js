@@ -15,9 +15,9 @@
  * l'API Mihomo (l'import doit lire la vitrine du moment) et version.json (c'est
  * lui qui dit si une mise à jour existe : une copie en cache mentirait).
  *
- * Mise à jour : un nouveau sw.js s'installe en arrière-plan puis ATTEND. Le site
- * affiche un bandeau ; « Mettre à jour » envoie SKIP_WAITING, ce worker prend la
- * main, supprime les anciens caches et la page se recharge (core/maj.js).
+ * Mise à jour : un nouveau sw.js s'installe en arrière-plan et prend aussitôt la
+ * main (coquille « réseau d'abord » : aucun risque de code périmé). La page, elle,
+ * se recharge toute seule quand elle n'est pas utilisée (core/maj.js).
  * VERSION suit APP_VERSION (config.js) : npm test vérifie qu'ils concordent.
  */
 
@@ -55,8 +55,7 @@ self.addEventListener("install", (e) => {
       }
       modules.push("./assets/js/domain/sim/worker.js");
       await Promise.allSettled([...COQUILLE, ...modules].map((u) => cache.add(new Request(u, { cache: "no-cache" }))));
-      // Pas de skipWaiting ici : c'est l'utilisateur qui choisit le moment.
-      // (Première installation : aucun ancien worker, celui-ci s'active seul.)
+      await self.skipWaiting();
     })()
   );
 });

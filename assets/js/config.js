@@ -40,7 +40,7 @@ export const CONFIG = {
   /** Fichier publié avec le site : version en ligne + nouveautés. Jamais mis en cache. */
   version: "version.json",
   /** Vérification périodique tant que l'onglet est ouvert. */
-  majIntervalleMs: 30 * 60 * 1000,
+  majIntervalleMs: 10 * 60 * 1000,
 
   uidParDefaut: "",
 

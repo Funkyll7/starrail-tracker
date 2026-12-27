@@ -298,7 +298,7 @@ console.log(`${ne} tests d'eidolons passés`);
 // Système de mise à jour : versions cohérentes entre config.js, version.json, sw.js.
 import { readFileSync as lireFichier } from "node:fs";
 import { APP_VERSION } from "../assets/js/config.js";
-import { comparerVersions, notesEntre } from "../assets/js/core/maj.js";
+import { comparerVersions, notesEntre, peutRecharger } from "../assets/js/core/maj.js";
 {
   const racine = new URL("../", import.meta.url);
   const vj = JSON.parse(lireFichier(new URL("version.json", racine), "utf8"));
@@ -309,6 +309,18 @@ import { comparerVersions, notesEntre } from "../assets/js/core/maj.js";
     assert.equal(vj.historique[0].version, APP_VERSION, "l'historique commence par la version courante");
     assert.deepEqual(vj.historique[0].notes, vj.notes);
     for (let i = 1; i < vj.historique.length; i++) assert.equal(comparerVersions(vj.historique[i - 1].version, vj.historique[i].version), 1, "historique trié du plus récent au plus ancien");
+  });
+  ok("mise à jour automatique : page intacte, à l'arrière-plan ou au repos, jamais en plein travail ni en boucle", () => {
+    const p = (x) => peutRecharger({ nouvelle: true, occupe: false, cachee: false, age: 5e3, repos: null, ...x });
+    assert.equal(p({}), true);
+    assert.equal(p({ nouvelle: false }), false);
+    assert.equal(p({ occupe: true, cachee: true }), false);
+    assert.equal(p({ repos: 2e3 }), false);
+    assert.equal(p({ repos: 61e3, age: 9e5 }), true);
+    assert.equal(p({ age: 3e4 }), false);
+    assert.equal(p({ cachee: true, repos: 2e3 }), true);
+    assert.equal(p({ essai: 1e3 }), false);
+    assert.equal(p({ essai: 16 * 60e3 }), true);
   });
   ok("mise à jour : comparaison et notes entre deux versions", () => {
     assert.equal(comparerVersions("1.15.0", "1.9.2"), 1);

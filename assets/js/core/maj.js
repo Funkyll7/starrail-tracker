@@ -11,9 +11,10 @@
  * les anciens caches, puis recharger la page. Sans service worker (http,
  * navigation privée), on vide ce qu'on peut et on recharge.
  *
- * Rien n'est jamais imposé : un bandeau propose, l'utilisateur choisit le moment
- * (une simulation peut être en cours). Le compte n'est pas touché : il vit dans
- * localStorage et sur le dépôt, pas dans le cache du site.
+ * La mise à jour se fait toute seule, sans clic, dès que la page n'est pas utilisée
+ * (peutRecharger) : jamais pendant un calcul, une saisie ou une fenêtre ouverte. Le
+ * bandeau ne sert plus que si elle doit attendre. Le compte n'est pas touché : il vit
+ * dans localStorage et en ligne, pas dans le cache du site.
  */
 
 import { APP_VERSION, CONFIG } from "../config.js";
@@ -45,6 +46,20 @@ export async function lireVersionDistante() {
 export function notesEntre(info, depuis, jusqua = info?.version) {
   const hist = Array.isArray(info?.historique) ? info.historique : [{ version: info?.version, date: info?.date, notes: info?.notes || [] }];
   return hist.filter((e) => e?.version && (!depuis || comparerVersions(e.version, depuis) > 0) && comparerVersions(e.version, jusqua) <= 0);
+}
+
+const OUVERTURE_MS = 15e3; // page tout juste ouverte, encore intacte
+const REPOS_MS = 60e3; // page visible mais laissée de côté
+const REESSAI_MS = 15 * 60e3; // même version déjà essayée dans cet onglet : pas de rechargement en boucle
+const ESSAI = "srt.maj-essai";
+
+/**
+ * Le site peut-il se recharger tout seul maintenant ? `age` : ms depuis l'ouverture ; `repos` : ms depuis le dernier geste (null : aucun geste) ;
+ * `cachee` : onglet à l'arrière-plan ; `occupe` : calcul, saisie ou fenêtre ouverte ; `essai` : ms depuis le dernier essai de cette version (null : aucun).
+ */
+export function peutRecharger({ nouvelle, occupe, cachee, age, repos, essai = null }) {
+  if (!nouvelle || occupe || (essai != null && essai < REESSAI_MS)) return false;
+  return !!cachee || (repos == null ? age <= OUVERTURE_MS || age >= REPOS_MS : repos >= REPOS_MS);
 }
 
 export class MiseAJour {
@@ -107,6 +122,25 @@ export class MiseAJour {
     });
     window.addEventListener("online", () => this.verifier());
     setInterval(() => this.verifier(), CONFIG.majIntervalleMs);
+  }
+
+  /** Mise à jour sans clic : `occupe()` dit si la page est en plein travail. À appeler avant `demarrer`. */
+  automatique(occupe) {
+    const debut = Date.now();
+    let geste = null;
+    for (const t of ["pointerdown", "keydown", "wheel", "touchmove"]) window.addEventListener(t, () => { geste = Date.now(); }, { passive: true, capture: true });
+    const voir = () => {
+      const v = this.versionDistante, m = Date.now();
+      let e = null;
+      try { e = JSON.parse(sessionStorage.getItem(ESSAI) || "null"); } catch { /* navigation privée */ }
+      if (this.enCours || !peutRecharger({ nouvelle: !!v && comparerVersions(v, APP_VERSION) > 0, occupe: occupe(), cachee: document.visibilityState === "hidden",
+        age: m - debut, repos: geste == null ? null : m - geste, essai: e && e.v === v ? m - e.a : null })) return;
+      try { sessionStorage.setItem(ESSAI, JSON.stringify({ v, a: m })); } catch { return; } // sans mémoire d'onglet, rien n'empêcherait une boucle : le bandeau reste
+      this.appliquer();
+    };
+    this.surChangement(voir);
+    document.addEventListener("visibilitychange", voir);
+    setInterval(voir, 10e3);
   }
 
   suivre(reg) {

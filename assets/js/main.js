@@ -15,11 +15,12 @@ import { rendreInfos } from "./ui/infos.js";
 import { rendreCompte, quitterCompte, connexion } from "./ui/moncompte.js";
 import { reprendreLien, releverVoie } from "./ui/liaison.js";
 import { rendreOmbre } from "./ui/ombre.js";
-import { oublierRecherches } from "./ui/recherche.js";
+import { oublierRecherches, enCours as rechercheEnCours } from "./ui/recherche.js";
 import { oublierResultats } from "./ui/equipes.js";
 import { oublierPredictions } from "./ui/runs.js";
 import { choisirEquipe } from "./ui/palier.js";
 import { miseAJour } from "./core/maj.js";
+import { calculEnCours } from "./domain/calcul.js";
 import { installerBandeau, accueillirNouvelleVersion } from "./ui/maj.js";
 import { t as trad, EN, changerLangue, langueChargee, dictionnaire } from "./core/langue.js";
 
@@ -209,6 +210,10 @@ async function demarrer() {
 
   // Mises à jour du site : service worker + version.json (core/maj.js).
   installerBandeau();
+  miseAJour.automatique(() => {
+    const r = rechercheEnCours(), x = document.activeElement;
+    return calculEnCours() || !!(r && !r.fin && !r.erreur) || !!document.querySelector("dialog[open]") || !!(x && x.matches("input, textarea, select, [contenteditable]"));
+  });
   miseAJour.demarrer().then(() => accueillirNouvelleVersion()).catch(() => {});
 }
 
