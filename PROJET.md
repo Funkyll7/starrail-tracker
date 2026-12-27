@@ -2748,7 +2748,9 @@ F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation),
 - **Rupture** : coups suivants d'une attaque portés sur l'ennemi déjà rompu (`_coups`, `tools/extraire_coups.mjs`) ; × 0,9 pour celui qui rompt, × 1 ensuite ; DÉF ignorée (Brigade de fer, Ruan Mei E1…) ; Horloger 4 pièces ; E4 du Pionnier Harmonie.
 - **Dimanche** : le Draco spiritus de l'Alter ego compte comme une invocation. **Cible de l'auto** : 96 personnages, capacités renforcées comprises (`_cibles`), égalités tirées au hasard.
 - **Reste refusé** : Ombre 30224 stellaire nœud 1 (Louve d'argent / Aha / Fu Xuan / Yao Guang), 3 754 à 3 826 pour 3 860 réels. Vérifiés, ne pas refaire : charge de Pommy (80), charges du Champ de force (16, comidégâts 2), immunités, bénédiction « Chute de la cité des démons », Braises 3110018, coût de l'ultime. Première Rupture à 99 AV : il manque peu de robustesse à 68 AV. Une vidéo de ce nœud trancherait (saison finie le 28/12/2026).
-- Limites hautes, atteintes rarement : Fiction 20284 nœud 1 Funkyll 29 680 (1 sur 500), nœud 2 27 320 (3 %) ; Ombre 30223 nœud 2 Ourzon 3 867 (1 %).
+- **Garde-fou du 2026-12-27 : REFUSÉE, non publiée** (trois records jamais atteints sur 200 combats). Pas mesuré : la recherche d'équipes face aux records, les chances d'étoiles.
+- **Reste refusé aussi** (200 combats) : Fiction 20284 nœud 1 Funkyll, 29 553 au mieux pour 29 680 (1 sur 500 avant les dernières corrections) ; Chaos 1037 étage 12 stellaire, 12 cycles au mieux avec Phaénon et Robin à la main pour 11 (en auto : 10 au mieux, 2 %).
+- Limites hautes, atteintes rarement : Fiction 20284 nœud 2 Funkyll 27 320 (2 %) ; Ombre 30223 nœud 2 Ourzon 3 867 (0,5 %).
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 

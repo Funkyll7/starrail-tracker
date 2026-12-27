@@ -130,7 +130,7 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
 {
   // Robin à la main : l'ultime attend que chaque autre allié ait joué ; un allié en Retrait n'est pas attendu.
   const rob = { name: "robin", alive: true, main: true, av: 50 }, x = { alive: true, av: 10, aJoue: true }, y = { alive: true, av: 90 };
-  const s = { enc: {}, allies: [rob, x, y], extra: [], enUlts: true, rand: () => 0.9 };
+  const s = { enc: {}, allies: [rob, x, y], extra: [], enUlts: true, rand: () => 0.1 }; // 0,1 : tirage « sans attendre Dimanche »
   verif(robinAttend(s, rob) === true, "Robin à la main : attend le dernier allié");
   y.aJoue = true; verif(robinAttend(s, rob) === false, "Robin à la main : ultime une fois que tous ont joué");
   y.aJoue = false; y.parti = true; verif(robinAttend(s, rob) === false, "Robin à la main : allié en Retrait non attendu");
@@ -139,6 +139,9 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(robinAttend(s, rob) === false, "Robin à la main : Dimanche prêt à lancer sa compétence, pas attendu");
   s.g.beat = 0; verif(robinAttend(s, rob) === false, "Dimanche, un seul PC sans Béatifié : compétence (vidéo du 2026-12-27)");
   s.sp = 0; verif(robinAttend(s, rob) === true, "Robin à la main : Dimanche sans PC pour sa compétence, attendu");
+  // L'autre tirage (une chance sur deux) : Dimanche est attendu même prêt à lancer sa compétence, comme le joueur le décrit.
+  Object.assign(s, { sp: 1, g: { beat: 1 }, rand: () => 0.9 }); rob.sansDimanche = undefined;
+  verif(robinAttend(s, rob) === true, "Robin à la main : l'autre tirage attend Dimanche");
 }
 {
   // Fondation copiée par le Coup de main : même nombre de frappes, aucun Fléau consommé (vidéo du 2026-12-26 : 6 → 2, copie comprise).
