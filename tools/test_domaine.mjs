@@ -2,6 +2,7 @@
  * test_domaine.mjs — import Mihomo, fusion du compte, conversion des stats.
  * Lancer : node tools/test_domaine.mjs
  */
+import { TRACES_JEU } from "../assets/js/domain/sim/traces-jeu.js";
 import assert from "node:assert/strict";
 import { lireReponse, fusionImport, tracesImportees } from "../assets/js/domain/mihomo.js";
 import { convertirHoyolab, importerDansCompte, voiesDesRecords, completerVoies, voiesNouvelles, fichesDesVoies, memeCompte } from "../assets/js/domain/hoyolab.js";
@@ -360,6 +361,17 @@ ok("calculateur HoYoLAB : panneau porté, 4e sous-stat annoncée ignorée, super
   assert.deepEqual(fichesDesVoies({}, [epee], sets, "d").douteux, ["Jeu d'épée"]);
   const su = fichesDesVoies({ march7p: { ...f, cone: { idJeu: "21010", s: 5 } } }, [epee], sets, "d");
   assert.deepEqual([su.douteux, su.fiches[0].cone.s], [[], 5]);
+  // La Pionnière (identifiants pairs) : même fiche, même superposition déduite que le Pionnier
+  const pio = (g) => {
+    const l = structuredClone(lue), n = (x) => ({ ...x, point_id: g + x.point_id.slice(4) }), pr = TRACES_JEU[8001].noeuds[0];
+    l.detail.avatar.item_id = l.analyse.avatar_list[0].item_id = g;
+    l.detail.skills = l.detail.skills.map(n); l.detail.skills_other = [{ point_id: `${g}${pr.cle}`, cur_level: 1, progress: "Learned" }];
+    l.detail.equipment = { item_id: "21026", item_name: "Ouaf ! C'est l'heure de la promenade !", cur_level: 80 };
+    const [st, v] = Object.entries(pr.stats)[0], base = { hp: 2155.608, atk: 1097.208, def: 791.595 }, b = 15 + (st === "atk_pct" ? v : 0);
+    l.analyse.avatar_list[0].avatar_property_summary.street_property_list = [pan(1, "PV", "2268", "0"), pan(2, "ATQ", String(Math.round(base.atk * (1 + b / 100))), "0"), pan(3, "DÉF", "792", "0"), pan(4, "VIT", "100", "0")];
+    return fichesDesVoies({}, [l], sets, "d");
+  };
+  for (const g of ["8001", "8002"]) { const r = pio(g); assert.deepEqual([r.fiches[0].id, r.fiches[0].cone.s, r.douteux], ["mcdestru", 3, []], g); }
   const av = (item_id, is_own = true) => ({ item_id, is_own });
   assert.equal(memeCompte([av("1005"), av("8001"), av("1224"), av("1308", false)], [{ gameId: 1005 }, { gameId: 8006 }]), true);
   assert.equal(memeCompte([av("1005"), av("1308")], [{ gameId: 1005 }]), false);

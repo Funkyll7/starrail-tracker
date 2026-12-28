@@ -2790,6 +2790,7 @@ F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation),
 - **Superposition** : HoYoLAB ne la donne pas ici. Déduite du panneau quand le cône y affiche une statistique (6 Voies sur 7), sinon gardée de la fiche, sinon S1 signalée. Élévation d'un cône à un palier déduite des PV et de l'ATQ (Ambre 20 non élevé).
 - **Vérifié** : vraies réponses du joueur converties ; chaîne site + extension dans Chromium avec un faux HoYoLAB (réussite, panne d'une Voie, déconnecté, autre compte). **Pas encore vérifié** : l'extension 1.3.0 avec une vraie session, Firefox.
 - **Comparé à l'import officiel** (export du compte du 2026-12-28) : March 7th Chasse, Pionnier Préservation et Souvenir donnent les mêmes eidolons, superpositions, niveaux et statistiques, à 1 point près (arrondis de `delta`).
+- **Garde-fou, premier passage : REFUSÉE** — un compte jouant la Pionnière (identifiants pairs 8002-8010) voyait ses Voies ignorées ; corrigé (`idGroupe` dans `lireVoies`), avec un test et un essai Chromium en identifiants pairs.
 - Retiré : fichier parasite `--help` à la racine (sortie de commande ajoutée par erreur).
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)

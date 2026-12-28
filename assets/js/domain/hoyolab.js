@@ -244,7 +244,7 @@ function reste(p, sets, k, base = p.base) {
   const pc = k.endsWith("_pct") ? k.slice(0, -4) : null;
   const de = (cle) => p.reliques.reduce((t, r) => t + [r.main, ...r.subs].reduce((u, s) => u + (s.k === cle ? s.v : 0), 0), 0);
   let v = (pc ? ((p.stats[pc] - de(pc)) / base[pc] - 1) * 100 : p.stats[k] - ({ cr: 5, cd: 50 }[k] || 0)) - de(k);
-  for (const nd of (TRACES_JEU[p.gameId] || {}).noeuds || []) if ((p.traces || {})["m" + nd.cle]) v -= nd.stats[k] || 0;
+  for (const nd of (TRACES_JEU[idGroupe(p.gameId)] || {}).noeuds || []) if ((p.traces || {})["m" + nd.cle]) v -= nd.stats[k] || 0;
   for (const { nom, n } of p.sets) {
     const st = (Object.values(sets).find((x) => x.nom === nom) || {}).stats || [];
     if (n >= 2 && st[0]) v -= st[0][k] || 0;

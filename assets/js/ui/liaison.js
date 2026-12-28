@@ -94,8 +94,8 @@ async function lireVoies({ compte }, persos, sets) {
     const { avatars, is_login } = await calculateur({ quoi: "liste" });
     if (!is_login) throw new Error("connecte-toi sur www.hoyolab.com dans ce navigateur, puis réimporte");
     if (!memeCompte(avatars, persos)) throw new Error("ce navigateur est connecté à un autre compte HoYoLAB que celui lié à Layrical");
-    const eues = avatars.filter((a) => a.is_own).map((a) => String(a.item_id)), aLire = reste.filter((v) => eues.includes(v));
-    const equipe = eues.filter((i) => !VOIES.includes(i)).slice(0, 3);
+    const eues = avatars.filter((a) => a.is_own).map((a) => String(a.item_id)), aLire = eues.filter((i) => reste.includes(String(idGroupe(i)))); // la Pionnière a des identifiants pairs
+    const equipe = eues.filter((i) => !VOIES.includes(String(idGroupe(i)))).slice(0, 3);
     for (const [i, perso] of aLire.entries()) {
       const p = encore() && el("dlg").querySelector("p");
       if (p) p.textContent = t(`Lecture des autres Voies : ${i + 1} sur ${aLire.length}`);
@@ -103,7 +103,7 @@ async function lireVoies({ compte }, persos, sets) {
         const detail = await calculateur({ quoi: "detail", perso }), analyse = await reliquesPortees(perso, equipe);
         const f = fichesDesVoies(compte.personnages, [{ detail, analyse }], sets, maintenant());
         compte.enregistrerPersos(f.fiches, `import HoYoLAB, Voie (${f.fiches.map((x) => x.nom).join(", ")})`);
-        lues.push({ id: Number(perso), douteux: f.douteux });
+        lues.push({ id: idGroupe(perso), douteux: f.douteux });
       } catch (e) { erreurs.add(e.message); }
     }
   } catch (e) { erreurs.add(e.message); }
