@@ -55,6 +55,13 @@
       ]
     },
     {
+      "version": "1.192.1",
+      "date": "2026-12-28",
+      "notes": [
+        "Le site se met à jour tout seul, sans clic. Pionnier et March 7th : la Voie active est relevée toute seule à chaque visite du site, et les eidolons des autres sont lus dans tes records à l'import."
+      ]
+    },
+    {
       "version": "1.192.0",
       "date": "2026-12-27",
       "notes": [
