@@ -619,4 +619,13 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   ids.forEach((l, i) => { J[`arbitrage|12|120${i + 1}`] = { noeuds: [{ ids: l }] }; });
   verif(repartitionsDuCompte(compte, "arbitrage", 12, "12-cavaliers", false, [{ id: 1201 }, { id: 1202 }])[0].length === 2 && !repartitionsDuCompte(compte, "arbitrage", 12, "12-cavaliers", false, [{ id: 1201 }, { id: 1203 }]).length, "répartitions du compte : records des Cavaliers réunis, ou rien s'il en manque un");
 }
+{
+  // Deux terrains (Super idole) : l'ATQ interrompue de Louve d'argent attend une cible sur le sien. Avant la 1.199.0, la reprise tournait sans fin.
+  const x = { name: "sw999", alive: true, mvp: true, succession: { tirs: 10, butins: 1 }, sommeE2: 0 }, autre = { name: "yaoguang", alive: true };
+  let vues = 0;
+  const s = { allies: [x], acteur: autre, enc: { champ: [], vivants() { if (++vues > 5) throw new Error("boucle"); return s.acteur === x ? [] : [{}]; } } };
+  let fini = true;
+  try { Battle.prototype.toursInseres.call(s); } catch { fini = false; }
+  verif(fini && s.acteur === autre && x.succession, "Louve d'argent sans cible sur son terrain : la reprise attend");
+}
 if (ko) process.exit(1);

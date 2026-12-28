@@ -3388,12 +3388,18 @@ export class Battle {
   toursInseres() {
     if (this.tourEnnemiEnCours || this.tourSupEnCours) return;
     const fini = () => this.enc && this.enc.finie;
+    const cible = (x) => { // vue de x : sur deux terrains (Super idole), chacun n'atteint que les ennemis du sien
+      if (!this.enc) return true;
+      const av = this.acteur; this.acteur = x;
+      const n = this.enc.vivants().length; this.acteur = av;
+      return n > 0;
+    };
     for (const x of this.allies) {
       if (!x.alive || x.parti || x.mem || !KITS[x.name] || (this.enc && allieBloque(x))) continue;
       if (x.name === "sw999") {
         // E2 (MAvatar_SilverWolf999_00_Rank02_SumScore) : tour inséré dès que 120 de Score sont réunis, après n'importe quelle action.
         // Rien ne s'insère sans cible (InsertRetarget : ennemi en vie, hors changement de phase) ; la reprise de l'ATQ interrompue passe avant le tour de l'E2.
-        while (x.mvp && (x.succession || x.sommeE2 >= 120) && x.alive && !fini() && !(this.enc && !this.enc.vivants().length)) {
+        while (x.mvp && (x.succession || x.sommeE2 >= 120) && x.alive && !fini() && cible(x)) {
           if (!x.succession) { x.sommeE2 -= 120; x.renf += 1; } // OnInsertActionStart : UltraAttackCount + 1
           tourSup(this, x);
         }

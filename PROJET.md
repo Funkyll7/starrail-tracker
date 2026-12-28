@@ -2799,7 +2799,8 @@ F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation),
 - **Mesures, 200 combats, F = 1** (min / médiane / max, part au moins aussi bonne) : Louve d'argent 999 / Aha / Fu Xuan / Yao Guang réel 3 695 : 3 675 / 3 688 / 3 740, 48,5 % ; avec Gallagher réel 3 685 : 3 622 / 3 723 / 3 738, 70,5 %.
 - **Stellaire n1** Achéron / Kafka / Hysilens / Aventurine, réel 2 722 : 1 010 / 2 338 / 2 616, 0 % avec l'équipement du 2026-12-28 ; avec l'ancien équipement de Kafka (`data/compte.json`), 120 combats : 1 072 / 2 546 / 2 730. Le joueur a dit avoir changé Kafka ; **à confirmer : le record date-t-il d'avant ce changement ?**
 - **Fiction 20284 n1** (vidéo du 2026-12-28, nouvel équipement) : réel 27 520, sim 27 499 (26 061-28 903, 100 combats), sans changement du moteur.
-- Pas encore mesuré : stellaire n3 (Louve d'argent 999 / Aha / Yao Guang / Luocha, réel 3 802).
+- **Boucle sans fin corrigée** (déjà dans la 1.198.0) : nœud supplémentaire, `toursInseres` cherchait une cible sur le terrain du dernier acteur ; Louve d'argent, seule sur l'autre terrain, reprenait son ATQ interrompue sans fin. La vérification se fait maintenant de son point de vue. Test ajouté.
+- **Stellaire n3** Louve d'argent 999 / Aha / Yao Guang / Luocha, réel 3 802 : 3 591 / 3 688 / 3 762, **0 % : jamais atteint**, cause inconnue, vidéo demandée. Donc pas publiable en l'état.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
