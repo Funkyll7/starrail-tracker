@@ -192,8 +192,8 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(pendant === 0 && enc.vivants().length === 1, "Renforts : ciblables seulement après l'attaque en cours");
 }
 {
-  // Auto-combat : PC gardés pour Archer, Rin (jusqu'à 7 PC) et pour la Matrice de Fu Xuan (dernier PC).
-  const s = (noms, sp, matrice = 0) => ({ sp, g: { matrice }, get: (n) => (noms.includes(n) ? { name: n, alive: true, traces: {} } : null) });
+  // Auto-combat : PC gardés pour Archer, Rin (jusqu'à 7 PC) et pour la Matrice de Fu Xuan (dernier PC ; `fxRelance` = Matrice à son dernier tour).
+  const s = (noms, sp, matrice = 0) => ({ sp, g: { matrice }, get: (n) => (noms.includes(n) ? { name: n, alive: true, traces: {}, fxRelance: matrice === 1 } : null) });
   const u = (name, voie = "Mage") => ({ name, voie });
   verif(reservePC(s(["archer"], 6), u("kafka")) && !reservePC(s(["archer"], 7), u("kafka")), "Archer : les autres gardent les PC sous 7");
   verif(!reservePC(s(["archer"], 3), u("gallagher")) && !reservePC(s(["archer"], 3), u("aventurine", "Knight")) && !reservePC(s(["archer"], 3), u("archer")), "Archer : soigneurs et Préservation exemptés");

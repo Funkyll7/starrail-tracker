@@ -1,10 +1,17 @@
 {
-  "version": "1.196.0",
-  "date": "2026-12-27",
+  "version": "1.197.0",
+  "date": "2026-12-28",
   "notes": [
-    "Pionnier et March 7th : chaque Voie jouée se remplit toute seule, à chaque visite du site, et ses eidolons sont lus dans tes records. Équipes d'Allégresse relues coup par coup sur la vidéo de l'Ombre : ordre des techniques, type des comidégâts, trois panoplies et le cône d'Aha appliqués au bon moment, Aha soutient Louve d'argent, Fu Xuan relance sa Matrice à temps."
+    "Le site se met à jour tout seul, sans clic. Chiffres de tous les personnages revérifiés dans les fichiers du jeu : une cinquantaine de nombres suivent enfin le niveau d'aptitude (eidolons 3 et 5), un plantage de la zone de Cyrène est corrigé."
   ],
   "historique": [
+    {
+      "version": "1.197.0",
+      "date": "2026-12-28",
+      "notes": [
+        "Le site se met à jour tout seul, sans clic. Chiffres de tous les personnages revérifiés dans les fichiers du jeu : une cinquantaine de nombres suivent enfin le niveau d'aptitude (eidolons 3 et 5), un plantage de la zone de Cyrène est corrigé."
+      ]
+    },
     {
       "version": "1.196.0",
       "date": "2026-12-27",

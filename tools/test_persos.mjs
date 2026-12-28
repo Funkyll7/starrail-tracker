@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { Battle, effetSurAllie, gainPanache, remplirJauges, runRencontre, KITS_SIMULES as KITS } from "../assets/js/domain/sim/battle.js";
 import { moitiesDe, simulerMoitie, vaguesDe } from "../assets/js/domain/sim/modes.js";
+import { nv } from "../assets/js/domain/sim/eidolons.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
 const ENNEMIS = D("ennemis"), CAP = D("capacites"), IA = D("ia"), CALAGE = D("calage");
@@ -450,6 +451,24 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
     try { simulerMoitie(["aglaea", "sunday", "robin", "danhengpt"].map((kit) => ({ kit, st: {} })), "ombre", pt.niv, pt.moitie, { ennemis: ENNEMIS, capacites: CAP, calage: CALAGE, boss: D("boss"), ia: IA }, 1, 1); } finally { Battle.prototype.hit = coupVrai; }
     verif(vus.filter((n) => n === 1).length > 3 && vus.every((n) => n <= 1), `Champ de force Aurora : la Costumière ajoute 1 charge à l’attaque conjointe (${vus.slice(0, 6)})`);
   }
+}
+// Nombres relevés par les eidolons 3 / 5 ou par le niveau d'aptitude choisi (texte du jeu, paramètre qui monte) : jamais écrits en dur.
+{
+  const code = readFileSync(new URL("../assets/js/domain/sim/battle.js", import.meta.url), "utf8");
+  const durs = [["ult.chance", "1.2"], ["comp.chance", "0.75"], ["comp.chance", "a.renforce ? 1.2 : 0.85"], ["talent.chance", "a.renforce ? 1 : 0.72"], ["talent.chance", "0.6"], ["ult.avance", "a.renforce ? 0.12 : 0.4"], ["ult.avance", "0.4"],
+    ["comp.valeur", "0.4"], ["talent2.mult", "4"], ["ult.energie", "0.2"], ["talent.valeur2", "0.9"], ["talent.valeur2", "0.44"], ["comp.mult2", "0.6"], ["comp.mult2", "1.5"], ["poeme.valeur", "0.4"], ["ult.cd", "0.6"],
+    ["talent.energie", "25"], ["talent.mult", "3"], ["atq.mult", "0.5"], ["atq-renforcee.mult", "1"], ["atq-renforcee.soin", "0.08"], ["ult.valeur", "1.2"], ["ult.valeur", "0.2"]]
+    .filter(([c, v]) => code.replace(/s\.lose\([^;]*;/g, "").includes(`"${c}", ${v})`));
+  verif(!durs.length, `niveaux d'aptitude : aucun de ces nombres n'est écrit en dur (${durs.map((d) => d.join(" ")).join(", ")})`);
+  const u = (kit, eidolon, extra = {}) => combat({ [kit]: { eidolon, ...extra }, sunday: {}, robin: {}, huohuo: {} }).get(kit);
+  const cas = [["silverwolf", 6, 1.2, "BPSkill", 1.28], ["silverwolf", 6, 0.12, "Talent", 0.132], ["huohuo", 6, 512, "BPSkill", 569.6], ["bladem", 6, 0.6, "Ultra", 0.66], ["kafka", 6, 1.2, "Ultra", 1.24], ["himekonova", 6, 0.32, "Talent", 0.348], ["dahlia", 6, 0.6, "Talent", 0.66], ["silverwolf", 2, 1.2, "BPSkill", 1.2]];
+  const faux = cas.filter(([k, e, v, ty, x]) => Math.abs(nv(k === "huohuo" ? combat({ huohuo: { eidolon: e }, sunday: {}, robin: {}, kafka: {} }).get("huohuo") : u(k, e), v, ty) - x) > 1e-6);
+  verif(!faux.length, `niveaux d'aptitude : valeurs du jeu avec eidolons 3 / 5 (${faux.map((c) => c[0] + " " + c[2])})`);
+  // Zone de Cyrène et DGT additionnels de Robin : la cible peut avoir quitté le terrain (plantage du 2026-12-27)
+  const F = D("fiction").filter((z) => (z.etages || []).length).slice(-1)[0], niv = F.etages.slice(-1)[0], mo = moitiesDe("fiction", F, niv, "normal");
+  let casse = 0;
+  for (let g = 1; g <= 60; g++) for (const pt of mo) try { simulerMoitie(["theherta", "yunli", "cyrene", "robin"].map((kit) => ({ kit, st: { eidolon: g % 7 } })), "fiction", structuredClone(pt.niv), pt.moitie, { ennemis: ENNEMIS, capacites: CAP, calage: CALAGE, boss: D("boss"), ia: D("ia") }, 1, g); } catch { casse++; }
+  verif(!casse, `zone de Cyrène avec Robin : ${casse} combats plantés`);
 }
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");

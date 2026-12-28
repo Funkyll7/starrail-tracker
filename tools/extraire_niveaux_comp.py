@@ -57,6 +57,12 @@ for cid, l in out.items():
         if sk["id"] in BONUS.get(cid, {}):
             sk["e"] = BONUS[cid][sk["id"]]["e"]
             sk["n"] = BONUS[cid][sk["id"]]["n"]
+# Compétence de soutien de Himeko • Nova (AttackType Assist, absente de StarRailRes) : même point d'arbre que le talent
+# (AvatarSkillTreeConfig 1510004) et relevée par l'E5 (AvatarRankConfig 151005). On garde celle du fichier déjà écrit.
+if SORTIE.exists() and "1510" in out:
+    vieux = SORTIE.read_text(encoding="utf-8")
+    vieux = json.loads(vieux[vieux.index("= {") + 2:vieux.rindex(";")])
+    out["1510"] += [s for s in vieux.get("1510", []) if s["id"] == "151022" and all(x["id"] != "151022" for x in out["1510"])]
 txt = ("/**\n * niveaux-comp.js — GÉNÉRÉ par tools/extraire_niveaux_comp.py, ne pas modifier à la main.\n"
        " * Pour chaque perso du jeu : ses compétences, les paramètres qui varient avec le niveau (indices\n"
        " * « var » dans la liste du jeu) à chaque niveau (« p »), et l'eidolon qui les relève (« e », « n »).\n */\n"

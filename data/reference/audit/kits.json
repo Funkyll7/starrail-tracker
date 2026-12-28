@@ -338,7 +338,7 @@
  "1204": {
   "nom": "Jing Yuan",
   "cleSim": "jingyuan",
-  "ok": 25,
+  "ok": 26,
   "ecarts": [
    {
     "cle": "ex.valeur",
@@ -368,10 +368,9 @@
    },
    {
     "cle": "ex.plafond",
-    "sim": 30,
-    "lib": "Limite de frappes",
-    "source": "ex",
-    "jeu": []
+    "sim": 20,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
    }
   ]
  },
@@ -393,7 +392,7 @@
     "source": "e6",
     "jeu": [
      {
-      "id": 120506,
+      "id": 1120506,
       "p": [
        0.5
       ],
@@ -402,7 +401,7 @@
       "pc": null
      },
      {
-      "id": 1120506,
+      "id": 120506,
       "p": [
        0.5
       ],
@@ -748,14 +747,7 @@
   "nom": "Aventurine",
   "cleSim": "aventurine",
   "ok": 18,
-  "ecarts": [
-   {
-    "cle": "a6.valeur",
-    "sim": 0.07,
-    "note": "trouvée dans une autre source que le préfixe",
-    "faible": true
-   }
-  ]
+  "ecarts": []
  },
  "1305": {
   "nom": "Dr Ratio",
@@ -874,12 +866,6 @@
   "ok": 38,
   "ecarts": [
    {
-    "cle": "comp.robustesse",
-    "sim": 20,
-    "note": "trouvée dans une autre source que le préfixe",
-    "faible": true
-   },
-   {
     "cle": "a4.pc",
     "sim": 1,
     "note": "trouvée dans une autre source que le préfixe",
@@ -967,12 +953,6 @@
   "ok": 45,
   "ecarts": [
    {
-    "cle": "ult.robustesse",
-    "sim": 30,
-    "note": "trouvée dans une autre source que le préfixe",
-    "faible": true
-   },
-   {
     "cle": "talent.max",
     "sim": 200,
     "note": "trouvée dans une autre source que le préfixe",
@@ -993,12 +973,6 @@
   "ecarts": [
    {
     "cle": "comp.nb",
-    "sim": 5,
-    "note": "trouvée dans une autre source que le préfixe",
-    "faible": true
-   },
-   {
-    "cle": "comp.robustesse",
     "sim": 5,
     "note": "trouvée dans une autre source que le préfixe",
     "faible": true
@@ -1166,27 +1140,8 @@
  "1410": {
   "nom": "Hysilens",
   "cleSim": "hysilens",
-  "ok": 18,
-  "ecarts": [
-   {
-    "cle": "e6.valeur",
-    "sim": 1.2,
-    "lib": "Multiplicateur du DoT de zone",
-    "source": "e6",
-    "jeu": [
-     {
-      "id": 141006,
-      "p": [
-       12,
-       0.2
-      ],
-      "rob": null,
-      "sp": null,
-      "pc": null
-     }
-    ]
-   }
-  ]
+  "ok": 19,
+  "ecarts": []
  },
  "1412": {
   "nom": "Cérydra",
@@ -1353,7 +1308,7 @@
    },
    {
     "cle": "ego.robustesse",
-    "sim": 3,
+    "sim": 1.6667,
     "note": "trouvée dans une autre source que le préfixe",
     "faible": true
    },
@@ -1368,14 +1323,8 @@
  "1501": {
   "nom": "Sparxie",
   "cleSim": "sparxie",
-  "ok": 27,
+  "ok": 29,
   "ecarts": [
-   {
-    "cle": "comp.chance",
-    "sim": 0.5,
-    "note": "trouvée dans une autre source que le préfixe",
-    "faible": true
-   },
    {
     "cle": "comicomp.mult",
     "sim": 0.5,
@@ -1409,7 +1358,7 @@
    },
    {
     "cle": "comicomp.robustesse",
-    "sim": 6,
+    "sim": 6.67,
     "lib": "Robustesse retirée (tous)",
     "source": "comicomp",
     "jeu": []
@@ -1502,14 +1451,7 @@
   "nom": "Ashveil",
   "cleSim": "ashveil",
   "ok": 34,
-  "ecarts": [
-   {
-    "cle": "e4.duree",
-    "sim": 4,
-    "note": "trouvée dans une autre source que le préfixe",
-    "faible": true
-   }
-  ]
+  "ecarts": []
  },
  "1505": {
   "nom": "Evanescia",
@@ -1600,18 +1542,6 @@
   "ok": 35,
   "ecarts": [
    {
-    "cle": "ult.robustesse",
-    "sim": 30,
-    "note": "trouvée dans une autre source que le préfixe",
-    "faible": true
-   },
-   {
-    "cle": "ult.robustesse2",
-    "sim": 3,
-    "note": "trouvée dans une autre source que le préfixe",
-    "faible": true
-   },
-   {
     "cle": "talent2.mult",
     "sim": 4.0,
     "note": "trouvée dans une autre source que le préfixe",
@@ -1646,17 +1576,17 @@
  "1510": {
   "nom": "Himeko • Nova",
   "cleSim": "himekonova",
-  "ok": 30,
+  "ok": 36,
   "ecarts": [
    {
     "cle": "soutien.mult",
-    "sim": 0.8,
+    "sim": 1.6,
     "note": "trouvée dans une autre source que le préfixe",
     "faible": true
    },
    {
     "cle": "soutien.mult3",
-    "sim": 0.12,
+    "sim": 0.24,
     "lib": "Multiplicateur d'une instance (allié)",
     "source": "soutien",
     "jeu": []
@@ -1669,16 +1599,16 @@
    },
    {
     "cle": "soutien.mult2",
-    "sim": 1.0,
-    "note": "trouvée dans une autre source que le préfixe",
-    "faible": true
+    "sim": 2,
+    "lib": "Multiplicateur (Himeko, tous)",
+    "source": "soutien",
+    "jeu": []
    },
    {
     "cle": "soutien.mult4",
-    "sim": 0.18,
-    "lib": "Multiplicateur d'une instance (Himeko)",
-    "source": "soutien",
-    "jeu": []
+    "sim": 0.32,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
    },
    {
     "cle": "soutien.instances2",
@@ -1712,125 +1642,28 @@
     "faible": true
    },
    {
-    "cle": "ult.mult2",
-    "sim": 6.72,
-    "lib": "Multiplicateur de l'Impulsion (cible)",
-    "source": "ult",
-    "jeu": [
-     {
-      "id": 151003,
-      "p": [
-       0.32,
-       1,
-       0.2,
-       1,
-       0.3,
-       3,
-       0.8,
-       3,
-       7.62,
-       2.52
-      ],
-      "rob": [
-       0.0,
-       48.0,
-       0.0
-      ],
-      "sp": 5,
-      "pc": -1
-     },
-     {
-      "id": 151014,
-      "p": [
-       3,
-       0.8
-      ],
-      "rob": [
-       4.0,
-       0.0,
-       0.0
-      ],
-      "sp": null,
-      "pc": -1
-     },
-     {
-      "id": 151008,
-      "p": [
-       0.32,
-       1,
-       3
-      ],
-      "rob": [
-       0.0,
-       2.0,
-       0.0
-      ],
-      "sp": null,
-      "pc": -1
-     },
-     {
-      "id": 151009,
-      "p": [
-       0.2,
-       1,
-       0.3
-      ],
-      "rob": [
-       2.0,
-       2.0,
-       0.0
-      ],
-      "sp": null,
-      "pc": -1
-     }
-    ]
-   },
-   {
     "cle": "verdict.valeur",
-    "sim": 0.5,
-    "lib": "DGT de Himeko",
-    "source": "verdict",
-    "jeu": []
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
    },
    {
     "cle": "verdict.valeur2",
-    "sim": 0.5,
-    "lib": "DGT d'ultime en plus",
-    "source": "verdict",
-    "jeu": []
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
    },
    {
     "cle": "aneant.valeur",
-    "sim": 0.5,
-    "lib": "DGT CRIT de tous",
-    "source": "aneant",
-    "jeu": []
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
    },
    {
     "cle": "aneant.valeur2",
-    "sim": 0.5,
-    "lib": "DGT CRIT des compétences en plus",
-    "source": "aneant",
-    "jeu": []
-   },
-   {
-    "cle": "a6.valeur",
-    "sim": 0.6,
-    "lib": "Multiplicateur d'un coup aléatoire (avec A6)",
-    "source": "a6",
-    "jeu": [
-     {
-      "id": 1510103,
-      "p": [
-       3,
-       3,
-       0.3
-      ],
-      "rob": null,
-      "sp": null,
-      "pc": null
-     }
-    ]
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
    },
    {
     "cle": "e2.valeur",
@@ -1870,12 +1703,6 @@
   "cleSim": "robinest",
   "ok": 47,
   "ecarts": [
-   {
-    "cle": "comp.energie",
-    "sim": 0,
-    "note": "trouvée dans une autre source que le préfixe",
-    "faible": true
-   },
    {
     "cle": "memo-comp.mult",
     "sim": 1.5,
@@ -2002,6 +1829,86 @@
    {
     "cle": "comicomp.robustesse2",
     "sim": 20,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1514": {
+  "nom": "Ellen",
+  "cleSim": "ellen",
+  "ok": 39,
+  "ecarts": [
+   {
+    "cle": "plongee.mult",
+    "sim": 4,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "plongee.mult2",
+    "sim": 2,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "plongee.energie",
+    "sim": 20,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "plongee.robustesse",
+    "sim": 20,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "a2.max",
+    "sim": 2,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1515": {
+  "nom": "Astra Yao",
+  "cleSim": "astrayao",
+  "ok": 38,
+  "ecarts": [
+   {
+    "cle": "cadence.mult",
+    "sim": 1.6,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "cadence.energie",
+    "sim": 30,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "cadence.robustesse",
+    "sim": 20,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "menuet.mult",
+    "sim": 1.8,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "menuet.energie",
+    "sim": 10,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "connexion.energie",
+    "sim": 40,
     "note": "trouvée dans une autre source que le préfixe",
     "faible": true
    }

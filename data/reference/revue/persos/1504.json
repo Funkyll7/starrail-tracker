@@ -320,7 +320,7 @@
       "groupe": "Eidolons",
       "titre": "E4 — Note : avale toute la vérité",
       "jeu": "À l'ultime : ATQ +40 % 3 tours.",
-      "sim": "buffs.ashE4 = 4 (3 tours + le tour en cours) ; ATQ de base +40 % dans hit().",
+      "sim": "buffs.ashE4 = 3 tours ; ATQ de base +40 % dans hit().",
       "statut": "exact",
       "source": "texte du jeu",
       "params": [
@@ -332,8 +332,8 @@
         },
         {
           "cle": "e4.duree",
-          "lib": "Durée (3 tours + tour en cours)",
-          "defaut": 4,
+          "lib": "Durée",
+          "defaut": 3,
           "unite": "tours"
         }
       ]
