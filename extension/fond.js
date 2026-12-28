@@ -2,6 +2,7 @@
 // Seul rôle : à la demande du site Layrical (via pont.js), lire les deux cookies HoYoLAB du joueur
 // (ltuid_v2, ltoken_v2) et les envoyer, avec le jeton de session Layrical du joueur, à la fonction Supabase
 // qui les chiffre. Les cookies ne sont jamais donnés à la page ni gardés par l'extension.
+// Pendant un import, elle lit aussi le calculateur d'amélioration HoYoLAB du joueur (Voies du Pionnier et de March 7th) pour la page.
 
 const api = globalThis.browser ?? globalThis.chrome;
 const FONCTION = "https://puikvqesbkcsvawskeyo.supabase.co/functions/v1/clever-function";
@@ -44,6 +45,30 @@ async function lier({ jeton, uid }, onglet) {
   return { ok: true, ...corps };
 }
 
+/**
+ * Calculateur d'amélioration HoYoLAB (1.3.0) : trois lectures fixes, avec la session du navigateur. La page ne choisit jamais l'adresse.
+ * L'analyse des reliques est une tâche : on redemande avec le même `job` jusqu'à JobStatusFinished. Rien n'est enregistré chez HoYoLAB.
+ */
+const CALCULATEUR = "https://sg-act-public-api.hoyolab.com/event/rpgcultivate";
+async function calculateur({ quoi, perso, equipe, job }, onglet) {
+  if (onglet && (onglet.incognito || (onglet.cookieStoreId && onglet.cookieStoreId !== "firefox-default"))) throw new Error("Réessaie dans une fenêtre normale.");
+  const id = (x) => /^\d{4}$/.test(String(x));
+  let chemin = "/avatar/list", params = {}, corps = null;
+  if (quoi === "detail" && id(perso)) { chemin = "/calc/avatar/detail"; params = { item_id: String(perso), change_target_level: "0" }; }
+  else if (quoi === "reliques" && id(perso) && Array.isArray(equipe) && equipe.length <= 3 && equipe.every(id) && (!job || (typeof job === "string" && job.length < 200))) {
+    chemin = "/eruditewuu/recommend/relic";
+    corps = { main_avatar: String(perso), teammates: equipe.map(String), no_grab_avatar_list: [], recommend_team: false, only_team_prompt: false, ...(job ? { job_id: job } : {}) };
+  } else if (quoi !== "liste") throw new Error("Demande non autorisée.");
+  const r = await fetch(`${CALCULATEUR}${chemin}?${new URLSearchParams({ ...params, game: "hkrpg", lang: "fr-fr" })}`, {
+    credentials: "include",
+    headers: { "x-rpc-lang": "fr-fr", ...(corps ? { "Content-Type": "application/json" } : {}) },
+    ...(corps ? { method: "POST", body: JSON.stringify(corps) } : {}),
+  });
+  const j = await r.json().catch(() => null);
+  if (!j || j.retcode !== 0) throw new Error(j && j.message ? j.message : `HoYoLAB a répondu ${r.status}.`);
+  return { ok: true, json: j.data };
+}
+
 api.runtime.onMessage.addListener((msg, envoyeur, repondre) => {
   // Uniquement depuis le pont injecté dans le site Layrical (pas d'autre page, pas d'autre extension).
   if (!envoyeur.url || !envoyeur.url.startsWith("https://funkyll7.github.io/starrail-tracker/")) return false;
@@ -59,6 +84,10 @@ api.runtime.onMessage.addListener((msg, envoyeur, repondre) => {
       repondre({ ok: false, erreur: "Adresse non autorisée." }); return false;
     }
     fetch(u.toString(), { credentials: "omit" }).then((r) => r.json()).then((j) => repondre({ ok: true, json: j }), (e) => repondre({ ok: false, erreur: e.message }));
+    return true;
+  }
+  if (msg && msg.type === "calculateur") {
+    calculateur(msg, envoyeur.tab).then(repondre, (e) => repondre({ ok: false, erreur: e.message }));
     return true;
   }
   if (msg && msg.type === "etat") {

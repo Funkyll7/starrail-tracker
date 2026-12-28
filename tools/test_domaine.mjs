@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { lireReponse, fusionImport, tracesImportees } from "../assets/js/domain/mihomo.js";
-import { convertirHoyolab, importerDansCompte, voiesDesRecords, completerVoies, voiesNouvelles } from "../assets/js/domain/hoyolab.js";
+import { convertirHoyolab, importerDansCompte, voiesDesRecords, completerVoies, voiesNouvelles, fichesDesVoies, memeCompte } from "../assets/js/domain/hoyolab.js";
 import { fusionner, Compte, VIDE } from "../assets/js/domain/compte.js";
 import { statsPourSim, kitPour } from "../assets/js/domain/sim/profils.js";
 import { deltaDepuisRolls } from "../assets/js/domain/sim/palier.js";
@@ -332,6 +332,40 @@ import { comparerVersions, notesEntre, peutRecharger } from "../assets/js/core/m
     assert.equal(notesEntre(vj, APP_VERSION).length, 0);
   });
 }
+
+// Voies inactives lues dans le calculateur HoYoLAB : réponse fabriquée (aucune donnée réelle de compte).
+ok("calculateur HoYoLAB : panneau porté, 4e sous-stat annoncée ignorée, superposition et élévation du cône déduites", () => {
+  const s = (type, name, current, o = {}) => ({ type: String(type), name, current, times: "1", is_preview: false, ...o });
+  const pan = (type, name, current, delta) => ({ type: String(type), name, current, delta });
+  // March 7th Préservation 80 + Ambre 20 non élevé S5 : base 1206,24 PV / 557,76 ATQ / 631,05 DÉF ; aucune trace.
+  const lue = {
+    detail: { avatar: { item_id: "1001" }, skills: [{ point_id: "1001001", cur_level: 1 }, { point_id: "1001002", cur_level: 9 }], skills_other: [{ point_id: "1001101", cur_level: 1, progress: "CanLearnButStillNotLearn" }, { point_id: "1001201", cur_level: 1, progress: "Learned" }],
+      equipment: { item_id: "20003", item_name: "Ambre", cur_level: 20 } },
+    analyse: { avatar_list: [{ item_id: "1001", item_name: "March 7th", rarity: "4", rank: 6, level: 80, damage_type: "4",
+      avatar_property_summary: { street_property_list: [pan(1, "PV", "2000", "682"), pan(2, "ATQ", "500", "-58"), pan(3, "DÉF", "900", "67"), pan(4, "VIT", "120", "19"), pan(5, "Chances de coup critique", "10.0%", "5.0%"), pan(9, "Taux de régénération d'énergie", "105.0%", "5.0%")] },
+      relic_recommend: { relic_list: [
+        { cur_relic: { item_id: "61161", item_name: "Tête", body_type: "HEAD", level: 0, rarity: "5", main_property: s(27, "PV", "112"), sub_property_list: [s(27, "PV", "38", { is_preview: true })] }, recommend_relic: {} },
+        { cur_relic: null, recommend_relic: {} }] } }] },
+  };
+  const sets = { 116: { nom: "Prisonnier enchaîné", stats: [{ atk_pct: 12 }, {}] } };
+  const { fiches: [f], douteux, inconnus } = fichesDesVoies({ march7p: { id: "march7p", kit: "march7p", gameId: 1001, nonLu: true, notes: "à moi" } }, [lue], sets, "2026-12-28");
+  assert.deepEqual([douteux, inconnus], [[], []]);
+  assert.deepEqual([f.id, f.nonLu, f.notes, f.eidolon, f.niveau], ["march7p", false, "à moi", 6, 80]);
+  assert.deepEqual([f.stats.hp, f.stats.atk, f.stats.def, f.stats.spd, f.stats.cr, f.stats.err], [1318, 558, 833, 101, 5, 0]);
+  assert.deepEqual(f.reliques.map((r) => [r.slot, r.set, r.main.v, r.subs.length]), [[1, "Prisonnier enchaîné", 112, 0]]);
+  assert.deepEqual([f.cone.idJeu, f.cone.niveau, f.cone.elevation, f.cone.s], ["20003", 20, 0, 5]);
+  assert.deepEqual([f.niveauxComp.Normal, f.niveauxComp.BPSkill, f.traces[1], f.traces.m201], [1, 9, false, true]);
+  // Cône sans stat au panneau : superposition déjà connue gardée, sinon signalée
+  const epee = { ...lue, detail: { ...lue.detail, equipment: { item_id: "21010", item_name: "Jeu d'épée", cur_level: 80 } } };
+  assert.deepEqual(fichesDesVoies({}, [epee], sets, "d").douteux, ["Jeu d'épée"]);
+  const su = fichesDesVoies({ march7p: { ...f, cone: { idJeu: "21010", s: 5 } } }, [epee], sets, "d");
+  assert.deepEqual([su.douteux, su.fiches[0].cone.s], [[], 5]);
+  const av = (item_id, is_own = true) => ({ item_id, is_own });
+  assert.equal(memeCompte([av("1005"), av("8001"), av("1224"), av("1308", false)], [{ gameId: 1005 }, { gameId: 8006 }]), true);
+  assert.equal(memeCompte([av("1005"), av("1308")], [{ gameId: 1005 }]), false);
+  const vingt = [...Array(21).keys()].map((i) => 1300 + i);
+  assert.equal(memeCompte(vingt.map((i) => av(String(i))), vingt.slice(1).map((gameId) => ({ gameId }))), true); // un perso tout juste obtenu
+});
 
 // Import HoYoLAB : libellés officiels du jeu en français (AvatarPropertyConfig + TextMapFR).
 {

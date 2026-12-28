@@ -19,6 +19,9 @@
 
 import { convertirPerso, fusionImport, retrouver } from "./mihomo.js";
 import { GROUPES, idGroupe } from "./groupes.js";
+import { baseDe, basesProgression, elevationsPossibles, progression } from "./sim/profils.js";
+import { coneParIdJeu } from "./sim/catalogue-cones.js";
+import { TRACES_JEU } from "./sim/traces-jeu.js";
 
 /** Libellés officiels (AvatarPropertyConfig + TextMapFR) : « Chances de coup critique », « Augm. des DGT de feu », « DGT physiques »… */
 /** Nom de stat HoYoLAB (français) → clé du site ; `pct` : la valeur porte un « % ». */
@@ -188,4 +191,105 @@ export function voiesNouvelles(personnages, persos, date) {
   const net = (p) => JSON.stringify(["niveau", "eidolon", "cone", "sets", "stats", "reliques", "traces", "niveauxComp", "nonLu"].map((k) => p[k] ?? null));
   return persos.filter((p) => DES_GROUPES.has(idGroupe(p.gameId))).map((p) => [retrouver(personnages, p), p])
     .map(([avant, p]) => [avant, fusionImport(avant, p, date)]).filter(([avant, f]) => !avant || net(avant) !== net(f)).map((x) => x[1]);
+}
+
+/* ------------------------- Voies inactives : calculateur d'amélioration de HoYoLAB ------------------------- */
+
+/** Les sept personnages à Voies : le calculateur les donne tous, actifs ou non. */
+export const VOIES = [...DES_GROUPES].map(String);
+const POSITION = { HEAD: 1, HAND: 2, BODY: 3, FOOT: 4, SIDEBALL: 5, ROPE: 6 };
+const ELEMENT_CALC = { 1: "physical", 2: "fire", 4: "ice", 8: "lightning", 16: "wind", 32: "quantum", 64: "imaginary" };
+
+/**
+ * La session HoYoLAB du navigateur est-elle bien celle du compte lié ? Mêmes personnages possédés des deux côtés, Voies mises à part.
+ * Sans ce contrôle, un second compte HoYoLAB ouvert dans le navigateur remplirait les Voies avec l'équipement d'un autre.
+ * shortcut: 5 % d'écart toléré (perso tout juste obtenu) ; comparer les UID le jour où le calculateur donne le sien.
+ */
+export function memeCompte(avatars, persos) {
+  const cles = (ids) => new Set(ids.map(idGroupe).filter((i) => !DES_GROUPES.has(i)));
+  const a = cles(avatars.filter((x) => x.is_own).map((x) => x.item_id)), b = cles(persos.map((p) => p.gameId)), tous = new Set([...a, ...b]);
+  return [...tous].filter((i) => !a.has(i) || !b.has(i)).length <= 0.05 * tous.size;
+}
+
+/**
+ * Réponses du calculateur pour une Voie → même forme que « avatar/info ».
+ *   detail  (calc/avatar/detail) : cône porté (sans superposition), niveaux d'aptitude sans bonus d'eidolon, traces (`progress` « Learned ») ;
+ *   analyse (eruditewuu/recommend/relic) : `rank` = eidolons, `cur_relic` = pièce portée, panneau hors combat AVEC les pièces conseillées
+ *   (`current`) et l'écart avec le panneau porté (`delta`) : porté = current - delta (vérifié le 2026-12-28 sur 1224 et 8001).
+ *   `is_preview` = 4e sous-stat annoncée d'une pièce sous +3 : affichée, pas encore active, donc ignorée (le panneau ne la compte pas).
+ */
+function enAvatar({ detail, analyse }, infos) {
+  const id = String(detail.avatar.item_id);
+  const a = (analyse.avatar_list || []).find((x) => String(x.item_id) === id);
+  if (!a || !a.relic_recommend || !a.avatar_property_summary) throw new Error("réponse HoYoLAB incomplète");
+  const prop = (s) => { infos[s.type] = { name: s.name }; return { property_type: s.type, value: s.current, times: s.times }; };
+  const pieces = a.relic_recommend.relic_list.map((x) => x.cur_relic).filter((r) => r && Number(r.item_id));
+  const niveau = (s) => ({ point_id: s.point_id, level: s.cur_level, is_activated: Number(s.cur_level) > 0, is_rank_work: false });
+  const e = detail.equipment;
+  return {
+    id: Number(id), name: a.item_name, rarity: Number(a.rarity), rank: a.rank, level: a.level, element: ELEMENT_CALC[a.damage_type],
+    equip: e && Number(e.item_id) ? { id: e.item_id, name: e.item_name, level: e.cur_level } : null,
+    relics: pieces.map((r) => ({ id: r.item_id, pos: POSITION[r.body_type], name: r.item_name, level: r.level, rarity: Number(r.rarity), main_property: prop(r.main_property), properties: r.sub_property_list.filter((s) => !s.is_preview).map(prop) })),
+    properties: a.avatar_property_summary.street_property_list.map((s) => ({ ...prop(s), final: `${Math.round((nombre(s.current) - nombre(s.delta)) * 10) / 10}${enPct(s.current) ? "%" : ""}` })),
+    skills: [...detail.skills, ...(detail.skills_servant || [])].map(niveau)
+      .concat([...detail.skills_other, ...(detail.skills_special || [])].map((s) => ({ point_id: s.point_id, level: s.progress === "Learned" ? 1 : 0, is_activated: s.progress === "Learned" }))),
+  };
+}
+
+/**
+ * Part d'une stat du panneau que base, pièces, traces et ensembles n'expliquent pas (celle du cône), en points.
+ * Vérifié le 2026-12-28 sur sept Voies réelles : reste à moins de 0,4 près. `k` en « _pct » : la stat de base doit être connue.
+ */
+function reste(p, sets, k, base = p.base) {
+  const pc = k.endsWith("_pct") ? k.slice(0, -4) : null;
+  const de = (cle) => p.reliques.reduce((t, r) => t + [r.main, ...r.subs].reduce((u, s) => u + (s.k === cle ? s.v : 0), 0), 0);
+  let v = (pc ? ((p.stats[pc] - de(pc)) / base[pc] - 1) * 100 : p.stats[k] - ({ cr: 5, cd: 50 }[k] || 0)) - de(k);
+  for (const nd of (TRACES_JEU[p.gameId] || {}).noeuds || []) if ((p.traces || {})["m" + nd.cle]) v -= nd.stats[k] || 0;
+  for (const { nom, n } of p.sets) {
+    const st = (Object.values(sets).find((x) => x.nom === nom) || {}).stats || [];
+    if (n >= 2 && st[0]) v -= st[0][k] || 0;
+    if (n >= 4 && st[1]) v -= st[1][k] || 0;
+  }
+  return v;
+}
+
+/** Cône à un palier (20, 30…) : élevé ou non ? Le calculateur ne le dit pas, les PV et l'ATQ du panneau si. Pose p.cone.elevation. */
+function poserElevation(p, sets) {
+  const { min, max } = elevationsPossibles(p.cone.niveau);
+  if (min === max) return;
+  const stats = (coneParIdJeu(p.cone.idJeu) || {}).stats || {};
+  const ecart = (elevation) => {
+    const b = basesProgression(p, progression({ ...p, cone: { ...p.cone, elevation } }));
+    return b ? ["hp_pct", "atk_pct"].filter((k) => !(k in stats)).reduce((t, k) => t + Math.abs(reste(p, sets, k, b)), 0) : 0;
+  };
+  p.cone.elevation = ecart(min) < ecart(max) ? min : max;
+}
+
+/** Superposition d'après le panneau ; null si le cône n'y affiche rien, ou si le reste ne tombe sur aucune superposition. */
+function superposition(p, sets) {
+  const [k, v] = Object.entries((coneParIdJeu(p.cone.idJeu) || {}).stats || {}).find(([, x]) => Array.isArray(x) && x.length === 5) || [];
+  if (!k) return null;
+  const r = reste(p, sets, k), i = v.findIndex((x) => Math.abs(x - r) < 0.25 * (v[1] - v[0]));
+  return i < 0 ? null : i + 1;
+}
+
+/** Réponses du calculateur → fiches prêtes à enregistrer, et cônes dont la superposition reste à vérifier (jamais lue ni déduite). */
+export function fichesDesVoies(personnages, lues, sets, date) {
+  const infos = {}, douteux = [];
+  const { persos, inconnus } = convertirHoyolab({ avatar_list: lues.map((l) => enAvatar(l, infos)), property_info: infos }, sets);
+  const fiches = persos.map((p) => {
+    const avant = retrouver(personnages, p);
+    if (p.cone) poserElevation(p, sets);
+    const vit = baseDe({ ...p, base: {} }, "spd");
+    p.base = { ...(basesProgression(p, progression(p)) || {}), ...(vit.estimee ? {} : { spd: vit.v }) };
+    if (p.cone) {
+      const vu = avant && avant.cone && String(avant.cone.idJeu) === String(p.cone.idJeu) && !avant.cone.sInconnue ? avant.cone.s : null;
+      const s = superposition(p, sets) || vu;
+      p.cone.s = s || 1;
+      if (!s) { p.cone.sInconnue = true; douteux.push(p.cone.nom); }
+    }
+    if (avant && avant.eidolon > p.eidolon) p.eidolon = avant.eidolon; // un eidolon ne se perd jamais
+    return fusionImport(avant, p, date);
+  });
+  return { fiches, douteux, inconnus };
 }
