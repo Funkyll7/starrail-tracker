@@ -93,7 +93,8 @@ export async function releverVoie({ nuage, compte }) {
   const j = compte.data.joueur || {};
   if (!nuage.configure || !nuage.user || !j.hoyolab || Date.now() - relevee < ENTRE_RELEVES) return 0;
   relevee = Date.now();
-  const [r, sets] = await Promise.all([nuage.hoyolab({ action: "lire", quoi: "persos" }), fetch("data/reference/sets.json").then((x) => x.json()).then((x) => x.sets || {})]);
+  const [r, sets] = await Promise.all([nuage.hoyolab({ action: "lire", quoi: "persos" }), fetch("data/reference/sets.json").then((x) => x.json()).then((x) => x.sets || {})])
+    .catch((e) => { relevee = 0; throw e; }); // panne : nouvel essai au prochain retour sur l'onglet
   const fiches = voiesNouvelles(compte.personnages, convertirHoyolab(r.data, sets).persos, maintenant());
   if (fiches.length) compte.enregistrerPersos(fiches, `import HoYoLAB, Voie active (${fiches.map((p) => p.nom).join(", ")})`);
   return fiches.length;

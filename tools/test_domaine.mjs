@@ -109,6 +109,7 @@ ok("Voies du Pionnier et March 7th : eidolons lus dans les records, Voie active 
   const v = voiesNouvelles(pers, lu, "2026-12-27");
   assert.equal(v.length, 1); assert.equal(v[0].id, "mcharmo"); assert.equal(v[0].nonLu, false);
   assert.equal(voiesNouvelles({ ...pers, mcharmo: v[0] }, lu, "2026-12-28").length, 0);
+  assert.equal(voiesNouvelles({ ...pers, mcharmo: { ...v[0], niveauxComp: { Ultra: 3 } } }, [{ ...lu.find((x) => x.gameId === 8006 || x.gameId === "8006" || x.id === "mcharmo"), niveauxComp: { Ultra: 9 } }], "2026-12-28").length, 1); // seul un niveau d'aptitude a monté
 });
 
 ok("fusion : l'eidolon Ex coché à la main survit à un import plus récent venu d'un autre appareil", () => {

@@ -22,6 +22,8 @@ const cle = (mode, saison, niv, d) => `${mode}|${saison}|${niv}|${d}`;
 const RANGES = "srt.recherches", GARDES = 8;
 const lireRanges = () => { try { const l = JSON.parse(localStorage.getItem(RANGES) || "[]"); return Array.isArray(l) ? l : []; } catch { return []; } };
 const signature = (compte) => { const c = compte.data || {}; return empreinte(JSON.stringify([APP_VERSION, c.personnages, c.cones, c.joueur, lireScenario()])); };
+let faite = false; // une recherche a abouti depuis l'ouverture de la page
+export const rechercheFaite = () => faite;
 let relus = null; // signature des résultats déjà repris du navigateur
 function reprendre(compte) {
   if (relus) return;
@@ -107,6 +109,7 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
     }
     if (res.equipes && res.equipes.length) {
       resultats.set(cle(mode, saison.id, niv.id, d), t.resultat);
+      faite = true;
       garder(compte, cle(mode, saison.id, niv.id, d), t.resultat);
       // Un résultat obtenu avec un build que le joueur n'a pas encore ne devient pas son record.
       if (!autres.length) t.record = compte.enregistrerMeilleure(cleNiveau(mode, saison.id, niv.id, d !== "normal"), perfDeResultat(mode, res, equipes ? "à la main" : profondeur), (x, y) => meilleureQue(mode, x, y));

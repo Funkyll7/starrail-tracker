@@ -5338,7 +5338,7 @@ function kafkaUlt(s, a, free = false) {
     kafkaE1Pose(s, a, tousEnnemis(s)); // E1 : après chacune de ses attaques, DoT subis +30 % 2 tours
     stupefier(s, a, tousEnnemis(s));
     reveAcheron(s);
-    s.detoner(PJ(a, "ult.valeur", nv(a, 1.2, "Ultra")));
+    s.detoner(PJ(a, "ult.valeur", nv(a, a.renforce ? 1.2 : 1, "Ultra"))); // 1100503 : 120 % ; version de base (100503) : 100 %
     if (T(a, 3)) a.fua = Math.min(2, a.fua + 1); // A6 « Épines » : 1 activation de suivi rendue après l'ultime
     mom(s, a);
     tribbieFua(s, a);
@@ -9988,7 +9988,7 @@ function swUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = energieUlt(a, PJ(a, "ult.energie", 5));
     const vises = s.enc ? (a.renforce ? s.enc.vivants() : [s.enc.slot("boss")].filter(Boolean)) : null;
-    if (vises) for (const e of vises) avecMalusDe(s, e, () => { if (appliqueSi(s, a, PJ(a, "ult.chance", nv(a, 1.2, "Ultra")), s.enc.cleDe(e))) s.g.swDef = PJ(a, "ult.duree", 3); }); // Ultra_DefenceRatioDown : jet par ennemi
+    if (vises) for (const e of vises) avecMalusDe(s, e, () => { if (appliqueSi(s, a, PJ(a, "ult.chance", nv(a, a.renforce ? 1.2 : 1, "Ultra")), s.enc.cleDe(e))) s.g.swDef = PJ(a, "ult.duree", 3); }); // Ultra_DefenceRatioDown : jet par ennemi
     else s.g.swDef = PJ(a, "ult.duree", 3);
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 3.8, "Ultra")), "quantum", a.renforce ? AOE(PJ(a, "ult.robustesse", 20)) : [["boss", 1, PJ(a, "ult.robustesse", 30)]], swOpts(s, a, "ult")); // renforcée : 20 par cible (AvatarSkillConfig 1100603 ShowStanceList [0,60,0]) ; base : 30 (100603 [90,0,0])
     // Après l'attaque (Rank01, Rank04, OnAfterAttack) : malus de tous les ennemis touchés pour l'énergie (5 au total), malus de chacun pour les DGT additionnels.
