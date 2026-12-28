@@ -1,11 +1,17 @@
 {
-  "version": "1.198.0",
+  "version": "1.199.0",
   "date": "2026-12-28",
   "notes": [
-    "Import HoYoLAB : toutes les Voies du Pionnier et les deux March 7th sont lues en une seule fois, avec reliques, cône, traces et eidolons. Il faut la nouvelle extension Layrical (1.3.0), sur ordinateur.",
-    "Import HoYoLAB : une stat secondaire annoncée mais pas encore active n'est plus comptée pour ces Voies ; la superposition du cône est déduite des statistiques, et signalée quand elle reste inconnue."
+    "Ombre apocalyptique, L'Invincible dévasté : chaque allié commence le combat avec 1 Gloire et subit le cri d'entrée du boss, comme dans le jeu. Son Armure de guerre tombe donc aussi vite que sur la vidéo du 28 décembre."
   ],
   "historique": [
+    {
+      "version": "1.199.0",
+      "date": "2026-12-28",
+      "notes": [
+        "Ombre apocalyptique, L'Invincible dévasté : chaque allié commence le combat avec 1 Gloire et subit le cri d'entrée du boss, comme dans le jeu. Son Armure de guerre tombe donc aussi vite que sur la vidéo du 28 décembre."
+      ]
+    },
     {
       "version": "1.198.0",
       "date": "2026-12-28",

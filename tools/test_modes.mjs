@@ -400,6 +400,8 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const texte = j[0].join("\n");
   for (const m of ["Soumets-toi ou meurs \\(4 Conquis\\)", "dévasté : Armure de guerre détruite", "dévasté : phase 2"]) verif(new RegExp(m).test(texte), `Invincible dévasté : ${m}`);
   verif(!/Le Conquis : Triomphe/.test(texte), "Le Conquis n'agit jamais");
+  // Vidéo du 2026-12-28 : cri de bataille et 1 Gloire pour chacun avant la première action, l'équipe entière comprise.
+  verif((texte.split("\n").filter((l) => / 0 AV /.test(l)).join("\n").split("entrée en scène")[1] || "").match(/CriticalDamageBase \+2 %/g)?.length === 4, "Invincible dévasté : 1 Gloire par allié au début du combat");
 }
 {
   // L'Immortel crépusculaire (Ombre 3023) : invocations continues, Pouvoir de subsistance, phase 2.

@@ -2793,6 +2793,14 @@ F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation),
 - **Garde-fou, premier passage : REFUSÉE** — un compte jouant la Pionnière (identifiants pairs 8002-8010) voyait ses Voies ignorées ; corrigé (`idGroupe` dans `lireVoies`), avec un test et un essai Chromium en identifiants pairs.
 - Retiré : fichier parasite `--help` à la racine (sortie de commande ajoutée par erreur).
 
+### 1.199.0 (2026-12-28) — L'Invincible dévasté : Gloire de départ
+- **Cause** : la rencontre est créée avant les alliés, donc `nikRazGloire` et le cri d'entrée agissaient sur une équipe vide : 0 Gloire au lieu de 1, aucun DGT du cri. Reportés dans `enc.apresTech`, comme l'Escadron Aurora.
+- **Source** : `Monster_W4_Nikadory_00_IF_SkillP01_Insert01_Phase02` (DGT à `AllEnemy`, puis `MMonster_W4_Nikadory_00_IF_Brave`) ; vidéo du joueur du 2026-12-28 (pastille « 1 » sur chaque allié, armure 12, 11, 10, 9, 7, 5, 3, 1, 0). L'armure simulée suit la même suite ; le boss joue à 69 AV, 70 sur la vidéo (avant : 63).
+- **Mesures, 200 combats, F = 1** (min / médiane / max, part au moins aussi bonne) : Louve d'argent 999 / Aha / Fu Xuan / Yao Guang réel 3 695 : 3 675 / 3 688 / 3 740, 48,5 % ; avec Gallagher réel 3 685 : 3 622 / 3 723 / 3 738, 70,5 %.
+- **Stellaire n1** Achéron / Kafka / Hysilens / Aventurine, réel 2 722 : 1 010 / 2 338 / 2 616, 0 % avec l'équipement du 2026-12-28 ; avec l'ancien équipement de Kafka (`data/compte.json`), 120 combats : 1 072 / 2 546 / 2 730. Le joueur a dit avoir changé Kafka ; **à confirmer : le record date-t-il d'avant ce changement ?**
+- **Fiction 20284 n1** (vidéo du 2026-12-28, nouvel équipement) : réel 27 520, sim 27 499 (26 061-28 903, 100 combats), sans changement du moteur.
+- Pas encore mesuré : stellaire n3 (Louve d'argent 999 / Aha / Yao Guang / Luocha, réel 3 802).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

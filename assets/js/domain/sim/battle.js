@@ -16118,9 +16118,12 @@ function nikEntree(enc, e) {
   e.guerre = nikGarde(e.nik.p1[0], e.nik.p1);
   enc.nik = e;
   enc.s.spMax = 999;
-  nikRazGloire(enc.s);
-  const c = capCle(e, enc.cfg.capacites, "Skill05"); // SkillP01_Insert01 : cri de bataille, DGT de Skill05[0] à toute l'équipe
-  if (c) attaqueEnnemie(enc.s, e, { ...c, nom: "entrée en scène", texte: "", params: [c.params[0]] });
+  const c = capCle(e, enc.cfg.capacites, "Skill05");
+  const cri = () => { // SkillP01_Insert01 : DGT de Skill05[0] à toute l'équipe, puis 1 Gloire chacun ; la rencontre est créée avant les alliés, d'où l'attente
+    if (c) attaqueEnnemie(enc.s, e, { ...c, nom: "entrée en scène", texte: "", params: [c.params[0]] });
+    nikRazGloire(enc.s);
+  };
+  if (enc.s.techFaites) cri(); else (enc.apresTech ||= []).push(cri);
 }
 /** AllDamageTypeAddedRatio du boss : charge de Royaumes balayés (Skill05[3]) et Conquis présents (SkillEX04[1]). */
 function nikDgt(enc, e) {
