@@ -18,6 +18,7 @@
  */
 
 import { convertirPerso, fusionImport, retrouver } from "./mihomo.js";
+import { GROUPES, idGroupe } from "./groupes.js";
 
 /** Libellés officiels (AvatarPropertyConfig + TextMapFR) : « Chances de coup critique », « Augm. des DGT de feu », « DGT physiques »… */
 /** Nom de stat HoYoLAB (français) → clé du site ; `pct` : la valeur porte un « % ». */
@@ -82,7 +83,7 @@ export function convertirHoyolab(data, sets = {}) {
       light_cone: a.equip ? { id: a.equip.id, name: a.equip.name, rank: a.equip.rank, level: a.equip.level } : null,
       relic_sets: [...nbSet].map(([name, num]) => ({ name, num })),
       skill_trees: (a.skills || []).map((s) => ({ id: s.point_id, level: s.is_activated === false ? 0 : Number(s.level) || 0 })),
-      skills: (a.skills || []).map((s) => ({ id: s.point_id, level: s.level })),
+      skills: (a.skills || []).filter((s) => s.is_activated !== false).map((s) => ({ id: s.point_id, type: typeComp(s.point_id), level: s.level, eidolon: s.is_rank_work })),
     });
     // Panneau : valeurs finales HoYoLAB.
     const stats = { ...p.stats };
@@ -119,6 +120,13 @@ export function convertirHoyolab(data, sets = {}) {
 }
 
 /**
+ * HoYoLAB désigne une compétence par son nœud d'arbre (point_id 1309002), pas par son identifiant (130902) : type d'après les trois
+ * derniers chiffres (AvatarSkillTreeConfig, PointID → LevelUpSkillID). null pour les autres nœuds (traces, bonus de stats, technique).
+ */
+const COMP_NOEUD = { "001": "Normal", "002": "BPSkill", "003": "Ultra", "004": "Talent", "301": "MemospriteSkill", "302": "MemospriteTalent", "420": "ElationDamage" };
+const typeComp = (point) => COMP_NOEUD[String(point || "").slice(-3)] || null;
+
+/**
  * Eidolon d'affinité « Ex » donné par HoYoLAB : { exEidolon, exJeu }. Rien si la réponse n'en cite pas : le choix fait
  * à la main sur la fiche est alors gardé. Valable pour tout perso, présent ou futur : nom et texte viennent du jeu.
  */
@@ -139,4 +147,45 @@ export function importerDansCompte(compte, persos) {
   const liste = persos.map((p) => (p.exEidolon === undefined ? p : { ...p, exMaj: maintenant })).map((p) => fusionImport(retrouver(compte.personnages, p), p, date));
   compte.enregistrerPersos(liste, `import HoYoLAB (${liste.length} persos)`);
   return liste.length;
+}
+
+/* ------------------------- Voies du Pionnier et deux March 7th ------------------------- */
+
+const DES_GROUPES = new Set(GROUPES.flat());
+
+/**
+ * HoYoLAB ne rend que la Voie active dans « avatar/info », mais les équipes des records (challenge, challenge_story, challenge_boss,
+ * challenge_peak) citent chaque personnage avec la Voie jouée ce jour-là : id, level, rank = eidolons (genshin.py, FloorCharacter).
+ * Rend { idDuJeu: { eidolon, niveau } } pour les seuls personnages à plusieurs Voies ; `lus` cumule plusieurs réponses. Un eidolon ne se perd
+ * jamais : le plus haut est gardé.
+ */
+export function voiesDesRecords(reponse, lus = {}) {
+  if (Array.isArray(reponse)) for (const x of reponse) voiesDesRecords(x, lus);
+  else if (reponse && typeof reponse === "object") {
+    const id = idGroupe(reponse.id), rang = Number(reponse.rank);
+    if (DES_GROUPES.has(id) && reponse.level != null && reponse.rank != null && Number.isInteger(rang) && rang >= 0 && rang <= 6) {
+      const v = lus[id] || { eidolon: 0, niveau: 0 };
+      lus[id] = { eidolon: Math.max(v.eidolon, rang), niveau: Math.max(v.niveau, Number(reponse.level) || 0) };
+    }
+    for (const v of Object.values(reponse)) if (v && typeof v === "object") voiesDesRecords(v, lus);
+  }
+  return lus;
+}
+
+/** Fiches encore « non lues » dont un record donne l'eidolon : complétées (le reste attend la lecture de la Voie). Rend celles qui changent. */
+export function completerVoies(personnages, lus) {
+  const out = [];
+  for (const p of Object.values(personnages)) {
+    const v = p.nonLu && p.gameId ? lus[idGroupe(p.gameId)] : null;
+    if (!v || (p.eidolon != null && p.eidolon >= v.eidolon)) continue;
+    out.push({ ...p, eidolon: v.eidolon, niveau: Math.max(Number(p.niveau) || 0, v.niveau) || 80 });
+  }
+  return out;
+}
+
+/** Fiches de la réponse « avatar/info » qui sont une Voie du Pionnier ou une March 7th, et qui diffèrent du compte (date d'import mise à part). */
+export function voiesNouvelles(personnages, persos, date) {
+  const net = (p) => JSON.stringify(["niveau", "eidolon", "cone", "sets", "stats", "reliques", "traces", "niveauxComp", "nonLu"].map((k) => p[k] ?? null));
+  return persos.filter((p) => DES_GROUPES.has(idGroupe(p.gameId))).map((p) => [retrouver(personnages, p), p])
+    .map(([avant, p]) => [avant, fusionImport(avant, p, date)]).filter(([avant, f]) => !avant || net(avant) !== net(f)).map((x) => x[1]);
 }

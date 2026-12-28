@@ -1425,7 +1425,7 @@
  "mnémosprite présent : +6 % VIT ; quand il attaque : +30 % DGT CRIT": "memosprite present: +6% SPD; when it attacks: +30% CRIT DMG",
  "Disciple de la longévité": "Longevous Disciple",
  "+8 % CRIT par perte de PV (2 cumuls, 2 tours) — suivi en combat": "+8% CRIT per HP loss (2 stacks, 2 turns) — tracked in combat",
- "ultime SUR UN ALLIÉ : +12 % VIT à l'équipe 1 tour (Sunday oui ; Luocha, Ruan Mei, Tribbie non)": "Ultimate ON AN ALLY: +12% SPD to the team for 1 turn (Sunday yes; Luocha, Ruan Mei, Tribbie no)",
+ "ultime visant un allié ou l'équipe : +12 % VIT à l'équipe 1 tour (Sunday, Ruan Mei, Robin oui ; Luocha, Tribbie non)": "Ultimate targeting an ally or the team: +12% SPD to the team for 1 turn (Sunday, Ruan Mei, Robin yes; Luocha, Tribbie no)",
  "compétence/ultime sur un allié : +18 % DGT CRIT ×2 à cet allié": "Skill/Ultimate on an ally: +18% CRIT DMG ×2 to that ally",
  "+6 % VIT, +10 % DGT d'attaque normale": "+6% SPD, +10% Basic ATK DMG",
  "+1 point de compétence au départ": "+1 Skill Point at the start",
@@ -2162,6 +2162,9 @@
  "Niv.": "Lv.",
  "Aucun": "None",
  "Aucune relique": "No Relics",
+  "Pas encore lu en jeu : seule la Voie active est donnée. Relie ton compte HoYoLAB dans Réglages : chaque Voie jouée se remplira alors toute seule.": "Not read yet: only the active Path is given. Link your HoYoLAB account in Settings and each Path you play will fill in by itself.",
+  "Pas encore lu en jeu : HoYoLAB ne donne que la Voie active. Passe sur cette Voie en jeu, puis rouvre le site : elle sera relevée toute seule.": "Not read yet: HoYoLAB only gives the active Path. Switch to this Path in game, then reopen the site: it will be read automatically.",
+ "HoYoLAB ne donne que la Voie active en jeu. Les autres se remplissent toutes seules : le site relève la Voie active à chaque visite, et les eidolons dans tes records.": "HoYoLAB only gives the Path active in game. The others fill in on their own: the site picks up the active Path at each visit, and the Eidolons from your records.",
  "Pas encore lu en jeu : HoYoLAB ne donne que la Voie active. Change de Voie en jeu, puis réimporte.": "Not read yet: HoYoLAB only gives the active Path. Switch Path in game, then import again.",
  "Pas encore de statistiques. Importe-le, ou remplis-les dans Réglages.": "No stats yet. Import them, or fill them in under Settings.",
  "Simulé :": "Simulated:",
@@ -2423,5 +2426,8 @@
  "ou": "or",
  "1 pièce": "1 piece",
  "Guide officiel (HoYoLAB), palier Avancé": "Official guide (HoYoLAB), Advanced tier",
- "Guide (Guide officiel (HoYoLAB), palier Avancé)": "Guide (official, HoYoLAB, Advanced tier)"
+ "Guide (Guide officiel (HoYoLAB), palier Avancé)": "Guide (official, HoYoLAB, Advanced tier)",
+ "Pas encore lu en jeu : HoYoLAB ne donne que la Voie active. Change de Voie en jeu, puis réimporte. En attendant, « Guide si meilleur » dans les réglages de la recherche l'équipe selon le guide du jeu.": "Not read yet: HoYoLAB only gives the active Path. Switch Path in game, then import again. Meanwhile, \"Guide if better\" in the search settings equips them with the in-game guide.",
+ "Les personnages mal équipés, et les Voies du Pionnier jamais importées, sont joués avec le build de leur guide. Le résultat te dit quoi viser.": "Under-equipped characters, and Trailblazer Paths never imported, are played with their guide's build. The result tells you what to aim for.",
+ "Tes personnages sont joués avec leurs reliques, et le meilleur cône de ton compte. Une Voie du Pionnier jamais importée n'est pas essayée : choisis « Guide si meilleur ».": "Your characters use their own Relics and the best Light Cone in your account. A Trailblazer Path never imported is not tried: choose \"Guide if better\"."
 }

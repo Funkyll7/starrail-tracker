@@ -1,12 +1,17 @@
 {
-  "version": "1.192.0",
-  "date": "2026-12-27",
+  "version": "1.192.1",
+  "date": "2026-12-28",
   "notes": [
-    "Recherche d'équipes plus stable : avant de répondre, elle rejoue tes équipes déjà enregistrées sur l'étage (record en jeu, meilleure simulation) contre ses meilleures trouvailles, sur les mêmes combats. Ton équipe n'est remplacée que par une équipe nettement meilleure.",
-    "Fiction pure, Délire : les attaques à rebonds (Anaxa, Phaénon, Welt…) remplissent la jauge pour chaque ennemi touché, et non plus pour le premier seulement.",
-    "Changement de vague : Moze sort du Retrait et son action est avancée de 30 % ; Robin • Summeretto n'agit plus pendant la Liesse."
+    "Le site se met à jour tout seul, sans clic. Pionnier et March 7th : chaque Voie jouée se remplit toute seule, à chaque visite du site, et ses eidolons sont lus dans tes records."
   ],
   "historique": [
+    {
+      "version": "1.192.1",
+      "date": "2026-12-28",
+      "notes": [
+        "Le site se met à jour tout seul, sans clic. Pionnier et March 7th : chaque Voie jouée se remplit toute seule, à chaque visite du site, et ses eidolons sont lus dans tes records."
+      ]
+    },
     {
       "version": "1.192.0",
       "date": "2026-12-27",

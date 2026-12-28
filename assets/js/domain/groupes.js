@@ -13,10 +13,22 @@ import { kitPour, NOM_KIT, cle } from "./sim/profils.js";
 export const GROUPES = [[1001, 1224], [8001, 8003, 8005, 8007, 8009]];
 export const groupeDe = (gameId) => GROUPES.find((g) => g.includes(Number(gameId))) || [Number(gameId)];
 /** Pionnière (ids pairs) → même entrée que le Pionnier de la même Voie. */
-const idGroupe = (gameId) => (Number(gameId) >= 8000 && Number(gameId) % 2 === 0 ? Number(gameId) - 1 : Number(gameId));
+export const idGroupe = (gameId) => (Number(gameId) >= 8000 && Number(gameId) % 2 === 0 ? Number(gameId) - 1 : Number(gameId));
 
 const ELEM_JEU = { Fire: "fire", Ice: "ice", Imaginary: "imag", Physical: "phys", Quantum: "quantum", Thunder: "lightning", Wind: "wind" };
 const VOIE_JEU = { Warrior: "Destruction", Rogue: "Chasse", Mage: "Érudition", Shaman: "Harmonie", Warlock: "Nihilité", Knight: "Préservation", Priest: "Abondance", Memory: "Souvenir", Elation: "Allégresse" };
+
+const KIT_GROUPE = new Map(GROUPES.flatMap((g) => g.map((i) => [kitPour({ gameId: i }), g[0]])));
+/**
+ * Personnage du jeu derrière une fiche : toutes les Voies du Pionnier sont le même (8001), les deux March 7th aussi (1001).
+ * ExcelOutput/MultiplePathAvatarConfig.json, BaseAvatarID : une seule Voie est active à la fois, donc une seule par étage, tous nœuds compris.
+ */
+export const personneDe = (p) => {
+  const g = p && p.gameId ? GROUPES.find((x) => x.includes(idGroupe(p.gameId))) : null, k = p && !p.gameId ? KIT_GROUPE.get(p.kit || kitPour(p)) : null;
+  return g ? String(g[0]) : k ? String(k) : String(p && p.id);
+};
+/** Ces membres sont-ils tous des personnages différents en jeu ? */
+export const tousDifferents = (ids, personnages) => new Set(ids.map((id) => personneDe(personnages[id] || { id }))).size === ids.length;
 
 let persosJeu = null;
 /** Tous les persos du jeu (data/reference/persos.json), Pionnier une fois par Voie. */

@@ -2706,6 +2706,12 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - **Records des comptes secondaires** (F = 1, 200 combats, après correction). Atteints ou dépassés : Ourzon Fiction 20283 (99 % et 100 %), Chaos 1037 étage 11 en auto (2 cycles, 30 %) ; Vhali Chaos 1037 étage 10 (3 cycles, 99 %), Fiction 20283 (100 % et 90 %), 20284 n2 (17 920, 90 %), Ombre 30224 (909, 24 %).
   **Refusés**, réel puis simulé (min-médiane-max) : Fiction 20284 n1 Ourzon 20 080 / 7 200-9 812-16 540, Vhali 17 120 / 7 200-9 308-13 681 (médiane 8 103 avant) ; 20284 n2 Ourzon 27 040 / 24 010-24 146-25 429 ; Ombre 30223 Ourzon n1 3 263 / 3 007-3 122-3 218, n2 3 867 / 3 676-3 707-3 750 ; Vhali n1 3 399 / 599-2 977-3 278, n2 3 674 / 3 480-3 598-3 642. Cause non trouvée : une vidéo du nœud 1 de la Fiction 20284 est la donnée la plus utile. L'Ombre 30224 d'Ourzon (21 points, un seul nœud) ne sert pas de référence.
 
+### 1.192.1 (2026-12-28) — Mise à jour sans clic, Voies du Pionnier et de March 7th
+
+- Version publiée sans les changements du simulateur des 1.193.0 à 1.197.0, encore refusés par le garde-fou (branche `claude/eloquent-ptolemy-4cen1b`).
+- **Mise à jour automatique** (`core/maj.js`, `sw.js`) : la page se recharge seule à l'ouverture, onglet caché ou après 60 s de repos ; jamais pendant un calcul, une saisie, un dialogue, ni après une recherche aboutie dans la page.
+- **Voies du Pionnier et deux March 7th** (`domain/hoyolab.js`, `ui/liaison.js`) : Voie active relevée à chaque visite, eidolons lus dans les records HoYoLAB, sans doublon Pionnière / Pionnier.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

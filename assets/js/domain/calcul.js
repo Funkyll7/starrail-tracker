@@ -18,6 +18,16 @@ import { explorer, valeurCombat } from "./sim/exploration.js";
 let worker = null;
 let compteur = 0;
 const enCours = new Map();
+const ouvriers = new Set();
+/** Worker d'une recherche, compté tant qu'il n'est pas arrêté. */
+function ouvrier() {
+  const w = new Worker(new URL("./sim/worker.js", import.meta.url), { type: "module" }), arreter = w.terminate.bind(w);
+  ouvriers.add(w);
+  w.terminate = () => { ouvriers.delete(w); arreter(); };
+  return w;
+}
+/** Un calcul tourne-t-il ? (la mise à jour automatique du site attend sa fin) */
+export const calculEnCours = () => enCours.size > 0 || ouvriers.size > 0;
 
 function obtenirWorker() {
   if (worker !== null) return worker;
@@ -92,7 +102,7 @@ export async function chercherTop3(data, progres = () => {}) {
   const nbW = Math.max(1, Math.min(6, (typeof navigator !== "undefined" && navigator.hardwareConcurrency) || 2) - 1);
   let pool = [];
   try {
-    pool = Array.from({ length: nbW }, () => new Worker(new URL("./sim/worker.js", import.meta.url), { type: "module" }));
+    pool = Array.from({ length: nbW }, ouvrier);
   } catch {
     pool = [];
   }
@@ -145,7 +155,7 @@ async function rechercheLocaleParallele(propre, ids, progres) {
   let faits = 0;
   let pool = [];
   try {
-    pool = Array.from({ length: nbW }, () => new Worker(new URL("./sim/worker.js", import.meta.url), { type: "module" }));
+    pool = Array.from({ length: nbW }, ouvrier);
   } catch {
     pool = [];
   }
@@ -361,7 +371,7 @@ async function rechercherMode({ reels = null, sansGuides = false, ...data }, pro
   const nbW = Math.max(1, Math.min(12, coeurs)); // le fil principal attend : tous les cœurs calculent
   let pool = [];
   try {
-    pool = Array.from({ length: nbW }, () => new Worker(new URL("./sim/worker.js", import.meta.url), { type: "module" }));
+    pool = Array.from({ length: nbW }, ouvrier);
   } catch {
     pool = [];
   }

@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { lireReponse, fusionImport, tracesImportees } from "../assets/js/domain/mihomo.js";
-import { convertirHoyolab, importerDansCompte } from "../assets/js/domain/hoyolab.js";
+import { convertirHoyolab, importerDansCompte, voiesDesRecords, completerVoies, voiesNouvelles } from "../assets/js/domain/hoyolab.js";
 import { fusionner, Compte, VIDE } from "../assets/js/domain/compte.js";
 import { statsPourSim, kitPour } from "../assets/js/domain/sim/profils.js";
 import { deltaDepuisRolls } from "../assets/js/domain/sim/palier.js";
@@ -93,6 +93,23 @@ ok("fusion : la modif la plus récente gagne, entité par entité", () => {
   assert.equal(f.personnages.z.nom, "Z");
   assert.equal(f.equipes[0].nom, "neuf");
   assert.equal(f.runs.length, 1);
+});
+
+ok("Voies du Pionnier et March 7th : eidolons lus dans les records, Voie active relevée sans effacer les autres", () => {
+  const f = (id, gameId, plus = {}) => ({ id, gameId, nom: id, niveau: 70, eidolon: null, stats: {}, nonLu: true, ...plus });
+  const pers = { mcharmo: f("mcharmo", 8005), march7p: f("march7p", 1001), rmc: f("rmc", 8007, { nonLu: false, eidolon: 6, stats: { hp: 3000 } }) };
+  // Pionnière (8006) = même fiche que 8005 ; le reste de l'équipe est ignoré ; un objet sans niveau n'est pas un personnage
+  const lus = voiesDesRecords({ all_floor_detail: [{ node_1: { avatars: [{ id: 8006, level: 80, rank: 6 }, { id: 1308, level: 80, rank: 2 }] } }, { node_2: { avatars: [{ id: 8006, level: 80, rank: 4 }], buff: { id: 1001, rank: 3 } } }] });
+  assert.deepEqual(lus, { 8005: { eidolon: 6, niveau: 80 } });
+  const c = completerVoies(pers, lus);
+  assert.equal(c.length, 1);
+  assert.equal(c[0].eidolon, 6); assert.equal(c[0].niveau, 80); assert.equal(c[0].nonLu, true);
+  assert.equal(completerVoies({ mcharmo: c[0] }, lus).length, 0);
+  const lu = convertirHoyolab({ avatar_list: [{ id: 8006, name: "Pionnière", rank: 6, level: 80, element: "imaginary", relics: [], ornaments: [], properties: [], skills: [] }, { id: 1308, name: "Achéron", rank: 2, level: 80, element: "lightning", relics: [], ornaments: [], properties: [], skills: [] }] }).persos;
+  const v = voiesNouvelles(pers, lu, "2026-12-27");
+  assert.equal(v.length, 1); assert.equal(v[0].id, "mcharmo"); assert.equal(v[0].nonLu, false);
+  assert.equal(voiesNouvelles({ ...pers, mcharmo: v[0] }, lu, "2026-12-28").length, 0);
+  assert.equal(voiesNouvelles({ ...pers, mcharmo: { ...v[0], niveauxComp: { Ultra: 3 } } }, [{ ...lu.find((x) => x.gameId === 8006 || x.gameId === "8006" || x.id === "mcharmo"), niveauxComp: { Ultra: 9 } }], "2026-12-28").length, 1); // seul un niveau d'aptitude a monté
 });
 
 ok("fusion : l'eidolon Ex coché à la main survit à un import plus récent venu d'un autre appareil", () => {
@@ -282,7 +299,7 @@ console.log(`${ne} tests d'eidolons passés`);
 // Système de mise à jour : versions cohérentes entre config.js, version.json, sw.js.
 import { readFileSync as lireFichier } from "node:fs";
 import { APP_VERSION } from "../assets/js/config.js";
-import { comparerVersions, notesEntre } from "../assets/js/core/maj.js";
+import { comparerVersions, notesEntre, peutRecharger } from "../assets/js/core/maj.js";
 {
   const racine = new URL("../", import.meta.url);
   const vj = JSON.parse(lireFichier(new URL("version.json", racine), "utf8"));
@@ -293,6 +310,18 @@ import { comparerVersions, notesEntre } from "../assets/js/core/maj.js";
     assert.equal(vj.historique[0].version, APP_VERSION, "l'historique commence par la version courante");
     assert.deepEqual(vj.historique[0].notes, vj.notes);
     for (let i = 1; i < vj.historique.length; i++) assert.equal(comparerVersions(vj.historique[i - 1].version, vj.historique[i].version), 1, "historique trié du plus récent au plus ancien");
+  });
+  ok("mise à jour automatique : page intacte, à l'arrière-plan ou au repos, jamais en plein travail ni en boucle", () => {
+    const p = (x) => peutRecharger({ nouvelle: true, occupe: false, cachee: false, age: 5e3, repos: null, ...x });
+    assert.equal(p({}), true);
+    assert.equal(p({ nouvelle: false }), false);
+    assert.equal(p({ occupe: true, cachee: true }), false);
+    assert.equal(p({ repos: 2e3 }), false);
+    assert.equal(p({ repos: 61e3, age: 9e5 }), true);
+    assert.equal(p({ age: 3e4 }), false);
+    assert.equal(p({ cachee: true, repos: 2e3 }), true);
+    assert.equal(p({ essai: 1e3 }), false);
+    assert.equal(p({ essai: 16 * 60e3 }), true);
   });
   ok("mise à jour : comparaison et notes entre deux versions", () => {
     assert.equal(comparerVersions("1.15.0", "1.9.2"), 1);
