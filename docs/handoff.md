@@ -1,3 +1,5 @@
+> **Passation la plus récente : [`passation-2026-12-28.md`](passation-2026-12-28.md)** (versions 1.192.1 et 1.197.0). Le texte ci-dessous date de la 1.113.0.
+
 # Passation — Layrical (2026-12-22, version 1.113.0)
 
 Format en six parties (méthode « handoff.md ») : la nouvelle session repart de CE fichier, sans relire l'ancienne conversation.
