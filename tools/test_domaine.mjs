@@ -607,3 +607,16 @@ ok3("arbre des traces : chaque point a sa place officielle, aucune place partag�
     assert.ok(!p.eidolons.some((e) => e.texte.includes("#{")), p.nom);
   }
 });
+/* --- Arrivée des personnages à l'import (1.204.0) --- */
+const { taille, faits } = await import("../assets/js/domain/arrivee.js");
+ok3("arrivée : les icônes tiennent à l'écran, avec la place des Voies", () => {
+  for (const [n, larg, haut] of [[65, 390, 844], [65, 390, 664], [101, 412, 915], [65, 1280, 720], [1, 1920, 1080]]) {
+    const s = taille(n, larg, haut), rangs = Math.ceil(n / Math.floor((Math.min(1000, larg - 32) + 6) / (s + 6)));
+    assert.ok(s >= 26 && s <= 76, `${n} ${larg}x${haut} : ${s}`);
+    assert.ok(rangs * (s + 6) + s < haut - 200, `${n} ${larg}x${haut} : ${rangs} rangs de ${s}`);
+  }
+});
+ok3("arrivée : chiffres du compte, même sans relique ni vitesse", () => {
+  assert.equal(faits([{ nom: "A", rarete: 5, cone: {}, reliques: [{ niveau: 15 }], stats: { spd: 160.4 } }]).length, 4);
+  assert.equal(faits([{ nom: "A", rarete: 4 }]).length, 2);
+});

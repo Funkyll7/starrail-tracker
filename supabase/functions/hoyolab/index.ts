@@ -9,8 +9,11 @@
 //   { action: "etat" }                                  → { lie, uid, serveur, maj }
 //   { action: "lier", uid, ltuid_v2, ltoken_v2 }        → vérifie auprès de HoYoLAB puis enregistre
 //   { action: "delier" }                                → efface le lien
-//   { action: "lire", quoi: "persos" | "index" | "chaos" | "fiction" | "ombre" | "arbitrage", ancien?: bool }
-//                                                       → réponse brute de HoYoLAB (data)
+//   { action: "lire", quoi: "persos" | "index" | "chaos" | "fiction" | "ombre" | "arbitrage", ancien?: bool, uid?: "9 chiffres" }
+//                                                       → réponse brute de HoYoLAB (data). `uid` : profil public d'un autre joueur,
+//                                                         HoYoLAB refuse s'il est privé
+//   { action: "calculateur", quoi: "liste" | "detail" | "reliques", perso?, equipe?, job? }
+//                                                       → calculateur d'amélioration (toutes les Voies), réponse brute (data)
 //
 // API HoYoLAB non officielle (d'après genshin.py, seriaati) : https://bbs-api-os.hoyolab.com/game_record/hkrpg/api/
 // En-tête DS : "t,r,md5(salt=…&t=…&r=…)" avec le sel international. Un captcha (retcode 1034) peut bloquer
@@ -74,6 +77,31 @@ async function hoyolab(chemin: string, uid: string, ltuid: string, ltoken: strin
     throw e;
   }
   return corps.data;
+}
+
+/**
+ * Calculateur d'amélioration HoYoLAB : trois lectures fixes, les mêmes que l'extension (extension/fond.js). Le site ne choisit jamais l'adresse.
+ * L'analyse des reliques est une tâche : le site redemande avec le même `job` jusqu'à JobStatusFinished.
+ */
+type Demande = { quoi?: string; perso?: unknown; equipe?: unknown; job?: unknown };
+async function calculateur({ quoi, perso, equipe, job }: Demande, ltuid: string, ltoken: string) {
+  const id = (x: unknown) => /^\d{4}$/.test(String(x));
+  let chemin = "avatar/list", params: Record<string, string> = {}, corps: unknown = null;
+  if (quoi === "detail" && id(perso)) { chemin = "calc/avatar/detail"; params = { item_id: String(perso), change_target_level: "0" }; }
+  else if (quoi === "reliques" && id(perso) && Array.isArray(equipe) && equipe.length <= 3 && equipe.every(id) && (!job || (typeof job === "string" && job.length < 200))) {
+    chemin = "eruditewuu/recommend/relic";
+    corps = { main_avatar: String(perso), teammates: equipe.map(String), no_grab_avatar_list: [], recommend_team: false, only_team_prompt: false, ...(job ? { job_id: job } : {}) };
+  } else if (quoi !== "liste") throw new Error("Demande non autorisée.");
+  const r = await fetch(`https://sg-act-public-api.hoyolab.com/event/rpgcultivate/${chemin}?${new URLSearchParams({ ...params, game: "hkrpg", lang: "fr-fr" })}`, {
+    headers: {
+      "x-rpc-lang": "fr-fr", Origin: "https://act.hoyolab.com", Referer: "https://act.hoyolab.com/", Cookie: `ltuid_v2=${ltuid}; ltoken_v2=${ltoken}`,
+      ...(corps ? { "Content-Type": "application/json" } : {}),
+    },
+    ...(corps ? { method: "POST", body: JSON.stringify(corps) } : {}),
+  });
+  const j = await r.json().catch(() => null);
+  if (!j || j.retcode !== 0) throw new Error(j ? `HoYoLAB : ${j.message} (code ${j.retcode})` : `HoYoLAB a répondu ${r.status} sans JSON.`);
+  return j.data;
 }
 
 /** Compte Star Rail du compte HoYoLAB (fiche de jeu : game_id 6 = Honkai: Star Rail) : UID, pseudo, niveau. */
@@ -155,17 +183,19 @@ Deno.serve(async (req) => {
       return json({ lie: true, uid, serveur: serveurDe(uid), pseudo: carte.pseudo, niveau: carte.niveau });
     }
 
-    if (action === "lire") {
+    if (action === "lire" || action === "calculateur") {
       const chemin = CHEMINS[corps.quoi];
-      if (!chemin) return json({ erreur: "Donnée inconnue." }, 400);
+      if (action === "lire" && !chemin) return json({ erreur: "Donnée inconnue." }, 400);
       const { data: lien } = await admin.from("hoyolab_liens").select("uid, ltuid_v2, ltoken_v2").eq("user_id", moi).maybeSingle();
       if (!lien) return json({ erreur: "Compte HoYoLAB pas encore lié." }, 400);
+      const ltuid = await dechiffrer(lien.ltuid_v2), ltoken = await dechiffrer(lien.ltoken_v2);
+      if (action === "calculateur") return json({ data: await calculateur(corps, ltuid, ltoken) });
       const extra: Record<string, string> = corps.quoi === "persos" ? { need_wiki: "true" }
         : ["chaos", "fiction", "ombre"].includes(corps.quoi) ? { schedule_type: corps.ancien ? "2" : "1", need_all: "true" }
         // Arbitrage (API changée en 2026-04, genshin.py) : 1 = saison en cours, 3 = les trois dernières.
         : corps.quoi === "arbitrage" ? { schedule_type: corps.ancien ? "3" : "1" }
         : {};
-      const data = await hoyolab(chemin, lien.uid, await dechiffrer(lien.ltuid_v2), await dechiffrer(lien.ltoken_v2), extra);
+      const data = await hoyolab(chemin, /^\d{9}$/.test(String(corps.uid ?? "")) ? String(corps.uid) : lien.uid, ltuid, ltoken, extra);
       return json({ data });
     }
 

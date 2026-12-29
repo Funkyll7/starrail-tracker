@@ -2,7 +2,8 @@
  * main.js — démarrage, onglets, et le lien entre le compte et le dépôt.
  */
 
-import { chargerImages, prechargerImages } from "./ui/images.js";
+import { chargerImages, imagesDAvance } from "./ui/images.js";
+import { pagePrete, partir, enArrierePlan, suspendre } from "./ui/chargement.js";
 import { CONFIG } from "./config.js";
 import { h, vider, toast } from "./core/dom.js";
 import { Compte } from "./domain/compte.js";
@@ -73,13 +74,14 @@ const ctx = {
   changerLangue: () => choisirLangue(EN ? "fr" : "en"),
   /** `neuf` : on arrive sur la page (sinon on la redessine sur place, défilement gardé). */
   rafraichir(neuf = false) {
+    if (neuf) suspendre();
     const mode = MODES[ctx.onglet], suivi = ctx.onglet === "mode-ombre" && SUIVI.includes(ctx.sous), avant = A.page;
     A.racine = ctx.onglet === "accueil"; // aussi quand le site s'ouvre directement sur une page
     A.page = suivi ? "ombre" : mode ? "combats" : PAGE[ctx.onglet] || "combats";
     if (A.page !== "compte") quitterCompte();
     entete();
     menu();
-    if (A.page === "combats") rendreCombats(ctx, mode, !neuf);
+    if (A.page === "combats") return rendreCombats(ctx, mode, !neuf);
     else if (A.page === "personnages") rendrePersonnages(ctx, !neuf);
     else if (A.page === "compte") rendreCompte(ctx, !neuf);
     else if (A.page === "infos") rendreInfos(ctx, !neuf);
@@ -173,6 +175,7 @@ async function demarrer() {
     ctx.boss = await r.json();
   } catch (e) {
     montrerVue(); vider(el("vue")).append(h("p", { class: "alerte" }, `Impossible de charger les données du boss : ${e.message}`));
+    partir();
     return;
   }
   await Promise.all([compte.charger(), chargerImages()]);
@@ -188,9 +191,9 @@ async function demarrer() {
     if (raison !== "charge" && raison !== "distant") actif().planifier(raison);
     if (raison === "distant") { suivreLangueDuCompte(); ctx.rafraichir(); }
   });
-  ctx.rafraichir(true);
+  const premiere = ctx.rafraichir(true);
   large.addEventListener("change", () => { taille(); ferme(); ctx.rafraichir(true); });
-  prechargerImages(compte); // icônes et portraits en cache dès que le navigateur est libre
+  Promise.resolve(premiere).then(pagePrete).then(() => imagesDAvance(compte)).then(enArrierePlan).catch(() => {});
 
   // Session Supabase existante, ou retour de la connexion : fusion avec le compte en ligne.
   if (await nuage.demarrer()) { ctx.rafraichir(); reprendreLien(ctx); }

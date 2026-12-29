@@ -437,7 +437,7 @@ async function rechercherMode({ reels = null, sansGuides = false, ...data }, pro
       ? executerSur(pool.slice(-1), [{ type: "mode-conseils", data: { ...propre, res } }]).then((l) => l[0]).catch(() => null) : null;
     const essais = await centEssais(conseils && pool.length > 1 ? pool.slice(0, -1) : pool, propre, res, parties, objectifs, cyclesMax, progres);
     if (conseils) res.ameliorations = await conseils;
-    if (vues && essais) res.risque = await equipesARisque(pool, propre, vues, res.equipes, essais);
+    if (vues && essais) res.risque = await equipesARisque(pool, propre, vues, res.equipes, essais, progres).catch(() => null); // un plus : son échec ne coûte jamais le résultat
     if (essais && !sansGuides) res.guides = await essaisGuides(pool, propre, res, essais, reels, cyclesMax);
     delete res.hypos;
     return { ...res, essais, duree: Date.now() - t0, workers: pool.length, profondeur: profond ? "approfondie" : "rapide", combats: joues, duel,
@@ -485,12 +485,12 @@ async function centEssais(pool, propre, res, parties, objectifs, cyclesMax, prog
  * Rend, par nœud, null ou { membres, choix, record, chance (battre le meilleur combat de l'équipe retenue), perdu }.
  */
 const RISQUE = [8, 3, 100]; // combats du premier tri, équipes gardées par nœud, combats neufs
-async function equipesARisque(pool, propre, trouve, retenues, essais) {
+async function equipesARisque(pool, propre, trouve, retenues, essais, progres) {
   const points = essais.cle === "points", { personnages } = propre, ids = [...new Set(vivier(personnages, propre.exclus || [], { voies: true }))];
   const val = (x) => (points ? x.p : x.v ? -x.c : -Infinity), haut = (l) => l.reduce((m, x) => Math.max(m, val(x)), -Infinity), cle = (m) => m.slice().sort().join();
   const rejouer = async (l, deb, n) => {
     const PAS = 4, t = l.flatMap((e) => Array.from({ length: Math.ceil(n / PAS) }, (_, i) => ({ e, deb: deb + i * PAS })));
-    (await executerSur(pool, t.map(({ e, deb: d }) => ({ type: "mode-eval", data: { k: e.k, membres: e.membres, choix: e.choix, main: false, deb: d, n: PAS } })))).forEach((r, i) => { t[i].e.choix ||= r.choix; t[i].e.l.push(...r.l); });
+    (await executerSur(pool, t.map(({ e, deb: d }) => ({ type: "mode-eval", data: { k: e.k, membres: e.membres, choix: e.choix, main: false, deb: d, n: PAS } })), (f, tt) => progres({ etape: "équipes plus risquées", fait: f, total: tt }))).forEach((r, i) => { t[i].e.choix ||= r.choix; t[i].e.l.push(...r.l); });
   };
   const listes = retenues.map((q, k) => {
     const ailleurs = retenues.flatMap((x, j) => (j === k ? [] : x.membres)), vues = new Set([cle(q.membres)]), l = [];
@@ -502,11 +502,13 @@ async function equipesARisque(pool, propre, trouve, retenues, essais) {
   await rejouer(listes.flat(), 900, RISQUE[0]);
   const tetes = listes.map((l) => l.sort((x, y) => haut(y.l) - haut(x.l)).slice(0, RISQUE[1]));
   for (const e of tetes.flat()) e.l = []; // combats neufs : le premier tri a gardé les plus chanceuses
-  await rejouer(tetes.flat(), 0, RISQUE[2]);
+  await rejouer(tetes.flat(), 5000, RISQUE[2]); // graines jamais jouées par l'exploration
+  const pris = [];
   return tetes.map((l, k) => {
     const n = essais.noeuds[k], ref = points ? n.max : n.victoire > 0 ? -n.min : -Infinity;
-    const e = l.sort((x, y) => haut(y.l) - haut(x.l))[0];
-    if (!e || !(haut(e.l) > ref)) return null;
+    const e = l.sort((x, y) => haut(y.l) - haut(x.l)).find((x) => haut(x.l) > ref && tousDifferents([...x.membres, ...pris], personnages)); // jouables ensemble
+    if (!e) return null;
+    pris.push(...e.membres);
     return { membres: e.membres, choix: e.choix, record: Math.abs(haut(e.l)), chance: e.l.filter((x) => val(x) > ref).length / e.l.length, perdu: e.l.filter((x) => !x.v).length / e.l.length };
   });
 }

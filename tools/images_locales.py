@@ -21,10 +21,10 @@ DST = os.path.join(os.path.dirname(__file__), "..", "assets", "img", "jeu")
 REGLES = {
     "icon/avatar": (128, 82),
     "icon/light_cone": (128, 82),
-    "icon/relic": (96, 85),
-    "icon/element": (64, 90),
-    "icon/path": (64, 90),
-    "icon/skill": (96, 85),
+    "icon/relic": (256, 85),
+    "icon/element": (160, 88),
+    "icon/path": (384, 88),
+    "icon/skill": (128, 84),
     "image/character_portrait": (860, 66),
 }
 

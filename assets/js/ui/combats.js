@@ -550,7 +550,7 @@ function risquee(k) {
   const q = (trouve().risque || [])[k];
   if (!q) return "";
   const v = points() ? nb(q.record) : cycles(q.record);
-  return `<h4>${t(trouve().equipes.length > 1 ? `Équipe ${k + 1} : plus risquée, record plus haut` : "Plus risquée, record plus haut")}</h4><p><b>${q.membres.map((id) => esc(membre(id).nom)).join(", ")}</b></p><p>${t(`Jusqu'à ${v}.`)} ${t(`${chance(q.chance)} des combats font mieux que le record de ton équipe conseillée, ${chance(q.perdu)} sont perdus.`)}</p>`;
+  return `<h4>${t(trouve().equipes.length > 1 ? `Équipe ${k + 1} : plus risquée, record plus haut` : "Plus risquée, record plus haut")}</h4><p><b>${q.membres.map((id) => esc(membre(id).nom)).join(", ")}</b></p><p>${t(`Jusqu'à ${v}.`)} ${t(`${chance(q.chance)} des combats font mieux que le record de ton équipe conseillée, ${chance(q.perdu)} sont perdus.`)} ${t("Essais en auto.")}</p>`;
 }
 function calcul() {
   const r = trouve();

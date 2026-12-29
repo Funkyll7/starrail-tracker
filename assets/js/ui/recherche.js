@@ -12,7 +12,7 @@ import { APP_VERSION } from "../config.js";
 import { equipesDuCompte, forcesMode, niveauAideAha } from "./simmode.js";
 
 /** Part de la barre pour chaque étape du calcul. */
-const ETAPES = { équipes: [0, 74], "répartition entre nœuds": [60, 70], équipement: [74, 86], "simulation finale": [86, 92], "100 combats": [92, 99] };
+const ETAPES = { équipes: [0, 74], "répartition entre nœuds": [60, 70], équipement: [74, 86], "simulation finale": [86, 92], "100 combats": [92, 97], "équipes plus risquées": [97, 99] };
 
 const resultats = new Map();
 const cle = (mode, saison, niv, d) => `${mode}|${saison}|${niv}|${d}`;

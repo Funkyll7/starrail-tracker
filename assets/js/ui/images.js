@@ -71,28 +71,16 @@ function img(src, cls, alt = "") {
 }
 
 /**
- * Préchauffe le cache : toutes les icônes des persos et cônes du compte, et les portraits, chargés en
- * arrière-plan quand le navigateur est libre, pour que grilles et fiches s'affichent sans attente.
+ * Images à prendre d'avance, les plus utiles d'abord : icônes puis vignettes des persos du compte, leurs cônes, et les fonds des modes.
+ * Rien si le joueur économise ses données ou si le réseau est lent.
  */
-export function prechargerImages(compte) {
-  if (!T || typeof window === "undefined") return;
-  const urls = new Set();
-  // Vignettes seulement si la connexion le permet (pas d'économie de données ni de réseau lent).
+export async function imagesDAvance(compte) {
   const cx = navigator.connection;
-  const leger = !!(cx && (cx.saveData || /(^|-)2g|3g/.test(cx.effectiveType || "")));
-  const types = leger ? [] : ["preview"];
-  for (const p of Object.values((compte && compte.personnages) || {})) {
-    for (const t of types) { const u = urlPerso(p, t); if (u) urls.add(u); }
-  }
-  const liste = [...urls];
-  const inactif = window.requestIdleCallback || ((f) => setTimeout(f, 200));
-  const lot = () => inactif(() => {
-    for (const u of liste.splice(0, 12)) { const i = new Image(); i.decoding = "async"; i.src = u; }
-    if (liste.length) lot();
-  });
-  lot();
+  if (!T || (cx && (cx.saveData || /(^|-)2g|3g/.test(cx.effectiveType || "")))) return [];
+  const l = Object.values((compte && compte.personnages) || {});
+  const decors = await fetch("data/decors.json").then((r) => r.text()).then((x) => [...x.matchAll(/"([^"]+\.webp)"/g)].map((m) => (m[1].startsWith("assets/") ? m[1] : `assets/img/decors/${m[1]}`)), () => []);
+  return [...l.map((p) => urlPerso(p, "icon")), ...l.map((p) => urlPerso(p, "preview")), ...l.map((p) => p.cone && urlCone(p.cone.idJeu || p.cone.nom)), ...decors].filter(Boolean);
 }
-
 export const urlPerso = (p, type = "icon") => {
   const id = idPerso(p);
   if (!id) return null;

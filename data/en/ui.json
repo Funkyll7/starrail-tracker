@@ -2479,7 +2479,20 @@
  "Étoiles": "Stars",
  "aucune étoile gagnée": "no star earned",
  "Équipe {0} : plus risquée, record plus haut": "Team {0}: riskier, higher record",
+ "Essais en auto.": "Tested on auto-battle.",
+ "équipes plus risquées": "riskier teams",
  "Plus risquée, record plus haut": "Riskier, higher record",
  "Jusqu'à {0}.": "Up to {0}.",
- "{0} des combats font mieux que le record de ton équipe conseillée, {1} sont perdus.": "{0} of battles beat your recommended team's best, {1} are lost."
+ "{0} des combats font mieux que le record de ton équipe conseillée, {1} sont perdus.": "{0} of battles beat your recommended team's best, {1} are lost.",
+ "Tes autres Voies ont été lues sans extension, reliques et eidolons compris.": "Your other Paths were read without the extension, Relics and Eidolons included.",
+ "Lecture sans extension impossible :": "Could not read without the extension:",
+ "connexion refusée par le calculateur": "sign-in refused by the calculator",
+ "Tes personnages arrivent": "Your characters are arriving",
+ "Passer": "Skip",
+ "HoYoLAB prépare tes autres Voies : {0} sur {1}": "HoYoLAB is preparing your other Paths: {0} of {1}",
+ "C'est le site HoYoLAB qui les calcule, cela peut prendre quelques secondes.": "The HoYoLAB site works them out, this can take a few seconds.",
+ "{0} personnages 5 étoiles sur {1}": "5-star characters: {0} of {1}",
+ "{0} cônes de lumière équipés": "{0} Light Cones equipped",
+ "{0} reliques au niveau 15": "{0} relics at level 15",
+ "Le plus rapide :": "Fastest:"
 }
