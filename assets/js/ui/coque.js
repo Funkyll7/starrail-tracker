@@ -399,7 +399,7 @@ document.addEventListener("click", (ev) => {
   for (const g of gestes) if (g(b, d, ev)) return;
 });
 document.addEventListener("keydown", (ev) => {
-  if (ev.key === "Escape" && el("dlg").open) {
+  if (ev.key === "Escape" && el("dlg").open && !arrivee()) {
     ev.preventDefault();
     return ferme();
   }
@@ -424,6 +424,8 @@ document.addEventListener("touchend", (ev) => {
 });
 /* Retour du téléphone : ferme la feuille, puis remonte d'un écran, au lieu de quitter le site.
    Chrome saute les entrées d'historique ajoutées sans geste : chaque appui en ajoute donc une, jusqu'à trois d'avance. */
+/** Arrivée des personnages (arrivee.js), par-dessus la feuille d'import : retour et Échap ne ferment qu'elle. */
+const arrivee = () => document.querySelector("dialog.arr[open]");
 const garde = (max) => {
   try {
     const n = history.state?.lay || 0;
@@ -433,7 +435,8 @@ const garde = (max) => {
   }
 };
 addEventListener("popstate", () => {
-  if (el("dlg").open) ferme();
+  if (arrivee()) arrivee().close();
+  else if (el("dlg").open) ferme();
   else if (!retours.some((f) => f())) {
     if (!A.racine) A.accueil?.();
     else if (history.state?.lay) return history.back();

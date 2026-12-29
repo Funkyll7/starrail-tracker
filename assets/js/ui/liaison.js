@@ -4,7 +4,7 @@
  */
 import { t } from "../core/langue.js";
 import { CONFIG } from "../config.js";
-import { el, esc, te, bouge, SAUTE, ouvre, ferme, surClic, dit } from "./coque.js";
+import { el, esc, te, bouge, SAUTE, ouvre, ferme, surClic } from "./coque.js";
 import { importerEtoilesJeu, demanderExtension, telechargerExtension } from "./reglages.js";
 import { arrivee } from "./arrivee.js";
 import { changement, enTrop } from "../domain/arrivee.js";
@@ -184,19 +184,20 @@ function bilanChangements(bilan) {
   if (!bilan.size) return "";
   return `<details class="plus" open><summary>${t("Depuis ton dernier import")}</summary>${[...bilan].map(([nom, x]) => `<p><b>${te(nom)}</b> : ${x.nouveau ? t("nouveau personnage") : x.quoi.map((q) => t(q)).join(", ")}</p>`).join("")}</details>`;
 }
+let otes = []; // personnages supprimés pendant l'import en cours, pour « Annuler »
+const bilanOtes = () => (otes.length ? `<p class="otes">${t(otes.length > 1 ? `${otes.length} personnages supprimés` : `${otes[0].nom} retiré de ton compte`)} <button class="lien" data-lz>${t("Annuler")}</button></p>` : "");
 async function lancerImport() {
   attente("Import en cours", "Lecture de tes personnages et de leur équipement.");
   try {
     let film = null; // les personnages arrivent à l'écran pendant que HoYoLAB rend les Voies
     const avant = structuredClone(ctx.compte.personnages), bilan = new Map();
     const change = (p) => { const x = changement(avant, p); if (x) bilan.set(p.nom, x); return x; };
-    const otes = [];
+    otes = [];
     /** Gardé : la fiche est marquée, la question ne revient plus. */
     const choisir = (p, garder) => { if (garder) ctx.compte.enregistrerPerso({ ...p, garde: true }); else { otes.push(p); ctx.compte.supprimerPerso(p.id); } };
     const b = await importerHoyolab(ctx, { persos: (l) => { l.forEach(change); if (encore()) film = arrivee(l, { change, choisir, manuels: enTrop(ctx.compte.personnages, l) }); }, voies: (l) => film?.voies(l), voie: (id, p) => film?.voie(id, p && { change: change(p) }) }).finally(() => film?.fini());
-    if (encore()) fini(b.n, `${bilanChangements(bilan)}<p>${te(b.etoiles)}</p>${bilanVoies(b)}${b.inconnus.length ? `<p>${t("Statistiques inconnues, ignorées :")} ${esc(b.inconnus.join(", "))}</p>` : ""}`);
-    if (otes.length) dit(otes.length > 1 ? `${otes.length} personnages supprimés` : `${otes[0].nom} retiré de ton compte`, () => { ctx.compte.enregistrerPersos(otes, "suppression annulée"); ctx.rafraichir(); });
-  } catch (e) { if (encore()) { ouvre(`<h3>${t("L'import n'a pas marché")}</h3>${erreur(e.message)}<button class="go" data-li>${t("Réessayer")}</button>`); } }
+    if (encore()) fini(b.n, `${bilanOtes()}${bilanChangements(bilan)}<p>${te(b.etoiles)}</p>${bilanVoies(b)}${b.inconnus.length ? `<p>${t("Statistiques inconnues, ignorées :")} ${esc(b.inconnus.join(", "))}</p>` : ""}`);
+  } catch (e) { if (encore()) { ouvre(`<h3>${t("L'import n'a pas marché")}</h3>${erreur(e.message)}${bilanOtes()}<button class="go" data-li>${t("Réessayer")}</button>`); } }
 }
 function fini(n, suite) {
   ouvre(`<h3>${t(`${n} personnages importés`)}</h3>${suite}<button class="go" data-lo style="margin-top:10px">${t("Choisir un étage")}</button>`, { apres: () => ctx.rafraichir() });
@@ -264,6 +265,7 @@ surClic((b, d) => {
     b.disabled = true;
     nuage.hoyolab({ action: "lier", uid: v("luid"), ltuid_v2: v("ltu"), ltoken_v2: v("lto") }).then((r) => { vue.hoyo = { lie: true, ...r }; noterJoueur(r); lancerImport(); }).catch((e) => { vue.erreur = `Lien impossible : ${e.message}`; sansExtension(); });
   } else if ("li" in d) lancerImport();
+  else if ("lz" in d) { ctx.compte.enregistrerPersos(otes, "suppression annulée"); otes = []; b.closest(".otes").textContent = t("Suppression annulée."); }
   else if ("ld" in d) { nuage.hoyolab({ action: "delier" }).catch(() => {}).then(() => { vue.hoyo = null; ctx.compte.enregistrerJoueur({ hoyolab: false }); ferme(); ctx.rafraichir(); }); }
   else if ("lo" in d && b.closest("#dlg")) { ferme(); ctx.aller("mode-chaos"); }
   else if ("lpub" in d) {

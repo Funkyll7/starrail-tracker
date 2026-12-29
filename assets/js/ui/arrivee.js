@@ -64,11 +64,13 @@ export function arrivee(persos, { change = () => null, manuels = [], choisir } =
     for (const [i, p] of manuels.entries()) {
       const reste = manuels.length - i;
       z.innerHTML = `<i class="arr-rai"></i><div class="arr-v r${p.rarete === 4 ? 4 : 5}"><div class="arr-dos"></div><div class="arr-face">${img(urlPerso(p, "preview") || urlPerso(p, "icon") || "")}<p><b>${te(p.nom)}</b><span>${t("Niv.")} ${esc(p.niveau || 1)}${p.eidolon ? ` · E${esc(p.eidolon)}` : ""}</span></p></div></div>
-<div class="arr-q"><p>${t("Ce personnage a été ajouté à la main, mais il n'est pas détecté sur ton compte HoYoLAB. Le garde-t-on ?")}</p><div><button class="arr-oui" data-r="1">${t("On le garde")}</button><button data-r="0">${t("Supprimer")}</button></div>${reste > 1 ? `<button class="arr-tous" data-r="2">${t(`Garder les ${reste} restants`)}</button>` : ""}</div>`;
+<div class="arr-q" inert><p>${t("Ce personnage a été ajouté à la main, mais il n'est pas détecté sur ton compte HoYoLAB. Le garde-t-on ?")}</p><div><button class="arr-oui" data-r="1">${t("On le garde")}</button><button data-r="0">${t("Supprimer")}</button></div>${reste > 1 ? `<button class="arr-tous" data-r="2">${t(`Garder les ${reste} restants`)}</button>` : ""}</div>`;
+      const carte = z.querySelector(".arr-v");
       bouge(z.querySelector(".arr-rai"), [{ opacity: 0, scale: "0 1" }, { opacity: 1, scale: "1 1", offset: 0.35 }, { opacity: 0.55, scale: "1.5 1" }], { duration: 900, fill: "both" });
       bouge(z.querySelector(".arr-v"), [{ transform: "translateY(-100dvh) rotateY(180deg)" }, { transform: "translateY(0) rotateY(180deg)", offset: 0.5 }, { transform: "translateY(0) rotateY(0deg)" }], { duration: 900, easing: "cubic-bezier(.3,.7,.3,1)" });
       bouge(z.querySelector(".arr-q"), [{ opacity: 0, translate: "0 14px" }, { opacity: 1, translate: "0 0" }], { duration: 300, delay: 850, fill: "backwards" });
-      z.querySelector(".arr-oui").focus({ preventScroll: true });
+      // Rien à toucher tant que la question n'est pas lisible : un appui de trop ne supprime personne.
+      setTimeout(() => { const q = z.querySelector(".arr-q"); if (q && z.contains(carte)) { q.inert = false; q.querySelector(".arr-oui").focus({ preventScroll: true }); } }, 1250);
       const r = await new Promise((ok) => {
         for (const b of z.querySelectorAll("[data-r]")) b.onclick = () => ok(b.dataset.r);
         d.addEventListener("close", () => ok(null), { once: true });
