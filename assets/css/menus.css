@@ -445,7 +445,7 @@ html, body { height: 100%; overflow: hidden; }
 .n .eis button.ex.on { border-color:var(--or) } .n .eis button.ex[aria-pressed=true] { border-color:var(--ink) }
 .n .eis .ax { width:46px;height:46px;font-size:30px;line-height:46px;text-align:center;color:#8fa1ba } .n .eis .ax img { width:100%;height:100%;object-fit:contain }
 .n .eis button:not(.on) .ax img { opacity:.45 }
-.n .eis .ex b { white-space:nowrap;left:calc(100% - 12px);bottom:-4px;font-size:13px;padding:0 6px } .n .eis.q :is([data-ei="1"],[data-ei="6"]) b { left:auto;right:8px }
+.n .eis .ex b { white-space:nowrap;left:calc(100% - 12px);bottom:-4px;font-size:13px;padding:0 6px } .n .eis.q :is([data-ei="1"],[data-ei="6"]) b { left:auto;right:8px } .n .eis.q { padding-bottom:16px } .n .eis.q [data-ei="6"] { top:20px } /* 6 plus bas : l'Ex le couvre moins */
 .n .det .exg { display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px }
 .n .eis .on .ax { color:var(--or) }
 .n .eis b { position:absolute;left:8px;bottom:5px;font-size:14px;background:color-mix(in srgb,var(--nui) 90%,transparent);border-radius:7px;padding:1px 8px;color:var(--dim) }

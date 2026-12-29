@@ -1,10 +1,17 @@
 {
-  "version": "1.201.1",
+  "version": "1.201.2",
   "date": "2026-12-29",
   "notes": [
-    "Traces : les boutons + et − changent de nouveau le niveau des compétences."
+    "Eidolons Ex : l'eidolon 6 est placé un peu plus bas, l'emblème Ex le cache moins."
   ],
   "historique": [
+    {
+      "version": "1.201.2",
+      "date": "2026-12-29",
+      "notes": [
+        "Eidolons Ex : l'eidolon 6 est placé un peu plus bas, l'emblème Ex le cache moins."
+      ]
+    },
     {
       "version": "1.201.1",
       "date": "2026-12-29",
