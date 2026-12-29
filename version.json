@@ -2,14 +2,16 @@
   "version": "1.208.0",
   "date": "2026-12-29",
   "notes": [
-    "Combat automatique : quand un ennemi force à choisir un allié (duel de Hoolay, scène de la Super idole) ou qu'un soutien choisit qui renforcer, le simulateur calcule maintenant la vraie puissance de combat de chaque personnage (vitesse, ATQ et coups critiques), au lieu de les supposer tous égaux."
+    "Combat automatique : quand un ennemi force à choisir un allié (duel de Hoolay, scène de la Super idole) ou qu'un soutien choisit qui renforcer, le simulateur calcule maintenant la vraie puissance de combat de chaque personnage (vitesse, ATQ et coups critiques), au lieu de les supposer tous égaux.",
+    "Records importés de HoYoLAB : un étage gagné en 0 cycle garde son score. Il était effacé jusqu'ici : relance l'import pour le retrouver."
   ],
   "historique": [
     {
       "version": "1.208.0",
       "date": "2026-12-29",
       "notes": [
-        "Combat automatique : quand un ennemi force à choisir un allié (duel de Hoolay, scène de la Super idole) ou qu'un soutien choisit qui renforcer, le simulateur calcule maintenant la vraie puissance de combat de chaque personnage (vitesse, ATQ et coups critiques), au lieu de les supposer tous égaux."
+        "Combat automatique : quand un ennemi force à choisir un allié (duel de Hoolay, scène de la Super idole) ou qu'un soutien choisit qui renforcer, le simulateur calcule maintenant la vraie puissance de combat de chaque personnage (vitesse, ATQ et coups critiques), au lieu de les supposer tous égaux.",
+        "Records importés de HoYoLAB : un étage gagné en 0 cycle garde son score. Il était effacé jusqu'ici : relance l'import pour le retrouver."
       ]
     },
     {
