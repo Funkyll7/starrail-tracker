@@ -357,11 +357,13 @@ function entre(doux) {
   pilules(el("lay"));
   const c = [V.e, V.m, V.d, V.vr, V.main, vide(), V.mem, A.pc, V.n].join(), v = av0.split(",");
   av0 = c;
-  if (zoom || (v[1] && v[7] !== String(A.pc))) return;
+  const coupe = zoom || (v[1] && v[7] !== String(A.pc));
+  // Le décor tourne à chaque dessin de l'écran, même sans arrivée animée (retour d'un étage) ; l'éclair, seulement quand on arrive dans un mode.
+  if (V.e === "avant") animer(el("sc").querySelector("canvas"), genre(), { coup: !coupe && (v[0] !== "avant" || v[1] !== V.m || v[6] !== String(V.mem)) });
+  if (coupe) return;
   if (V.e === "rech") { if (!doux) suite(".rch,.eq", MONTE, 60); return; }
   if (V.e === "home") { if (v[0] !== "home" || v[5] !== String(vide())) { bouge(el("ec").querySelector(".acc"), [{ opacity: 0 }, { opacity: 1 }], { duration: 400 }); suite(".pas button,.car button", MONTE, 60); } return; }
   if (V.e === "avant") {
-    animer(el("sc").querySelector("canvas"), genre(), { coup: v[0] !== "avant" || v[1] !== V.m || v[6] !== String(V.mem) });
     if (v[0] !== "avant" || v[1] !== V.m || v[6] !== String(V.mem)) {
       if (v[1] !== V.m || v[0] !== "avant") bouge(el("sc"), [{ opacity: 0.15 }, { opacity: 1 }], { duration: 420 });
       bouge(el("sc").querySelector(".fnd"), [{ transform: "scale(1.22)" }, { transform: "scale(1.06)" }], { duration: 1100 });
