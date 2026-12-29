@@ -273,6 +273,12 @@ function superposition(p, sets) {
   return i < 0 ? null : i + 1;
 }
 
+/** Noms des fiches à Voies que l'import n'a pas lues. Par identifiant : HoYoLAB donne la Voie active sans la nommer. */
+export function voiesNonLues(fiches, persos, lues) {
+  const vues = new Set([...persos.map((p) => idGroupe(p.gameId)), ...lues.map(Number)]);
+  return fiches.filter((p) => VOIES.includes(String(idGroupe(p.gameId))) && !vues.has(idGroupe(p.gameId))).map((p) => p.nom);
+}
+
 /** Réponses du calculateur → fiches prêtes à enregistrer, et cônes dont la superposition reste à vérifier (jamais lue ni déduite). */
 export function fichesDesVoies(personnages, lues, sets, date) {
   const infos = {}, douteux = [];

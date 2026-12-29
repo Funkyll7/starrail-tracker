@@ -8,7 +8,7 @@ import { el, esc, te, bouge, SAUTE, ouvre, ferme, surClic } from "./coque.js";
 import { importerEtoilesJeu, demanderExtension, telechargerExtension } from "./reglages.js";
 import { importerVoeux, COMMANDE_PS } from "./hoyolab.js";
 import { fournisseursActifs } from "../domain/nuage.js";
-import { convertirHoyolab, importerDansCompte, voiesNouvelles, fichesDesVoies, memeCompte, VOIES } from "../domain/hoyolab.js";
+import { convertirHoyolab, importerDansCompte, voiesNouvelles, fichesDesVoies, memeCompte, voiesNonLues, VOIES } from "../domain/hoyolab.js";
 import { importerUid, lireReponse, retrouver, fusionImport } from "../domain/mihomo.js";
 import { chargerPersosJeu, aCompleter, idGroupe } from "../domain/groupes.js";
 import { maintenant } from "../core/dom.js";
@@ -124,10 +124,7 @@ export async function importerHoyolab(c) {
   const calc = await lireVoies(c, persos, sets);
   let etoiles = "";
   try { etoiles = (await importerEtoilesJeu(nuage, compte)).texte; } catch (e) { etoiles = `Étoiles non lues : ${e.message}`; }
-  const voies = compte.listePersos().filter((p) => Number(p.gameId) >= 8000 || /^mc|^rmc$/.test(p.kit || ""));
-  const lues = persos.filter((p) => Number(p.gameId) >= 8000).map((p) => p.voie);
-  const lu = (p) => lues.includes(p.voie) || calc.lues.includes(idGroupe(p.gameId));
-  return { n: n + calc.lues.length, inconnus, etoiles, calc, voies: voies.filter((p) => !lu(p)).map((p) => p.voie), m7: [1001, 1224].filter((id) => !calc.lues.includes(id) && !persos.some((p) => Number(p.gameId) === id)) };
+  return { n: n + calc.lues.length, inconnus, etoiles, calc, nonLues: voiesNonLues(compte.listePersos(), persos, calc.lues) };
 }
 /**
  * À l'ouverture du site et au retour sur l'onglet, compte HoYoLAB lié : relève en silence la Voie active du Pionnier et de March 7th.
@@ -145,14 +142,14 @@ export async function releverVoie({ nuage, compte }) {
   if (fiches.length) compte.enregistrerPersos(fiches, `import HoYoLAB, Voie active (${fiches.map((p) => p.nom).join(", ")})`);
   return fiches.length;
 }
-function bilanVoies({ calc, voies, m7 }) {
+function bilanVoies({ calc, nonLues }) {
   const p = [];
   if (calc.lues.length) p.push(t("Tes autres Voies ont été lues, reliques et eidolons compris."));
   if (calc.douteux.length) p.push(`${t("Superposition inconnue, comptée S1 :")} ${[...new Set(calc.douteux)].map(te).join(", ")}`);
-  if (voies.length || m7.length) {
+  if (nonLues.length) {
     if (calc.vieille) p.push(t("Pour lire toutes tes Voies d'un coup, installe la dernière extension Layrical sur ordinateur (1.3.0), puis réimporte. Sinon, le site relève la Voie active à chaque visite."));
     if (calc.manque) p.push(`${t("Voies non lues par le calculateur HoYoLAB :")} ${te(calc.manque)}`);
-    p.push(`${t("Pas lues cette fois :")} ${[...voies.map(te), ...(m7.length ? ["March 7th"] : [])].join(", ")}`);
+    p.push(`${t("Pas lues cette fois :")} ${nonLues.map(te).join(", ")}`);
   }
   return p.length ? `<details class="plus"${calc.douteux.length || calc.manque ? " open" : ""}><summary>${t("Pionnier et March 7th")}</summary>${p.map((x) => `<p>${x}</p>`).join("")}</details>` : "";
 }

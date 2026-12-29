@@ -5,7 +5,7 @@
 import { TRACES_JEU } from "../assets/js/domain/sim/traces-jeu.js";
 import assert from "node:assert/strict";
 import { lireReponse, fusionImport, tracesImportees } from "../assets/js/domain/mihomo.js";
-import { convertirHoyolab, importerDansCompte, voiesDesRecords, completerVoies, voiesNouvelles, fichesDesVoies, memeCompte } from "../assets/js/domain/hoyolab.js";
+import { convertirHoyolab, importerDansCompte, voiesDesRecords, completerVoies, voiesNouvelles, fichesDesVoies, memeCompte, voiesNonLues } from "../assets/js/domain/hoyolab.js";
 import { fusionner, Compte, VIDE } from "../assets/js/domain/compte.js";
 import { statsPourSim, kitPour } from "../assets/js/domain/sim/profils.js";
 import { deltaDepuisRolls } from "../assets/js/domain/sim/palier.js";
@@ -358,6 +358,9 @@ ok("calculateur HoYoLAB : panneau porté, 4e sous-stat annoncée ignorée, super
   assert.deepEqual([f.niveauxComp.Normal, f.niveauxComp.BPSkill, f.traces[1], f.traces.m201], [1, 9, false, true]);
   // Cône sans stat au panneau : superposition déjà connue gardée, sinon signalée
   const epee = { ...lue, detail: { ...lue.detail, equipment: { item_id: "21010", item_name: "Jeu d'épée", cur_level: 80 } } };
+  // La Voie active arrive sans nom de Voie : elle ne doit pas être annoncée « pas lue ».
+  const aVoies = [{ gameId: 8003, nom: "Pionnier (Préservation)" }, { gameId: 8008, nom: "Pionnière (Souvenir)" }, { gameId: 1001, nom: "March 7th (Préservation)" }, { gameId: 1005, nom: "Kafka" }];
+  assert.deepEqual(voiesNonLues(aVoies, [{ gameId: 8003 }], [8007]), ["March 7th (Préservation)"]);
   assert.deepEqual(fichesDesVoies({}, [epee], sets, "d").douteux, ["Jeu d'épée"]);
   const su = fichesDesVoies({ march7p: { ...f, cone: { idJeu: "21010", s: 5 } } }, [epee], sets, "d");
   assert.deepEqual([su.douteux, su.fiches[0].cone.s], [[], 5]);
