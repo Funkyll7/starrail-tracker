@@ -2901,7 +2901,7 @@ Choix de l'auto-combat, sans les fonds de personnages (la 1.207.0, sur `claude/d
 - Fiches Hoolay, Karma, Super idole et soutiens corrigées. Karma vise un allié SANS étiquette DamageCarry (événement 20023), déjà joué ainsi. Reste approché : valeur de départ de l'étiquette.
 - Fiche « Points » du Parieur décadent : vérifiée (8 et 9 points de départ, wiki Daring_Diceroller) ; rien à changer dans le moteur.
 - Import HoYoLAB (`performances.js`, `cyclesLus`) : `Number(round_num) || null` effaçait les records en 0 cycle. Un étage passé sans être joué (aucune équipe) reste sans cycles.
-- Second compte de référence rejoué (200 combats) : aucun score lu hors d'atteinte ; rares : Chaos 1037 étage 12 en 10 cycles (1 % en auto, 5 % à la main), Arbitrage 11 III Castorice en 5 cycles (0,5 %).
+- Second compte de référence rejoué (200 combats) : aucun score lu hors d'atteinte ; rares : Chaos 1037 étage 12 en 10 cycles (1 % en auto, 5 % à la main), Arbitrage 11 III Castorice en 5 cycles (0,5 %). Ce joueur joue à la main. Chaos 1037 étages 10 et 11 : cycles non confirmés, à ne pas utiliser comme référence.
 - Tests ajoutés : Achéron Ex, ultimes au tour de l'ennemi, Qingque E4, plafond de Pommy, équipes risquées, tirage de l'auto-combat.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
