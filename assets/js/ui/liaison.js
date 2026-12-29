@@ -64,7 +64,7 @@ function noterJoueur(e) {
 }
 function lie() {
   const j = ctx.compte.data.joueur || {};
-  ouvre(`<h3>${t("HoYoLAB est lié")}</h3><p>${esc(j.pseudo || "Star Rail")}, UID ${esc(vue.hoyo.uid || j.uid || "")}</p><button class="go" data-li>${ctx.compte.listePersos().length ? t("Mettre à jour mon compte") : t("Importer mon compte")}</button><p>${t("Personnages, équipement, traces, eidolons et étoiles.")}</p><button class="lien" data-ld>${t("Délier")}</button>${ctx.estAdmin && ctx.estAdmin() ? `<details class="plus"><summary>Essai : profil public d'un autre UID</summary><input id="lpu" inputmode="numeric" placeholder="UID" aria-label="UID"><button class="lien" data-lpub>Essayer</button><p id="lpr" style="white-space:pre-line"></p></details>` : ""}`);
+  ouvre(`<h3>${t("HoYoLAB est lié")}</h3><p>${esc(j.pseudo || "Star Rail")}, UID ${esc(vue.hoyo.uid || j.uid || "")}</p><button class="go" data-li>${ctx.compte.listePersos().length ? t("Mettre à jour mon compte") : t("Importer mon compte")}</button><p>${t("Personnages, équipement, traces, eidolons et étoiles.")}</p><button class="lien" data-ld>${t("Délier")}</button>${ctx.estAdmin && ctx.estAdmin() ? `<details class="plus"><summary>Essai : profil public d'un autre UID</summary><input id="lpu" inputmode="numeric" placeholder="UID" aria-label="UID" style="background:#fff;color:#152033"><button class="lien" data-lpub>Essayer</button><p id="lpr" style="white-space:pre-line"></p></details>` : ""}`);
 }
 /** Essai réservé à l'admin : que rend HoYoLAB pour le profil public d'un autre joueur ? Rien n'est enregistré. */
 async function essaiPublic(uid) {
