@@ -2892,6 +2892,10 @@ Fluidité, solutions discutées avec le garde-fou :
 - Voies : le calculateur HoYoLAB a sa propre session, créée quand sa page « Améliorations recommandées » s'ouvre dans le navigateur (confirmé par le joueur dans Firefox, sans autre connexion). Sans elle, le site donne le lien au lieu de « connecte-toi ». Piste : l'ouvrir depuis l'extension (1.3.1).
 - Voies par le serveur retirées du site : le calculateur HoYoLAB répond « non connecté » avec ltuid_v2 et ltoken_v2 (essai réel du joueur, 2026-12-29). L'action `calculateur` reste dans la fonction Supabase, inutilisée. Profil public d'un autre joueur : 8 personnages, sans stats ni traces ; les scores des modes sont lisibles.
 
+### Extension 1.3.1 (préparée le 2026-12-29, pas encore publiée)
+- Quand le calculateur HoYoLAB n'a pas de session, l'extension ouvre sa page dans un onglet en arrière-plan, attend la session (15 s au plus, le site en attend 20), puis referme l'onglet. Rien ne s'ouvre sans connexion HoYoLAB. En échec, le site donne le lien comme avant. Aucune permission nouvelle, aucun changement du site.
+- Vérifié dans Chromium avec de faux serveurs (sans compte, session créée, session déjà là, page sans effet) ; pas encore avec un vrai compte, ni dans Edge ou Firefox.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

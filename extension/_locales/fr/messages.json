@@ -12,7 +12,7 @@
   "message": "2. Dans Layrical, onglet « Lier HoYoLAB », touche « Lier avec l'extension »."
  },
  "p3": {
-  "message": "L'extension ne lit que deux cookies HoYoLAB (ltuid_v2 et ltoken_v2), seulement quand tu touches ce bouton, et les envoie en HTTPS au serveur de Layrical. Pendant un import, elle lit aussi tes Voies du Pionnier et de March 7th dans le calculateur HoYoLAB et les donne à la page."
+  "message": "L'extension ne lit que deux cookies HoYoLAB (ltuid_v2 et ltoken_v2), seulement quand tu touches ce bouton, et les envoie en HTTPS au serveur de Layrical. Pendant un import, elle lit aussi tes Voies du Pionnier et de March 7th dans le calculateur HoYoLAB et les donne à la page ; si besoin, elle ouvre ce calculateur quelques secondes dans un onglet en arrière-plan, puis le referme."
  },
  "hoyolab": {
   "message": "Ouvrir HoYoLAB"
