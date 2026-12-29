@@ -208,8 +208,8 @@
    "groupe": "Coups",
    "titre": "Points",
    "jeu": "« Points » (SkillP02, phases 1/2, recharge 1, délai initial 1) — Au cours du combat, toutes les unités gagnent des points qui se réinitialisent entre chaque phase. Lorsque les points des cibles sont inférieurs à ceux des unités alliées, les DGT subis par les unités alliées sont considérablement réduits, et accorde Protection de robustesse. Lorsque les points des cibles sont supérieurs ou égaux à ceux des unités alliées, les DGT subis par les unités alliées sont augmentés. Paramètres du jeu : [].",
-   "sim": "Tout est joué (ennemis-propres.js, AVENTURINE_IF) : points des deux camps, DGT subis réduits et robustesse protégée quand l'équipe est devant ou derrière, remise à zéro à chaque phase. Seule limite : le nombre de points de départ de la phase 1 manque dans les fichiers (pris à 9).",
-   "statut": "approche",
+   "sim": "Tout est joué (ennemis-propres.js, AVENTURINE_IF) : points des deux camps, DGT subis réduits et robustesse protégée quand l'équipe est devant ou derrière, remise à zéro à chaque phase. En phase 1, l'équipe part de 8 points : 80 points de dés dans les fichiers, 88 au plus relevés en jeu (guide gamersky.com, version 2.5) ; 9 en phase 2, écrit dans les fichiers.",
+   "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"
   },

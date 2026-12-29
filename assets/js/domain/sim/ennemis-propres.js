@@ -5202,7 +5202,8 @@ function amlMoitie(s, x, c) {
  * de DGT en moins et sa robustesse est protégée ; sinon il subit 1 % de DGT en plus par point (SkillP01[2]). Vaincre un « Tout ou rien » nous donne ses
  * points, retire PassiveSkill01[0] de robustesse au boss (même protégé) et PassiveSkill01[1] de ses PV max. Suites de points : SummonScoreSequence.
  * SummonCountNumber et StartScore ne sont écrits que pour la phase 2 (1 et 9) ; en phase 1 leur valeur par défaut n'est pas dans l'extraction :
- * 1 est imposé par « jusqu'à 6 » (SkillP03) et la suite de six valeurs, 9 est repris de la phase 2. */
+ * 1 est imposé par « jusqu'à 6 » (SkillP03) et la suite de six valeurs ; 8 par le total de 88 points relevé en jeu une fois les six vaincus
+ * (gamersky.com/handbook/202409/1817522.shtml : « une phase, 2 à la fois, 88 points au plus »), moins les 80 de la suite. */
 const AVT_SUITE = { 1: [7, 12, 5, 34, 18, 4], 2: [5, 10, 30, 75, 8, 22, 8, 25, 12] };
 const AVT_DEF = "MMonster_W3_Aventurine_00_IF_Defence", AVT_PROT = "MMonster_W3_Aventurine_00_IF_Defence_Protect", AVT_SCORE = "MMonster_W3_Aventurine_00_IF_Score_Light";
 const avtDes = (s, e) => s.enc.champ.filter((x) => x.alive && x.invocateur === e && x.avtPts !== undefined);
@@ -5229,7 +5230,7 @@ function avtMise(s, e) {
   const g = e.avt, p2 = e.phase === 2;
   for (const x of avtDes(s, e)) { x.alive = false; x.hp = 0; }
   s.enc.champ = s.enc.champ.filter((x) => x.alive);
-  Object.assign(g, { n: 1, dbl: 0, pts: 9, final: g.p[p2 ? 4 : 3], charge: null, cible: null });
+  Object.assign(g, { n: 1, dbl: 0, pts: p2 ? 9 : 8, final: g.p[p2 ? 4 : 3], charge: null, cible: null });
   for (let i = 0; i < (p2 ? 4 : 2); i++) avtDe(s, e);
   avtMaj(s, e);
   s.enc.cible = null;
