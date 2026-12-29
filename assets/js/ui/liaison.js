@@ -51,7 +51,7 @@ export async function lier(c, garde = false) {
   const pas = [
     [t("Connecte-toi à Layrical"), t("Avec Discord ou Google"), n > 0 ? "" : `<button data-lc="discord">Discord</button>${vue.google ? `<button data-lc="google">Google</button>` : ""}`],
     [t("Ajoute l'extension Layrical"), tel ? (vue.copie ? t("Lien copié. Colle-le dans le navigateur de ton ordinateur et connecte-toi avec le même compte.") : t("Ouvre Layrical sur ton ordinateur, une seule fois.")) : t("Une seule fois. Ton téléphone sera lié aussi."), n > 1 && !tel ? "" : bouton(tel ? "ll" : "le", tel ? (vue.copie ? t("Recopier") : t("Copier le lien")) : t("Obtenir"), 1)],
-    [t("Lie ton compte"), tel ? t("Toujours sur ordinateur, puis reviens ici.") : t("Connecte-toi sur hoyolab.com dans ce navigateur, puis reviens ici."), tel ? bouton("lv", vue.verif ? t("Revérifier") : t("C'est fait"), 2) : bouton("lx", t("Lier"), 2)],
+    [t("Lie ton compte"), tel ? t("Toujours sur ordinateur, puis reviens ici.") : t("Connecte-toi sur hoyolab.com dans ce navigateur, puis reviens ici."), tel ? bouton("lverif", vue.verif ? t("Revérifier") : t("C'est fait"), 2) : bouton("lx", t("Lier"), 2)],
   ];
   ouvre(`<h3>${t("Lier HoYoLAB")}</h3><div class="pas cla et">${pas.map((x, i) => `<div class="${tel && n > 1 && i ? "bas" : ""}"><i>${i < n && !(tel && i === 1) ? "✓" : i + 1}</i><p><b>${x[0]}</b><span>${x[1]}</span></p>${x[2] ? `<div class="bts">${x[2]}</div>` : ""}</div>`).join("")}</div>${erreur(vue.erreur)}
 <button class="lien" style="width:100%" data-lu>${mobile() ? t("Pas d'ordinateur ? Utilise ton UID") : t("Utiliser plutôt mon UID")}</button>${n > 0 && !mobile() ? `<button class="lien" style="width:100%" data-lk>${t("Lier sans extension")}</button>` : ""}`, { garde });
@@ -216,7 +216,7 @@ surClic((b, d) => {
   else if (d.lc) { relier(); b.disabled = true; nuage.connecter(d.lc).catch((e) => { vue.erreur = `Connexion impossible : ${e.message}`; lier(ctx, true); }); }
   else if ("ll" in d) { const f = () => { vue.copie = true; lier(ctx, true); bouge(el("dlg").querySelectorAll(".pas i")[1], SAUTE); }; navigator.clipboard.writeText(location.origin + location.pathname).then(f, () => { vue.erreur = `Copie impossible. Adresse : ${location.origin}${location.pathname}`; lier(ctx, true); }); }
   else if ("le" in d) { ferme(); telechargerExtension(); }
-  else if ("lv" in d) { vue.hoyo = null; vue.verif = true; b.disabled = true; vue.erreur = "Rien reçu pour l'instant. Vérifie : même compte Discord ou Google, extension ajoutée, bouton « Lier » cliqué."; lier(ctx, true); }
+  else if ("lverif" in d) { vue.hoyo = null; vue.verif = true; b.disabled = true; vue.erreur = "Rien reçu pour l'instant. Vérifie : même compte Discord ou Google, extension ajoutée, bouton « Lier » cliqué."; lier(ctx, true); }
   else if ("lx" in d) {
     attente("Lier HoYoLAB", "Lecture de ta session HoYoLAB par l'extension…");
     nuage.jeton().then((jeton) => demanderExtension({ type: "lier", jeton, uid: (ctx.compte.data.joueur || {}).uid || "" })).then((r) => { if (!r.ok) throw new Error(r.erreur); vue.hoyo = { lie: true, ...r }; noterJoueur(r); lancerImport(); }).catch((e) => { vue.erreur = e.message; lier(ctx, true); });

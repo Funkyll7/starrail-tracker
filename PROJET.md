@@ -2831,6 +2831,9 @@ F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation),
 - **Trouvé par le garde-fou** : les boutons 0 à 6 des eidolons ouvraient « Son kit simulé » (même attribut `data-rk`, depuis le 26/12) ; ils enregistrent de nouveau.
 - **Extension** : publiée sur addons.mozilla.org ; sur Firefox le site y renvoie.
 
+### 1.201.1 (2026-12-29) — boutons + et − des compétences
+- `liaison.js` captait `data-lv` (niveau des compétences) avant `personnages.js` : attribut renommé `data-lverif`. Trouvé par le garde-fou.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
