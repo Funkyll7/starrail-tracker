@@ -2477,5 +2477,8 @@
  "{0} points ou plus pour toutes les étoiles.": "{0} points or more for all the stars.",
  "{0} ou moins pour toutes les étoiles.": "{0} or fewer for all the stars.",
  "Étoiles": "Stars",
- "aucune étoile gagnée": "no star earned"
+ "aucune étoile gagnée": "no star earned",
+ "Tes autres Voies ont été lues sans extension, reliques et eidolons compris.": "Your other Paths were read without the extension, Relics and Eidolons included.",
+ "Lecture sans extension impossible :": "Could not read without the extension:",
+ "connexion refusée par le calculateur": "sign-in refused by the calculator"
 }
