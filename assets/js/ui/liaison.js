@@ -6,6 +6,7 @@ import { t } from "../core/langue.js";
 import { CONFIG } from "../config.js";
 import { el, esc, te, bouge, SAUTE, ouvre, ferme, surClic } from "./coque.js";
 import { importerEtoilesJeu, demanderExtension, telechargerExtension } from "./reglages.js";
+import { arrivee } from "./arrivee.js";
 import { importerVoeux, COMMANDE_PS } from "./hoyolab.js";
 import { fournisseursActifs } from "../domain/nuage.js";
 import { convertirHoyolab, importerDansCompte, voiesNouvelles, fichesDesVoies, memeCompte, voiesNonLues, VOIES } from "../domain/hoyolab.js";
@@ -109,8 +110,8 @@ async function lireVoies({ compte }, persos, sets) {
   } catch (e) { erreurs.add(e.message); }
   return { lues: lues.map((x) => x.id), douteux: lues.flatMap((x) => x.douteux), manque: [...erreurs].join(" ; "), vieille: false };
 }
-/** Import HoYoLAB : persos, Voies puis étoiles. Rend le bilan. */
-export async function importerHoyolab(c) {
+/** Import HoYoLAB : persos, Voies puis étoiles. Rend le bilan. `recus` : appelée avec les persos dès qu'ils sont enregistrés. */
+export async function importerHoyolab(c, recus = () => {}) {
   const { nuage, compte } = c;
   const [r, sets] = await Promise.all([nuage.hoyolab({ action: "lire", quoi: "persos" }), fetch("data/reference/sets.json").then((x) => x.json()).then((x) => x.sets || {})]);
   const { persos, inconnus } = convertirHoyolab(r.data, sets);
@@ -118,6 +119,7 @@ export async function importerHoyolab(c) {
   const ach = ((r.data && r.data.avatar_list) || []).find((a) => Number(a.id) === 1308);
   if (ach) (compte.data.jeuLu ||= {}).eidolons = { champs: Object.keys(ach), rank: ach.rank ?? null, ...Object.fromEntries(["ranks", "ex_ranks"].map((k) => [k, (ach[k] || []).map((e) => ({ champs: Object.keys(e), pos: e.pos ?? null, ouvert: e.is_unlocked ?? null }))])) };
   const n = importerDansCompte(compte, persos);
+  recus(persos);
   // HoYoLAB ne renvoie qu'une March 7th et une Voie du Pionnier : les autres du groupe, au même niveau.
   const plus = aCompleter(compte.personnages, await chargerPersosJeu());
   if (plus.length) compte.enregistrerPersos(plus, `persos liés (${plus.map((p) => p.nom).join(", ")})`);
@@ -156,7 +158,9 @@ function bilanVoies({ calc, nonLues }) {
 async function lancerImport() {
   attente("Import en cours", "Lecture de tes personnages et de leur équipement.");
   try {
-    const b = await importerHoyolab(ctx);
+    let film = null; // les personnages arrivent à l'écran pendant que les Voies et les étoiles se lisent
+    const b = await importerHoyolab(ctx, (l) => { if (encore()) film = arrivee(l).catch(() => {}); });
+    await film;
     if (encore()) fini(b.n, `<p>${te(b.etoiles)}</p>${bilanVoies(b)}${b.inconnus.length ? `<p>${t("Statistiques inconnues, ignorées :")} ${esc(b.inconnus.join(", "))}</p>` : ""}`);
   } catch (e) { if (encore()) { ouvre(`<h3>${t("L'import n'a pas marché")}</h3>${erreur(e.message)}<button class="go" data-li>${t("Réessayer")}</button>`); } }
 }
