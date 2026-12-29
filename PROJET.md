@@ -2828,6 +2828,8 @@ F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation),
 - **Eidolons** : `tools/extraire_eidolons_recents.py` (static.nanoka.cc, textures du jeu) ajoute les éclats de 1503, 1508 à 1515, l'emblème (`_7`) et l'illustration (`_ex`) des Ex 1204, 1213, 1308 ; assemblage comparé à des captures en jeu (u7buy.com). Ordre 1 2 3 / 6 5 4 et place de l'Ex donnés par le joueur. Texte de l'eidolon 2 d'Aha : renvoi `series_ref_skill_desc` remplacé par les textes de niveau 2 du jeu.
 - **Résultats** : meilleur score (et part des combats qui l'atteignent), étoiles possibles (et chances), moyenne réelle. En cycles, la moyenne ne compte que les combats gagnés. Statistiques en lignes comptées sur 100 combats (présentation en fréquences, plus sûre pour le grand public : Fernandes et al., CHI 2018, idl.uw.edu/papers/uncertainty-bus).
 - **Nouveautés** : la palette Ivoire imposait un texte clair sur le papier (contraste 1,2) ; règle corrigée, 8,5 au minimum dans les six palettes.
+- **Trouvé par le garde-fou** : les boutons 0 à 6 des eidolons ouvraient « Son kit simulé » (même attribut `data-rk`, depuis le 26/12) ; ils enregistrent de nouveau.
+- **Extension** : publiée sur addons.mozilla.org ; sur Firefox le site y renvoie.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 

@@ -90,48 +90,41 @@ export function carteVersion() {
 /** Navigateur du joueur, pour l'adresse de sa page d'extensions. */
 function navigateur() {
   const ua = navigator.userAgent;
-  if (/Firefox\//.test(ua)) return { nom: "Firefox", page: "about:debugging#/runtime/this-firefox", firefox: true };
+  if (/Firefox\//.test(ua)) return { firefox: true };
   if (/OPR\//.test(ua)) return { nom: /OPRGX|Opera GX/i.test(ua + JSON.stringify((navigator.userAgentData || {}).brands || [])) ? "Opera GX" : "Opera", page: "opera://extensions" };
   if (/Edg\//.test(ua)) return { nom: "Edge", page: "edge://extensions" };
   if (navigator.brave) return { nom: "Brave", page: "brave://extensions" };
   return { nom: "Chrome", page: "chrome://extensions" };
 }
 
-/** Fenêtre ouverte au téléchargement : les étapes d'installation pour CE navigateur. */
-function popupInstallation(firefox) {
-  const nav = firefox ? { nom: "Firefox", page: "about:debugging#/runtime/this-firefox", firefox: true } : navigateur();
+/** Fenêtre ouverte au téléchargement : les étapes d'installation pour CE navigateur (Firefox passe par le magasin de Mozilla). */
+function popupInstallation() {
+  const nav = navigateur();
   const copier = h("button", { type: "button", class: "btn btn-mini", onclick: async () => {
     try { await navigator.clipboard.writeText(nav.page); copier.textContent = trad("Copié ✓"); } catch { copier.textContent = trad("Copie impossible"); }
   } }, "Copier");
   const etape = (n, titre, ...texte) => h("li", { class: "etape" }, h("span", { class: "etape-num" }, String(n)), h("div", {}, h("b", {}, titre), ...texte));
-  const etapes = nav.firefox
-    ? [
-        etape(1, "Décompresse le fichier", h("p", {}, "Dans un dossier que tu gardes.")),
-        etape(2, "Ouvre la page des modules", h("p", {}, "Colle cette adresse dans la barre d'adresse :"), h("div", { class: "adresse" }, h("code", {}, nav.page), copier)),
-        etape(3, "Charge le module", h("p", {}, "« Charger un module complémentaire temporaire… », puis choisis le fichier manifest.json du dossier. À refaire à chaque redémarrage de Firefox, en attendant sa publication.")),
-        etape(4, "Lie ton compte", h("p", {}, "Connecte-toi sur www.hoyolab.com, puis recharge Layrical : le bouton « Lier avec l'extension » apparaît dans Compte.")),
-      ]
-    : [
-        etape(1, "Décompresse le fichier", h("p", {}, "Dans un dossier que tu gardes (par exemple Documents\\Layrical-extension) : l'extension en a besoin.")),
-        etape(2, `Ouvre la page des extensions de ${nav.nom}`, h("p", {}, "Colle cette adresse dans la barre d'adresse :"), h("div", { class: "adresse" }, h("code", {}, nav.page), copier)),
-        etape(3, "Active le mode développeur", h("p", {}, "L'interrupteur « Mode développeur », en haut de la page.")),
-        etape(4, "Charge l'extension", h("p", {}, "« Charger l'extension non empaquetée », puis choisis le dossier décompressé. " + nav.nom + " indique qu'elle peut lire tes données sur hoyolab.com : c'est son seul rôle.")),
-        etape(5, "Lie ton compte", h("p", {}, "Connecte-toi sur www.hoyolab.com, puis recharge Layrical : le bouton « Lier avec l'extension » apparaît dans Compte.")),
-      ];
+  const etapes = [
+    etape(1, "Décompresse le fichier", h("p", {}, "Dans un dossier que tu gardes (par exemple Documents\\Layrical-extension) : l'extension en a besoin.")),
+    etape(2, `Ouvre la page des extensions de ${nav.nom}`, h("p", {}, "Colle cette adresse dans la barre d'adresse :"), h("div", { class: "adresse" }, h("code", {}, nav.page), copier)),
+    etape(3, "Active le mode développeur", h("p", {}, "L'interrupteur « Mode développeur », en haut de la page.")),
+    etape(4, "Charge l'extension", h("p", {}, "« Charger l'extension non empaquetée », puis choisis le dossier décompressé. " + nav.nom + " indique qu'elle peut lire tes données sur hoyolab.com : c'est son seul rôle.")),
+    etape(5, "Lie ton compte", h("p", {}, "Connecte-toi sur www.hoyolab.com, puis recharge Layrical : le bouton « Lier avec l'extension » apparaît dans Compte.")),
+  ];
   dialogue("Installer l'extension Layrical", h("div", { class: "popup-installation" },
     h("p", { class: "aide" }, "Le téléchargement a commencé. Ensuite :"),
     h("ol", { class: "etapes" }, etapes)),
     [h("button", { class: "btn btn-primaire", value: "ok" }, "Compris")]);
 }
 
-/** Télécharge l'extension du navigateur utilisé et montre comment l'installer. */
-export function telechargerExtension(firefox = !!navigateur().firefox) {
-  const n = firefox ? "layrical-extension-firefox.zip" : "layrical-extension.zip";
-  const a = h("a", { href: `assets/extension/layrical-extension-${firefox ? "firefox" : "chrome"}.zip`, download: n });
+/** Firefox : page de l'extension chez Mozilla (mises à jour automatiques). Ailleurs : fichier à charger soi-même, avec les étapes. */
+export function telechargerExtension() {
+  if (navigateur().firefox) return void window.open("https://addons.mozilla.org/firefox/addon/layrical/", "_blank", "noopener");
+  const a = h("a", { href: "assets/extension/layrical-extension-chrome.zip", download: "layrical-extension.zip" });
   document.body.append(a);
   a.click();
   a.remove();
-  setTimeout(() => popupInstallation(firefox), 150);
+  setTimeout(popupInstallation, 150);
 }
 
 /** Message au pont de l'extension Layrical (extension/pont.js) ; réponse ou erreur après 20 s. */

@@ -225,7 +225,8 @@ function entree() {
 const detail = () => bouge(el("ec").querySelector(".det"), [{ opacity: 0.25 }, { opacity: 1 }], { duration: 220 });
 function feuEidolons() {
   const n = perso().eidolon || 0, a = V.eAv;
-  el("ec").querySelectorAll(".eis button").forEach((b, k) => {
+  el("ec").querySelectorAll(".eis button").forEach((b) => {
+    const k = b.dataset.ei - 1;
     if (k > 5) return;
     if (k < n && k >= a) bouge(b.querySelector(".im"), [{ scale: 0.7, filter: "grayscale(1) brightness(.5)" }, { scale: 1.18, filter: "brightness(1.9)", offset: 0.45 }, { scale: 1, filter: "none" }], { duration: 620, delay: (k - a) * 90, easing: "ease-out" });
     else if (k >= n && k < a) bouge(b.querySelector(".im"), [{ scale: 1, filter: "none" }, { scale: 0.86, offset: 0.5 }, { scale: 1, filter: "grayscale(1) brightness(.5)" }], { duration: 380 });
@@ -385,7 +386,7 @@ surClic((b, d) => {
   else if ("rs" in d) feuilleReglages();
   else if ("rm" in d) { ferme(); change((q) => { q.niveau = 80; q.elevation = 6; q.traces = {}; q.niveauxComp = Object.fromEntries(competencesNiveaux(idDe(q)).map((c) => [c.type, NIVEAU_MAX_COMP[c.type] || 10])); }, "Tout est au maximum"); }
   else if ("rf" in d) { ferme(); editerPerso(ctx, p.id, () => rendre(true)); }
-  else if ("rk" in d) feuilleKit();
+  else if (d.rk === "") feuilleKit(); // data-rk="3" règle les eidolons, plus bas
   else if ("rg2" in d) feuilleExpert();
   else if ("rx" in d) { ferme(); ctx.compte.supprimerPerso(p.id); V.cur = null; V.e = "liste"; rendre(); dit(`${p.nom} retiré de ton compte`, () => { ctx.compte.enregistrerPerso({ ...p, supprime: undefined }); V.cur = p.id; rendre(true); }); }
   else if (d.rl) { V.rel = Number(d.rl); rendre(true); detail(); }
