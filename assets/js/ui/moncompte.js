@@ -11,10 +11,14 @@ import { A, el, esc, te, img, ouvre, ferme, dit, peindre, surClic, suite, MONTE 
 import { fournisseursActifs } from "../domain/nuage.js";
 import { conesDuScanner, fusionnerCones } from "../domain/voeux.js";
 import { lier, parUid, voeux, guide, estLie, lancerImport, ligneExtension } from "./liaison.js";
-import { urlJeu } from "./images.js";
+import { urlJeu, urlCone, idPerso } from "./images.js";
 import { carteVersion, carteBoss } from "./reglages.js";
 
 let ctx = null, vu = "";
+/** Cinq étoiles des bannières limitées d'abord, puis ceux de la bannière permanente et le Pionnier, puis les 4 étoiles. */
+const PERMANENTS = ["1003", "1004", "1101", "1104", "1107", "1209", "1211"];
+const ELEM = { lightning: "light" };
+const rang = (p) => (p.rarete !== 5 ? 0 : PERMANENTS.includes(idPerso(p)) || idPerso(p) > "8000" ? 1 : 2);
 const ligne = (cle, titre, sous, fin = "›", inerte = false) => `<button data-${cle}${inerte ? " disabled" : ""}><span><b>${titre}</b>${sous ? `<small>${sous}</small>` : ""}</span><i>${fin}</i></button>`;
 
 export function rendreCompte(c, doux = false) {
@@ -22,17 +26,18 @@ export function rendreCompte(c, doux = false) {
   const { compte, nuage } = ctx, j = compte.data.joueur || {}, persos = compte.listePersos(), n = persos.length, on = nuage.configure, liee = estLie(ctx);
   const cones = (compte.data.cones || []).length, pal = PALETTES.find((p) => p.id === paletteActuelle()) || PALETTES[0], ext = liee && ligneExtension();
   const etape = liee ? "" : guide(ctx); // avant l'écriture : il lit l'état du lien
-  const tetes = persos.filter((p) => p.gameId).sort((x, y) => (y.rarete || 0) - (x.rarete || 0) || (y.niveau || 0) - (x.niveau || 0)).slice(0, 7);
-  const chiffre = (v, mot) => `<li><b>${v}</b><span>${t(mot)}</span></li>`;
-  const joueur = n || liee ? `<section class="ctj"><div class="cth"><p><b>${esc(j.pseudo || t("Mon compte de jeu"))}</b>${j.uid ? `<span>UID ${esc(j.uid)}</span>` : ""}</p>${liee ? `<em>${t("HoYoLAB lié")} ✓</em>` : ""}</div>
-${tetes.length ? `<div class="ctt" aria-hidden="true">${tetes.map((p) => img(urlJeu(`icon/character/${p.gameId}.png`) || "")).join("")}</div>` : ""}<ul>${chiffre(n, "Personnages")}${chiffre(cones, "Cônes")}${j.niveau ? chiffre(esc(j.niveau), "Niveau") : ""}</ul>
-${liee ? `<button class="go" data-km>${n ? t("Mettre à jour mon compte") : t("Importer mon compte")}</button>` : ""}</section>` : "";
-  const donnees = `<h3>${t("Mes données de jeu")}</h3><div class="lgn">${liee ? ligne("kh", "HoYoLAB", t("Voir ou retirer le lien")) : ""}${ext ? ligne("lins", t("Extension Layrical"), ext.sous, ext.fin, ext.fixe) : ""}${ligne("ku", t("Importer par UID"), t("Les personnages de ta vitrine, sans connexion"))}${ligne("kv", t("Retrouver tous mes cônes"), cones ? t(`${cones} cônes dans ton compte. Facultatif, avec un PC`) : t("Avec ton historique des vœux. Facultatif, avec un PC"))}${ligne("ki", t("Importer mon sac"), t("Tous tes cônes, lus par HSR-Scanner sur PC"))}</div>`;
-  peindre({ doux, html: `<div class="cte"><h2>${t("Compte")}</h2><div class="ctg">${joueur}${etape}${liee ? donnees : ""}</div>
-<div class="ctd">${liee ? "" : donnees}<h3>${t("Layrical")}</h3><div class="lgn">${on ? ligne("kc", t("Connecté"), esc(nuage.nom || ""), nuage.avatar ? img(nuage.avatar) : "›") : ligne("kc", t("Se connecter"), t("Pour retrouver ton compte sur tous tes appareils"))}
-${ligne("kp", t("Couleurs"), te(pal.nom), `<s class="tons">${pal.couleurs.map((x) => `<u style="background:${x}"></u>`).join("")}</s>`)}${ligne("kl", t("Langue"), "", EN ? "English" : "Français")}${ligne("ks", t("Sauvegardes"), t("Télécharger ou reprendre une copie"))}${ligne("kn", t("Nouveautés"), t(`Version ${APP_VERSION}`), miseAJour.disponible ? `<em>${t("Mettre à jour")}</em>` : "›")}${ctx.estAdmin() ? ligne("kb", "Boss simulé", "Admin") : ""}</div>
-<p class="legn">${t("Site non officiel, sans lien avec HoYoverse. Images et données : © HoYoverse.")} <a href="privacy.html" target="_blank" rel="noopener">${t("Confidentialité")}</a></p></div></div>` });
-  if (vu !== "compte") suite(".ctj,.gui,.lgn", MONTE, 60);
+  const vedettes = persos.filter((p) => idPerso(p)).sort((x, y) => rang(y) - rang(x) || (y.niveau || 0) - (x.niveau || 0) || (y.eidolon || 0) - (x.eidolon || 0) || idPerso(y) - idPerso(x)).slice(0, 5);
+  const chiffre = (v, mot) => `<li><b>${v}</b>${t(mot)}</li>`;
+  const joueur = n || liee ? `<section class="hro"><div class="hrt"><h2>${esc(j.pseudo || t("Mon compte de jeu"))}</h2><p>${j.uid ? `UID ${esc(j.uid)}` : ""}${liee ? `${j.uid ? ", " : ""}${t("HoYoLAB lié")}` : ""}</p><ul>${chiffre(n, "Personnages")}${chiffre(cones, "Cônes")}${j.niveau ? chiffre(esc(j.niveau), "Niveau") : ""}</ul>
+${liee ? `<button class="go" data-km>${n ? t("Mettre à jour mon compte") : t("Importer mon compte")}</button>` : ""}</div>
+${vedettes.length ? `<div class="hrb">${vedettes.map((p) => `<button data-kx="${esc(p.id)}" class="${ELEM[p.element] || p.element || ""}" aria-label="${te(p.nom)}">${img(urlJeu(`image/character_preview/${idPerso(p)}.png`) || "")}<span>${te(p.nom)}</span></button>`).join("")}</div>` : ""}</section>` : "";
+  const tuile = (cle, src, titre, sous, classe = "") => `<button data-${cle}>${img(src || "", "", classe)}<span><b>${titre}</b>${sous}</span></button>`;
+  peindre({ doux, html: `${joueur}${etape}<div class="cte"><h3>${t(liee ? "Compléter mon compte" : "Pour aller plus loin")}</h3>
+<div class="tui">${liee ? tuile("ku", urlJeu("image/character_preview/8001.png"), t("Importer par UID"), t("Les personnages de ta vitrine, sans connexion")) : ""}${tuile("kv", urlCone("23044"), t("Retrouver tous mes cônes"), cones ? t(`${cones} cônes dans ton compte. Facultatif, avec un PC`) : t("Avec ton historique des vœux. Facultatif, avec un PC"), "i2")}${tuile("ki", "assets/img/icones/sac.webp", t("Importer mon sac"), t("Tous tes cônes, lus par HSR-Scanner sur PC"), "i4")}</div>
+<h3>${t("Réglages")}</h3><div class="lgn nu">${on ? ligne("kc", t("Connecté"), esc(nuage.nom || ""), nuage.avatar ? img(nuage.avatar) : "›") : ligne("kc", t("Se connecter"), t("Pour retrouver ton compte sur tous tes appareils"))}
+${liee ? ligne("kh", "HoYoLAB", t("Voir ou retirer le lien")) : ""}${ext ? ligne("lins", t("Extension Layrical"), ext.sous, ext.fin, ext.fixe) : ""}${ligne("kp", t("Couleurs"), te(pal.nom), `<s class="tons">${pal.couleurs.map((x) => `<u style="background:${x}"></u>`).join("")}</s>`)}${ligne("kl", t("Langue"), t("Change la langue du site"), EN ? "English" : "Français")}${ligne("ks", t("Sauvegardes"), t("Télécharger ou reprendre une copie"))}${ligne("kn", t("Nouveautés"), t(`Version ${APP_VERSION}`), miseAJour.disponible ? `<em>${t("Mettre à jour")}</em>` : "›")}${ctx.estAdmin() ? ligne("kb", "Boss simulé", "Admin") : ""}</div>
+<p class="legn">${t("Site non officiel, sans lien avec HoYoverse. Images et données : © HoYoverse.")} <a href="privacy.html" target="_blank" rel="noopener">${t("Confidentialité")}</a></p></div>` });
+  if (vu !== "compte") suite(".hrb button,.hrt,.gui,.tui button,.lgn", MONTE, 45);
   vu = "compte";
 }
 export const quitterCompte = () => { vu = ""; };
@@ -76,7 +81,8 @@ const oublier = () => ouvre(`<h3>${t("Oublier ce navigateur ?")}</h3><p>${ctx.nu
 
 surClic((b, d) => {
   if (A.page !== "compte" && !("kf" in d)) return false;
-  if ("km" in d) lancerImport(ctx);
+  if (d.kx) ctx.ouvrirPerso(d.kx);
+  else if ("km" in d) lancerImport(ctx);
   else if ("kh" in d) lier(ctx);
   else if ("ku" in d) parUid(ctx);
   else if ("kv" in d) voeux(ctx);

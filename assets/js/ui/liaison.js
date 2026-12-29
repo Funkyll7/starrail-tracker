@@ -36,10 +36,12 @@ export function importer(c) {
 const retenir = (cle) => { try { sessionStorage.setItem(cle, "1"); } catch { /* rien */ } };
 const reprendre = (cle) => { try { const x = sessionStorage.getItem(cle); sessionStorage.removeItem(cle); return !!x; } catch { return false; } };
 // « C'est fait » recharge la page : Chrome ne donne l'extension qu'aux pages ouvertes après son ajout.
-if (reprendre("srt.ext") && !extension()) vue.erreur = "Extension pas trouvée dans ce navigateur. Vérifie qu'elle est bien activée sur la page des extensions, puis réessaie.";
+if (reprendre("srt.ext") && !extension()) vue.erreur = "Je ne vois pas encore l'extension dans ce navigateur. Vérifie qu'elle est bien ajoutée et activée, puis réessaie.";
+/** Le joueur est parti ajouter l'extension : on vérifiera à son retour. */
+const ATTEND = "srt.attend";
 const redessiner = () => { if (A.page === "compte" && ctx) ctx.rafraichir(); };
 // Firefox, lui, la donne tout de suite : le guide passe seul à l'étape suivante.
-new MutationObserver(() => { if (el("dlg").querySelector(".gup")) ferme(); redessiner(); }).observe(document.documentElement, { attributeFilter: ["data-layrical-ext"] });
+new MutationObserver(() => { if (el("dlg").querySelector(".wiz,[data-lmag]")) ferme(); redessiner(); }).observe(document.documentElement, { attributeFilter: ["data-layrical-ext"] });
 
 /** Retour de Discord ou de Google : on revient au guide de la page Compte. */
 export function reprendreLien(c) {
@@ -64,20 +66,41 @@ export async function lier(c) {
 }
 export const estLie = (c) => c.nuage.configure && !!((vue.hoyo && vue.hoyo.lie) || ((c.compte.data.joueur || {}).hoyolab && c.compte.data.joueur.uid));
 
-/** Ajouter l'extension dans CE navigateur : la fiche de son magasin, sinon l'installation à la main. */
-function installation() {
-  const vieille = extensionVieille(extension(), NAV), pas = (titre, texte, suite = "") => `<li><b>${titre}</b><span>${texte}</span>${suite}</li>`;
-  const fait = `<button class="sec" data-lr>${t("C'est fait")}</button>`;
-  if (NAV.magasin) return `<ol class="gup">${pas(t(`Ouvre la fiche de Layrical pour ${NAV.nom}`), t("Elle s'ouvre dans un nouvel onglet, sur le site officiel."), `<a class="go" href="${NAV.magasin}" target="_blank" rel="noopener">${t(`Ajouter à ${NAV.nom}`)}</a>`)}${pas(t("Ajoute l'extension et accepte"), t(`${NAV.nom} te demande de confirmer.`))}${pas(t("Reviens sur cette page"), t(NAV.nom === "Firefox" ? "La suite s'affiche toute seule. Sinon, touche ce bouton." : "Layrical vérifie que l'extension est là."), fait)}</ol>`;
-  const schema = ["Chrome", "Brave"].includes(NAV.nom) ? `<div class="gus" aria-hidden="true"><p><u>${NAV.page}</u></p><div><b>Extensions</b><span>${t("Mode développeur")}<s></s></span></div><em>${t("Charger l'extension non empaquetée")}</em></div>` : "";
-  return `${vieille ? "" : `<p class="gun">${t(`L'extension n'est pas encore dans le magasin de ${NAV.nom} : tu l'ajoutes à la main, une seule fois.`)}</p>`}<ol class="gup">
-${pas(t("Télécharge l'extension"), t("Un petit fichier .zip."), `<a class="go" href="assets/extension/layrical-extension-chrome.zip" download="layrical-extension.zip">${t("Télécharger")}</a>`)}
-${vieille ? pas(t("Décompresse-le dans le même dossier"), t("Remplace les anciens fichiers.")) : pas(t("Décompresse-le"), t("Clic droit, puis « Extraire tout ». Garde ce dossier : l'extension en a besoin pour marcher."))}
-${pas(t(`Ouvre la page des extensions de ${NAV.nom}`), t("Colle cette adresse dans un nouvel onglet."), `<div class="gua"><code>${NAV.page}</code><button data-la>${t("Copier")}</button></div>`)}
-${vieille ? pas(t("Recharge Layrical"), t("Touche la flèche ronde sur la carte de Layrical.")) : pas(t("Active « Mode développeur »"), t("Un interrupteur sur cette page.")) + pas(t("Touche « Charger l'extension non empaquetée »"), t("Puis choisis le dossier que tu viens de décompresser."), schema)}
-${pas(t("Reviens sur cette page"), t("Layrical vérifie que l'extension est là."), fait)}</ol>`;
+/** Installation à la main, une chose à la fois. Le pas en cours survit au rechargement de la page. */
+const PAS = "srt.pas";
+const pasActuel = () => { try { return Math.min(2, +sessionStorage.getItem(PAS) || 0); } catch { return 0; } };
+const ZIP = "layrical-extension.zip";
+function aLaMain(n = pasActuel()) {
+  const vieille = extensionVieille(extension(), NAV), mac = /Macintosh/.test(navigator.userAgent);
+  const fichier = `<div class="dzi"><i></i><u>${ZIP}</u></div>`;
+  const pas = [
+    [t("Télécharge le fichier"), t("C'est l'extension Layrical, dans un petit fichier .zip."), fichier,
+      `<a class="go" href="assets/extension/layrical-extension-chrome.zip" download="${ZIP}" data-lpas="1">${t("Télécharger")}</a>`],
+    [t("Décompresse-le"), t(vieille ? "Mets-le dans le même dossier que la dernière fois, et accepte de remplacer les fichiers." : mac ? "Ouvre tes téléchargements et double-clique dessus. Garde le dossier qui apparaît." : "Ouvre tes téléchargements : clic droit sur le fichier, puis « Extraire tout ». Garde le dossier qui apparaît."),
+      mac ? fichier : `<div class="dcl">${fichier}<p><span>${t("Ouvrir")}</span><b>${t("Extraire tout…")}</b><span>${t("Copier")}</span></p></div>`,
+      `<button class="go" data-lpas="2">${t("C'est décompressé")}</button>`],
+    [t(vieille ? "Recharge-la dans ton navigateur" : "Ajoute-la à ton navigateur"),
+      `<ol><li>${t("Copie cette adresse et colle-la dans un nouvel onglet.")}<div class="gua"><code>${NAV.page}</code><button data-la>${t("Copier")}</button></div></li>${vieille ? `<li>${t("Sur la carte de Layrical, touche la flèche ronde.")}</li>` : `<li>${t("Active « Mode développeur ».")}</li><li>${t("Touche « Charger l'extension non empaquetée » et choisis le dossier décompressé.")}</li>`}</ol>`,
+      vieille ? "" : `<div class="gus"><p><u>${NAV.page}</u></p><div><b>Extensions</b><span><i>2</i>${t("Mode développeur")}<s></s></span></div><em><i>3</i>${t("Charger l'extension non empaquetée")}</em></div>`,
+      `<button class="go" data-lr>${t(vieille ? "C'est rechargé" : "C'est ajouté")}</button>`],
+  ][n];
+  return `<div class="wiz"><p class="wzp"><span>${t(`${n + 1} sur 3`)}</span>${[0, 1, 2].map((i) => `<i${i <= n ? ' class="ok"' : ""}></i>`).join("")}</p>${pas[2] ? `<div class="wzd" aria-hidden="true">${pas[2]}</div>` : ""}<div class="wzt"><b>${pas[0]}</b><div>${pas[1]}</div><p class="bts">${pas[3]}${n ? `<button class="lien" data-lpas="${n - 1}">${t("Revenir")}</button>` : `<button class="lien" data-lpas="1">${t("Déjà téléchargé")}</button>`}</p></div></div>`;
 }
-const ouvreInstallation = () => ouvre(`<h3>${t(extensionVieille(extension(), NAV) ? "Mettre à jour l'extension" : "Ajouter l'extension Layrical")}</h3>${installation()}`);
+/** Ajouter l'extension dans CE navigateur : la fiche de son magasin, sinon l'installation à la main. */
+const installation = () => (NAV.magasin
+  ? `<div class="bts"><a class="go" href="${NAV.magasin}" target="_blank" rel="noopener" data-lmag>${t(`Ajouter à ${NAV.nom}`)}</a><button class="lien" data-lr>${t("C'est ajouté")}</button></div>`
+  : aLaMain());
+const allerPas = (n) => { try { sessionStorage.setItem(PAS, n); } catch { /* rien */ } const w = document.querySelector("dialog[open] .wiz") || document.querySelector(".wiz"); if (w) { w.outerHTML = aLaMain(+n); bouge(document.querySelector("dialog[open] .wiz") || document.querySelector(".wiz"), [{ opacity: 0, translate: "14px 0" }, { opacity: 1, translate: "0 0" }]); } };
+document.addEventListener("click", (ev) => {
+  const a = ev.target.closest?.("a[data-lpas],a[data-lmag]");
+  if (!a) return;
+  if ("lmag" in a.dataset) retenir(ATTEND); else setTimeout(allerPas, 400, a.dataset.lpas); // le téléchargement part d'abord
+});
+// Retour du magasin ou de la page des extensions : Edge et Chrome ne donnent l'extension qu'à une page rechargée, on le fait à la place du joueur.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && A.page === "compte" && !extension() && reprendre(ATTEND)) location.reload();
+});
+const ouvreInstallation = () => ouvre(`<h3>${t(extensionVieille(extension(), NAV) ? "Mettre à jour l'extension" : "Ajouter l'extension Layrical")}</h3>${NAV.magasin ? `<p>${t("Accepte, puis reviens ici.")}</p>` : ""}${installation()}`);
 
 /** Ligne « Extension » de la page Compte une fois le compte lié (rien sur un téléphone qui ne peut pas l'avoir). */
 export function ligneExtension() {
@@ -94,16 +117,17 @@ export function guide(c) {
   if (!on) { vue.hoyo = null; lecture = null; if (!vue.google) fournisseursActifs().then((l) => { if (l.includes("google") && !vue.google) { vue.google = true; redessiner(); } }); }
   else if (!lecture) etatDuLien().then(redessiner);
   const n = !on ? 0 : ext ? 2 : 1;
-  const verif = `<button class="sec" data-lverif>${vue.verif ? t("Revérifier") : t("C'est fait")}</button>`;
-  const pas = [
-    [t("Connecte-toi à Layrical"), t("Tes personnages te suivent sur tous tes appareils."), `<div class="bts"><button class="go" data-lc="discord">${t("Se connecter avec Discord")}</button>${vue.google ? `<button class="go" data-lc="google">${t("Se connecter avec Google")}</button>` : ""}</div>`],
-    tel ? [t("Ouvre Layrical sur un ordinateur"), t("Une seule fois : ton téléphone sera lié aussi. Connecte-toi avec le même compte et suis le guide."), `<div class="bts"><button class="go" data-ll>${vue.copie ? t("Lien copié ✓") : t("Copier le lien")}</button>${verif}</div>`]
-      : [t("Ajoute l'extension Layrical"), t("Elle lit ta session HoYoLAB à ta demande, jamais ton mot de passe."), installation()],
-    [t("Lie ton compte HoYoLAB"), t(tel ? "Sur l'ordinateur. Tes personnages arrivent ensuite ici." : "Connecte-toi sur HoYoLAB dans ce navigateur, reviens ici, puis lie ton compte."), `<p class="gun">${t("En touchant « Lier avec l'extension », tu acceptes que l'extension lise deux cookies de connexion HoYoLAB (ltuid_v2 et ltoken_v2) et les envoie au serveur de Layrical. Ils y sont gardés chiffrés, servent seulement à lire tes données Star Rail, et sont effacés quand tu délies ton compte.")} <a href="privacy.html" target="_blank" rel="noopener">${t("Confidentialité")}</a></p><div class="bts"><a class="sec" href="https://www.hoyolab.com/" target="_blank" rel="noopener">${t("Ouvrir HoYoLAB")}</a><button class="go" data-lx>${t("Lier avec l'extension")}</button></div>`],
-  ];
-  return `<section class="gui"><header><h3>${t("Lier HoYoLAB")}</h3><span>${t(`Étape ${n + 1} sur 3`)}</span><div class="gub">${pas.map((_, i) => `<i${i < n ? ' class="ok"' : i === n ? ' class="now"' : ""}></i>`).join("")}</div><p>${t("Personnages, équipement, traces, eidolons et étoiles : tout arrive d'un coup.")}</p></header>
-<ol class="gul">${pas.map(([titre, texte, corps], i) => `<li class="${i < n ? "ok" : i === n ? "now" : ""}"${i === n ? ' aria-current="step"' : ""}><i>${i < n ? "✓" : i + 1}</i><div><b>${titre}</b>${i < n ? "" : `<span>${texte}</span>`}${i === n ? `${erreur(vue.erreur)}${corps}` : ""}</div></li>`).join("")}</ol>
-<footer><button class="lien" data-lu>${t(NAV.mobile ? "Pas d'ordinateur ? Utilise ton UID" : "Utiliser plutôt mon UID")}</button>${on && !NAV.mobile ? `<button class="lien" data-lk>${t("Lier sans extension")}</button>` : ""}</footer></section>`;
+  const noms = [t("Connexion"), t(tel ? "Ordinateur" : "Extension"), "HoYoLAB"];
+  const [titre, texte, corps] = [
+    [t("Connecte-toi pour commencer"), t("Un seul bouton à toucher, sans mot de passe à créer. Ton compte te suit ensuite sur tous tes appareils."), `<div class="bts"><button class="go" data-lc="discord">${t("Se connecter avec Discord")}</button>${vue.google ? `<button class="go" data-lc="google">${t("Se connecter avec Google")}</button>` : ""}</div>`],
+    tel ? [t("Passe une fois sur ton ordinateur"), t("Ouvre Layrical là-bas avec le même compte et suis les étapes. Ton téléphone sera lié tout seul."), `<div class="bts"><button class="go" data-ll>${vue.copie ? t("Lien copié ✓") : t("Copier le lien")}</button><button class="sec" data-lverif>${vue.verif ? t("Revérifier") : t("C'est fait")}</button></div>`]
+      : [t("Ajoute l'extension Layrical"), t(NAV.magasin ? `Elle est gratuite. Touche le bouton, accepte dans ${NAV.nom}, puis reviens ici : la suite s'affiche toute seule.` : "Elle est gratuite et va chercher tes personnages pour toi. Une seule fois à faire."), installation()],
+    [t("Lie ton compte HoYoLAB"), t("Déjà connecté à HoYoLAB dans ce navigateur ? Lie-le directement. Sinon, ouvre HoYoLAB, connecte-toi et reviens."), `<p class="gun">${t("En touchant « Lier avec l'extension », tu acceptes que l'extension lise deux cookies de connexion HoYoLAB (ltuid_v2 et ltoken_v2) et les envoie au serveur de Layrical. Ils y sont gardés chiffrés, servent seulement à lire tes données Star Rail, et sont effacés quand tu délies ton compte.")} <a href="privacy.html" target="_blank" rel="noopener">${t("Confidentialité")}</a></p><div class="bts"><button class="go" data-lx>${t("Lier avec l'extension")}</button><a class="sec" href="https://www.hoyolab.com/" target="_blank" rel="noopener">${t("Ouvrir HoYoLAB")}</a></div>`],
+  ][n];
+  return `<section class="gui"><div class="gui-l"><header><img src="assets/img/pompom.webp" alt=""><div><h2>${t("Importe ton compte")}</h2><p>${t("Trois petites étapes, et tous tes personnages arrivent avec leur équipement et tes étoiles.")}</p></div></header>
+<ol class="voy">${noms.map((x, i) => `<li class="${i < n ? "ok" : i === n ? "now" : ""}"${i === n ? ' aria-current="step"' : ""}>${i === n ? '<img src="assets/img/train.svg" alt="">' : ""}<i>${i < n ? "✓" : i + 1}</i><span>${x}</span></li>`).join("")}</ol>
+<div class="gue"><h3>${titre}</h3><p>${texte}</p>${erreur(vue.erreur)}${corps}</div>
+<footer><p><b>${t("Juste envie d'essayer ?")}</b> ${t("Ton UID suffit : rien à installer, mais seulement les personnages de ta vitrine.")}</p><button class="sec" data-lu>${t("Utiliser mon UID")}</button>${on && !NAV.mobile ? `<button class="lien" data-lk>${t("Lier sans extension")}</button>` : ""}</footer></div></section>`;
 }
 function noterJoueur(e) {
   if (!e.pseudo && !e.uid) return;
@@ -293,7 +317,8 @@ surClic((b, d) => {
   else if ("lu" in d) parUid(ctx);
   else if (d.lc) { retenir("srt.lier"); b.disabled = true; nuage.connecter(d.lc).catch((e) => rate(`Connexion impossible : ${e.message}`)); }
   else if ("ll" in d) navigator.clipboard.writeText(location.origin + location.pathname).then(() => { vue.copie = true; vue.erreur = ""; redessiner(); }, () => rate(`Copie impossible. Adresse : ${location.origin}${location.pathname}`));
-  else if ("la" in d) navigator.clipboard.writeText(NAV.page).then(() => { b.textContent = t("Copié ✓"); bouge(b, SAUTE); }, () => { b.textContent = t("Copie impossible"); });
+  else if ("la" in d) navigator.clipboard.writeText(NAV.page).then(() => { retenir(ATTEND); b.textContent = t("Copié ✓"); bouge(b, SAUTE); }, () => { b.textContent = t("Copie impossible"); });
+  else if (d.lpas) allerPas(d.lpas);
   else if ("lr" in d) { retenir("srt.ext"); location.reload(); }
   else if ("lins" in d) ouvreInstallation();
   else if ("lverif" in d) {

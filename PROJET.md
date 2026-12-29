@@ -2898,11 +2898,13 @@ Fluidité, solutions discutées avec le garde-fou :
 
 ### Page Compte refaite, guide d'installation de l'extension (2026-12-29, à publier)
 Demande du joueur : refonte visuelle et utile de la page Compte, avec un tutoriel d'installation selon le navigateur.
-- Tant que HoYoLAB n'est pas lié : guide en trois étapes dans la page (connexion, extension, lien), l'étape à faire est ouverte. Il remplace les fenêtres « Lier HoYoLAB » et « Installer l'extension ».
-- `domain/extension.js` : `navigateur()`, `MAGASINS` (Firefox et Edge ; **ajouter ici le lien d'Opera quand il sera publié**), `VERSION_EXT` (à monter avec l'extension, `npm test` vérifie). Sans fiche : installation à la main, avec un dessin de la page des extensions sur Chrome et Brave (relevé dans Chromium).
-- « C'est fait » recharge la page et dit si l'extension manque encore. Firefox pour Android : fiche de Mozilla ; autres téléphones : passage par un ordinateur ou l'UID.
-- Demandé pour le Chrome Web Store (choix du coordinateur, à valider par le joueur ; commit à part) : accord affiché sous « Lier avec l'extension » (deux cookies, serveur, chiffrement, effacement) et `privacy.html`, règles de confidentialité en anglais et en français.
-- Une fois lié : carte du joueur, « Mettre à jour mon compte » lance l'import directement, ligne « Extension » avec sa version et sa mise à jour si elle a été chargée à la main.
+- Style repris du reste du site (demande du joueur : page simple, claire, sans boîtes partout). Bandeau : cinq personnages du compte en lames inclinées à la couleur de leur élément, ceux des bannières limitées d'abord (`rang` dans `moncompte.js`) ; un appui ouvre la fiche. Tuiles illustrées comme « Infos du jeu », réglages en simples lignes.
+- Tant que HoYoLAB n'est pas lié : guide en trois étapes (`guide` dans `liaison.js`), décor de l'écran de chargement (`pompom.webp`, `train.svg`). Une seule étape affichée, UID toujours proposé à côté. Il remplace les fenêtres « Lier HoYoLAB » et « Installer l'extension ».
+- `domain/extension.js` : `navigateur()`, `MAGASINS` (Firefox et Edge ; **ajouter ici le lien d'Opera quand il sera publié**), `VERSION_EXT` (à monter avec l'extension, `npm test` vérifie). Sans fiche : installation à la main, une chose à la fois (`aLaMain`), le pas en cours est gardé dans l'onglet.
+- Retour du magasin ou de la page des extensions : la page se recharge seule (Edge et Chrome ne donnent l'extension qu'à une page rechargée) ; Firefox la donne tout de suite. « C'est ajouté » vérifie et dit si elle manque encore.
+- Firefox pour Android : fiche de Mozilla ; autres téléphones : passage par un ordinateur ou l'UID.
+- Demandé pour le Chrome Web Store (choix du coordinateur, à valider par le joueur) : accord affiché au-dessus de « Lier avec l'extension » et `privacy.html`, règles de confidentialité en anglais et en français.
+- Une fois lié : « Mettre à jour mon compte » lance l'import directement ; ligne « Extension » avec sa version et sa mise à jour si elle a été chargée à la main.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
