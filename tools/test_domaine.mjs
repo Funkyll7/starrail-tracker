@@ -608,7 +608,7 @@ ok3("arbre des traces : chaque point a sa place officielle, aucune place partag�
   }
 });
 /* --- Arrivée des personnages à l'import (1.204.0) --- */
-const { taille, faits } = await import("../assets/js/domain/arrivee.js");
+const { taille, faits, changement, enTrop } = await import("../assets/js/domain/arrivee.js");
 ok3("arrivée : les icônes tiennent à l'écran, avec la place des Voies", () => {
   for (const [n, larg, haut] of [[65, 390, 844], [65, 390, 664], [101, 412, 915], [65, 1280, 720], [1, 1920, 1080]]) {
     const s = taille(n, larg, haut), rangs = Math.ceil(n / Math.floor((Math.min(1000, larg - 32) + 6) / (s + 6)));
@@ -619,4 +619,20 @@ ok3("arrivée : les icônes tiennent à l'écran, avec la place des Voies", () =
 ok3("arrivée : chiffres du compte, même sans relique ni vitesse", () => {
   assert.equal(faits([{ nom: "A", rarete: 5, cone: {}, reliques: [{ niveau: 15 }], stats: { spd: 160.4 } }]).length, 4);
   assert.equal(faits([{ nom: "A", rarete: 4 }]).length, 2);
+});
+ok3("arrivée : nouveau, mis à jour ou inchangé depuis le dernier import", () => {
+  const rel = (v, set = "A") => ({ slot: 1, set, niveau: 15, main: { k: "hp", v: 705 }, subs: [{ k: "cr", v }] });
+  const p = { id: "kafka", gameId: 1005, nom: "Kafka", source: "hoyolab", niveau: 80, eidolon: 0, cone: { idJeu: "1", s: 1, niveau: 80 }, reliques: [rel(3)], niveauxComp: { Ultra: 9 } };
+  const avant = { kafka: p };
+  assert.equal(changement({}, p), null, "premier import");
+  assert.equal(changement(avant, { ...p, reliques: [rel(3.2)] }), null, "arrondi");
+  assert.deepEqual(changement(avant, { ...p, id: "robin", gameId: 1309, nom: "Robin" }), { nouveau: true });
+  assert.deepEqual(changement(avant, { ...p, cone: { idJeu: "2", s: 1, niveau: 80 }, reliques: [rel(3, "B")], niveauxComp: { Ultra: 10 } }), { quoi: ["cône", "reliques", "traces"] });
+  assert.equal(changement({ kafka: p, m: { ...p, id: "m", gameId: 1001, nom: "March 7th", nonLu: true } }, { ...p, id: "m", gameId: 1001, nom: "March 7th", eidolon: 6 }), null, "jamais lue");
+});
+ok3("arrivée : personnages inconnus de HoYoLAB, sauf Voies liées et déjà gardés", () => {
+  const f = (id, gameId, x = {}) => ({ id, gameId, nom: id, ...x });
+  const c = { kafka: f("kafka", 1005), saber: f("saber", 1014), archer: f("archer", 1015, { garde: true }), chasse: f("chasse", 1224), pionnier: f("pionnier", 8005) };
+  assert.deepEqual(enTrop(c, [f("kafka", 1005)]).map((p) => p.id), ["saber"]);
+  assert.deepEqual(enTrop(c, []), [], "réponse vide : rien à proposer");
 });

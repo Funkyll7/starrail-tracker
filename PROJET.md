@@ -2872,6 +2872,10 @@ Source : vidéo du joueur du 2026-12-29 (Ombre 30234 stellaire nœud 1, Achéron
 - **Équipe à risque** (remarques du garde-fou) : équipes jouables ensemble, graines neuves (5000 et plus), étape affichée, échec sans conséquence.
 - **Règles « approche »** : une levée (Aventurine du Stratagème, 8 points en phase 1 : gamersky.com/handbook/202409/1817522.shtml, 88 points au plus, moins 80 de dés). Restent 7, à lire en jeu : puissance de combat (tirage de Hoolay 2034014, Malédiction 2035012, « À vos micros ! » 5014010), facteur de la Marée noire (4015011, non nul d'après le texte), premier rang de la suite d'« Aux cieux nous demeurons » (2024016), dé gardé en auto (801503006).
 
+### 1.205.0 — Import : personnages nouveaux ou mis à jour (2026-12-29)
+- `changement(avant, p)` (`domain/arrivee.js`) compare la fiche d'avant l'import à celle reçue : niveau, eidolon, cône, reliques (0,3 d'écart toléré, les deux sources HoYoLAB n'arrondissent pas pareil), traces. Rien au premier import ni pour une Voie jamais lue. Pastilles dans `ui/arrivee.js`, détail en fin d'import (`bilanChangements`, `ui/liaison.js`).
+- `enTrop` (`domain/arrivee.js`) : fiches absentes de la réponse HoYoLAB (elle contient tous les personnages possédés), hors Pionnier et March 7th. Cartes en fin d'import, rien de coché d'avance ; « Tout garder » pose `garde: true` sur la fiche ; suppression annulable.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

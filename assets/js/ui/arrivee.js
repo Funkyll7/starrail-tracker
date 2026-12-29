@@ -13,16 +13,18 @@ const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const poids = (p) => (p.rarete === 4 ? 0 : 1e6) + (p.niveau || 0) * 1e3 + (p.eidolon || 0);
 const prete = (src) => { const i = new Image(); i.src = src; return Promise.race([i.decode().catch(() => {}), pause(1500)]); };
 const cone = (p) => (p.cone && urlCone(p.cone.idJeu || p.cone.nom, "icon")) || "";
-/** Ouvre l'écran. Rend { voies(ids), voie(id, lue), fini() } ; fini() attend la fin de la chute puis ferme. */
-export function arrivee(persos) {
+/** Ouvre l'écran. `change(p)` : ce que l'import change (domain/arrivee.js), pour les pastilles. Rend { voies(ids), voie(id, lue), fini() } ; fini() attend la fin de la chute puis ferme. */
+export function arrivee(persos, change = () => null) {
   const d = document.createElement("dialog"), attentes = new Map();
   let ferme = false, vite = 1, minuteur = 0;
   const attendre = async (ms) => { for (let s = 0; s < ms && !ferme; s += 40 * vite) await pause(40); };
   const tombe = (c) => {
     c.classList.add("la");
     for (const a of [bouge(c, [{ translate: "0 -110dvh", scale: "1 1.5", opacity: 0 }, { translate: "0 -30dvh", scale: "1 1.2", opacity: 1, offset: 0.6 }, { translate: "0 0", scale: 1, opacity: 1 }], { duration: 620, easing: "cubic-bezier(.3,.1,.3,1)" }),
-      bouge(c.querySelector("em"), [{ opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1 }], { duration: 260, delay: 600 })]) if (a) a.playbackRate = vite;
+      bouge(c.querySelector("em"), [{ opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1 }], { duration: 260, delay: 600 }),
+      bouge(c.querySelector("strong"), [{ opacity: 0, scale: 0, rotate: "-40deg" }, { opacity: 1, scale: 1.9, rotate: "14deg", offset: 0.45 }, { scale: 0.85, rotate: "2deg", offset: 0.75 }, { opacity: 1, scale: 1, rotate: "8deg" }], { duration: 520, delay: 640, easing: "ease-out", fill: "backwards" })]) if (a) a.playbackRate = vite;
   };
+  const pastille = (x) => (x ? `<strong class="${x.nouveau ? "arr-neuf" : "arr-maj"}">${t(x.nouveau ? "NOUVEAU" : "MAJ")}</strong>` : "");
   const film = (async () => {
     if (RM.matches || !persos.length || !d.showModal) { ferme = true; return; }
     await chargerImages();
@@ -32,7 +34,7 @@ export function arrivee(persos) {
     d.setAttribute("aria-label", t("Import en cours"));
     d.style.setProperty("--case", `${taille(l.length, innerWidth, innerHeight)}px`);
     d.innerHTML = `<div class="arr-ciel"><i></i><i></i><i></i></div><div class="arr-tete"><b>${t("Tes personnages arrivent")}</b><span>0 / ${l.length}</span></div>
-<div class="arr-corps"><div class="arr-sol">${l.map((p) => `<span class="arr-c r${p.rarete === 4 ? 4 : 5}">${img(urlPerso(p, "icon"))}${cone(p) ? `<em>${img(cone(p))}</em>` : ""}</span>`).join("")}</div><div class="arr-voies" role="status" hidden></div></div><button class="arr-passe">${t("Passer")}</button>`;
+<div class="arr-corps"><div class="arr-sol">${l.map((p) => `<span class="arr-c r${p.rarete === 4 ? 4 : 5}">${img(urlPerso(p, "icon"))}${cone(p) ? `<em>${img(cone(p))}</em>` : ""}${pastille(change(p))}</span>`).join("")}</div><div class="arr-voies" role="status" hidden></div></div><button class="arr-passe">${t("Passer")}</button>`;
     d.addEventListener("close", () => { ferme = true; clearInterval(minuteur); d.remove(); }, { once: true });
     d.querySelector(".arr-passe").onclick = () => d.close();
     d.onclick = (e) => { if (!e.target.closest(".arr-passe")) vite = 3; };
@@ -46,7 +48,9 @@ export function arrivee(persos) {
       compte.textContent = `${nb(i + 1)} / ${nb(l.length)}`;
       await attendre(PAS);
     }
-    await attendre(800);
+    const n = l.map(change), neufs = n.filter((x) => x?.nouveau).length, maj = n.filter((x) => x?.quoi).length;
+    if (neufs || maj) compte.textContent = [neufs && t(`Nouveaux : ${neufs}`), maj && t(`Mis à jour : ${maj}`)].filter(Boolean).join(" · ");
+    await attendre(neufs || maj ? 1800 : 800);
     montrer();
   })().catch(() => { if (d.open) d.close(); ferme = true; });
   let pose = false;
@@ -67,9 +71,10 @@ export function arrivee(persos) {
     let i = 0;
     minuteur = setInterval(() => { const e = z.querySelector(".arr-fait"); e.textContent = f[++i % f.length]; bouge(e, [{ opacity: 0, translate: "0 6px" }, { opacity: 1, translate: "0 0" }], { duration: 350 }); }, FAIT);
   }
-  const marquer = (id, lue) => { const c = d.querySelector(`[data-voie="${id}"]`); if (c) { if (lue) tombe(c); else c.classList.add("non"); } };
+  const marquer = (id, lue) => { const c = d.querySelector(`[data-voie="${id}"]`); if (c) { if (lue) { c.insertAdjacentHTML("beforeend", pastille(lue.change)); tombe(c); } else c.classList.add("non"); } };
   return {
     voies(ids) { for (const i of ids) attentes.set(String(i), null); film.then(montrer); },
+    /** `lue` : false si HoYoLAB ne l'a pas rendue, sinon { change }. */
     voie(id, lue) { attentes.set(String(id), lue); if (pose) { marquer(String(id), lue); compter(); } },
     async fini() { await film; if (!ferme) { await attendre(attentes.size ? 1200 : 400); if (d.open) d.close(); } },
   };
