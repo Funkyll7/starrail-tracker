@@ -2823,6 +2823,12 @@ F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation),
 - Arrivée des étages propre au mode (`ENTREES` dans `combats.js`), fond qui dérive, figures animées en décalé, cercle sur l'étage choisi (`menus.css`). Cristaux violets au Chaos, bleus pour Xianzhou et Belobog, comme dans le jeu.
 - Rien ne bouge si l'appareil demande moins d'animations ; le canevas s'arrête dès qu'on quitte la page. Aucun changement du simulateur.
 
+### 1.201.0 (2026-12-29) — arbre des traces officiel, vrais éclats, résultats refaits
+- **Traces** : `data/reference/arbres-forme.json` reprend les coordonnées et les lignes du composant « GtTraceGraph » du calculateur d'amélioration de HoYoLAB (carré de 690) : une forme par Voie, une pour Aha (1511). Les points des 101 personnages correspondent (numéro et type). L'ancienne disposition calculée est retirée.
+- **Eidolons** : `tools/extraire_eidolons_recents.py` (static.nanoka.cc, textures du jeu) ajoute les éclats de 1503, 1508 à 1515, l'emblème (`_7`) et l'illustration (`_ex`) des Ex 1204, 1213, 1308 ; assemblage comparé à des captures en jeu (u7buy.com). Ordre 1 2 3 / 6 5 4 et place de l'Ex donnés par le joueur. Texte de l'eidolon 2 d'Aha : renvoi `series_ref_skill_desc` remplacé par les textes de niveau 2 du jeu.
+- **Résultats** : meilleur score (et part des combats qui l'atteignent), étoiles possibles (et chances), moyenne réelle. En cycles, la moyenne ne compte que les combats gagnés. Statistiques en lignes comptées sur 100 combats (présentation en fréquences, plus sûre pour le grand public : Fernandes et al., CHI 2018, idl.uw.edu/papers/uncertainty-bus).
+- **Nouveautés** : la palette Ivoire imposait un texte clair sur le papier (contraste 1,2) ; règle corrigée, 8,5 au minimum dans les six palettes.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

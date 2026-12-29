@@ -594,3 +594,16 @@ ok3("import du sac : fichier de HSR-Scanner, meilleure superposition, 3★ ignor
   assert.deepEqual([f.liste.length, f.liste[0].s, f.ajoutes], [3, 3, 1]);
   assert.throws(() => conesDuScanner({ relics: [] }));
 });
+
+const lireJson = async (f) => JSON.parse(await (await import("node:fs/promises")).readFile(new URL(`../${f}`, import.meta.url), "utf8"));
+const [formes, arbresJeu, fiches, eclats] = await Promise.all(["data/reference/arbres-forme.json", "data/reference/arbres.json", "data/reference/persos.json", "data/eidolons-img.json"].map(lireJson));
+ok3("arbre des traces : chaque point a sa place officielle, aucune place partagée, éclats de tous les persos", () => {
+  const VOIES = { Warrior: "Destruction", Rogue: "Chasse", Mage: "Érudition", Shaman: "Harmonie", Warlock: "Nihilité", Knight: "Préservation", Priest: "Abondance", Memory: "Souvenir", Elation: "Allégresse" };
+  for (const p of Object.values(fiches.persos)) {
+    const f = formes[p.id] || formes[VOIES[p.voie]], places = (arbresJeu[p.id] || []).map((x) => String(f.points[x.a]));
+    assert.ok(places.length && !places.includes("undefined"), p.nom);
+    assert.equal(new Set(places).size, places.length, p.nom);
+    assert.ok(eclats.includes(p.id), `éclats de ${p.nom}`);
+    assert.ok(!p.eidolons.some((e) => e.texte.includes("#{")), p.nom);
+  }
+});

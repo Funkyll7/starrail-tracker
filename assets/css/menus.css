@@ -167,10 +167,20 @@ html, body { height: 100%; overflow: hidden; }
 .n .cmp div+div { background:#f3dcb8 }
 .n .cmp b { display:block;margin-bottom:6px }
 .n .cmp li { margin-bottom:7px }
-.n .his { display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;min-height:132px;align-items:end;text-align:center;font-size:13px }
-.n .his small { display:block;font-size:13px;white-space:nowrap }
-.n .his i { transform-origin:bottom;display:block;background:#38629c;border-radius:4px 4px 0 0;margin:3px 0 }
-.n .his .m i { background:#8593a8 }
+.n .kpi3 { display:grid;grid-template-columns:repeat(3,1fr);gap:0;text-align:center;width:100% }
+.n .kpi3>span { display:flex;flex-direction:column;gap:2px;padding:2px 6px;min-width:0 }
+.n .kpi3>span+span { border-left:1px solid #15203326 }
+.n .kpi3 small, .n .kpi3 em { background:none;padding:0;font-weight:500;font-size:13px;font-style:normal;line-height:1.25;color:#3a475b }
+.n .kpi3 strong { font-size:clamp(19px,5.6cqw,26px);line-height:1.15;white-space:nowrap }
+.n .kpi3 em b { display:inline;font-size:15px;color:var(--enc) }
+.n .ver.tr { display:block;padding:10px 8px;container-type:inline-size }
+.n .ver.tr p { margin:7px 0 0;text-align:center } .n .ver.tr p b { display:inline;font-size:inherit }
+#dlg .kpi3 { background:#e7e1d5;border-radius:12px;padding:10px 4px;margin:10px 0;container-type:inline-size }
+.n .rgs { display:grid;gap:6px;margin:6px 0 10px }
+.n .rgs>div { display:grid;grid-template-columns:minmax(112px,auto) 1fr 30px;gap:10px;align-items:center;font-size:15px }
+.n .rgs>div>span { white-space:nowrap } .n .rgs small { display:block;font-size:13px;color:#3a475b }
+.n .rgs i { height:18px;display:block } .n .rgs u { display:block;height:100%;min-width:3px;border-radius:0 4px 4px 0;background:#38629c;transform-origin:left }
+.n .rgs b { text-align:right }
 .n table { width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 }
 .n td, .n th { padding:7px 2px;text-align:right;border-bottom:1px solid #cfc8b9 }
 .n td:first-child, .n th:first-child { text-align:left }
@@ -241,14 +251,12 @@ html, body { height: 100%; overflow: hidden; }
   #dlg { padding:12px 14px }
   #dlg .n h3 { font-size:18px;margin-bottom:4px }
   #dlg .n p { margin:4px 0;font-size:14px }
-  .n .his { min-height:98px;font-size:13px }
   .lay #ec>.sc { margin:-10px -12px }
   .n .en.tr { gap:5px }
   .n .en.tr~.obj { padding:4px 12px }
   .n .eq { padding:5px 9px }
   .lay #ec:has(.en.tr) { gap:5px }
   .lay #ec:has(.eq+.eq+.eq) { gap:5px }
-  .n .his { --hh:52px }
   .n table { font-size:14px;margin:4px 0 }
   .n td, .n th { padding:4px 2px }
   #dlg .ong { margin-bottom:4px }
@@ -262,9 +270,9 @@ html, body { height: 100%; overflow: hidden; }
 #dlg :focus-visible { outline-color:var(--enc) }
 .n .go:focus-visible, .n .ver:focus-visible { outline-color:#fff }
 .n #uid { font-variant-numeric:slashed-zero tabular-nums }
-.n table, .n .his, .n .eq h3 span, .n .ver { font-variant-numeric:tabular-nums }
+.n table, .n .rgs, .n .eq h3 span, .n .ver { font-variant-numeric:tabular-nums }
 .n .go, .n .sec, .n .opt button, .n .fer, .n .ong button, .n .et button, .lay .haut button { white-space:nowrap }
-.n .fai, .n .legn, .n .mds button, .lay .nav button, .n .per button, .n .sai, .n .car small, .n .eq h3 small, .n .en article>div, .n .obj h3 span, .n .his, .n .pas span, .n .cle, .lay #bnd small, .n .eq h3 .pro { font-weight:500 }
+.n .fai, .n .legn, .n .mds button, .lay .nav button, .n .per button, .n .sai, .n .car small, .n .eq h3 small, .n .en article>div, .n .obj h3 span, .n .pas span, .n .cle, .lay #bnd small, .n .eq h3 .pro { font-weight:500 }
 .n .mds [aria-pressed=true], .lay .nav [aria-current=true] { font-weight:700 }
 .n .en article>div, .n .obj, .n .eq, .n .rch, .n .ver { padding-left:12px;padding-right:12px }
 .n .ret { width:44px;margin-left:-16px }
@@ -318,7 +326,6 @@ html, body { height: 100%; overflow: hidden; }
 .n button { transition:scale .45s var(--res),filter .15s }
 .n button:not(:disabled):active { transition-duration:.08s,.08s }
 .n .ong button, .n .mds button, .lay .nav button { transition:color .2s,scale .45s var(--res) }
-.n .his span { display:block }
 .n .sc { will-change:transform,opacity }
 .n .cr [aria-current=true] img { will-change:translate }
 .n .fx .cr img { animation-play-state:paused!important }
@@ -430,12 +437,17 @@ html, body { height: 100%; overflow: hidden; }
 .n .det .hd { display:flex;gap:10px;align-items:flex-start;justify-content:space-between }
 .n .det .hd>div:first-child { flex:1 }
 .n .eis { display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;justify-items:center;flex:none }
-.n .eis.q { grid-template-columns:repeat(4,1fr) }
+.n .eis { position:relative } /* ordre du jeu : 1 2 3 / 6 5 4, l'Ex à gauche entre le 1 et le 6 */
+.n .eis [data-ei="4"] { order:3 } .n .eis [data-ei="5"] { order:2 } .n .eis [data-ei="6"] { order:1 }
 .n .eis button { position:relative;width:100%;height:clamp(84px,15.2cqh,124px);display:grid;place-items:center;border-radius:14px;border:2px solid #0000 }
 .n .eis .im { height:100%;max-width:100%;max-height:100%;aspect-ratio:1;background-size:600% 100%;filter:grayscale(1) brightness(.5) }
-.n .eis.q .im { height:auto;width:100% }
 .n .eis .on .im { filter:drop-shadow(0 0 7px color-mix(in srgb,var(--or) 40%,transparent)) }
-.n .eis .ax { font-size:40px;color:#8fa1ba;display:grid;place-items:center;filter:none }
+.n .eis button.ex { position:absolute;left:0;top:50%;translate:0 -50%;width:60px;height:60px;border-radius:50%;background:color-mix(in srgb,var(--nui) 88%,transparent);border-color:#56677f;z-index:1 }
+.n .eis button.ex.on { border-color:var(--or) } .n .eis button.ex[aria-pressed=true] { border-color:var(--ink) }
+.n .eis .ax { width:46px;height:46px;font-size:30px;line-height:46px;text-align:center;color:#8fa1ba } .n .eis .ax img { width:100%;height:100%;object-fit:contain }
+.n .eis button:not(.on) .ax img { opacity:.45 }
+.n .eis .ex b { white-space:nowrap;left:calc(100% - 12px);bottom:-4px;font-size:13px;padding:0 6px } .n .eis.q :is([data-ei="1"],[data-ei="6"]) b { left:auto;right:8px }
+.n .det .exg { display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px }
 .n .eis .on .ax { color:var(--or) }
 .n .eis b { position:absolute;left:8px;bottom:5px;font-size:14px;background:color-mix(in srgb,var(--nui) 90%,transparent);border-radius:7px;padding:1px 8px;color:var(--dim) }
 .n .eis .on b { background:var(--or);color:var(--sor) }
@@ -477,19 +489,17 @@ html, body { height: 100%; overflow: hidden; }
 .n .aut img { height:100%;margin:0 auto }
 .n .aut em { background:none;margin:0;color:var(--ink);font:600 13px/1.15 Figtree;display:grid;place-items:center;min-height:32px;padding:2px 3px;overflow-wrap:anywhere }
 .n .aut u, .n .dc u { position:absolute;right:3px;top:3px;background:#0b111be0;color:#fff;border-radius:5px;font-size:13px;font-weight:700;padding:0 5px;text-decoration:none }
-.n .arb { position:relative;flex:none;width:min(100%,47cqh);aspect-ratio:1;margin:-4px auto -6px }
+.n .arb { container-type:inline-size;position:relative;flex:none;width:min(100%,47cqh);aspect-ratio:1;margin:-4px auto -6px }
 .n .arb svg { position:absolute;inset:0;width:100%;height:100% }
-.n .arb circle { fill:none;stroke:var(--lig);stroke-width:.35 }
-.n .arb line { stroke:var(--lig);stroke-width:.6 }
-.n .arb line.on { stroke:var(--or);stroke-width:.8 }
-.n .arb .emb { position:absolute;left:50%;top:50%;width:15%;translate:-50% -50%;opacity:.9 }
+.n .arb path { fill:none;stroke:#8fa1ba;stroke-width:3 }
+.n .arb .emb { position:absolute;left:50%;top:52%;width:82%;translate:-50% -50%;opacity:.13 }
 .n .arb button { position:absolute;width:44px;height:44px;translate:-50% -50%;display:grid;place-items:center }
-.n .arb .nd { width:34px;height:34px;border-radius:50%;background-color:var(--bg);border:2px solid #56677f;opacity:.75;background-repeat:no-repeat }
-.n .arb .m .nd { width:28px;height:28px }
-.n .arb .s .nd { width:44px;height:44px }
+.n .arb .nd { width:10cqw;height:10cqw;border-radius:50%;background-color:var(--bg);border:2px solid #56677f;opacity:.75;background-repeat:no-repeat }
+.n .arb .m .nd { width:8cqw;height:8cqw }
+.n .arb .s .nd { width:11cqw;height:11cqw }
 .n .arb .on .nd { border-color:var(--or);opacity:1 }
 .n .arb [aria-pressed=true] .nd { box-shadow:0 0 0 3px var(--ink);opacity:1 }
-.n .arb .s b { position:absolute;bottom:-8px;font-size:13px;line-height:1.2;background:var(--nui);border-radius:5px;padding:1px 5px;white-space:nowrap }
+.n .arb .s b { position:absolute;left:calc(50% + 3.4cqw);bottom:calc(50% - 7cqw);font-size:12px;line-height:1.2;background:var(--nui);border-radius:5px;padding:1px 5px;white-space:nowrap }
 .n .pas2 { display:flex;align-items:center;gap:4px;flex:none;font-variant-numeric:tabular-nums }
 .n .pas2 button { width:44px;height:44px;border-radius:10px;background:var(--cas);font-size:22px;font-weight:600 }
 .n .pas2 button:disabled { opacity:.35;cursor:default }
@@ -543,7 +553,7 @@ html, body { height: 100%; overflow: hidden; }
 .n .pcp .det { font-size:16px }
 .lay.pc #tst { left:auto;right:16px;bottom:16px;width:340px }
 .n .pcp .con>img { height:270px }
-.n .pcp .eis button { height:124px }
+.n .pcp .eis button:not(.ex) { height:124px }
 .n .pcp .opt { margin-top:auto }
 .n .pcp .pl.cones { background:none }
 .n .pcp .cones { grid-column:1/-1;padding:18px 60px;overflow:auto }
@@ -563,7 +573,6 @@ html, body { height: 100%; overflow: hidden; }
   .n .det { padding:8px 11px;font-size:14px }
   .n .det h3 { font-size:16px }
   .n .arb { width:min(100%,46cqh) }
-  .n .arb .s .nd { width:38px;height:38px }
   .n .res button { padding:3px 4px 4px }
   .n .ens button { min-height:46px;padding:2px 6px 2px 4px }
   .n .ens img { width:30px;height:30px }
@@ -667,7 +676,9 @@ html, body { height: 100%; overflow: hidden; }
 #dlg .n h5 { font-size:15px;font-weight:600;color:#3a475b;margin:8px 0 0 } .n .per { gap:8px }
 #dlg .n .enr .rsi { padding-bottom:10px }
 /* Formulaires sur papier : feuille et boîtes de dialogue reprises */
-.dlg { background:var(--pap,#f6f3ec);color:#152033;border:0;border-radius:18px;width:min(560px,calc(100vw - 20px));max-height:92dvh;box-shadow:0 20px 60px #0008 }
+/* La palette donne aux boîtes de dialogue ses couleurs de fond sombre : ici le fond est clair */
+.dlg, :root[data-palette] .dlg { --text:#152033;--muted:#3a475b;--accent:#2b5a8f;--lien:#2b5a8f;--line:#dcd5c7;color:#152033;color-scheme:light }
+.dlg { background:var(--pap,#f6f3ec);border:0;border-radius:18px;width:min(560px,calc(100vw - 20px));max-height:92dvh;box-shadow:0 20px 60px #0008 }
 .dlg .dlg-tete, .dlg .dlg-pied { background:none;border-color:#dcd5c7;color:#152033 } .dlg .dlg-tete h2 { color:#152033;font:700 20px Figtree } .dlg .dlg-tete h2::before { display:none } .dlg .btn-icone { color:#152033;background:none;border:0;min-width:44px;min-height:44px }
 .dlg .dlg-contenu { background:none }
 :is(.dlg,#dlg .feuille) :is(h3,h4,label,summary,.champ-label,b,strong,td,th) { color:#152033 } :is(.dlg,#dlg .feuille) h3 { font:700 18px Figtree;margin:14px 0 6px;letter-spacing:0;text-transform:none } :is(.dlg,#dlg .feuille) h4 { font:600 16px Figtree;margin:14px 0 6px;letter-spacing:0;text-transform:none } :is(.dlg,#dlg .feuille) :is(h2,h3)::before { display:none }
@@ -707,7 +718,7 @@ html, body { height: 100%; overflow: hidden; }
 .lay.pc .per img { object-position:50% 4% }
 #dlg .n .cpt { padding:12px 0;border-top:1px solid #dcd5c7 } #dlg .n .cpt h4 { margin:0 } #dlg .n .cpt p { margin:4px 0 0 }
 #dlg .n .cpt .inf1 { display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:15px;color:#4d586b } #dlg .n .cpt .inf1 span { display:inline-flex;align-items:center;gap:5px } #dlg .n .cpt .inf1 img { width:22px;height:22px;background:#0b111b;border-radius:50% }
-.n .vei { position:relative } .n .vei>.ver { padding-right:44px } .n .vei>.ici { position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center;background:none;margin:0;padding:0 }
+.n .vei { position:relative } .n .vei>.ver:not(.tr) { padding-right:44px } .n .vei>.tr+.ici { top:auto;bottom:-4px } .n .vei>.ici { position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center;background:none;margin:0;padding:0 }
 .n .ici i { width:22px;height:22px;border-radius:50%;border:2px solid #16233a;color:#16233a;font:700 14px/18px Figtree,system-ui,sans-serif;text-align:center }
 /* Bouton du bas toujours visible sous une longue fiche */
 #dlg .feuille+.n { position:sticky;bottom:-16px;z-index:2;background:var(--pap);padding-bottom:16px }

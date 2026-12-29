@@ -15,7 +15,7 @@ import { couvertureDe, poserStats } from "./scenario.js";
 import { blocRevue, chargerFichePerso } from "./revue.js";
 import { panneauReglages } from "./reglages-joueur.js";
 import { formulaireBuild } from "./form-build.js";
-import { disposer, chargerArbres, chargerEx, chargerImgsEidolons } from "./arbre-traces.js";
+import { chargerArbres, chargerFormes, chargerEx, chargerImgsEidolons } from "./arbre-traces.js";
 import { chargerPersosJeu, aCompleter, corrigerAnciensAjouts, possede } from "../domain/groupes.js";
 import { NOM_KIT, aDesStats, progression, panneauCourant, ajusterMineures, elevationsPossibles, elevationPour } from "../domain/sim/profils.js";
 import { trouverCone, CONES, coneParId } from "../domain/sim/catalogue-cones.js";
@@ -50,8 +50,8 @@ const de = (nom) => t(`${/^[AEIOUYÉÈH]/i.test(nom) ? "d'" : "de "}${nom}`);
 /* ---------------------------------- données ---------------------------------- */
 
 async function charge() {
-  const [jeu, arbres, ex, imgs, sets, cones, tous] = await Promise.all([chargerDonneesJeu(), chargerArbres(), chargerEx(), chargerImgsEidolons(), charger("data/reference/sets.json"), charger("data/reference/cones.json"), chargerPersosJeu(), dictionnaire("textes")]);
-  J = { persos: jeu.persos, arbres, ex, imgs, sets: Object.values(sets.sets), cones: cones.cones, tous };
+  const [jeu, arbres, formes, ex, imgs, sets, cones, tous] = await Promise.all([chargerDonneesJeu(), chargerArbres(), chargerFormes(), chargerEx(), chargerImgsEidolons(), charger("data/reference/sets.json"), charger("data/reference/cones.json"), chargerPersosJeu(), dictionnaire("textes")]);
+  J = { persos: jeu.persos, arbres, formes, ex, imgs, sets: Object.values(sets.sets), cones: cones.cones, tous };
 }
 const persos = () => ctx.compte.listePersos();
 const perso = () => ctx.compte.personnages[V.cur];
@@ -150,11 +150,13 @@ const oReliques = (p) => {
 <div class="det">${r ? `<small class="k">${t(EMPL[r.slot - 1])} +${r.niveau ?? 0}</small><h3>${te((setDe(r.set) || { nom: r.set }).nom)}</h3>${(r.subs || []).length ? `<div class="sub">${r.subs.map((x) => `<div><span>${statNom(x.k)}</span><b>${val(x.k, x.v, true)}</b><i role="img" aria-label="${t(`${x.n || 1} tirages`)}">${"<u></u>".repeat(Math.min(x.n || 1, 6))}</i></div>`).join("")}</div><p class="q">${t("Un point : une amélioration reçue.")}</p>` : `<p class="q">${t("Statistiques secondaires pas encore lues : réimporte avec HoYoLAB.")}</p>`}` : `<small class="k">${t("Effet de l'ensemble")}</small><h3>${te(s.jeu.nom)}</h3>${textes.map((x, k) => `<p><b>${t(`${2 + 2 * k} pièces`)}</b><br>${te(x)}</p>`).join("")}`}</div>`;
 };
 
+/** Forme officielle de l'arbre : celle d'Aha lui est propre, les autres suivent leur Voie. */
+const formeDe = (p) => J.formes[idDe(p)] || J.formes[p.voie] || { points: {}, lignes: "" };
 /** Points de l'arbre avec leur état. */
 function points(p) {
-  const id = idDe(p), pts = J.arbres[id] || [], xy = disposer(pts), tj = TRACES_JEU[id] || {}, comps = fiche(p).competences || [], niv = competencesNiveaux(id), regle = regleTraces(p, id);
+  const id = idDe(p), pts = J.arbres[id] || [], xy = formeDe(p).points, tj = TRACES_JEU[id] || {}, comps = fiche(p).competences || [], niv = competencesNiveaux(id), regle = regleTraces(p, id);
   return pts.map((q) => {
-    const [x, y] = xy[q.a] || [50, 50], o = { ...q, x, y };
+    const [x, y] = (xy[q.a] || [345, 345]).map((v) => v / 6.9), o = { ...q, x, y };
     if (q.g === "s") {
       const l = comps.filter((c) => (q.sk || []).includes(String(c.id)));
       o.type = l[0] && l[0].type; o.mx = q.max || 1; o.lv = Math.min(o.mx, (p.niveauxComp || {})[o.type] ?? o.mx);
@@ -171,15 +173,15 @@ const oTraces = (p) => {
   const P = points(p), par0 = Object.fromEntries(P.map((x) => [x.a, x])), q = par0[V.nd] || P[0];
   if (!q) return `<div class="det"><p>${t("Traces de ce personnage pas encore disponibles.")}</p></div>`;
   const tech = q.type === "Maze";
-  return `<div class="arb"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="19"/><circle cx="50" cy="50" r="31"/><circle cx="50" cy="50" r="43"/>${P.map((x) => { const o = x.pre ? par0[x.pre] : x.g === "M" && x.k !== "4" ? { x: 50, y: 50, on: true } : null; return o ? `<line class="${x.on && o.on ? "on" : ""}" x1="${o.x}" y1="${o.y}" x2="${x.x}" y2="${x.y}"/>` : ""; }).join("")}</svg>${img(urlVoie(p.voie) || "", "", "emb")}${P.map((x) => `<button class="${x.g} ${x.on ? "on" : ""}" data-nd="${x.a}" aria-pressed="${x.a === q.a}" aria-label="${x.g === "s" ? `${t(COMP[x.type] || "Compétence")}, ${t(`niveau ${x.lv}`)}` : te(x.nom)}" style="left:${x.x}%;top:${x.y}%"><span class="nd">${img(urlJeu(x.i) || "")}</span>${x.g === "s" && x.mx > 1 ? `<b>${x.lv + x.bonus}</b>` : ""}</button>`).join("")}</div>
+  return `<div class="arb"><svg viewBox="0 0 690 690" aria-hidden="true"><path d="${formeDe(p).lignes}"/></svg>${img(urlVoie(p.voie) || "", "", "emb")}${P.map((x) => `<button class="${x.g} ${x.on ? "on" : ""}" data-nd="${x.a}" aria-pressed="${x.a === q.a}" aria-label="${x.g === "s" ? `${t(COMP[x.type] || "Compétence")}, ${t(`niveau ${x.lv}`)}` : te(x.nom)}" style="left:${x.x}%;top:${x.y}%"><span class="nd">${img(urlJeu(x.i) || "")}</span>${x.g === "s" && x.mx > 1 ? `<b>${x.lv + x.bonus}</b>` : ""}</button>`).join("")}</div>
 <div class="det"><div class="hd"><div><small class="k">${q.g === "s" ? t(COMP[q.type] || "Compétence") : q.g === "M" ? t("Capacité bonus") : t("Bonus de stat")}</small><h3>${te(q.nom)}</h3></div>${q.g !== "s" || tech ? `<button class="sw" role="switch" aria-checked="${!!q.on}" data-ts>${tech ? t("Lancée avant le combat") : t("Débloquée")}<i></i></button>` : q.mx > 1 ? `<div class="pas2"><button data-lv="-1" ${q.lv < 2 ? "disabled" : ""} aria-label="${t("Baisser le niveau")}">−</button><b>${q.lv}/${q.mx}</b><button data-lv="1" ${q.lv >= q.mx ? "disabled" : ""} aria-label="${t("Monter le niveau")}">+</button></div>` : ""}</div>${q.bonus ? `<p class="q" style="margin:0 0 6px">${t(`+${q.bonus} niveau${q.bonus > 1 ? "x" : ""} grâce à l'eidolon ${q.rang}.`)}</p>` : ""}${q.textes ? q.textes.map((x, k) => (k && x[0] ? `<p><b>${te(x[0])}</b></p>` : "") + par(x[1])).join("") : `<p class="q">${t("Augmente cette statistique en permanence.")}</p>`}</div>`;
 };
 const oEidolons = (p) => {
   const id = idDe(p), E = (fiche(p).eidolons || []), ex = exDe(p), r = p.eidolon || 0, x = V.eid === 7 && !ex ? 1 : V.eid, o = x === 7 ? ex : E[x - 1] || { nom: "", texte: "" }, act = x === 7 ? p.exEidolon === true : x <= r, couv = x === 7 ? { 1308: "exact", 1204: "approché", 1213: "approché" }[id] || "non modélisé" : couvertureDe(p)[x];
   const im = (k) => img(J.imgs.has(id) ? `assets/img/eidolons/${id}_${k}.webp` : urlJeu(`icon/skill/${id}_rank${k}.png`) || "");
-  return `<div class="eis ${ex ? "q" : ""}">${[1, 2, 3, 4, 5, 6].map((k) => `<button data-ei="${k}" class="${k <= r ? "on" : ""}" aria-pressed="${x === k}" aria-label="Eidolon ${k}, ${te(g((E[k - 1] || {}).nom, p))}"><span class="im">${im(k)}</span><b>${k}</b></button>`).join("")}${ex ? `<button data-ei="7" class="${p.exEidolon === true ? "on" : ""}" aria-pressed="${x === 7}" aria-label="Eidolon Ex"><span class="ax">✦</span><b>Ex</b></button>` : ""}</div>
+  return `<div class="eis ${ex ? "q" : ""}">${[1, 2, 3, 4, 5, 6].map((k) => `<button data-ei="${k}" class="${k <= r ? "on" : ""}" aria-pressed="${x === k}" aria-label="Eidolon ${k}, ${te(g((E[k - 1] || {}).nom, p))}"><span class="im">${im(k)}</span><b>${k}</b></button>`).join("")}${ex ? `<button data-ei="7" class="ex ${p.exEidolon === true ? "on" : ""}" aria-pressed="${x === 7}" aria-label="Eidolon Ex"><span class="ax">${J.imgs.has(`${id}_ex`) ? img(`assets/img/eidolons/${id}_7.webp`) : "✦"}</span><b>Ex</b></button>` : ""}</div>
 <div class="rg"><p><span>${t("Combien en as-tu ?")}</span></p><div class="ong">${[0, 1, 2, 3, 4, 5, 6].map((k) => `<button data-rk="${k}" aria-pressed="${r === k && (!p.nonLu || p.eidolon != null)}" aria-label="${t(`${k} eidolons`)}">${k}</button>`).join("")}</div></div>
-<div class="det"><div class="hd"><div><small class="k">${x === 7 ? "Eidolon Ex" : `Eidolon ${x}`}, ${act ? t("actif") : t("pas débloqué")}</small><h3>${te(g(o.nom, p))}</h3></div>${x === 7 ? `<button class="sw" role="switch" aria-checked="${act}" data-ex2>${t("Je l'ai")}<i></i></button>` : ""}</div>${par(g(o.texte, p))}<p class="q">${couv === "exact" ? t("Effet exact dans les simulations.") : couv === "approché" ? t("Effet approché dans les simulations.") : t("Effet pas encore simulé.")}</p></div>`;
+<div class="det"><div class="hd"><div><small class="k">${x === 7 ? "Eidolon Ex" : `Eidolon ${x}`}, ${act ? t("actif") : t("pas débloqué")}</small><h3>${te(g(o.nom, p))}</h3></div>${x === 7 ? `<button class="sw" role="switch" aria-checked="${act}" data-ex2>${t("Je l'ai")}<i></i></button>` : ""}</div>${x === 7 && J.imgs.has(`${id}_ex`) ? img(`assets/img/eidolons/${id}_ex.webp`, "", "exg") : ""}${par(g(o.texte, p))}<p class="q">${couv === "exact" ? t("Effet exact dans les simulations.") : couv === "approché" ? t("Effet approché dans les simulations.") : t("Effet pas encore simulé.")}</p></div>`;
 };
 const corps = () => [oDetails, oCone, oReliques, oTraces, oEidolons][V.tab](perso());
 

@@ -1,10 +1,23 @@
 {
-  "version": "1.200.0",
+  "version": "1.201.0",
   "date": "2026-12-29",
   "notes": [
-    "Pages des modes animées comme dans le jeu : éclats au Chaos, plumes en Fiction pure, braises et pluie chez les Fantômes de l'apocalypse, rayons à l'Arbitrage, et un éclair quand tu passes en Stellaire."
+    "Traces : l'arbre de chaque personnage a maintenant exactement la forme du jeu, avec les mêmes places et les mêmes lignes. Aha a le sien.",
+    "Eidolons : vraies images d'Aha et de huit autres personnages récents, disposition du jeu (1 2 3, puis 6 5 4), et illustrations officielles des eidolons Ex d'Achéron, Jing Yuan et Dan Heng Imbibitor Lunae. Le texte de l'eidolon 2 d'Aha est complet.",
+    "Résultats : le meilleur score possible, les étoiles avec le pourcentage de chances et le score moyen sont côte à côte. Les statistiques comptent les combats, ligne par ligne.",
+    "Nouveautés : le texte de cette fenêtre est de nouveau lisible."
   ],
   "historique": [
+    {
+      "version": "1.201.0",
+      "date": "2026-12-29",
+      "notes": [
+        "Traces : l'arbre de chaque personnage a maintenant exactement la forme du jeu, avec les mêmes places et les mêmes lignes. Aha a le sien.",
+        "Eidolons : vraies images d'Aha et de huit autres personnages récents, disposition du jeu (1 2 3, puis 6 5 4), et illustrations officielles des eidolons Ex d'Achéron, Jing Yuan et Dan Heng Imbibitor Lunae. Le texte de l'eidolon 2 d'Aha est complet.",
+        "Résultats : le meilleur score possible, les étoiles avec le pourcentage de chances et le score moyen sont côte à côte. Les statistiques comptent les combats, ligne par ligne.",
+        "Nouveautés : le texte de cette fenêtre est de nouveau lisible."
+      ]
+    },
     {
       "version": "1.200.0",
       "date": "2026-12-29",

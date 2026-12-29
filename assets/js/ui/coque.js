@@ -299,18 +299,7 @@ export const ouvre = (h, o = {}) => {
     bouge(D, [{ translate: glisse() }, { translate: "0 0" }], { duration: 320 });
     bouge(el("voi"), [{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
   }
-  [...D.querySelectorAll(".his div")].forEach((x, i) =>
-    bouge(
-      x.firstChild,
-      [
-        { opacity: 0, translate: `0 ${x.querySelector("i").offsetHeight}px` },
-        { opacity: 1, offset: 0.3 },
-        { opacity: 1, translate: "0 0" },
-      ],
-      { delay: (deja ? 0 : 60) + i * 35, duration: 420 },
-    ),
-  );
-  suite(".his i", [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], 35, { d: deja ? 0 : 60, duration: 420 }, D);
+  suite(".rgs u", [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 35, { d: deja ? 0 : 60, duration: 420 }, D);
   if (D.querySelector(".er"))
     bouge(
       el("uid"),

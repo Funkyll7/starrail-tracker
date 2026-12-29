@@ -227,7 +227,7 @@ function equipes() {
 }
 
 /** Résultat d'un mode compté en cycles : un « i » explique ce qu'est un cycle. */
-const verdict = () => bilan().replace(/<(?:button|div) class="ver"[\s\S]*$/, (h) => (points() ? h : `<div class="vei">${h}<button class="ici" data-f="cyc" aria-label="${t("Qu'est-ce qu'un cycle ?")}"><i>i</i></button></div>`));
+const verdict = () => bilan().replace(/<(?:button|div) class="ver(?: tr)?"[\s\S]*$/, (h) => (points() ? h : `<div class="vei">${h}<button class="ici" data-f="cyc" aria-label="${t("Qu'est-ce qu'un cycle ?")}"><i>i</i></button></div>`));
 const expliqueCycle = () => ouvre(`<h3>${t("Qu'est-ce qu'un cycle ?")}</h3><p>${t("C'est l'unité de temps du combat.")} ${V.m === "arbitrage" ? t("Ici, le premier cycle dure 300 AV (valeur d'action), et chacun des suivants 100.") : t("Ici, le premier cycle dure 150 AV (valeur d'action), et chacun des suivants 100.")} ${t("Plus un personnage a de VIT, plus il joue souvent pendant un cycle.")}</p><h3>${t("Que veut dire « 0 cycle » ?")}</h3><p>${t("Le combat est gagné avant la fin du premier cycle, donc le jeu n'en compte aucun. C'est le meilleur résultat possible.")}</p>${parties().length > 1 && V.m === "chaos" ? `<p>${t("Les cycles de toutes tes équipes s'additionnent.")}</p>` : ""}`);
 function bilan() {
   const R = record(), r = trouve(), x = essais(), g = gardee(), c = !points();
@@ -235,14 +235,28 @@ function bilan() {
   if (R && V.vr) return `${ong}<div class="ver"><strong>${R.etoiles} / ${R.max} ★</strong><p><b>${t("Record en jeu :")} ${total(R.valeur || 0)}</b>${R.etoiles >= R.max ? t("Garde ces équipes.") : t("Lance une recherche pour faire mieux.")}</p></div>`;
   if (!r) return g ? `${ong}<div class="ver"><strong>${g.etoiles} / ${g.max} ★</strong><p><b>${t("Ta dernière recherche")}</b>${Number.isFinite(points() ? g.points : g.cycles) ? `${total(points() ? g.points : g.cycles)}. ` : ""}${t("Relance-la après un changement d'équipement.")}</p></div>` : ong;
   if (!x) return `${ong}<div class="ver"><strong>${(r.etoiles || []).filter(Boolean).length} / ${(r.etoiles || []).length || 3} ★</strong><p><b>${t("Meilleures équipes possibles")}</b>${t("Avec plus de personnages, la recherche ira plus loin.")}</p></div>`;
-  const but = seuil(x), sup = V.d === "stellaire" && V.m !== "arbitrage";
+  const but = seuil(), z = resume(x);
   const besoin = but == null ? "" : c ? t(`Il en faut ${nb(but)} ou moins.`) : t(`Il en faut ${nb(but)}.`);
-  const p = Math.round(x.etoilesMax * 100);
-  if (x.etoilesMax >= 0.3) return `${ong}<button class="ver" data-f="sta"><strong>${pct(p)}</strong><p><b>${sup ? t("de chances d'avoir les 4 étoiles") : S.n.cavaliers ? t("de chances d'avoir les 9 étoiles") : t("de chances d'avoir 3 étoiles")}</b>${t("En général")} ${total(x.med)}. ${besoin} <u>${t("Statistiques")}</u></p></button>`;
   // Étoiles que l'équipe obtient le plus souvent.
   const n = x.repartition.reduce((m, v, i) => (v >= x.repartition[m] ? i : m), 0);
-  const moins = R && (n < R.etoiles || (n === R.etoiles && (c ? x.med > R.valeur : x.med < R.valeur)));
-  return `${ong}<button class="ver" data-f="sta"><strong>${n} / ${x.max_etoiles} ★</strong><p><b>${moins ? t("Moins bien que ton record") : t("Pas encore toutes les étoiles")}</b>${t("En général")} ${total(x.med)}. ${besoin} <u>${t("Statistiques")}</u></p></button>`;
+  const moins = R && x.etoilesMax < 0.3 && (n < R.etoiles || (n === R.etoiles && (c ? x.med > R.valeur : x.med < R.valeur)));
+  return `${ong}<button class="ver tr" data-f="sta">${tuiles([
+    [t(c ? "Meilleur résultat" : "Meilleur score"), z.haut == null ? t("perdu") : c ? cycles(z.haut) : nb(z.haut), z.haut == null ? "" : t(`${chance(z.foisHaut / z.n)} des combats`)],
+    [t("Étoiles"), `${z.etoiles} / ${x.max_etoiles} ★`, `<b>${chance(z.foisEtoiles / z.n)}</b> ${t("de chances")}`],
+    [t(c ? "En moyenne" : "Score moyen"), z.moy == null ? t("perdu") : dureeMoy(z.moy), moyenneDe(z)],
+  ])}<p>${moins ? `<b>${t("Moins bien que ton record")}.</b> ` : ""}${besoin} <u>${t("Statistiques")}</u></p></button>`;
+}
+/** Part des combats, jamais arrondie à 0 % ni à 100 % quand ce n'est pas exact. */
+const chance = (v) => (v > 0 && v < 0.01 ? t(`moins de ${pct(1)}`) : pct(v < 1 ? Math.min(99, Math.round(v * 100)) : 100));
+const tuiles = (l) => `<span class="kpi3">${l.map(([nom, v, bas]) => `<span><small>${nom}</small><strong>${v}</strong><em>${bas}</em></span>`).join("")}</span>`;
+const dureeMoy = (v) => (points() ? nb(v) : `${nb(v, Number.isInteger(v) ? 0 : 1)} ${t(v >= 2 ? "cycles" : "cycle")}`);
+/** En cycles, un combat perdu n'a pas de durée : la moyenne porte sur les combats gagnés, et on le dit. */
+const moyenneDe = (z) => (z.joues < z.n ? t(z.joues ? "si le combat est gagné" : "aucun combat gagné") : t(`sur ${z.n} combats`));
+/** Meilleur résultat, meilleures étoiles et moyenne des combats simulés, avec le nombre de combats qui y arrivent. */
+function resume(x) {
+  const pts = points(), v = x.combats.filter((c) => pts || c.gagne).map((c) => c.total), haut = v.length ? Math[pts ? "max" : "min"](...v) : null, etoiles = Math.max(...x.combats.map((c) => c.etoiles));
+  return { n: x.combats.length, joues: v.length, haut, bas: v.length ? Math[pts ? "min" : "max"](...v) : null, foisHaut: v.filter((y) => y === haut).length, etoiles, foisEtoiles: x.combats.filter((c) => c.etoiles === etoiles).length,
+    moy: v.length ? Number((v.reduce((m, y) => m + y, 0) / v.length).toFixed(pts ? 0 : 1)) : null };
 }
 /** Essai du guide en combat, dans l'équipe trouvée : { mieux, avant, apres }, ou null s'il n'a pas été fait. */
 const essaiGuide = (id) => { const r = trouve(); return (r && r.guides && r.guides[id]) || null; };
@@ -495,35 +509,41 @@ ${g && g.mains ? `<h4>${t("Statistique principale")}</h4><ul>${Object.entries(g.
 ${sourceGuide(g)}${nue ? "" : `<button class="lien" data-pf="${esc(p.id)}">${t("Ouvrir la fiche complète")}</button>`}`;
 }
 
-/** Barres de la répartition des 100 combats. */
-function barres(x) {
-  const pts = points(), n = x.combats.length, fic = V.m === "fiction", joues = x.combats.filter((c) => pts || c.gagne), perdus = n - joues.length;
-  const plein = (c) => c.etoiles === x.max_etoiles, l = [];
+/** Une ligne par résultat : son nom, une barre, et le nombre de combats qui le donnent. */
+const rangs = (l) => { const h = Math.max(...l.map((b) => b.n)); return `<div class="rgs">${l.map((b) => `<div><span>${b.nom}${b.note ? `<small>${b.note}</small>` : ""}</span><i>${b.n ? `<u${b.ok < b.n ? ` style="width:${((b.n / h) * 100).toFixed(1)}%;background:linear-gradient(to right,#38629c ${Math.round((b.ok / b.n) * 100)}%,#8593a8 0)"` : ` style="width:${((b.n / h) * 100).toFixed(1)}%"`}></u>` : ""}</i><b>${b.n}</b></div>`).join("")}</div>`; };
+/** Combats rangés par étoiles obtenues, puis par score ou durée ; le meilleur en haut. */
+function barres(x, z) {
+  const pts = points(), joues = x.combats.filter((c) => pts || c.gagne), perdus = z.n - joues.length, R = record(), l = [];
+  const plein = (c) => c.etoiles === x.max_etoiles;
   if (joues.length) {
     const v = joues.map((c) => c.total), min = Math.min(...v), max = Math.max(...v), pas = pasLisible(max - min, pts && max >= 1e4 ? 5 : 7, !pts);
     for (let a = Math.floor(min / pas) * pas; a <= max; a += pas) {
-      const q = joues.filter((c) => c.total >= a && c.total < a + pas);
-      l.push({ nom: pts ? `${nb(a)}<small>– ${nb(a + pas - 1)}</small>` : pas === 1 ? nb(a) : `${nb(a)}-${nb(a + pas - 1)}`, n: q.length, ok: q.filter(plein).length });
+      const q = joues.filter((c) => c.total >= a && c.total < a + pas), dans = (y) => y >= a && y < a + pas;
+      l.push({ nom: pas === 1 ? cycles(a) : `${nb(a)} – ${nb(a + pas - 1)}`, n: q.length, ok: q.filter(plein).length, note: [dans(pts ? z.moy : Math.round(z.moy)) && t("moyenne"), R && dans(R.valeur) && t("ton record")].filter(Boolean).join(", ") });
     }
+    if (pts) l.reverse();
   }
-  if (perdus) l.push({ nom: t("perdu"), n: perdus, ok: 0, perdu: 1 });
-  const haut = Math.max(...l.map((b) => b.n));
-  return `<div class="his">${l.map((b) => `<div class="${b.ok ? "" : "m"}"><span>${b.n ? pct(Math.round((b.n / n) * 100)) : ""}</span><i style="height:max(2px,calc(${(b.n / haut).toFixed(3)}*var(--hh,82px)))${b.ok && b.ok < b.n ? `;background:linear-gradient(to top,#38629c ${Math.round((b.ok / b.n) * 100)}%,#8593a8 0)` : ""}"></i>${b.nom}</div>`).join("")}</div>
+  if (perdus) l.push({ nom: t("perdu"), n: perdus, ok: 0 });
+  const e = x.repartition.map((_, i) => ({ nom: `${i} / ${x.max_etoiles} ★`, n: x.combats.filter((c) => c.etoiles === i).length })).filter((b) => b.n).reverse().map((b) => ({ ...b, ok: b.nom.startsWith(`${x.max_etoiles} /`) ? b.n : 0 }));
+  return `<h4>${t(`Étoiles obtenues, sur ${z.n} combats`)}</h4>${rangs(e)}<h4>${t(pts ? `Scores obtenus, sur ${z.n} combats` : `Cycles utilisés, sur ${z.n} combats`)}</h4>${rangs(l)}
 <p class="cle">${l.some((b) => b.ok) ? `<i></i>${t(`${x.max_etoiles} étoiles`)}` : ""}${l.some((b) => b.ok < b.n) ? `<i class="g"></i>${t("Il manque une étoile ou plus")}` : ""}</p>`;
 }
 function stats(garde) {
   const r = trouve(), x = essais();
   if (!x) return;
-  const pts = points(), but = seuil(), f = (v, ok) => (!pts && !ok ? t("perdu") : nb(v));
+  const pts = points(), but = seuil(), z = resume(x), f = (v, ok) => (!pts && !ok ? t("perdu") : nb(v));
   const aides = AIDE_MAIN.filter(([id]) => deuxFacons(id)).map(([id, y]) => `<h4>${esc(membre(id).nom)}</h4>${choixMain(id)}${enMain(id) ? `<p>${te(y)}</p>` : ""}`).join("");
   // En cycles, le meilleur combat est le plus court ; en points, le plus haut.
-  const lig = x.noeuds.map((z, k) => { const pire = pts ? z.min : z.max, haut = pts ? z.max : z.min; return `<tr><td>${t(`Équipe ${k + 1}`)}</td><td>${f(pire, z.victoire >= 1)}</td><td>${f(z.med, z.victoire >= 0.5)}</td><td>${f(haut, z.victoire > 0)}</td>${pts ? "" : `<td>${pct(Math.round(z.victoire * 100))}</td>`}</tr>`; }).join("");
+  const lig = x.noeuds.map((z, k) => { const pire = pts ? z.min : z.max, haut = pts ? z.max : z.min; return `<tr><td>${t(`Équipe ${k + 1}`)}</td><td>${f(haut, z.victoire > 0)}</td><td>${f(z.med, z.victoire >= 0.5)}</td><td>${f(pire, z.victoire >= 1)}</td>${pts ? "" : `<td>${pct(Math.round(z.victoire * 100))}</td>`}</tr>`; }).join("");
   const faible = x.noeuds.length > 1 && x.etoilesMax < 0.3 ? x.noeuds.map((z, k) => [z, k]).sort((a, b) => a[0].victoire - b[0].victoire || (pts ? a[0].med - b[0].med : b[0].med - a[0].med))[0][1] : null;
   const am = r.ameliorations && r.ameliorations.etapes && r.ameliorations.etapes.length ? `<details class="plus"><summary>${t("Comment gagner plus d'étoiles")}</summary><ol>${r.ameliorations.etapes.map((s) => `<li><b>${t(`Équipe ${s.noeud}`)}</b> ${te(s.libelle)}</li>`).join("")}</ol></details>` : "";
-  ouvre(`<h3>${t("Statistiques des 100 combats")}</h3>${aides}${barres(x)}
-<p>${pts ? (but ? t(`Points de l'étage : il en faut ${nb(but)}.`) : "") : `${t("Cycles : le temps du combat. Moins il y en a, mieux c'est.")} ${but ? t(`Il en faut ${nb(but)} ou moins.`) : ""}`}</p>
-<table><tr><th></th><th>${t("Pire")}</th><th>${t("Typique")}</th><th>${t("Meilleur")}</th>${pts ? "" : `<th>${t("Gagné")}</th>`}</tr>${lig}</table>
-${faible == null ? "" : `<p>${t(`L'équipe ${faible + 1} est la plus lente.`)}${record() ? ` ${t("Ton record en jeu reste ta meilleure référence.")}` : ""}</p>`}${am}<button class="lien" data-f="cal">${t("Détails du calcul")}</button>`, { garde });
+  const v = (y) => (y == null ? t("perdu") : pts ? nb(y) : cycles(y));
+  ouvre(`<h3>${t(`Statistiques des ${z.n} combats`)}</h3><p>${t(`Layrical a joué ${z.n} fois ce combat avec tes équipes. Le hasard (coups critiques, cibles) change le résultat à chaque fois.`)}</p>${aides}
+${tuiles([[t("Meilleur"), v(z.haut), z.haut == null ? "" : t(`${chance(z.foisHaut / z.n)} des combats`)], [t("Moyenne"), z.moy == null ? t("perdu") : dureeMoy(z.moy), moyenneDe(z)], [t("Pire"), z.joues < z.n ? t("perdu") : v(z.bas), z.joues < z.n ? t(`${chance(1 - z.joues / z.n)} des combats`) : ""]])}
+<p>${but ? `<b>${t("Objectif :")}</b> ${pts ? t(`${nb(but)} points ou plus pour toutes les étoiles.`) : t(`${cycles(but)} ou moins pour toutes les étoiles.`)} ` : ""}${pts ? "" : t("Moins il y a de cycles, mieux c'est.")}</p>
+${barres(x, z)}
+${x.noeuds.length > 1 || !pts ? `<h4>${t("Équipe par équipe")}</h4><table><tr><th></th><th>${t("Meilleur")}</th><th>${t("Typique")}</th><th>${t("Pire")}</th>${pts ? "" : `<th>${t("Gagné")}</th>`}</tr>${lig}</table><p class="q">${t("Typique : la moitié des combats fait mieux, l'autre moitié moins bien.")}</p>` : ""}
+${faible == null ? "" : `<p>${t(`L'équipe ${faible + 1} est la plus lente.`)}${record() && !(pts ? z.haut > record().valeur : z.haut != null && z.haut < record().valeur) ? ` ${t("Ton record en jeu reste ta meilleure référence.")}` : ""}</p>`}${am}<button class="lien" data-f="cal">${t("Détails du calcul")}</button>`, { garde });
 }
 function calcul() {
   const r = trouve();
