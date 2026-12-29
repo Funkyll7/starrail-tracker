@@ -2815,6 +2815,9 @@ F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation),
 - **Achéron n'est pas sous-estimée en général** : 30233 n2, réel 3 453 atteint dans 77 % des combats.
 - **Import du sac** : `conesDuScanner` (voeux.js) lit le `light_cones` de HSR-Scanner (identifiants du jeu, superposition), additif par `fusionnerCones`. HoYoLAB ne donne pas le sac. Essayé avec le fichier d'exemple de HSR-Scanner, pas avec un vrai sac.
 
+- **Garde-fou 1.199.0 : REFUSÉE, non publiée** (agent indépendant). Un seul motif : 30224 stellaire n1, réel 3 860, absent de la série standard de 200 combats (max 3 849) ; 10 combats sur 2 000 l'atteignent (0,5 %). Tous les autres records sont atteints. Diff et cinq suites de tests sans anomalie. Non vérifié : recherche d'équipes face aux records, chances d'étoiles.
+- **Même nœud, Score de Louve d'argent comparé à la vidéo du 3 849** : 62, 65, 105, 143, 146, 149, puis 239 à 58 AV (119 pour l'E2), identiques à la graine 21. Sur 60 combats : Rupture à 58 AV dans 42 (3 821 au mieux), à 91 AV comme sur la vidéo dans 7 (3 849 pour 5 d'entre eux). La bascule tient au seuil de 240 de Score (239 ou 241 selon les Butins). Piste restante : le déroulement après une Rupture à 58 AV, jamais vu en vidéo.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
