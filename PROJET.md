@@ -2896,6 +2896,8 @@ Fluidité, solutions discutées avec le garde-fou :
 - `assets/img/fonds/<id>.webp` (2400 × 1080, 101 personnages, 18 Mo en tout, chargés un par un) : affiches officielles (compte HoYoLAB) sans nom, logo, étoiles ni cadre ; personnage au centre, côtés complétés par le décor flou. Sans affiche (sortie du jeu, Pionnier, March 7th, Lynx, Fu Xuan, Imbibitor Lunae) : illustration du jeu et son décor agrandi. Outils : `tools/fonds_persos/`.
 - `personnages.js` `fond` : si le fichier manque (personnage plus récent), l'illustration d'avant revient. Téléphone inchangé, aucun fond téléchargé.
 
+- **Version floue refusée par le joueur, non publiée** (2026-12-29) : il veut un vrai décor net. Nouvelle méthode validée sur quatre personnages, une affiche officielle retrouvée pour presque tous (28 de plus, publiées avant avril 2023), tout est dans `tools/fonds_persos/` ; reste à recalculer les 101 images. Voir `docs/passation-2026-12-29.md`.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

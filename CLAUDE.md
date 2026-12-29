@@ -22,11 +22,15 @@ Dépôt : Funkyll7/starrail-tracker (GitHub Pages, branche main). Le propriétai
 - Techniques : le joueur les lance toutes dans la mesure du possible, avec un seul champ à la fois (confirmé le 2026-12-23) ; `choisirTechniques` fait pareil.
 - Auto-combat : la sim reproduit l'auto-combat du jeu (pas de choix de joueur optimisés par défaut) ; l'IA de Phainon suit l'auto-combat du jeu.
 - **Secrets : ne demande, ne lis et ne manipule jamais** les cookies HoYoLAB (ltuid_v2/ltoken_v2), la clé Supabase `service_role`/secret, `HOYO_CLE`, le secret Discord, le mot de passe de la base. Seule la clé publishable est dans le site. Le propriétaire les saisit lui-même.
+- **Fonds des personnages (PC)** (demandes du joueur, 2026-12-29) : un vrai décor net qui continue l'affiche officielle de chaque personnage ; ni flou, ni dégradé, ni miroir ; personnage centré, sans nom, logo ni étoiles ; téléphone inchangé. Le joueur est le dernier garde-fou : **aucun fond publié sans son accord explicite**, même si le garde-fou accepte.
+- **Affiches et images officielles** : chercher d'abord sur les comptes officiels (HoYoLAB, Miyoushe), dès 2021. Le joueur sait quand il en manque.
+- **Aucune dépense de crédits** (Figma Weave, Canva…) sans approbation explicite ; il préfère les solutions gratuites.
+- **Règles « approche »** : chercher les réponses avec Exa en plus des fichiers du jeu.
 - Ne contourne pas un site refusé par les outils (ex. homdgcat.wiki). Tous les autres sites sont autorisés.
 - Pas de captures d'écran de son PC (« arrête de regarder mon pc »).
 
 ## Passation entre sessions
-Avant de couper une longue session : mettre à jour `docs/handoff.md` (six parties), puis repartir d'une session neuve en mode plan qui lit ce fichier. Message de démarrage prêt à coller : `docs/prompt-opus-5.6.md`.
+**La plus récente : `docs/passation-2026-12-29.md`** (à lire en premier dans une nouvelle conversation : état, fonds des personnages en cours, tâches ouvertes, outils à installer). Avant de couper une longue session : écrire la suivante sur le même modèle et mettre ce lien à jour.
 
 ## Procédure d'une étape (toujours dans cet ordre)
 1. `node tools/nouvelle_version.mjs X.Y.Z "note"`
@@ -43,6 +47,7 @@ Avant de couper une longue session : mettre à jour `docs/handoff.md` (six parti
 - `assets/js/domain/sim/` : `battle.js` (moteur de combat, ~13 000 lignes), `modes.js` (nœuds, étoiles, objectifs, bénédictions), `profils.js`, `catalogue-cones.js`
 - `data/modes/*.json` (calage, boss, ennemis, corruption, ombre, chaos, fiction, arbitrage, capacites, ia), `data/reference/revue/{modes,ennemis,persos}/*.json`, `data/reference/prydwen.json`
 - `supabase/functions/hoyolab/index.ts` (fonction `clever-function`, à redéployer par le propriétaire), `supabase/hoyolab.sql`, `extension/` (MV3)
+- Fonds des personnages : `tools/fonds_persos/` (`reprendre.sh` refait tout, `sources.json` = adresses des affiches), `fond` dans `ui/personnages.js`.
 - Tests : `npm test`. Pipeline de recherche : `calcul.js` `simulerMode` (candidats → croisement → combinaison → rééquilibrages → vérification → équipement).
 
 ## Données du jeu (accès)
@@ -61,7 +66,8 @@ Ils utilisent des identifiants de personnages en **slug** (`ruanmei` ≠ `rmc`, 
 - `pfreel2.mjs <F>` : Fiction pure ; `calarb.mjs` : Arbitrage ; `calroi.mjs`, `mocreel.mjs`, `ombrereel.mjs` : autres modes.
 (Certains chemins `/tmp` dans ces scripts sont à adapter ; les workflows de test navigateur utilisent Playwright + `python3 -m http.server 8765`.)
 
-## État du simulateur (2026-12-24, version 1.181.0)
+## État du simulateur (écrit à la 1.181.0 ; à jour : `PROJET.md`, entrées 1.197.0 à 1.203.0)
+Depuis la 1.203.0, tous les records comparables sont atteints en 200 combats, à F = 1. Les écarts chiffrés ci-dessous sont historiques.
 Les ennemis jouent deux actions par tour quand le jeu le dit (`actions` dans `ennemis.json`). Mesures par nœud : dernière entrée de `calage.json` `historique`. Liste vivante : `PROJET.md` § 8 bis.
 Ouvert :
 1. Fiction pure : facteur 1 depuis la 1.151.0 ; Castorice 19 664 (16 009-22 700, 200 combats, 1.167.0 : VIT d'Aha cône compris, DGT additionnels de Tribbie) pour 19 640 dans la vidéo du joueur du 2026-12-23 (1.162.0 : trace d'histoire du Pionnier mal importée, attaques de Mem ; une série de Souffles = une seule attaque, vérifié) ; Achéron / Jiaoqiu / Welt / Robin 25 356 pour 27 320 (3 % des combats l'atteignent ; 1.173.0 : technique à chaque vague ; 1.163.0 : tout malus donne un Rêve flétri) ; Hysilens / Kafka / Cygne noir 27 368 pour 29 680 (1.169.0) ; Achéron (équipe de `pfreel2`) 27 522 (26 603-28 966) pour 30 120 (score cherché au maximum, sans soigneur : ses morts sont normales) avec son eidolon d'affinité (le joueur l'a, mais l'import ne le donne pas : mettre `exEidolon: true` dans le compte de mesure) ; Louve d'argent juste (40 000). Le reste venait surtout des explosions d'ennemis au coup fatal et de l'Armure de guerre. PV de vague, horloge et relation HPParentChild vérifiés. À confirmer en jeu : l'excédent de soin remplit la jauge de Castorice.

@@ -1,0 +1,28 @@
+# départ pour le modèle : affiche nette au centre + son propre décor agrandi autour ; masque = zones à redessiner
+src=open('degrade.py').read().split("def teinte")[0]
+exec(src)
+BOITE={'1015':(880,30,1500,1060),'1510':(1110,0,1850,1060),'1508':(400,0,1000,1070)}
+SEUL={'1301':(800,0,1870,1079),'1505':(430,0,990,1079),'1502':(1130,170,1740,1020),'1509':(270,0,880,1079),'1504':(1100,0,1610,1079),'1507':(880,0,1460,1079)} # détourage trop large : la zone du personnage seul
+def autour(k,a,m):
+    if k=='1101': net=Image.open('web/bronya.jpg').convert('RGB'); am=False; cx=.515; dec=net.copy()
+    else: net,pers,tr,cx,am=faire(k); gros=pers.resize((480,270)).filter(F.MaxFilter(13)).resize(net.size)
+    if k in BOITE: ImageDraw.Draw(gros).rectangle(BOITE[k],fill=255)
+    if k in SEUL: gros=Image.new('L',net.size); ImageDraw.Draw(gros).rectangle(SEUL[k],fill=255)
+    if k!='1101': dec=net if np.asarray(gros).mean()>140 else lama(net,gros)
+    if am: # scène centrale de l'affiche, sans le papier blanc ni le bandeau
+        q=np.asarray(dec.filter(F.GaussianBlur(4))).astype(int); f=(q.min(2)>188)&(q.max(2)-q.min(2)<34); lb,n=nd.label(f); t=np.bincount(lb.ravel()); t[0]=0
+        f=nd.binary_dilation((t>9000)[lb],iterations=14); f[:300]=True; f[940:]=True; dec=lama(dec,Image.fromarray((f*255).astype('u1'))) # papier blanc et bandeau : remplacés par la suite de la scène
+        X=cx*1920; w=900; x0=int(min(max(X-w/2,90),1830-w)); c=dec.crop((x0,360,x0+w,860))
+    else: c=dec.crop((84,84,1836,996))
+    h=CH; w=round(c.width*h/c.height); c=c.resize((w,h),Image.LANCZOS); f=c.transpose(Image.FLIP_LEFT_RIGHT); o=Image.new('RGB',(CW,CH))
+    if am: x=(CW-w)//2; o.paste(c,(x,0)); o.paste(f,(x-w,0)); o.paste(f,(x+w,0))
+    else:
+        s,x,y,b=CAD[k]; c=dec.crop(b).resize((round((b[2]-b[0])*s),round((b[3]-b[1])*s)),Image.LANCZOS); x+=round(b[0]*s); y+=round(b[1]*s); w,h=c.size; f=c.transpose(Image.FLIP_LEFT_RIGHT)
+        for j in (-1,0,1):
+            for i in (-1,0,1): t=f if i else c; o.paste(t.transpose(Image.FLIP_TOP_BOTTOM) if j else t,(x+i*w,y+j*h))
+    return arr(o)
+if __name__=='__main__':
+    os.makedirs('dep',exist_ok=True)
+    for k in sys.argv[1:]:
+        a,m=couche(k); r=autour(k,a,m); Image.fromarray(np.clip(a*m[...,None]+r*(1-m[...,None]),0,255).astype('u1')).save(f'dep/{k}.png',compress_level=1)
+        Image.fromarray((m*255).astype('u1')).save(f'dep/{k}-m.png'); Image.fromarray(a.astype('u1')).save(f'dep/{k}-a.png',compress_level=1); print(k,flush=True)
