@@ -229,10 +229,13 @@ export class Battle {
       if (E(this.get("castorice"), 2)) this.get("castorice").av = 0;
     }
     initAllegresse(this); // Voie de l'Allégresse : Panache, Banger absolu, Aha
+    this.capProf = 1; // les ATQ de suivi que les techniques déclenchent attendent « Début du combat » (vidéo du 2026-12-29 : Kafka, Achéron, Aventurine, Kafka)
     appliquerTechniques(this);
     this.techFaites = true;
     entreeBoss(this);
     if (this.has("castorice") && this.techOK("castorice")) for (const a of this.allies) if (a !== this.nw) this.lose(a, a.hp * 0.4, true); // priorité −81 : après les autres techniques
+    this.capProf = 0;
+    this.viderSuivis();
   }
 
   /** La technique de ce perso a-t-elle été utilisée avant le combat ? */
@@ -1897,7 +1900,7 @@ export class Battle {
     if (attack && owner.name !== "kafka" && this.has("kafka") && !a.dotEnCours) {
       const k = this.get("kafka");
       // une seule ATQ de suivi par attaque (action) d'un coéquipier, même si l'attaque touche en plusieurs coups
-      const cleAtq = `${this.nActions || 0}|${owner.name}|${o.kind || ""}`;
+      const cleAtq = `${this.cleCapa()}|${owner.name}|${o.kind || ""}`;
       if (k.fua > 0 && !k.parti && !this.fuaKafkaEnCours && k.derniereAtq !== cleAtq) { // texte du jeu : un allié en Retrait (Khaslana) ne déclenche pas de suivi
         k.derniereAtq = cleAtq;
         k.fua -= 1;
@@ -2042,7 +2045,7 @@ export class Battle {
         hnLibre(this, hn);
       }
     }
-    if (attack && (kind === "fua" || o.commeFua) && this.has("aventurine") && sousMise(owner)) {
+    if (attack && (kind === "fua" || o.commeFua || o.inseree) && this.has("aventurine") && sousMise(owner)) {
       const av = this.get("aventurine");
       if (av !== owner && av.alive && T(av, 3) && (av.bingo || 0) < 3) { av.bingo = (av.bingo || 0) + 1; avParis(this, av, 1); } // « Bingo ! » : même compteur que le talent (plafond 10, riposte à 7)
     }
@@ -2310,6 +2313,7 @@ export class Battle {
   viderSuivis() {
     while (this.suivis && this.suivis.length && !(this.enc && this.enc.finie)) {
       const f = this.suivis.shift();
+      this.nouvelleCapa(); // chaque suivi inséré est une attaque à part (Armures, suivi de Kafka)
       this.capProf = 1;
       try { f(); } finally { this.capProf = 0; }
     }
@@ -3315,7 +3319,7 @@ export class Battle {
   /** Ferveur prête à s'insérer : jauge pleine, hors du tour d'une unité, avec un ennemi présent. */
   feverAttend() {
     const enc = this.enc;
-    return !!(enc && enc.cfg.fever && enc.feverPret && !enc.surge && !this.acteur && !enc.finie && enc.vivants().length);
+    return !!(enc && enc.cfg.fever && enc.feverPret && !enc.surge && !this.acteur && !this.dansTourEnnemi && !enc.finie && enc.vivants().length);
   }
 
   /** État des ressources d'ultime : inchangé après un passage = aucun ultime lancé. */
@@ -3386,7 +3390,7 @@ export class Battle {
    * l'équipe, Louve d'argent joue quand même son tour de l'E2, puis la suite de son ATQ interrompue, avant les ultimes d'Aha, de Yao Guang et de Fu Xuan).
    */
   toursInseres() {
-    if (this.tourEnnemiEnCours || this.tourSupEnCours) return;
+    if (this.tourEnnemiEnCours || this.dansTourEnnemi || this.tourSupEnCours) return;
     const fini = () => this.enc && this.enc.finie;
     const cible = (x) => { // vue de x : sur deux terrains (Super idole), chacun n'atteint que les ennemis du sien
       if (!this.enc) return true;
@@ -4702,10 +4706,15 @@ function avBouclier(s, a, x, v, cap = 2 * bouclierAv(a)) {
 /** Paris aveugles : +n (10 au plus) ; à 7, l'ATQ de suivi part tout de suite (le surplus est conservé). */
 function avParis(s, a, n) {
   a.stacks = Math.min(10, (a.stacks || 0) + n);
-  while (a.stacks >= 7 && a.alive) {
-    a.stacks -= 7;
-    avContre(s, a);
-  }
+  if (a.stacks < 7 || a.contreFile) return;
+  a.contreFile = true; // TurnInsertAbility : la riposte passe après la capacité en cours, les Paris sont dépensés quand elle part
+  s.suivre(() => {
+    a.contreFile = false;
+    while (a.stacks >= 7 && a.alive) {
+      a.stacks -= 7;
+      avContre(s, a);
+    }
+  });
 }
 /** ATQ de suivi d'Aventurine : 7 rebonds de 25 % DÉF (E4 : +3 rebonds, DÉF +40 %). */
 function avContre(s, a) {
@@ -4715,11 +4724,14 @@ function avContre(s, a) {
     a.buffs.avE4 = s.tours(a, 2);
   }
   const n = PJ(a, "talent.coups", 7) + (E(a, 4) ? 3 : 0);
+  const vus = new Set();
   for (let i = 0; i < n; i++) {
-    s.hit(a, a.df * PJ(a, "talent.mult", nv(a, 0.25, "Talent")), "imag", [[cibleAlea(s), 1, 10 / 3]], { kind: "fua", attack: false }); // ShowStanceList [10, 0, 0]
+    const c = cibleAlea(s), fin = i === n - 1;
+    vus.add(c);
+    // OnAfterAttack : une seule attaque, comptée au dernier rebond sur toutes les cibles touchées (elle relance Kafka : vidéo du 2026-12-29)
+    s.hit(a, a.df * PJ(a, "talent.mult", nv(a, 0.25, "Talent")), "imag", [[c, 1, 10 / 3], ...(fin ? [...vus].filter((x) => x !== c).map((x) => [x, 0, 0]) : [])], { kind: "fua", attack: fin }); // ShowStanceList [10, 0, 0]
     s.gain(a, 1); // AvatarSkillConfig 130404 SPBase 1, SPHitRatio 1 par frappe (PassiveSkill01_InsertAbilityPhase02) : +1 énergie par rebond
   }
-  s.attacks += 1;
   if (T(a, 3)) { // trace « Bingo ! » : Mise renforcée de 7 % DÉF + 96 à tous, et autant au plus faible
     const v = a.df * PJ(a, "a6.valeur", 0.072) + PJ(a, "a6.valeur2", 96); // 7,2 % DÉF + 96 (AvatarSkillTreeConfig 1304 PointB3 [0.072, 96, 3, 0.072, 96])
     // PointB3_ShieldMark, choisi AVANT la pose : l'allié sans bouclier aux PV les plus bas, sinon le plus petit bouclier.
@@ -5112,11 +5124,19 @@ function acheronEx(s, cibles) {
   if (!ac || !ac.alive || ac.parti || !ac.ex || ac.exFait || s.exAchEnCours) return;
   etreintes(s, ac);
   if (!cibles.some((c) => ac.etr.get((s.enc && s.enc.slot(c)) || c) > 0)) return;
+  if (ac.exFile) return; // AbilityOwnerInsertUnusedCount : une seule en attente
+  // OnAfterBeingAttacked : l'Étreinte se vérifie quand la cible est touchée, puis l'attaque passe en file (TurnInsertAbility) ; sans ennemi, elle attend (InsertCheck)
+  ac.exFile = true;
+  s.suivre(() => { ac.exFile = false; acheronExFrappe(s, ac); });
+}
+function acheronExFrappe(s, ac) {
+  if (!ac.alive || ac.parti || ac.exFait) return;
+  if (s.enc && !s.enc.vivants().length) { ac.exAttente = true; return; } // InsertCheck, OnWaveMonster : relancée à l'arrivée des suivants
   s.exAchEnCours = true;
   ac.exFait = true;
   const mult = abime(s, ac);
   const alea = () => (s.enc ? s.choice(s.enc.vivants()) || "boss" : s.choice(["boss", "L", "R"]));
-  s.hit(ac, ac.atk * 3, "light", AOE(10), { kind: "ult", extra_mult: mult, attack: true });
+  s.hit(ac, ac.atk * 3, "light", AOE(10), { kind: "ult", extra_mult: mult, attack: true, inseree: true }); // AttackType Insert : compte pour « Bingo ! »
   for (let i = 0; i < 6; i++) s.hit(ac, ac.atk * 0.8, "light", [[alea(), 1, 0]], { kind: "ult", extra_mult: mult, attack: false });
   gagneReve(ac, 1);
   s.say("Achéron ATQ de suivi (eidolon d'affinité)");
@@ -5471,6 +5491,8 @@ function entrees(s, debut = false) {
   if (bs && bs.alive && bs.renforce && E(bs, 2)) for (const e of neufs) if (appliqueSi(s, bs, 1, s.enc.cleDe(e))) ajoutArcanes(s, 30, [s.enc.cleDe(e)]); // E2 renforcé (Rank02) : 30 cumuls à l'entrée en combat
   if (debut) { const d0 = s.get("dahlia"); if (d0 && E(d0, 2)) dahFletrirEntree(s, d0, neufs); }
   if (debut) return;
+  const ax = s.get("acheron");
+  if (ax && ax.exAttente) { ax.exAttente = false; s.suivre(() => acheronExFrappe(s, ax)); }
   const jq = s.g.jqZone > 0 && s.get("jiaoqiu");
   if (jq && T(jq, 3)) {
     for (const e of neufs) avecMalusDe(s, e, () => { s.g.jqN = Math.max(1, s.g.jqMax || 0); s.g.jq = 2; });
@@ -8104,7 +8126,7 @@ KITS.qingque = {
       const cibles = [["boss", 1, 20], ["L", PJ(a, "atq-renforcee.mult2", nv(a, 1, "Normal")) / m, 10], ["R", PJ(a, "atq-renforcee.mult2", nv(a, 1, "Normal")) / m, 10]];
       d = s.hit(a, atk * m, "quantum", cibles, { kind: "basic", dmg_bonus: dmg });
       // E4 « Autonome », texte du jeu : vrai ATQ de suivi de 100 % des DGT de l'ATQ normale renforcée sur la même cible (CRIT et robustesse propres)
-      if (autonome) s.hit(a, atk * m, "quantum", cibles, { kind: "fua", attack: false, dmg_bonus: dmg });
+      if (autonome) s.suivre(() => s.hit(a, atk * m, "quantum", cibles, { kind: "fua", dmg_bonus: dmg })); // TurnInsertAbility Rank04_ATK_Special : une attaque à part
       if (E(a, 6)) s.gagnePC();
       a.vitQq = T(a, 3) ? PJ(a, "a6.valeur", 0.1) * a.vitBase : 0; // trace « Main gagnante »
       changerVit(a, a.vitQq);
@@ -8113,7 +8135,7 @@ KITS.qingque = {
       const moins = [0, 1, 2].filter((i) => a.main[i] === min); // série la moins fournie, égalité départagée au hasard (Skill01_Phase02)
       if (moins.length) a.main[s.choice(moins)] -= 1;
       d = s.hit(a, a.atk * PJ(a, "atq.mult", nv(a, 1, "Normal")), "quantum", [["boss", 1, 10]], { kind: "basic", dmg_bonus: dmg });
-      if (autonome) s.hit(a, a.atk * PJ(a, "atq.mult", nv(a, 1, "Normal")), "quantum", [["boss", 1, 10]], { kind: "fua", attack: false, dmg_bonus: dmg });
+      if (autonome) s.suivre(() => s.hit(a, a.atk * PJ(a, "atq.mult", nv(a, 1, "Normal")), "quantum", [["boss", 1, 10]], { kind: "fua", dmg_bonus: dmg }));
       s.gagnePC();
     }
     s.gain(a, PJ(a, "atq.energie", 20));
@@ -16173,6 +16195,7 @@ function nikBrise(s, e, g, u, rupture) {
   if (!rupture) nikRob(s.enc, e, g.rob);
 }
 function nikTouchee(s, e, x, g) {
+  if (x.kind === "technique") return; // dégâts d'entrée (OnEnterBattle), pas une attaque : 12/12 après la technique d'Achéron (vidéo du 2026-12-29)
   const cle = `${s.cleCapa()}|${s.t}|${x.owner ? x.owner.name : ""}|${x.kind || ""}`;
   if (g.cle === cle) return;
   g.cle = cle;
@@ -18769,6 +18792,8 @@ function tourEnnemi0(s, e, CAP) {
     // MAvatar_Phainon_00_Guard : +1 cumul à chaque attaque subie (OnAfterBeingAttacked), ou à chaque action ennemie sans attaque (OnListenAfterAction).
     if (s.g.calcin > 0 && s.g.tombeau) s.g.calcin += 1;
     if (s.enc.folie) folieVide(s, e);
+    // Suivis et ultimes s'insèrent après chaque action ennemie, avant la fin de son tour (vidéo du 2026-12-29 : ultime de Kafka pendant « Tour de l'ennemi », avant la recharge de l'Armure)
+    if (e.alive && !globalThis.SANS_ULT_ENNEMI) { s.dansTourEnnemi = true; s.ultsPrets(); s.dansTourEnnemi = false; }
     if (e.regardPlus) { e.regardPlus = false; continue; } // Regard : OneMore porté à 2 (ou ajouté)
     if (e.oneMore || e.oneMoreAjout) { e.oneMore = false; continue; }
     break;
@@ -20839,6 +20864,7 @@ for (const k of Object.values(KITS)) for (const cle of ["turn", "ult", "elation"
   k[cle] = function (s, ...args) {
     if (!s || !s.enc || s.capProf > 0) return f.call(this, s, ...args);
     s.capProf = 1;
+    s.nouvelleCapa(); // un ultime et une autre attaque du même allié dans la même action : deux attaques
     try { return f.call(this, s, ...args); } finally { s.capProf = 0; s.viderSuivis(); }
   };
 }

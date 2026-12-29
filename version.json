@@ -1,11 +1,17 @@
 {
-  "version": "1.201.2",
+  "version": "1.202.0",
   "date": "2026-12-29",
   "notes": [
-    "Eidolons Ex : l'eidolon 6 est placé un peu plus bas, l'emblème Ex le cache moins.",
-    "Objets choisis : le contour blanc suit la forme de l'eidolon ou de la relique, au lieu d'un carré."
+    "Simulateur plus proche du jeu, d'après une vidéo de Funkyll : les attaques de suivi et les ultimes partent au bon moment, y compris pendant le tour de l'ennemi, et chacune compte comme une attaque à part. La riposte d'Aventurine relance maintenant Kafka ; l'attaque Ex d'Achéron et l'attaque bonus de Qingque (eidolon 4) suivent la règle du jeu."
   ],
   "historique": [
+    {
+      "version": "1.202.0",
+      "date": "2026-12-29",
+      "notes": [
+        "Simulateur plus proche du jeu, d'après une vidéo de Funkyll : les attaques de suivi et les ultimes partent au bon moment, y compris pendant le tour de l'ennemi, et chacune compte comme une attaque à part. La riposte d'Aventurine relance maintenant Kafka ; l'attaque Ex d'Achéron et l'attaque bonus de Qingque (eidolon 4) suivent la règle du jeu."
+      ]
+    },
     {
       "version": "1.201.2",
       "date": "2026-12-29",

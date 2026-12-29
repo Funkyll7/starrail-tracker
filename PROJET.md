@@ -2839,6 +2839,19 @@ F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation),
 - Contour de sélection (`--bord`, quatre `drop-shadow`) à la forme de l'éclat, de la relique ou de l'ensemble ; plus de flash carré d'Android au toucher.
 - **Éclats d'eidolons sans voile** : 13 images avaient un voile presque transparent hors de l'éclat, que le contour rendait blanc (rectangle derrière Kafka 6, Hysilens 6…) ; effacé dans les fichiers. `1209_1.webp` (Yanqing 1) était vide, repris de la même source que les autres.
 
+### 1.202.0 (2026-12-29) — suivis, ultimes et attaques comptés comme dans le jeu
+Source : vidéo du joueur du 2026-12-29 (Ombre 30234 stellaire nœud 1, Achéron / Kafka / Hysilens / Aventurine, 2 722), lue action par action, et fichiers du jeu.
+- **Début du combat** : les suivis déclenchés par les techniques attendent « Début du combat » (`capProf` autour d'`appliquerTechniques`). La technique n'entame pas l'Armure de Nikador.
+- **Tour ennemi** : suivis et ultimes s'insèrent après chaque action ennemie (`dansTourEnnemi`), avant la fin de son tour ; ni Ferveur ni tour supplémentaire allié à ce moment.
+- **Une capacité = un identifiant** : `nouvelleCapa()` à chaque tour, ultime et suivi inséré. Avant, l'attaque Ex et l'ultime d'Achéron dans la même action comptaient pour une seule attaque (Armures, suivi de Kafka).
+- **Aventurine** : la riposte est mise en file et vaut une attaque, comptée au dernier rebond (`OnAfterAttack`) ; elle relance Kafka et Hysilens. L'attaque Ex d'Achéron (AttackType Insert) compte pour « Bingo ! ».
+- **Achéron Ex** (`MAvatar_Acheron_00_ExRank01_Listener`) : Étreinte vérifiée quand la cible est touchée, une seule attaque en attente, relancée à la vague suivante s'il n'y a plus d'ennemi. L'ancien appel imbriqué donnait 2 Rêves flétris par attaque Ex et 1 de trop par suivi de Kafka (règle du jeu : 1 par capacité).
+- **Qingque E4** (`Rank04_ATK`, `TurnInsertAbility`) : attaque à part. Vérifiés justes : attaques conjointes de Rin et de Gilgamesh.
+- **Contrôlé sur la vidéo** : PV du boss et des Conquis, cumuls d'Armure, dégâts d'un suivi de Kafka en Rupture (215 273 réels, 213 242 simulés), ultimes de Kafka à 63 / 176 / 302 AV (63 / 177 / 303 simulés).
+- **Mesures** (F = 1, 200 combats, équipement du 28/12 ; ancien Kafka pour la Fiction 20284 n1) : 30234 stellaire n1 2 602 (1 189-2 742) pour 2 722, 2 % (médiane 2 337 avant) ; Fiction 20284 n1 15,5 % ; Chaos 1037-12 stellaire 10 au mieux pour 11 (2,5 % ; à la main 1,5 %). Un seul record absent des 200 combats : 3 860 (30224 stellaire n1), 7 sur 2 000.
+- **Reste ouvert** : 3 860 ; Hysilens / Kafka / Achéron / Gallagher au Chaos 12 stellaire perdent 35 % des combats (16 % avant, grâce aux Rêves en trop). Dégâts sur la durée d'Hysilens 3,6 % trop bas dans la 2e Rupture (12 829 réels, 12 381), cause non trouvée.
+- Essai de tous les personnages : 27 734 combats au hasard, 96 kits, quatre modes, aucun plantage. Comptes de Vhali et d'Ourzon non rejoués (absents de la session).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

@@ -483,5 +483,18 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   for (let g = 1; g <= 60; g++) for (const pt of mo) try { simulerMoitie(["theherta", "yunli", "cyrene", "robin"].map((kit) => ({ kit, st: { eidolon: g % 7 } })), "fiction", structuredClone(pt.niv), pt.moitie, { ennemis: ENNEMIS, capacites: CAP, calage: CALAGE, boss: D("boss"), ia: D("ia") }, 1, g); } catch { casse++; }
   verif(!casse, `zone de Cyrène avec Robin : ${casse} combats plantés`);
 }
+{ // OnAfterAttack : la riposte d'Aventurine est une seule attaque, comptée au dernier rebond (vidéo du 2026-12-29)
+  const s = combat({ aventurine: {}, ruanmei: {} }), av = s.get("aventurine"), n0 = s.attacks;
+  av.stacks = 6; KITS.aventurine.ult(s, Object.assign(av, { energy: 0 })); // sans énergie : rien ne part
+  const avant = s.attacks;
+  av.energy = av.ecost; KITS.aventurine.ult(s, av); // l'ultime rend au moins 1 Pari : riposte
+  verif(avant === n0 && s.attacks === n0 + 2 && av.stacks < 7, `Aventurine : ultime puis riposte = 2 attaques (${s.attacks - n0})`);
+}
+{ // chaque suivi en file est une capacité à part, jouée après celle en cours
+  const s = combat({ kafka: {}, ruanmei: {} }), cles = [];
+  s.capProf = 1; for (let i = 0; i < 2; i++) s.suivre(() => cles.push(s.cleCapa()));
+  const attendu = !cles.length; s.capProf = 0; s.viderSuivis();
+  verif(attendu && cles.length === 2 && cles[0] !== cles[1], "suivis insérés : après la capacité en cours, une attaque chacun");
+}
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");
