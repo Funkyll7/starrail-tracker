@@ -4,3 +4,14 @@
 - Témoignages auto Hoolay : Clara toujours choisie avec Anaxa (hoyolab 2025/09/11), Feixiao (gamefaqs 80921217 #111), Castorice souvent, Evernight parfois (gamer.com.tw 13712), Lingsha en équipe Rupture. Karma : Jiaoqiu le plus souvent (hoyolab 2025/09/11).
 - Rien trouvé : départ à 8 points (gamersky seul), ordre des remplacements de l'Immortel, dé gardé en auto, Marée noire (cumul de PV max bloqués, pas de valeur).
 - Fil vidéo à regarder : hoyolab.com/article/47970554 (Ombre 4.8, auto, Stellaire).
+
+## Suite (2026-12-29, soir) : rien n'est encore changé dans le moteur
+- **Formule de puissance : relue avec Exa** sur la même page (note 1 ; elle vaut pour Bronya, Cyrène, Tingyun). Ce n'est pas une seconde source indépendante.
+- **Fichiers** : `Base_Common_CompareDPTWithDamageCarry` et `Base_Common_BaseTypeFactor` ont le même contenu (tirage pondéré, PowerOfDamageCarry 2). BaseType est le nom de la Voie dans les fichiers, et le wiki dit « favorise les Voies offensives » : piste, l'étiquette partirait de la Voie. Non prouvé : Feixiao a bien la clé 762466, mais ReadInfo None.
+- Dimanche : PowerOfCombatPower 1,1, PowerOfDamageCarry 2 ; `DefaultAITagValue` 0,1 porte sur HadServant, pas sur DamageCarry. Tingyun : même tirage, avec DamageNeedAttack (0,1 par défaut).
+- **Hoolay en auto, témoignages** (le choix change d'un combat et d'une équipe à l'autre, ce qui va avec un tirage pondéré) :
+  - Castorice / Blade / Tribbie / Lingsha : Blade « très souvent » ; équipe de Rupture : Lingsha (houkaistarrail.gamerstand.net/43196).
+  - Équipe Castorice + Evernight : Castorice chez certains, Evernight chez d'autres ; un joueur passe de Castorice à Evernight en remplaçant Cyrène par Hyacine (forum.gamer.com.tw C.php?bsn=72822&snA=13712).
+- Karma : Jiaoqiu « le plus souvent » avec Achéron et Hysilens (hoyolab, Polus Polaris, 2025/09/11).
+- hoyolab.com/article/47970554 : la page ne donne que les équipes ; il faut regarder la vidéo.
+- **Avant de modifier `tirePorteur`, `sundayTarget`, `perleCanon`** : export du compte du joueur, mesure de tous les records avant et après.
