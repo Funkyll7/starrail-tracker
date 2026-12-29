@@ -129,7 +129,7 @@ export const PLANAIRES = [
 
 /*
  * Tous les autres sets du jeu (64 en 4.7), générés depuis ses données (equipement-jeu.js) :
- * bonus 2p / 4p du panneau exacts, effets lus dans le texte, conditions supposées remplies.
+ * bonus 2p / 4p du panneau exacts, effets lus dans le texte, conditions suivies en combat (battle.js, appliquerEffets).
  * Les sets vérifiés ci-dessus gardent la priorité.
  */
 const ELEM_SET = { physical: "phys", fire: "fire", ice: "ice", lightning: "lightning", wind: "wind", quantum: "quantum", imaginary: "imag" };
@@ -160,15 +160,21 @@ const RELUS_ALLEGRESSE = {
   130: (e) => (e.t === "elation" ? [{ t: "oracleComi", v: e.v, piece: e.piece, relu: true }] : [e]),
   133: (e) => (e.t === "elation" ? [{ t: "actriceEla", v: e.v, piece: e.piece, relu: true }] : e.t === "cd" ? [{ t: "actriceCd", v: e.v, piece: e.piece, relu: true }] : [e]),
 };
+/* Effets absents de l'extraction, relus dans RelicAbility.json / Equip41.json (Ability51031, 53131, 53261). */
+const RELUS_MANQUANTS = {
+  103: [{ t: "bouclierDonne", v: 0.2, piece: 4, relu: true }],
+  313: [{ t: "cdParMort", v: 0.04, piece: 2, relu: true }],
+  326: [{ t: "cdEquipeMort", v: 0.12, piece: 2, relu: true }],
+};
 for (const [id, brut] of Object.entries(SETS_JEU)) {
-  const j = RELUS_ALLEGRESSE[id] ? { ...brut, effets: brut.effets.flatMap(RELUS_ALLEGRESSE[id]) } : brut;
+  const j = { ...brut, effets: [...(RELUS_ALLEGRESSE[id] ? brut.effets.flatMap(RELUS_ALLEGRESSE[id]) : brut.effets), ...(RELUS_MANQUANTS[id] || [])] };
   const n1 = normal(j.nom), n2 = normal(j.nomEn);
   const liste = j.planaire ? PLANAIRES : CAVERNES;
   const deja = liste.find((x) => x.motif.test(n1) || x.motif.test(n2));
   if (deja) { deja.idJeu = id; continue; }
   const motif = new RegExp(`^(${echapper(j.nom.replace(/\{F#([^}]*)\}\{M#([^}]*)\}/, "$1"))}|${echapper(j.nom.replace(/\{F#([^}]*)\}\{M#([^}]*)\}/, "$2"))}|${echapper(j.nomEn)})$`);
   const nom = j.nom.replace(/\{F#([^}]*)\}\{M#([^}]*)\}/, "$1");
-  const aide = `${j.textes.join(" — ")} (effets lus dans le texte du jeu, conditions supposées remplies)`;
+  const aide = `${j.textes.join(" — ")} (effets du jeu, conditions suivies en combat)`;
   if (j.planaire) {
     PLANAIRES.push({ id: `j${id}`, idJeu: id, nom, motif, stats: j.deux, effets: j.effets, aide, auto: true });
   } else {

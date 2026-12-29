@@ -1916,7 +1916,7 @@ export function ajusterPropre(s, e, c) { const p = propreDe(e); return p && p.av
 export function dotPropre(s, e) { const p = propreDe(e); if (p && p.dot) p.dot(s, e); }
 export function debutTourPropre(s, e) {
   if (e.saignCamp) { // Monster_W2_Beast01_03_Bleed, OnPhase1
-    for (const x of e.saignCamp) if (e.alive) { s.enc.blesser(e, dgtCamp(s.enc, x.src, e, x.part, "phys"), false, true); x.tours -= 1; }
+    for (const x of e.saignCamp) if (e.alive) { s.enc.blesser(e, dgtCamp(s.enc, x.src, e, x.part, x.elem || "phys"), false, true); x.tours -= 1; }
     e.saignCamp = e.saignCamp.filter((x) => x.tours > 0);
     if (!e.alive) return;
   }

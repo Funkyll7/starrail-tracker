@@ -3,7 +3,8 @@
   "date": "2026-12-29",
   "notes": [
     "Combat automatique : quand un ennemi force à choisir un allié (duel de Hoolay, scène de la Super idole) ou qu'un soutien choisit qui renforcer, le simulateur calcule maintenant la vraie puissance de combat de chaque personnage (vitesse, ATQ et coups critiques), au lieu de les supposer tous égaux.",
-    "Records importés de HoYoLAB : un étage gagné en 0 cycle garde son score. Il était effacé jusqu'ici : relance l'import pour le retrouver."
+    "Records importés de HoYoLAB : un étage gagné en 0 cycle garde son score. Il était effacé jusqu'ici : relance l'import pour le retrouver.",
+    "Règles encore approchées, relues dans les fichiers du jeu : trois effets de panoplies manquants, deux cônes suivis en combat (Lumières nocturnes, Retour aux ténèbres), Rupture causée par l'explosion d'un ennemi. Yabuli et Asat Pramad n'invoquent plus une unité de trop à chaque tour, et la recherche d'équipes ne reste plus bloquée sur un combat sans fin."
   ],
   "historique": [
     {
@@ -11,7 +12,8 @@
       "date": "2026-12-29",
       "notes": [
         "Combat automatique : quand un ennemi force à choisir un allié (duel de Hoolay, scène de la Super idole) ou qu'un soutien choisit qui renforcer, le simulateur calcule maintenant la vraie puissance de combat de chaque personnage (vitesse, ATQ et coups critiques), au lieu de les supposer tous égaux.",
-        "Records importés de HoYoLAB : un étage gagné en 0 cycle garde son score. Il était effacé jusqu'ici : relance l'import pour le retrouver."
+        "Records importés de HoYoLAB : un étage gagné en 0 cycle garde son score. Il était effacé jusqu'ici : relance l'import pour le retrouver.",
+        "Règles encore approchées, relues dans les fichiers du jeu : trois effets de panoplies manquants, deux cônes suivis en combat (Lumières nocturnes, Retour aux ténèbres), Rupture causée par l'explosion d'un ennemi. Yabuli et Asat Pramad n'invoquent plus une unité de trop à chaque tour, et la recherche d'équipes ne reste plus bloquée sur un combat sans fin."
       ]
     },
     {

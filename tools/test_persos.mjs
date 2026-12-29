@@ -3,7 +3,7 @@
  * (dernière saison de la Mémoire du chaos, stats par défaut des kits).
  */
 import { readFileSync } from "node:fs";
-import { Battle, effetSurAllie, gainPanache, puissanceIA, remplirJauges, runRencontre, KITS_SIMULES as KITS, swTirage, tirePorteur, tourEnnemi } from "../assets/js/domain/sim/battle.js";
+import { Battle, explosionFrappe, effetSurAllie, gainPanache, puissanceIA, remplirJauges, runRencontre, KITS_SIMULES as KITS, swTirage, tirePorteur, tourEnnemi } from "../assets/js/domain/sim/battle.js";
 import { moitiesDe, simulerMoitie, vaguesDe } from "../assets/js/domain/sim/modes.js";
 import { nv } from "../assets/js/domain/sim/eidolons.js";
 const R = new URL("..", import.meta.url).pathname;
@@ -582,6 +582,28 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   const tire = (l, r) => tirePorteur({ rand: () => r }, l).name;
   verif(tire([c, a, b], 0) === "kafka" && tire([c, a, b], 0.33) === "kafka" && tire([c, a, b], 0.34) === "seele", "tirage de l'auto-combat : un tiers / deux tiers selon la puissance, jamais un soutien s'il y a un porteur");
   verif(tire([{ ...c, atk: 1000 }, { ...c, name: "tingyun", atk: 3000 }], 0.3) === "tingyun", "tirage de l'auto-combat : sans porteur, la puissance seule");
+}
+{ // Panoplies et cônes à condition suivie en combat (RelicAbility.json : 51031, 53131, 53261 ; EquipmemtAbility.json : 23026, 21031)
+  const s = combat({ march: {}, seele: { cd: 0.5, effets: [{ t: "cdParMort", v: 0.04 }] }, yunli: { cd: 0.5, effets: [{ t: "cdEquipeMort", v: 0.12 }] }, ruanmei: { atk: 1000, effets: [{ t: "noctErr", v: 0.15 }, { t: "noctAtk", v: 0.48 }, { t: "noctDmg", v: 0.24 }] } });
+  const a = s.get("seele"), y = s.get("yunli"), r = s.get("ruanmei"), m = s.get("march");
+  const c0 = a.cd, y0 = y.cd; for (let i = 0; i < 12; i++) s.ennemiVaincu(m);
+  verif(pres(a.cd - c0, 0.4 + 0.12) && pres(y.cd - y0, 0.12), `Sigonia : 10 cumuls au plus, sur la mort causée par n'importe quel allié ; Épicentre : une seule fois, toute l'équipe (${(a.cd - c0).toFixed(2)}, ${(y.cd - y0).toFixed(2)})`);
+  const bouc = (effets) => { const z = combat({ gepard: { df: 1000, effets }, seele: {} }); ult(z, "gepard"); return z.get("seele").shield; };
+  const b0 = bouc([]), b1 = bouc([{ t: "bouclierDonne", v: 0.2 }]); verif(b0 > 0 && pres(b1 / b0, 1.2), `Chevalier du palais de la pureté : bouclier +20 % (${b0}, ${b1})`);
+  const e = s.enc.champ[0], err0 = r.err, atk0 = r.atk, dmg0 = a.dmg; e.hp = e.max = 1e12;
+  for (let i = 0; i < 7; i++) { s.nActions = 900 + i; s.hit(a, 1, "quantum", [[e, 1, 0]], { kind: "basic" }); }
+  const plein = r.err - err0; ult(s, "ruanmei");
+  verif(pres(plein, 0.15) && pres(r.err, err0) && pres(r.atk - atk0, 0.48 * r.batk) && pres(a.dmg - dmg0, 0.24), `Lumières nocturnes hors de Robin : 5 Cantiques, puis Cadence à l'ultime (${plein.toFixed(2)})`);
+  const z = combat({ seele: { effets: [{ t: "dissipeBonusCrit", v: 1 }] } }), g = z.enc.champ[0], w = z.get("seele"); g.hp = g.max = 1e12; g.barrierePleine = true;
+  w.cr = -10; z.nActions = 900; z.hit(w, 100, "quantum", [[g, 1, 0]], { kind: "basic" }); const sans = !!g.barrierePleine;
+  g.barrierePleine = true; w.cr = 10; z.nActions = 901; z.hit(w, 100, "quantum", [[g, 1, 0]], { kind: "basic" });
+  verif(sans && !g.barrierePleine, "Retour aux ténèbres : dissipe après un coup critique seulement");
+}
+{ // Rupture causée par l'explosion d'un ennemi : au niveau du mort, l'équipe n'en est pas l'auteur (TriggerStanceCountDown_Monster)
+  const s = combat({ ruanmei: {}, seele: {} }), [a, b] = s.enc.champ; let auteur = 0; const dr = s.degatsRupture.bind(s); s.degatsRupture = (...x) => { auteur += 1; return dr(...x); };
+  b.hp = b.max = 1e9; b.tough = 1; b.faibles = new Set(["fire"]); b.res = {}; s.dernierAttaquant = s.get("seele");
+  explosionFrappe(s.enc, a, b, { part: 0, elem: "fire", robV: 30, p: [] });
+  verif(b.broken && !auteur && b.hp < 1e9 && b.saignCamp && b.saignCamp[0].tours === 2, `Explosion d'un ennemi : Rupture sans auteur dans l'équipe, DGT ${Math.round(1e9 - b.hp)} et Brûlure`);
 }
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");

@@ -215,8 +215,8 @@ export const CONES = [
 
 /*
  * Tous les autres cônes du jeu (172 en 4.7), générés depuis ses données
- * (equipement-jeu.js) : stats du panneau exactes, effets lus dans le texte, conditions
- * supposées remplies (`approx`). Les cônes vérifiés ci-dessus gardent la priorité.
+ * (equipement-jeu.js) : stats du panneau exactes, effets lus dans le texte, puis
+ * conditions suivies en combat (ci-dessous) ; `approx` ne reste que sur un cône ajouté sans relecture. Les cônes vérifiés ci-dessus gardent la priorité.
  */
 const VOIE_JEU = { Warrior: "Destruction", Rogue: "Chasse", Mage: "Érudition", Shaman: "Harmonie", Warlock: "Nihilité", Knight: "Préservation", Priest: "Abondance", Memory: "Souvenir", Elation: "Allégresse" };
 const echapper = (t) => normal(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -275,17 +275,17 @@ if (t23003 && !(t23003.effets || []).some((e) => e.t === "dmgAllieSuivant")) t23
 /* Le long de la rive : la Bulle du vide est un malus posé à chaque attaque (MEquip_23024_Main) : Rêve flétri d'Achéron, Exploratrice des abîmes. */
 const t23024 = CONES.find((c) => c.idJeu === "23024");
 if (t23024 && !(t23024.effets || []).some((e) => e.t === "bulleVide")) t23024.effets = [...(t23024.effets || []), { t: "bulleVide", v: [1, 1, 1, 1, 1] }];
-/* Lumières nocturnes (Robin) : recharge par attaque alliée (5 cumuls, perdus à l'ultime) ; ATQ et DGT d'équipe posés par l'ultime. */
+/* Lumières nocturnes : recharge par attaque alliée (5 cumuls, perdus à l'ultime) ; ATQ et DGT d'équipe posés par l'ultime. */
 const t23026 = CONES.find((c) => c.idJeu === "23026");
 if (t23026) {
   t23026.effets = t23026.effets.map((e) => ({ ...e, t: { errPct: "noctErr", atkPct: "noctAtk", dmg: "noctDmg" }[e.t] || e.t }));
-  t23026.approx = "exact sur Robin ; sur un autre personnage, conditions supposées remplies";
+  t23026.approx = undefined;
 }
 /* Retour aux ténèbres : après un coup critique, chance fixe de dissiper 1 bonus de la cible (texte du jeu). */
 const t21031 = CONES.find((c) => c.idJeu === "21031");
 if (t21031) {
   t21031.effets = [...(t21031.effets || []), { t: "dissipeBonusCrit", v: [0.16, 0.2, 0.24, 0.28, 0.32] }];
-  t21031.approx = "bonus ennemis simulés dissipables : Barrière (Gepard) ; chance = taux critique × chance fixe";
+  t21031.approx = undefined;
 }
 
 /* Thus Burns the Dawn (Phaénon) : « Soleil ardent » (DGT +60 % S1) seulement après l'ultime, pendant

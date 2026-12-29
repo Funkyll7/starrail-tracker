@@ -2903,6 +2903,13 @@ Choix de l'auto-combat, sans les fonds de personnages (la 1.207.0, sur `claude/d
 - Import HoYoLAB (`performances.js`, `cyclesLus`) : `Number(round_num) || null` effaçait les records en 0 cycle. Un étage passé sans être joué (aucune équipe) reste sans cycles.
 - Second compte de référence rejoué (200 combats) : aucun score lu hors d'atteinte ; rares : Chaos 1037 étage 12 en 10 cycles (1 % en auto, 5 % à la main), Arbitrage 11 III Castorice en 5 cycles (0,5 %). Ce joueur joue à la main. Chaos 1037 étages 10 et 11 : cycles non confirmés, à ne pas utiliser comme référence.
 - Tests ajoutés : Achéron Ex, ultimes au tour de l'ennemi, Qingque E4, plafond de Pommy, équipes risquées, tirage de l'auto-combat.
+- Combat sans fin : une barre de vie rendue (Voracité, changement de phase) restait intouchable pendant toute la chaîne de suivis (Achéron / Herta / Jade / Tribbie). `cleAttaque` : seul le reste de l'attaque est perdu, le suivi suivant touche.
+- « Approche » levées avec les fichiers : Luciole, DGT subis linéaires de 100 % à 20 % des PV ; Fuofuo E4, soins × part de PV manquants ; Immortel, suite des Branches (index 1 posé au passage en phase 2) ; Feixiao, un délai SkillEX06 par membre (déjà joué) ; Pollux, fin de jauge insérée après l'action, blocage déjà joué ; tous les cônes et panoplies (plus aucun `approx`).
+- Panoplies : Chevalier du palais de la pureté 4p (bouclier +20 %), Sigonia (DGT CRIT +4 % par ennemi vaincu par l'équipe, 10 fois), Épicentre du cosmos (DGT CRIT +12 % à tous à la première mort) n'étaient pas joués.
+- Cônes : Lumières nocturnes suit le même cycle sur tout porteur ; Retour aux ténèbres dissipe tout bonus dissipable après un vrai coup critique.
+- Explosion d'ennemi qui rompt un ennemi : l'auteur est le mort (TriggerStanceCountDown_Monster), à son niveau, pas le dernier attaquant de l'équipe.
+- Erreur trouvée : Yabuli et Asat Pramad invoquaient une unité de plus à chaque tour du boss, en double de leur unité d'invocation (`invocTour`, retiré).
+- Restent « approche », preuve absente de tous les fichiers publics lus : valeur de l'étiquette DamageCarry de chaque personnage (vidée dans les extractions de 2024 à 2026 ; les seuils 1, 10, 50, 100 et 300 des IA montrent qu'elle change d'un personnage à l'autre) ; Karma, choix entre deux alliés sans étiquette ; Immortel, départ de la suite Balistaire / Soldat mara ; Marée noire, MDF_DamageRatio ; dé d'Asat Pramad en auto (poids le plus haut ou tirage) ; Dimanche et Bronya à 1 PC avec Dan Heng Imbibitor Lunae ou Archer (MaxTeamBPCost).
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 

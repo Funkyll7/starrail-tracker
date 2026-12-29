@@ -1453,7 +1453,7 @@
  "Chances d'app. +10 % ; ATQ +25 % des chances d'app. (max 25 %)": "Effect Hit Rate +10%; ATK +25% of Effect Hit Rate (max 25%)",
  "Arbre géant de la méditation": "Giant Tree of Rapt Brooding",
  "VIT +6 % ; VIT ≥ 135 / 180 : soins +12 % / +20 %": "SPD +6%; SPD ≥ 135 / 180: healing +12% / +20%",
- "{0} (effets lus dans le texte du jeu, conditions supposées remplies)": "{0} (effects read from the game text, conditions assumed met)",
+ "{0} (effets du jeu, conditions suivies en combat)": "{0} (game effects, conditions tracked in combat)",
  "caverne ?": "Cavern?",
  "planaire ?": "Planar?",
  "DGT {0}": "{0} DMG",

@@ -253,6 +253,7 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   p.px.parfum = true; p.px.reduc = 0; p.px.barre = p.px.barreMax = 0.65 * p.max;
   const hp = p.hp;
   enc.blesser(p, 0.65 * p.max);
+  for (const f of enc.differe.splice(0)) f(); // fin de l'action
   verif(!p.px.parfum && Math.abs((hp - p.hp) / p.max - 0.77) < 1e-6 && a.hp === a.max, "Pollux : jauge vidée = −12 % des PV max et équipe soignée");
   enc.blesser(p, p.hp + 1);
   verif(p.phase === 2 && p.px.reduc === 0.9 && p.av === 0, "Pollux : phase 2, réduction rétablie, agit aussitôt");
@@ -627,6 +628,14 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   let fini = true;
   try { Battle.prototype.toursInseres.call(s); } catch { fini = false; }
   verif(fini && s.acteur === autre && x.succession, "Louve d'argent sans cible sur son terrain : la reprise attend");
+}
+{ // Voracité : la barre rendue est touchée dès le suivi suivant (Herta et Jade s'enchaînaient sans fin en Fiction pure)
+  const enc = Object.create(Rencontre.prototype);
+  enc.s = { t: 5, acteur: { name: "herta" }, nActions: 3, nSuivi: 1 };
+  const e = { transition: enc.cleAttaque() }, act = { transition: enc.cleAction() };
+  verif(enc.enTransition(e) && enc.enTransition(act), "nouvelle barre : le reste de l'attaque est perdu");
+  enc.s.nSuivi = 2;
+  verif(!enc.enTransition(e) && enc.enTransition(act), "nouvelle barre : le suivi suivant la touche, sauf Réjuvénation (après toute l'action)");
 }
 { // Équipes plus risquées (calcul.js) : seulement si leur meilleur combat dépasse celui de l'équipe retenue, et jouables ensemble
   const { equipesARisque } = await import("../assets/js/domain/calcul.js");
