@@ -2880,6 +2880,18 @@ Source : vidéo du joueur du 2026-12-29 (Ombre 30234 stellaire nœud 1, Achéron
 ### 1.205.1 (2026-12-29)
 Nouvelle icône choisie par le joueur : astrolabe redessiné en vectoriel, version simplifiée (sans cadran) pour les petites tailles. Site (`favicon.svg`, `apple-touch-icon.png`) et extension 1.3.0 (paquets reconstruits, addons-linter : 0 erreur). Aucun changement de code.
 
+### 1.206.0 (2026-12-29)
+Fluidité, solutions discutées avec le garde-fou :
+- `simulerMode` ne recopie plus DATA (fichiers de combat, jamais modifiés) ; seul le reste passe par la copie JSON.
+- `confier` (calcul.js) : DATA part une seule fois vers chaque worker, sous sa forme d'origine, sans recopie (Blob, `TEXTES`, rempli par `recherche.js`), et le worker le garde pour toutes ses tâches.
+- `.gri button` en `content-visibility:auto` : les cartes hors de l'écran ne sont dessinées qu'en approchant.
+- `effets.js` : l'effet démarre deux images après l'affichage de la page.
+- Mesuré (téléphone ralenti 4 fois) : blocage au lancement d'une recherche d'environ 950 ms à environ 200 ms ; l'ouverture d'un étage ne change pas. Même recherche avant et après, temps neutralisé et données verrouillées en écriture : résultats identiques (Ombre et Chaos, 15 personnages).
+- Infos du jeu : même hauteur d'image pour tous les ennemis (une image carrée sur 207).
+- Écartés : cœurs - 1 pendant la recherche (étapes limitées en temps, les résultats changeraient), particules pré-dessinées.
+- Voies : le calculateur HoYoLAB a sa propre session, créée quand sa page « Améliorations recommandées » s'ouvre dans le navigateur (confirmé par le joueur dans Firefox, sans autre connexion). Sans elle, le site donne le lien au lieu de « connecte-toi ». Piste : l'ouvrir depuis l'extension (1.3.1).
+- Voies par le serveur retirées du site : le calculateur HoYoLAB répond « non connecté » avec ltuid_v2 et ltoken_v2 (essai réel du joueur, 2026-12-29). L'action `calculateur` reste dans la fonction Supabase, inutilisée. Profil public d'un autre joueur : 8 personnages, sans stats ni traces ; les scores des modes sont lisibles.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

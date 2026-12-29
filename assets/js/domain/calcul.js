@@ -20,6 +20,19 @@ let worker = null;
 let compteur = 0;
 const enCours = new Map();
 const ouvriers = new Set();
+/** Fichiers de combat lus par le site, sous leur forme d'origine (Blob) : ils partent vers un cœur sans recopie, c'est lui qui les lit. */
+export const TEXTES = new WeakMap();
+/** Confie une tâche à un cœur. Ses données de combat (DATA, plusieurs Mo) ne partent qu'une fois : le worker les garde pour les tâches suivantes. */
+export function confier(w, { id, type, data }) {
+  const { DATA, ...reste } = data;
+  if (DATA && w.DATA !== DATA) {
+    const objets = {}, textes = {};
+    for (const [k, v] of Object.entries(DATA)) { const x = v && typeof v === "object" && TEXTES.get(v); if (x) textes[k] = x; else objets[k] = v; }
+    w.postMessage({ type: "data", objets, textes });
+    w.DATA = DATA;
+  }
+  w.postMessage({ id, type, data: reste, garde: !!DATA });
+}
 /** Worker d'une recherche, compté tant qu'il n'est pas arrêté. */
 function ouvrier() {
   const w = new Worker(new URL("./sim/worker.js", import.meta.url), { type: "module" }), arreter = w.terminate.bind(w);
@@ -246,7 +259,7 @@ function executerSur(pool, taches, surUne = () => {}) {
         echec = true;
         ko(err instanceof Error ? err : new Error("worker en erreur"));
       };
-      w.postMessage({ id: i, type: taches[i].type, data: taches[i].data });
+      confier(w, { id: i, type: taches[i].type, data: taches[i].data });
     };
     for (const w of pool) lancer(w);
   });
@@ -363,7 +376,8 @@ export async function simulerMode({ signal, ...data }, progres = () => {}) {
 
 /** `suivi` reçoit les workers créés : l'appelant peut les arrêter (recherche annulée). */
 async function rechercherMode({ reels = null, sansGuides = false, ...data }, progres, suivi = []) {
-  const propre = JSON.parse(JSON.stringify(data));
+  // DATA (fichiers de combat, jamais modifiés) n'est pas recopié : c'était la moitié du blocage au lancement.
+  const { DATA, ...autres } = data, propre = { ...JSON.parse(JSON.stringify(autres)), DATA };
   const t0 = Date.now();
   const profond = propre.profondeur === "approfondie";
   const BUDGET = profond ? BUDGET_APPROFONDI_MS : BUDGET_MODE_MS;

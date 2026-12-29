@@ -636,3 +636,19 @@ ok3("arrivée : personnages inconnus de HoYoLAB, sauf Voies liées et déjà gar
   assert.deepEqual(enTrop(c, [f("kafka", 1005)]).map((p) => p.id), ["saber"]);
   assert.deepEqual(enTrop(c, []), [], "réponse vide : rien à proposer");
 });
+const { confier, TEXTES } = await import("../assets/js/domain/calcul.js");
+ok3("recherche : les données de combat partent une seule fois vers chaque cœur, en texte", () => {
+  const ennemis = { a: 1 }, DATA = { ennemis, aideAha: 2 }, recus = [], w = { postMessage: (m) => recus.push(m) };
+  TEXTES.set(ennemis, '{"a":1}');
+  confier(w, { id: 0, type: "mode-membre", data: { DATA, k: 0 } });
+  confier(w, { id: 1, type: "mode-membre", data: { DATA, k: 1 } });
+  confier(w, { id: 2, type: "mode-eval", data: { k: 2 } });
+  assert.deepEqual(recus, [
+    { type: "data", objets: { aideAha: 2 }, textes: { ennemis: '{"a":1}' } },
+    { id: 0, type: "mode-membre", data: { k: 0 }, garde: true },
+    { id: 1, type: "mode-membre", data: { k: 1 }, garde: true },
+    { id: 2, type: "mode-eval", data: { k: 2 }, garde: false },
+  ]);
+  confier(w, { id: 3, type: "mode", data: { DATA: { ennemis } } });
+  assert.equal(recus.length, 6, "autres données : renvoyées");
+});

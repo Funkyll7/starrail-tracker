@@ -102,7 +102,8 @@ export function animer(C, nom, { fond = true, coup = false } = {}) {
     }
     if (fond || k < 1.6) requestAnimationFrame(pas); else C.remove();
   };
-  requestAnimationFrame(pas);
+  // La page d'abord : la première image de l'effet attend que l'écran soit affiché.
+  requestAnimationFrame(() => requestAnimationFrame(pas));
 }
 /** Éclat du mode par-dessus un écran (bouton Stellaire / Désespérance). */
 export function eclat(R, nom) {

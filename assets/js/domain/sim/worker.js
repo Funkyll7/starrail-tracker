@@ -13,11 +13,17 @@ import { optimiserTout } from "./optimiseur.js";
 import { criblerMorceau, finir, rechercheLocale, completerBuffs } from "./recherche.js";
 import { meilleuresEquipes, chercherPartieMode, optimiserMembreMode, finirMode, ameliorerEtage, rejouerNoeud, evaluerEquipe } from "./modes.js";
 
-let donnees = null;
+let donnees = null, combat = null;
 
 self.onmessage = (e) => {
   const { id, type, data } = e.data;
+  if (type === "data") { // fichiers de combat gardés pour toutes les tâches de ce worker (calcul.js, confier)
+    combat = { ...e.data.objets };
+    for (const [k, x] of Object.entries(e.data.textes)) combat[k] = JSON.parse(new FileReaderSync().readAsText(x));
+    return;
+  }
   try {
+    if (e.data.garde) data.DATA = combat;
     if (data && data.personnages) definirGlobaux(globauxDuCompte(data.personnages)); // effets exclusifs du compte
     let res;
     if (type === "simuler") {

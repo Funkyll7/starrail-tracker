@@ -2,7 +2,7 @@
  * recherche.js — recherche des meilleures équipes en arrière-plan : une seule à la fois, qu'on peut annuler, et qui continue
  * pendant qu'on navigue. L'écran affiché lit `enCours()` ; il est prévenu à chaque progrès par `surProgres`.
  */
-import { simulerMode } from "../domain/calcul.js";
+import { simulerMode, TEXTES } from "../domain/calcul.js";
 import { trouverCone } from "../domain/sim/catalogue-cones.js";
 import { cleNiveau, perfDeResultat, meilleureQue, repartitionsDuCompte } from "../domain/performances.js";
 import { persosPourCalcul, lireScenario } from "./scenario.js";
@@ -48,7 +48,7 @@ export const surProgres = (f) => { ecoute = f; };
 
 const fichiers = new Map();
 const lire = (chemin) => {
-  if (!fichiers.has(chemin)) fichiers.set(chemin, fetch(chemin).then((r) => { if (!r.ok) throw new Error(`${chemin} : ${r.status}`); return r.json(); }).catch((e) => { fichiers.delete(chemin); throw e; }));
+  if (!fichiers.has(chemin)) fichiers.set(chemin, fetch(chemin).then((r) => { if (!r.ok) throw new Error(`${chemin} : ${r.status}`); return r.blob(); }).then(async (b) => { const o = JSON.parse(await b.text()); TEXTES.set(o, b); return o; }).catch((e) => { fichiers.delete(chemin); throw e; }));
   return fichiers.get(chemin);
 };
 /** Données de combat (une seule lecture par visite). */

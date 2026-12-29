@@ -2,7 +2,7 @@
  * liaison.js — faire venir son compte de jeu : choix HoYoLAB / UID, lien HoYoLAB en trois étapes, import, historique des vœux.
  * Tout se passe dans la feuille (coque.js). Les cookies ne passent que par l'extension, ou par le formulaire « sans extension ».
  */
-import { t } from "../core/langue.js";
+import { t, EN } from "../core/langue.js";
 import { CONFIG } from "../config.js";
 import { el, esc, te, bouge, SAUTE, ouvre, ferme, surClic } from "./coque.js";
 import { importerEtoilesJeu, demanderExtension, telechargerExtension } from "./reglages.js";
@@ -78,17 +78,16 @@ async function essaiPublic(uid) {
   ]);
   return lignes.join("\n");
 }
-/** Une lecture du calculateur HoYoLAB : par le serveur (sans extension, sur tout appareil), sinon par l'extension. */
-async function calculateur(demande, nuage) {
-  if (nuage) return (await nuage.hoyolab({ action: "calculateur", ...demande })).data;
+/** Une lecture du calculateur HoYoLAB, par l'extension : il refuse la connexion gardée par le serveur (essayé le 2026-12-29). */
+async function calculateur(demande) {
   const r = await demanderExtension({ type: "calculateur", ...demande });
   if (!r.ok) throw new Error(r.erreur);
   return r.json;
 }
-async function reliquesPortees(perso, equipe, nuage) {
+async function reliquesPortees(perso, equipe) {
   const limite = Date.now() + 90e3;
   for (let job; Date.now() < limite; await new Promise((r) => setTimeout(r, 2000))) {
-    const d = await calculateur({ quoi: "reliques", perso, equipe, job }, nuage);
+    const d = await calculateur({ quoi: "reliques", perso, equipe, job });
     if (d.job_status === "JobStatusFinished") return d;
     if (["JobStatusFailed", "JobStatusCanceled"].includes(d.job_status)) break;
     job = d.job_id;
@@ -96,30 +95,22 @@ async function reliquesPortees(perso, equipe, nuage) {
   throw new Error("analyse HoYoLAB non terminée");
 }
 /**
- * Voies du Pionnier et March 7th non actives, lues d'un coup dans le calculateur HoYoLAB (par le serveur, sinon par l'extension 1.3.0). Une Voie en échec n'arrête pas les
- * autres. Rend { lues: [ids], douteux: [cônes], manque: raison, vieille: extension absente ou trop ancienne, serveur: Voies lues sans extension, refus: raison du serveur }.
+ * Voies du Pionnier et March 7th non actives, lues d'un coup dans le calculateur HoYoLAB (par l'extension 1.3.0). Une Voie en échec n'arrête pas les
+ * autres. Rend { lues: [ids], douteux: [cônes], manque: raison, vieille: extension absente ou trop ancienne, fermee: calculateur jamais ouvert dans ce navigateur }.
  */
-async function lireVoies({ compte, nuage }, persos, sets, suivi) {
+async function lireVoies({ compte }, persos, sets, suivi) {
   const actives = persos.map((p) => String(idGroupe(p.gameId))), reste = VOIES.filter((v) => !actives.includes(v));
   const lues = [], erreurs = new Set();
-  let serveur = nuage, refus = "";
+  if (!extension() || comparerVersions(extension(), "1.3.0") < 0) return { lues: [], douteux: [], manque: "", vieille: true };
   try {
-    let liste = await calculateur({ quoi: "liste" }, serveur).catch((e) => { refus = e.message; return {}; });
-    if (!liste.is_login) {
-      serveur = null;
-      // « Action inconnue. » : fonction Supabase pas encore redéployée, rien à dire au joueur.
-      refus = refus === "Action inconnue." ? "" : refus || "connexion refusée par le calculateur";
-      if (!extension() || comparerVersions(extension(), "1.3.0") < 0) return { lues: [], douteux: [], manque: "", vieille: true, refus };
-      liste = await calculateur({ quoi: "liste" });
-    }
-    const { avatars, is_login } = liste;
-    if (!is_login) throw new Error("connecte-toi sur www.hoyolab.com dans ce navigateur, puis réimporte");
+    const { avatars, is_login } = await calculateur({ quoi: "liste" });
+    if (!is_login) return { lues: [], douteux: [], manque: "", fermee: true }; // sa session n'existe qu'une fois sa page ouverte dans ce navigateur (constaté le 2026-12-29)
     if (!memeCompte(avatars, persos)) throw new Error("ce navigateur est connecté à un autre compte HoYoLAB que celui lié à Layrical");
     const eues = avatars.filter((a) => a.is_own).map((a) => String(a.item_id)), aLire = eues.filter((i) => reste.includes(String(idGroupe(i)))); // la Pionnière a des identifiants pairs
     const equipe = eues.filter((i) => !VOIES.includes(String(idGroupe(i)))).slice(0, 3);
     suivi.voies?.(aLire);
     const lire = async (perso) => {
-      const [detail, analyse] = await Promise.all([calculateur({ quoi: "detail", perso }, serveur), reliquesPortees(perso, equipe, serveur)]);
+      const [detail, analyse] = await Promise.all([calculateur({ quoi: "detail", perso }), reliquesPortees(perso, equipe)]);
       const f = fichesDesVoies(compte.personnages, [{ detail, analyse }], sets, maintenant());
       compte.enregistrerPersos(f.fiches, `import HoYoLAB, Voie (${f.fiches.map((x) => x.nom).join(", ")})`);
       lues.push({ id: idGroupe(perso), douteux: f.douteux });
@@ -131,7 +122,7 @@ async function lireVoies({ compte, nuage }, persos, sets, suivi) {
     const refusees = (await Promise.all(aLire.map((perso) => lire(perso).then(() => null, () => perso)))).filter(Boolean);
     for (const perso of refusees) await lire(perso).catch((e) => { erreurs.add(e.message); suivi.voie?.(perso, false); });
   } catch (e) { erreurs.add(e.message); }
-  return { lues: lues.map((x) => x.id), douteux: lues.flatMap((x) => x.douteux), manque: [...erreurs].join(" ; "), vieille: false, serveur: Boolean(serveur), refus };
+  return { lues: lues.map((x) => x.id), douteux: lues.flatMap((x) => x.douteux), manque: [...erreurs].join(" ; "), vieille: false };
 }
 /** Import HoYoLAB : persos, Voies puis étoiles. Rend le bilan. `suivi` : { persos(liste), voies(ids à lire), voie(id, fiche lue ou false) }, appelés au fil de l'import. */
 export async function importerHoyolab(c, suivi = {}) {
@@ -169,15 +160,15 @@ export async function releverVoie({ nuage, compte }) {
 }
 function bilanVoies({ calc, nonLues }) {
   const p = [];
-  if (calc.lues.length) p.push(t(calc.serveur ? "Tes autres Voies ont été lues sans extension, reliques et eidolons compris." : "Tes autres Voies ont été lues, reliques et eidolons compris."));
-  if (calc.refus) p.push(`${t("Lecture sans extension impossible :")} ${te(calc.refus)}`);
+  if (calc.lues.length) p.push(t("Tes autres Voies ont été lues, reliques et eidolons compris."));
   if (calc.douteux.length) p.push(`${t("Superposition inconnue, comptée S1 :")} ${[...new Set(calc.douteux)].map(te).join(", ")}`);
   if (nonLues.length) {
     if (calc.vieille) p.push(t("Pour lire toutes tes Voies d'un coup, installe la dernière extension Layrical sur ordinateur (1.3.0), puis réimporte. Sinon, le site relève la Voie active à chaque visite."));
+    if (calc.fermee) p.push(`${t("Pour lire toutes tes Voies, ouvre une fois cette page HoYoLAB dans ce navigateur, attends tes personnages, puis réimporte :")} <a href="https://act.hoyolab.com/sr/event/cultivation-tool/index.html?game_biz=hkrpg_global&hyl_auth_required=true&hyl_hide_status_bar=true&hyl_landscape=true&hyl_presentation_style=fullscreen&mode=fullscreen&win_mode=fullscreen&lang=${EN ? "en-us" : "fr-fr"}&bbs_theme=dark&bbs_theme_device=1#/tools/suggestion" target="_blank" rel="noopener">${t("Améliorations recommandées")}</a>`);
     if (calc.manque) p.push(`${t("Voies non lues par le calculateur HoYoLAB :")} ${te(calc.manque)}`);
     p.push(`${t("Pas lues cette fois :")} ${nonLues.map(te).join(", ")}`);
   }
-  return p.length ? `<details class="plus"${calc.douteux.length || calc.manque || calc.refus ? " open" : ""}><summary>${t("Pionnier et March 7th")}</summary>${p.map((x) => `<p>${x}</p>`).join("")}</details>` : "";
+  return p.length ? `<details class="plus"${calc.douteux.length || calc.manque || calc.fermee ? " open" : ""}><summary>${t("Pionnier et March 7th")}</summary>${p.map((x) => `<p>${x}</p>`).join("")}</details>` : "";
 }
 /** Personnages nouveaux ou changés depuis le dernier import, avec ce qui a changé. */
 function bilanChangements(bilan) {

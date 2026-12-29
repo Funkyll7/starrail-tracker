@@ -365,6 +365,8 @@ html, body { height: 100%; overflow: hidden; }
 .n .els [aria-pressed=true] { background:var(--ink) }
 .n .gri { display:grid;grid-template-columns:repeat(4,1fr);gap:8px }
 .n .gri button { position:relative;align-self:start;background:var(--pan);border-radius:10px;overflow:hidden;text-align:center;font-size:13px;font-weight:600;line-height:1.15 }
+/* Cartes hors de l'écran : place réservée, dessinées seulement en approchant. */
+.n .gri button { content-visibility:auto;contain-intrinsic-height:auto 132px }
 .n .gri .im { display:block;width:100%;aspect-ratio:1/1.12;object-fit:cover;object-position:50% 12%;background:linear-gradient(#7d5b3c,#c99a5b) }
 .n .gri .r4 { background:linear-gradient(#453b7c,#7f6cc0) }
 .n .gri .r3 { background:linear-gradient(#2c4a76,#4f7fb8) }
@@ -633,7 +635,7 @@ html, body { height: 100%; overflow: hidden; }
 .n .tui b { display:block;font-size:18px;color:#fff }
 .lay.pc .n .tui { grid-template-columns:repeat(3,1fr);gap:16px } .lay.pc .n .tui button { min-height:210px } .lay.pc .n .tui b { font-size:21px }
 .n .tet { display:flex;align-items:center;gap:4px } .n .inf .gri { grid-template-columns:repeat(4,1fr) } .n .inf .gri .im { height:auto }
-.n .g-ennemis .im { background:linear-gradient(var(--cas),var(--bor)) }
+.n .g-ennemis .im { background:linear-gradient(var(--cas),var(--bor)) } .n .g-ennemis span.im { aspect-ratio:564/768;overflow:hidden }
 .n .gri span.im img { width:100%;height:100%;object-fit:cover;object-position:50% 12% }
 .n .gri:is(.g-cones,.g-reliques) .im { padding:6px } .n .gri:is(.g-cones,.g-reliques) .im img { object-fit:contain;object-position:center }
 .n .gri.g-reliques .im { background:linear-gradient(#7d5b3c,#c99a5b) } .n .gri.g-cones .im { aspect-ratio:232/272 }
