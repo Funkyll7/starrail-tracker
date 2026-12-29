@@ -14,8 +14,9 @@ mkdir -p lcm; [ -s lcm/pytorch_lora_weights.safetensors ] || $U lcm/pytorch_lora
 cd ../drip; [ -s m/seg.onnx ] || $U m/seg.onnx https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-anime.onnx || echo MANQUE seg; [ -s m/lama.onnx ] || $U m/lama.onnx https://huggingface.co/Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx || echo MANQUE lama
 K=${*:-$(cat liste.txt)}
 agrandir() { for i in 0 1 2 3; do "$PY" "$DEPOT/tools/agrandir_images.py" "$M" $1 $i/4 >> agrandir.log 2>&1 & done; wait; }
-"$PY" sources.py "$K" || exit 1; agrandir up-pio.tsv; "$PY" pio.py; agrandir up.tsv
-for k in $K; do case $k in 1101|8001|8003) ;; *) [ -s tout/$k-m.png ] || "$PY" seg3.py $k;; esac; done
+P=$(for k in $K; do [ -s dep/$k-a.png ] || echo $k; done) # seulement ceux sans image de départ
+if [ -n "$P" ]; then "$PY" sources.py "$P" || exit 1; agrandir up-pio.tsv; "$PY" pio.py; agrandir up.tsv; fi
+for k in $P; do case $k in 1101|8001|8003) ;; *) [ -s tout/$k-m.png ] || "$PY" seg3.py $k;; esac; done
 echo "AFFICHES $(ls tout/*.img | wc -l)"
 R=$(for k in $K; do [ -s dep/$k-a.png ] || echo $k; done); echo "$R" | split -n r/3 - reste-; for l in reste-a?; do OMP_NUM_THREADS=1 "$PY" depart.py $(cat $l) & done; wait; rm -f reste-a?; echo "DEPARTS $(ls dep/*-a.png | wc -l)"
 R=$(for k in $K; do [ -s peint/$k.png ] || echo $k; done); [ -z "$R" ] || "$PY" peindre2.py $R; echo "PEINTS $(ls peint/????.png | wc -l)"
