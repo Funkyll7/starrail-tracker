@@ -436,6 +436,8 @@ html, body { height: 100%; overflow: hidden; }
 .n .det p.q { color:var(--dim);font-size:14px;margin-top:8px }
 .n .det .hd { display:flex;gap:10px;align-items:flex-start;justify-content:space-between }
 .n .det .hd>div:first-child { flex:1 }
+.n { --bord:drop-shadow(1.5px 0 0 var(--ink)) drop-shadow(-1.5px 0 0 var(--ink)) drop-shadow(0 1.5px 0 var(--ink)) drop-shadow(0 -1.5px 0 var(--ink)) } /* objet choisi : trait blanc à sa forme */
+.n button { -webkit-tap-highlight-color:transparent }
 .n .eis { display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;justify-items:center;flex:none }
 .n .eis { position:relative } /* ordre du jeu : 1 2 3 / 6 5 4, l'Ex à gauche entre le 1 et le 6 */
 .n .eis button { position:relative;width:100%;height:clamp(84px,15.2cqh,124px);display:grid;place-items:center;border-radius:14px;border:2px solid #0000 }
@@ -450,7 +452,8 @@ html, body { height: 100%; overflow: hidden; }
 .n .eis .on .ax { color:var(--or) }
 .n .eis b { position:absolute;left:8px;bottom:5px;font-size:14px;background:color-mix(in srgb,var(--nui) 90%,transparent);border-radius:7px;padding:1px 8px;color:var(--dim) }
 .n .eis .on b { background:var(--or);color:var(--sor) }
-.n .eis [aria-pressed=true] { border-color:var(--ink);background:#ffffff12 }
+.n .eis [aria-pressed=true] .im { filter:grayscale(1) brightness(.5) var(--bord) } /* le trait suit la découpe de l'éclat */
+.n .eis .on[aria-pressed=true] .im { filter:var(--bord) }
 .n .rg { display:grid;gap:4px;flex:none }
 .n .rg p { font-size:14px;color:var(--dim);display:flex;justify-content:space-between }
 .n .rg p b { color:var(--ink) }
@@ -460,12 +463,11 @@ html, body { height: 100%; overflow: hidden; }
 .n .res .im { display:block;height:clamp(46px,8.4cqh,68px);aspect-ratio:1;margin:0 auto 2px;background-size:600% 100% }
 .n .res b { display:block;font-size:15px;color:var(--or) }
 .n .res span { color:var(--dim);font-weight:500 }
-.n .res [aria-pressed=true] { border-color:var(--ink) }
+.n .res [aria-pressed=true] .im, .n .ens [aria-pressed=true] img { filter:var(--bord) }
 .n .ens { display:grid;grid-template-columns:1fr 1fr;gap:7px;flex:none }
 .n .ens button { background:color-mix(in srgb,var(--pan) 93%,transparent);border-radius:12px;border:2px solid #0000;display:flex;align-items:center;gap:7px;text-align:left;padding:4px 8px 4px 5px;font-size:13px;font-weight:600;line-height:1.15;min-height:50px }
 .n .ens img { width:36px;height:36px;flex:none }
 .n .ens b { color:var(--or);margin-left:auto;flex:none;font-size:15px }
-.n .ens [aria-pressed=true] { border-color:var(--ink) }
 .n .sub { display:grid;gap:0;margin-top:4px }
 .n .sub div { display:grid;grid-template-columns:1fr auto 66px;gap:10px;align-items:center;min-height:29px;border-top:1px solid var(--fil) }
 .n .sub b { font-variant-numeric:tabular-nums }

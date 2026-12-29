@@ -2836,6 +2836,7 @@ F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation),
 
 ### 1.201.2 (2026-12-29) — eidolon 6 plus bas
 - Quand le personnage a un Ex, l'eidolon 6 descend de 20 px : l'emblème le couvre moins (demande du joueur, captures à l'appui).
+- Contour de sélection (`--bord`, quatre `drop-shadow`) à la forme de l'éclat, de la relique ou de l'ensemble ; plus de flash carré d'Android au toucher.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 

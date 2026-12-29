@@ -2,14 +2,16 @@
   "version": "1.201.2",
   "date": "2026-12-29",
   "notes": [
-    "Eidolons Ex : l'eidolon 6 est placé un peu plus bas, l'emblème Ex le cache moins."
+    "Eidolons Ex : l'eidolon 6 est placé un peu plus bas, l'emblème Ex le cache moins.",
+    "Objets choisis : le contour blanc suit la forme de l'eidolon ou de la relique, au lieu d'un carré."
   ],
   "historique": [
     {
       "version": "1.201.2",
       "date": "2026-12-29",
       "notes": [
-        "Eidolons Ex : l'eidolon 6 est placé un peu plus bas, l'emblème Ex le cache moins."
+        "Eidolons Ex : l'eidolon 6 est placé un peu plus bas, l'emblème Ex le cache moins.",
+        "Objets choisis : le contour blanc suit la forme de l'eidolon ou de la relique, au lieu d'un carré."
       ]
     },
     {
