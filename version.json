@@ -1,11 +1,19 @@
 {
-  "version": "1.206.0",
+  "version": "1.207.0",
   "date": "2026-12-29",
   "notes": [
-    "Le site est plus fluide : lancer une recherche bloque beaucoup moins l'écran. La recherche donne les mêmes résultats.",
-    "Import : les Voies du Pionnier et de March 7th passent de nouveau seulement par l'extension, HoYoLAB refuse de les donner autrement."
+    "Page Personnages sur ordinateur : chaque personnage a un fond plein écran tiré de son affiche officielle, avec le personnage au centre.",
+    "Les personnages sans affiche officielle gardent leur illustration, avec son décor étendu à tout l'écran. Rien ne change sur téléphone."
   ],
   "historique": [
+    {
+      "version": "1.207.0",
+      "date": "2026-12-29",
+      "notes": [
+        "Page Personnages sur ordinateur : chaque personnage a un fond plein écran tiré de son affiche officielle, avec le personnage au centre.",
+        "Les personnages sans affiche officielle gardent leur illustration, avec son décor étendu à tout l'écran. Rien ne change sur téléphone."
+      ]
+    },
     {
       "version": "1.206.0",
       "date": "2026-12-29",

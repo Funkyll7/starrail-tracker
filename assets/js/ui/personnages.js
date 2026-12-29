@@ -125,6 +125,9 @@ function ajouter(quoi, doux) {
 
 const sous = (p) => `<small>${p.element ? img(urlElement(p.element)) : ""}${p.voie ? img(urlVoie(p.voie) || "") : ""}${[ELEMENTS[p.element]?.nom, p.voie].filter(Boolean).map(te).join(", ")}</small>`;
 const art = (p) => { const i = idDe(p), c = cadrage(i), u = urlJeu(`image/character_portrait/${i}.png`) || ""; return `<img class="art" src="${u}" srcset="${u} 860w, ${urlJeu(`image/character_portrait_hd/${i}.png`)} 1440w" sizes="${A.pc ? "max(720px, 92vh)" : "530px"}" alt="" style="--fx:${c[0]};--fy:${c[1]};--fp:${c[2] ?? c[0]}">`; };
+/** Fond PC (assets/img/fonds, tools/fonds_persos/) : affiche officielle sans texte, personnage au centre. Sans fond (personnage plus récent que le site) : l'illustration. */
+const sansFond = new Set();
+const fond = (p) => (sansFond.has(idDe(p)) ? art(p) : `<img class="art fond" data-i="${idDe(p)}" src="assets/img/fonds/${idDe(p)}.webp" alt="">`);
 const rail = () => `<div class="fpg n" role="group">${TABS.map((x, i) => `<button data-tb="${i}" aria-current="${V.tab === i}"><span class="mi" style="--i:url(${new URL(`assets/img/icones/tab-${x[1]}.webp`, document.baseURI)})"></span>${t(x[0])}</button>`).join("")}</div>`;
 const nomBuild = (p, b) => (!b || b.id === "reliques" ? "" : b.id === "guide" ? "Guide" : b.nom);
 const exDe = (p) => J.ex[idDe(p)] || (p.exJeu && p.exJeu.nom ? p.exJeu : null); // Ex plus récent que le site : nom et texte de l'import
@@ -189,7 +192,7 @@ const corps = () => [oDetails, oCone, oReliques, oTraces, oEidolons][V.tab](pers
 
 const page = () => `<div class="pl">${liste()}</div>`;
 const pageFiche = (p) => `<div class="fp t${V.tab}">${art(p)}<div class="fpt" data-gl><button class="ret" data-qp aria-label="${t("Retour")}">‹</button><h2>${te(p.nom)}${sous(p)}</h2><button class="sui" data-sv="-1" aria-label="${t("Personnage précédent")}">${GAUCHE}</button><button class="sui" data-sv="1" aria-label="${t("Personnage suivant")}">${DROITE}</button></div><div class="fpc c${V.tab}">${corps()}</div></div>`;
-const pagePC = (p) => (V.cones || !p ? `<div class="pcp"><div class="pl cones">${liste()}</div></div>` : `<div class="pcp"><div class="dec">${art(p)}</div><div class="pl">${liste()}</div><div class="cen"><h2>${te(p.nom)}${sous(p)}</h2><div class="bas"><button class="niv" data-nv aria-label="${t("Changer le niveau")}">${t("Niv.")} <b>${p.niveau || 80}</b>${CRAYON}</button><span class="eto">${etoiles(p.rarete)}</span></div></div><div class="dro">${rail()}<div class="fpc c${V.tab}">${corps()}</div></div></div>`);
+const pagePC = (p) => (V.cones || !p ? `<div class="pcp"><div class="pl cones">${liste()}</div></div>` : `<div class="pcp"><div class="dec">${fond(p)}</div><div class="pl">${liste()}</div><div class="cen"><h2>${te(p.nom)}${sous(p)}</h2><div class="bas"><button class="niv" data-nv aria-label="${t("Changer le niveau")}">${t("Niv.")} <b>${p.niveau || 80}</b>${CRAYON}</button><span class="eto">${etoiles(p.rarete)}</span></div></div><div class="dro">${rail()}<div class="fpc c${V.tab}">${corps()}</div></div></div>`);
 
 function rendre(doux = false) {
   if (A.page !== "personnages") return;
@@ -214,6 +217,7 @@ function entree() {
   const a = Q.querySelector(".art"), d = V.sens || 1, per = o[1] !== String(V.cur) || o[0] !== V.e;
   V.sens = 0;
   if (!a) return;
+  if (a.dataset.i) a.onerror = () => { sansFond.add(a.dataset.i); a.outerHTML = art(perso()); };
   if (per) { bouge(a, [{ opacity: 0, translate: `${d * 70}px 0` }, { opacity: V.tab && !A.pc ? 0.13 : 1, translate: "0 0" }], { duration: 460 }); bouge(Q.querySelector("h2"), [{ opacity: 0, translate: `${d * 24}px 0` }, { opacity: 1, translate: "0 0" }]); }
   else if (!A.pc && (Number(o[2]) === 0) !== (V.tab === 0)) bouge(a, [{ opacity: V.tab ? 1 : 0.13, scale: V.tab ? 1 : 1.12 }, { opacity: V.tab ? 0.13 : 1, scale: V.tab ? 1.12 : 1 }], { duration: 420 });
   if (V.tab === 0) { suite(".bui>button", SAUTE, 60, { duration: 400, d: per ? 120 : 0 }); bouge(Q.querySelector(".sts"), MONTE, { delay: per ? 240 : 120 }); bouge(Q.querySelector(".fpc .opt"), MONTE, { delay: per ? 300 : 180 }); }
