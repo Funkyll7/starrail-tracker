@@ -2892,6 +2892,15 @@ Fluidité, solutions discutées avec le garde-fou :
 - Voies : le calculateur HoYoLAB a sa propre session, créée quand sa page « Améliorations recommandées » s'ouvre dans le navigateur (confirmé par le joueur dans Firefox, sans autre connexion). Sans elle, le site donne le lien au lieu de « connecte-toi ». Piste : l'ouvrir depuis l'extension (1.3.1).
 - Voies par le serveur retirées du site : le calculateur HoYoLAB répond « non connecté » avec ltuid_v2 et ltoken_v2 (essai réel du joueur, 2026-12-29). L'action `calculateur` reste dans la fonction Supabase, inutilisée. Profil public d'un autre joueur : 8 personnages, sans stats ni traces ; les scores des modes sont lisibles.
 
+### 1.208.0 (2026-12-29)
+Choix de l'auto-combat, sans les fonds de personnages (la 1.207.0, sur `claude/dazzling-sagan-2wqhvk`, n'est pas publiée) :
+- `puissanceIA` (battle.js) : VIT/100 × ATQ × (1 + TC × DC), source wiki Auto-Battle, note 1. Remplace la puissance égale et l'ordre écrit à la main dans `tirePorteur` (Hoolay 20018, 20029, Super idole 20040), `sundayTarget`, `bronyaCible`, `perleCanon`.
+- Records rejoués avant et après, en auto et `MAIN=1` (200 combats) : aucun ne recule. Chaos 1037 dernier étage Stellaire 18 → 15 cycles (réel 11 ; 3 %), l'autre record du même étage 5 → 4 (réel 6) ; Ombre 3023 nœud 3, 3 710 → 3 753 (réel 3 802 ; 7,5 → 10 %).
+- 3 816 (Phaénon, Robin) : hors d'atteinte en auto (3 808 au plus), normal à la main, comme il est joué (3 831 ; 54,5 %).
+- Toujours rares : 3 860 et 29 680 (0,5 %), 2 722 (2 %), 27 320 (2,5 %), Chaos 11 cycles (3 %).
+- Fiches Hoolay, Karma, Super idole et soutiens corrigées. Karma vise un allié SANS étiquette DamageCarry (événement 20023), déjà joué ainsi. Reste approché : valeur de départ de l'étiquette.
+- Tests ajoutés : Achéron Ex, ultimes au tour de l'ennemi, Qingque E4, plafond de Pommy, équipes risquées, tirage de l'auto-combat.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

@@ -1,11 +1,17 @@
 {
-  "version": "1.206.0",
+  "version": "1.208.0",
   "date": "2026-12-29",
   "notes": [
-    "Le site est plus fluide : lancer une recherche bloque beaucoup moins l'écran. La recherche donne les mêmes résultats.",
-    "Import : les Voies du Pionnier et de March 7th passent de nouveau seulement par l'extension, HoYoLAB refuse de les donner autrement."
+    "Combat automatique : quand un ennemi force à choisir un allié (duel de Hoolay, scène de la Super idole) ou qu'un soutien choisit qui renforcer, le simulateur calcule maintenant la vraie puissance de combat de chaque personnage (vitesse, ATQ et coups critiques), au lieu de les supposer tous égaux."
   ],
   "historique": [
+    {
+      "version": "1.208.0",
+      "date": "2026-12-29",
+      "notes": [
+        "Combat automatique : quand un ennemi force à choisir un allié (duel de Hoolay, scène de la Super idole) ou qu'un soutien choisit qui renforcer, le simulateur calcule maintenant la vraie puissance de combat de chaque personnage (vitesse, ATQ et coups critiques), au lieu de les supposer tous égaux."
+      ]
+    },
     {
       "version": "1.206.0",
       "date": "2026-12-29",

@@ -3,7 +3,7 @@
  * (dernière saison de la Mémoire du chaos, stats par défaut des kits).
  */
 import { readFileSync } from "node:fs";
-import { Battle, effetSurAllie, gainPanache, remplirJauges, runRencontre, KITS_SIMULES as KITS, swTirage, tourEnnemi } from "../assets/js/domain/sim/battle.js";
+import { Battle, effetSurAllie, gainPanache, puissanceIA, remplirJauges, runRencontre, KITS_SIMULES as KITS, swTirage, tirePorteur, tourEnnemi } from "../assets/js/domain/sim/battle.js";
 import { moitiesDe, simulerMoitie, vaguesDe } from "../assets/js/domain/sim/modes.js";
 import { nv } from "../assets/js/domain/sim/eidolons.js";
 const R = new URL("..", import.meta.url).pathname;
@@ -575,6 +575,13 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   verif(!m.alive && e.pam.charges === 200, `Pommy : même plafond pour un membre de l'Escadron éliminé (${e.pam.charges})`);
   s.toursInseres();
   verif(e.pam.charges === 40 && e.lavage === 97, `Pommy : jauge pleine = 2 frappes, pas 3 (${99 - e.lavage}, reste ${e.pam.charges})`);
+}
+{ // Choix de l'auto-combat : tirage pondéré par la puissance de combat et l'étiquette DamageCarry (tirePorteur)
+  const st = { spd: 100, atk: 1000, cr: 0.5, cd: 1 }, a = { name: "kafka", ...st }, b = { name: "seele", ...st, spd: 200 }, c = { name: "ruanmei", ...st, atk: 1e6 };
+  verif(pres(puissanceIA(a), 1500) && pres(puissanceIA({ ...st, cr: 1.4 }), 2000), "puissance de combat : VIT/100 × ATQ × (1 + TC × DC), TC à 100 % au plus");
+  const tire = (l, r) => tirePorteur({ rand: () => r }, l).name;
+  verif(tire([c, a, b], 0) === "kafka" && tire([c, a, b], 0.33) === "kafka" && tire([c, a, b], 0.34) === "seele", "tirage de l'auto-combat : un tiers / deux tiers selon la puissance, jamais un soutien s'il y a un porteur");
+  verif(tire([{ ...c, atk: 1000 }, { ...c, name: "tingyun", atk: 3000 }], 0.3) === "tingyun", "tirage de l'auto-combat : sans porteur, la puissance seule");
 }
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");
