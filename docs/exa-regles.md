@@ -17,3 +17,9 @@
 - **Avant de modifier `tirePorteur`, `sundayTarget`, `perleCanon`** : export du compte du joueur, mesure de tous les records avant et après.
 - **Fait en 1.208.0** : `puissanceIA` dans `battle.js` remplace la puissance égale et l'ordre de PRIORITE_DPS (`tirePorteur`, `sundayTarget`, `bronyaCible`, `perleCanon`). Hoolay = BattleEvent 20018 (même tirage).
 - **Karma = BattleEvent 20023** : note 50 à 0 quand l'étiquette va de 0 à 1, donc un allié SANS étiquette DPS d'abord (colle avec Jiaoqiu). Le moteur le fait déjà ; la fiche `203501201-204` corrigée en 1.208.0.
+
+## Suite (1.208.0)
+- **Points (Parieur décadent) : vérifié.** Le wiki (Daring_Diceroller, Gameplay Notes) donne 8 et 9 points de départ, 49 et 99 pour le boss : c'est ce que joue le moteur.
+- **Immortel crépusculaire** : le wiki (Unwaning_Ageless_Immortal) confirme les invocations du début et leur ordre. Il donne d'autres avances (75 / 100 / 75 / 50 %) que les fichiers (75 / 100 / 50 / 25 %) : les fichiers priment. Ordre des remplacements : toujours rien.
+- **Bronya en auto** : le wiki dit aussi « favorise la valeur d'action la plus haute » ; le moteur ne le joue pas. À lire dans son ComplexSkillAI avant de changer quoi que ce soit.
+- Karma (tour de la première Malédiction), dé d'Asat Pramad en auto, Marée noire : rien de chiffré trouvé, il faut une vidéo.

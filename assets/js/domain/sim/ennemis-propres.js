@@ -5203,7 +5203,7 @@ function amlMoitie(s, x, c) {
  * points, retire PassiveSkill01[0] de robustesse au boss (même protégé) et PassiveSkill01[1] de ses PV max. Suites de points : SummonScoreSequence.
  * SummonCountNumber et StartScore ne sont écrits que pour la phase 2 (1 et 9) ; en phase 1 leur valeur par défaut n'est pas dans l'extraction :
  * 1 est imposé par « jusqu'à 6 » (SkillP03) et la suite de six valeurs ; 8 par le total de 88 points relevé en jeu une fois les six vaincus
- * (gamersky.com/handbook/202409/1817522.shtml : « une phase, 2 à la fois, 88 points au plus »), moins les 80 de la suite. */
+ * (gamersky.com/handbook/202409/1817522.shtml : « une phase, 2 à la fois, 88 points au plus »), moins les 80 de la suite, confirmé par le wiki Fandom (Daring_Diceroller, Gameplay Notes : 8 puis 9). */
 const AVT_SUITE = { 1: [7, 12, 5, 34, 18, 4], 2: [5, 10, 30, 75, 8, 22, 8, 25, 12] };
 const AVT_DEF = "MMonster_W3_Aventurine_00_IF_Defence", AVT_PROT = "MMonster_W3_Aventurine_00_IF_Defence_Protect", AVT_SCORE = "MMonster_W3_Aventurine_00_IF_Score_Light";
 const avtDes = (s, e) => s.enc.champ.filter((x) => x.alive && x.invocateur === e && x.avtPts !== undefined);

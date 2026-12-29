@@ -2899,6 +2899,7 @@ Choix de l'auto-combat, sans les fonds de personnages (la 1.207.0, sur `claude/d
 - 3 816 (Phaénon, Robin) : hors d'atteinte en auto (3 808 au plus), normal à la main, comme il est joué (3 831 ; 54,5 %).
 - Toujours rares : 3 860 et 29 680 (0,5 %), 2 722 (2 %), 27 320 (2,5 %), Chaos 11 cycles (3 %).
 - Fiches Hoolay, Karma, Super idole et soutiens corrigées. Karma vise un allié SANS étiquette DamageCarry (événement 20023), déjà joué ainsi. Reste approché : valeur de départ de l'étiquette.
+- Fiche « Points » du Parieur décadent : vérifiée (8 et 9 points de départ, wiki Daring_Diceroller) ; rien à changer dans le moteur.
 - Tests ajoutés : Achéron Ex, ultimes au tour de l'ennemi, Qingque E4, plafond de Pommy, équipes risquées, tirage de l'auto-combat.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
