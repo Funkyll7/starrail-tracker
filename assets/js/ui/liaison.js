@@ -4,8 +4,8 @@
  */
 import { t, EN } from "../core/langue.js";
 import { CONFIG } from "../config.js";
-import { el, esc, te, bouge, SAUTE, ouvre, ferme, surClic } from "./coque.js";
-import { importerEtoilesJeu, demanderExtension, telechargerExtension } from "./reglages.js";
+import { A, el, esc, te, bouge, SAUTE, ouvre, ferme, surClic } from "./coque.js";
+import { importerEtoilesJeu, demanderExtension } from "./reglages.js";
 import { arrivee } from "./arrivee.js";
 import { changement, enTrop } from "../domain/arrivee.js";
 import { importerVoeux, COMMANDE_PS } from "./hoyolab.js";
@@ -15,11 +15,12 @@ import { importerUid, lireReponse, retrouver, fusionImport } from "../domain/mih
 import { chargerPersosJeu, aCompleter, idGroupe } from "../domain/groupes.js";
 import { maintenant } from "../core/dom.js";
 import { comparerVersions } from "../core/maj.js";
+import { navigateur, extensionVieille, VERSION_EXT } from "../domain/extension.js";
 
 let ctx = null;
 const vue = { hoyo: null, copie: false, verif: false, erreur: "", google: false };
+const NAV = navigateur(navigator.userAgent, { marques: JSON.stringify((navigator.userAgentData || {}).brands || []), brave: !!navigator.brave });
 const erreur = (s) => (s ? `<p class="er" role="alert">${te(s)}</p>` : "");
-const mobile = () => /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 const extension = () => document.documentElement.dataset.layricalExt || null;
 /** Attente dans la feuille ; rendue inutile si le joueur la ferme. */
 const attente = (titre, texte) => ouvre(`<h3>${t(titre)}</h3><p>${t(texte)}</p><div class="bar" style="background:#ddd7ca"><i class="ind"></i></div>`, { annule: true });
@@ -32,32 +33,77 @@ export function importer(c) {
 
 /* ---------------------------------- HoYoLAB ---------------------------------- */
 
-const relier = () => { try { sessionStorage.setItem("srt.lier", "1"); } catch { /* rien */ } };
-/** Retour de Discord ou de Google : on rouvre la fenêtre là où elle en était. */
+const retenir = (cle) => { try { sessionStorage.setItem(cle, "1"); } catch { /* rien */ } };
+const reprendre = (cle) => { try { const x = sessionStorage.getItem(cle); sessionStorage.removeItem(cle); return !!x; } catch { return false; } };
+// « C'est fait » recharge la page : Chrome ne donne l'extension qu'aux pages ouvertes après son ajout.
+if (reprendre("srt.ext") && !extension()) vue.erreur = "Extension pas trouvée dans ce navigateur. Vérifie qu'elle est bien activée sur la page des extensions, puis réessaie.";
+const redessiner = () => { if (A.page === "compte" && ctx) ctx.rafraichir(); };
+// Firefox, lui, la donne tout de suite : le guide passe seul à l'étape suivante.
+new MutationObserver(() => { if (el("dlg").querySelector(".gup")) ferme(); redessiner(); }).observe(document.documentElement, { attributeFilter: ["data-layrical-ext"] });
+
+/** Retour de Discord ou de Google : on revient au guide de la page Compte. */
 export function reprendreLien(c) {
-  try { if (!sessionStorage.getItem("srt.lier")) return; sessionStorage.removeItem("srt.lier"); } catch { return; }
-  if (c.nuage.configure) lier(c);
+  if (reprendre("srt.lier") && c.nuage.configure) c.aller("reglages");
 }
-export async function lier(c, garde = false) {
+let lecture = null; // une seule lecture du lien par connexion ; `relire` la redemande
+function etatDuLien(relire = false) {
+  if (relire) { lecture = null; vue.erreur = ""; }
+  return lecture ||= ctx.nuage.hoyolab({ action: "etat" }).then((e) => { vue.hoyo = e; if (e.lie) noterJoueur(e); }, (e) => { vue.hoyo = null; vue.erreur = `Service HoYoLAB indisponible : ${e.message}`; });
+}
+/** Lié : la feuille du lien. Pas encore : le guide de la page Compte. */
+export async function lier(c) {
   ctx = c;
-  const { nuage } = ctx;
-  if (nuage.configure && !vue.hoyo) {
-    if (!garde) attente("Lier HoYoLAB", "Vérification du lien…");
-    try { vue.hoyo = await nuage.hoyolab({ action: "etat" }); } catch (e) { vue.hoyo = null; vue.erreur = `Service HoYoLAB indisponible : ${e.message}`; }
-    if (!garde && !encore()) return;
+  if (ctx.nuage.configure) {
+    attente("Lier HoYoLAB", "Vérification du lien…");
+    await etatDuLien(true);
+    if (!encore()) return;
+    if (vue.hoyo && vue.hoyo.lie) return lie();
+    if (vue.hoyo && (ctx.compte.data.joueur || {}).hoyolab) ctx.compte.enregistrerJoueur({ hoyolab: false });
   }
-  if (vue.hoyo && vue.hoyo.lie) { noterJoueur(vue.hoyo); return lie(); }
-  if (!vue.google) fournisseursActifs().then((l) => { if (l.includes("google") && !vue.google) { vue.google = true; if (el("dlg").querySelector("[data-lc]")) lier(ctx, true); } });
-  const ext = extension(), tel = mobile() && !ext, n = !nuage.configure ? 0 : tel ? (vue.copie ? 2 : 1) : ext ? 2 : 1;
-  const bouton = (k, x, i) => (i > n ? `<button disabled>${x}</button>` : `<button data-${k}>${x}</button>`);
+  ctx.aller("reglages");
+}
+export const estLie = (c) => c.nuage.configure && !!((vue.hoyo && vue.hoyo.lie) || ((c.compte.data.joueur || {}).hoyolab && c.compte.data.joueur.uid));
+
+/** Ajouter l'extension dans CE navigateur : la fiche de son magasin, sinon l'installation à la main. */
+function installation() {
+  const vieille = extensionVieille(extension(), NAV), pas = (titre, texte, suite = "") => `<li><b>${titre}</b><span>${texte}</span>${suite}</li>`;
+  const fait = `<button class="sec" data-lr>${t("C'est fait")}</button>`;
+  if (NAV.magasin) return `<ol class="gup">${pas(t(`Ouvre la fiche de Layrical pour ${NAV.nom}`), t("Elle s'ouvre dans un nouvel onglet, sur le site officiel."), `<a class="go" href="${NAV.magasin}" target="_blank" rel="noopener">${t(`Ajouter à ${NAV.nom}`)}</a>`)}${pas(t("Ajoute l'extension et accepte"), t(`${NAV.nom} te demande de confirmer.`))}${pas(t("Reviens sur cette page"), t("La suite s'affiche toute seule. Sinon, touche ce bouton."), fait)}</ol>`;
+  const schema = ["Chrome", "Brave"].includes(NAV.nom) ? `<div class="gus" aria-hidden="true"><p><u>${NAV.page}</u></p><div><b>Extensions</b><span>${t("Mode développeur")}<s></s></span></div><em>${t("Charger l'extension non empaquetée")}</em></div>` : "";
+  return `${vieille ? "" : `<p class="gun">${t(`L'extension n'est pas encore dans le magasin de ${NAV.nom} : tu l'ajoutes à la main, une seule fois.`)}</p>`}<ol class="gup">
+${pas(t("Télécharge l'extension"), t("Un petit fichier .zip."), `<a class="go" href="assets/extension/layrical-extension-chrome.zip" download="layrical-extension.zip">${t("Télécharger")}</a>`)}
+${vieille ? pas(t("Décompresse-le dans le même dossier"), t("Remplace les anciens fichiers.")) : pas(t("Décompresse-le"), t("Clic droit, puis « Extraire tout ». Garde ce dossier : l'extension en a besoin pour marcher."))}
+${pas(t(`Ouvre la page des extensions de ${NAV.nom}`), t("Colle cette adresse dans un nouvel onglet."), `<div class="gua"><code>${NAV.page}</code><button data-la>${t("Copier")}</button></div>`)}
+${vieille ? pas(t("Recharge Layrical"), t("Touche la flèche ronde sur la carte de Layrical.")) : pas(t("Active « Mode développeur »"), t("Un interrupteur sur cette page.")) + pas(NAV.nom === "Edge" ? t("Touche « Charger décompressé »") : t("Touche « Charger l'extension non empaquetée »"), t("Puis choisis le dossier que tu viens de décompresser."), schema)}
+${pas(t("Reviens sur cette page"), t("Layrical vérifie que l'extension est là."), fait)}</ol>`;
+}
+const ouvreInstallation = () => ouvre(`<h3>${t(extensionVieille(extension(), NAV) ? "Mettre à jour l'extension" : "Ajouter l'extension Layrical")}</h3>${installation()}`);
+
+/** Ligne « Extension » de la page Compte une fois le compte lié (rien sur un téléphone qui ne peut pas l'avoir). */
+export function ligneExtension() {
+  const v = extension();
+  if (!v && NAV.mobile && !NAV.magasin) return null;
+  if (!v) return { sous: t("Pas dans ce navigateur. Elle sert à lire toutes tes Voies et tes vœux."), fin: `<em>${t("Ajouter")}</em>` };
+  return extensionVieille(v, NAV) ? { sous: t(`Version ${v} installée, ${VERSION_EXT} disponible`), fin: `<em>${t("Mettre à jour")}</em>` } : { sous: t(`Version ${v} installée`), fin: "✓", fixe: true };
+}
+
+/** Guide de la page Compte tant que HoYoLAB n'est pas lié : trois étapes, celle à faire est ouverte. */
+export function guide(c) {
+  ctx = c;
+  const on = ctx.nuage.configure, ext = extension(), tel = NAV.mobile && !NAV.magasin && !ext;
+  if (!on) { vue.hoyo = null; lecture = null; if (!vue.google) fournisseursActifs().then((l) => { if (l.includes("google") && !vue.google) { vue.google = true; redessiner(); } }); }
+  else if (!lecture) etatDuLien().then(redessiner);
+  const n = !on ? 0 : ext ? 2 : 1;
+  const verif = `<button class="sec" data-lverif>${vue.verif ? t("Revérifier") : t("C'est fait")}</button>`;
   const pas = [
-    [t("Connecte-toi à Layrical"), t("Avec Discord ou Google"), n > 0 ? "" : `<button data-lc="discord">Discord</button>${vue.google ? `<button data-lc="google">Google</button>` : ""}`],
-    [t("Ajoute l'extension Layrical"), tel ? (vue.copie ? t("Lien copié. Colle-le dans le navigateur de ton ordinateur et connecte-toi avec le même compte.") : t("Ouvre Layrical sur ton ordinateur, une seule fois.")) : t("Une seule fois. Ton téléphone sera lié aussi."), n > 1 && !tel ? "" : bouton(tel ? "ll" : "le", tel ? (vue.copie ? t("Recopier") : t("Copier le lien")) : t("Obtenir"), 1)],
-    [t("Lie ton compte"), tel ? t("Toujours sur ordinateur, puis reviens ici.") : t("Connecte-toi sur hoyolab.com dans ce navigateur, puis reviens ici."), tel ? bouton("lverif", vue.verif ? t("Revérifier") : t("C'est fait"), 2) : bouton("lx", t("Lier"), 2)],
+    [t("Connecte-toi à Layrical"), t("Tes personnages te suivent sur tous tes appareils."), `<div class="bts"><button class="go" data-lc="discord">${t("Se connecter avec Discord")}</button>${vue.google ? `<button class="go" data-lc="google">${t("Se connecter avec Google")}</button>` : ""}</div>`],
+    tel ? [t("Ouvre Layrical sur un ordinateur"), t("Une seule fois : ton téléphone sera lié aussi. Connecte-toi avec le même compte et suis le guide."), `<div class="bts"><button class="go" data-ll>${vue.copie ? t("Lien copié ✓") : t("Copier le lien")}</button>${verif}</div>`]
+      : [t("Ajoute l'extension Layrical"), t("Elle lit ta session HoYoLAB à ta demande, jamais ton mot de passe."), installation()],
+    [t("Lie ton compte HoYoLAB"), t(tel ? "Sur l'ordinateur. Tes personnages arrivent ensuite ici." : "Connecte-toi sur HoYoLAB dans ce navigateur, reviens ici, puis lie ton compte."), `<div class="bts"><a class="sec" href="https://www.hoyolab.com/" target="_blank" rel="noopener">${t("Ouvrir HoYoLAB")}</a><button class="go" data-lx>${t("Lier avec l'extension")}</button></div>`],
   ];
-  ouvre(`<h3>${t("Lier HoYoLAB")}</h3><div class="pas cla et">${pas.map((x, i) => `<div class="${tel && n > 1 && i ? "bas" : ""}"><i>${i < n && !(tel && i === 1) ? "✓" : i + 1}</i><p><b>${x[0]}</b><span>${x[1]}</span></p>${x[2] ? `<div class="bts">${x[2]}</div>` : ""}</div>`).join("")}</div>${erreur(vue.erreur)}
-<button class="lien" style="width:100%" data-lu>${mobile() ? t("Pas d'ordinateur ? Utilise ton UID") : t("Utiliser plutôt mon UID")}</button>${n > 0 && !mobile() ? `<button class="lien" style="width:100%" data-lk>${t("Lier sans extension")}</button>` : ""}`, { garde });
-  vue.erreur = "";
+  return `<section class="gui"><header><h3>${t("Lier HoYoLAB")}</h3><span>${t(`Étape ${n + 1} sur 3`)}</span><div class="gub">${pas.map((_, i) => `<i${i < n ? ' class="ok"' : i === n ? ' class="now"' : ""}></i>`).join("")}</div><p>${t("Personnages, équipement, traces, eidolons et étoiles : tout arrive d'un coup.")}</p></header>
+<ol class="gul">${pas.map(([titre, texte, corps], i) => `<li class="${i < n ? "ok" : i === n ? "now" : ""}"${i === n ? ' aria-current="step"' : ""}><i>${i < n ? "✓" : i + 1}</i><div><b>${titre}</b>${i < n ? "" : `<span>${texte}</span>`}${i === n ? `${erreur(vue.erreur)}${corps}` : ""}</div></li>`).join("")}</ol>
+<footer><button class="lien" data-lu>${t(NAV.mobile ? "Pas d'ordinateur ? Utilise ton UID" : "Utiliser plutôt mon UID")}</button>${on && !NAV.mobile ? `<button class="lien" data-lk>${t("Lier sans extension")}</button>` : ""}</footer></section>`;
 }
 function noterJoueur(e) {
   if (!e.pseudo && !e.uid) return;
@@ -177,7 +223,8 @@ function bilanChangements(bilan) {
 }
 let otes = []; // personnages supprimés pendant l'import en cours, pour « Annuler »
 const bilanOtes = () => (otes.length ? `<p class="otes">${t(otes.length > 1 ? `${otes.length} personnages supprimés` : `${otes[0].nom} retiré de ton compte`)} <button class="lien" data-lz>${t("Annuler")}</button></p>` : "");
-async function lancerImport() {
+export async function lancerImport(c = ctx) {
+  ctx = c;
   attente("Import en cours", "Lecture de tes personnages et de leur équipement.");
   try {
     let film = null; // les personnages arrivent à l'écran pendant que HoYoLAB rend les Voies
@@ -241,15 +288,21 @@ export function voeux(c, etat = "") {
 
 surClic((b, d) => {
   const { nuage } = ctx || {};
-  if ("lh" in d) { vue.hoyo = null; lier(ctx); }
+  const rate = (texte) => { vue.erreur = texte; redessiner(); };
+  if ("lh" in d) lier(ctx);
   else if ("lu" in d) parUid(ctx);
-  else if (d.lc) { relier(); b.disabled = true; nuage.connecter(d.lc).catch((e) => { vue.erreur = `Connexion impossible : ${e.message}`; lier(ctx, true); }); }
-  else if ("ll" in d) { const f = () => { vue.copie = true; lier(ctx, true); bouge(el("dlg").querySelectorAll(".pas i")[1], SAUTE); }; navigator.clipboard.writeText(location.origin + location.pathname).then(f, () => { vue.erreur = `Copie impossible. Adresse : ${location.origin}${location.pathname}`; lier(ctx, true); }); }
-  else if ("le" in d) { ferme(); telechargerExtension(); }
-  else if ("lverif" in d) { vue.hoyo = null; vue.verif = true; b.disabled = true; vue.erreur = "Rien reçu pour l'instant. Vérifie : même compte Discord ou Google, extension ajoutée, bouton « Lier » cliqué."; lier(ctx, true); }
-  else if ("lx" in d) {
+  else if (d.lc) { retenir("srt.lier"); b.disabled = true; nuage.connecter(d.lc).catch((e) => rate(`Connexion impossible : ${e.message}`)); }
+  else if ("ll" in d) navigator.clipboard.writeText(location.origin + location.pathname).then(() => { vue.copie = true; vue.erreur = ""; redessiner(); }, () => rate(`Copie impossible. Adresse : ${location.origin}${location.pathname}`));
+  else if ("la" in d) navigator.clipboard.writeText(NAV.page).then(() => { b.textContent = t("Copié ✓"); bouge(b, SAUTE); }, () => { b.textContent = t("Copie impossible"); });
+  else if ("lr" in d) { retenir("srt.ext"); location.reload(); }
+  else if ("lins" in d) ouvreInstallation();
+  else if ("lverif" in d) {
+    b.disabled = true; vue.verif = true;
+    etatDuLien(true).then(() => { if (vue.hoyo && vue.hoyo.lie) return lancerImport(); rate(vue.erreur || "Rien reçu pour l'instant. Vérifie : même compte Discord ou Google, extension ajoutée, bouton « Lier » cliqué."); });
+  } else if ("lx" in d) {
+    vue.erreur = "";
     attente("Lier HoYoLAB", "Lecture de ta session HoYoLAB par l'extension…");
-    nuage.jeton().then((jeton) => demanderExtension({ type: "lier", jeton, uid: (ctx.compte.data.joueur || {}).uid || "" })).then((r) => { if (!r.ok) throw new Error(r.erreur); vue.hoyo = { lie: true, ...r }; noterJoueur(r); lancerImport(); }).catch((e) => { vue.erreur = e.message; lier(ctx, true); });
+    nuage.jeton().then((jeton) => demanderExtension({ type: "lier", jeton, uid: (ctx.compte.data.joueur || {}).uid || "" })).then((r) => { if (!r.ok) throw new Error(r.erreur); vue.hoyo = { lie: true, ...r }; noterJoueur(r); lancerImport(); }).catch((e) => { ferme(); rate(e.message); });
   } else if ("lk" in d) sansExtension();
   else if ("ls" in d) {
     const v = (i) => el(i).value.trim();
@@ -257,7 +310,7 @@ surClic((b, d) => {
     nuage.hoyolab({ action: "lier", uid: v("luid"), ltuid_v2: v("ltu"), ltoken_v2: v("lto") }).then((r) => { vue.hoyo = { lie: true, ...r }; noterJoueur(r); lancerImport(); }).catch((e) => { vue.erreur = `Lien impossible : ${e.message}`; sansExtension(); });
   } else if ("li" in d) lancerImport();
   else if ("lz" in d) { ctx.compte.enregistrerPersos(otes, "suppression annulée"); otes = []; b.closest(".otes").textContent = t("Suppression annulée."); }
-  else if ("ld" in d) { nuage.hoyolab({ action: "delier" }).catch(() => {}).then(() => { vue.hoyo = null; ctx.compte.enregistrerJoueur({ hoyolab: false }); ferme(); ctx.rafraichir(); }); }
+  else if ("ld" in d) { nuage.hoyolab({ action: "delier" }).catch(() => {}).then(() => { vue.hoyo = null; lecture = null; ctx.compte.enregistrerJoueur({ hoyolab: false }); ferme(); ctx.rafraichir(); }); }
   else if ("lo" in d && b.closest("#dlg")) { ferme(); ctx.aller("mode-chaos"); }
   else if ("lpub" in d) {
     const u = el("lpu").value.trim(), z = el("lpr");

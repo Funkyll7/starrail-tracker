@@ -2896,6 +2896,13 @@ Fluidité, solutions discutées avec le garde-fou :
 - Quand le calculateur HoYoLAB n'a pas de session, l'extension ouvre sa page dans un onglet en arrière-plan, attend la session (15 s au plus, le site en attend 20), puis referme l'onglet. Rien ne s'ouvre sans connexion HoYoLAB. En échec, le site donne le lien comme avant. Aucune permission nouvelle, aucun changement du site.
 - Vérifié dans Chromium avec de faux serveurs (sans compte, session créée, session déjà là, page sans effet) ; pas encore avec un vrai compte, ni dans Edge ou Firefox.
 
+### Page Compte refaite, guide d'installation de l'extension (2026-12-29, à publier)
+Demande du joueur : refonte visuelle et utile de la page Compte, avec un tutoriel d'installation selon le navigateur.
+- Tant que HoYoLAB n'est pas lié : guide en trois étapes dans la page (connexion, extension, lien), l'étape à faire est ouverte. Il remplace les fenêtres « Lier HoYoLAB » et « Installer l'extension ».
+- `domain/extension.js` : `navigateur()`, `MAGASINS` (Firefox seulement ; **ajouter ici les liens d'Edge et d'Opera quand ils seront publiés**), `VERSION_EXT` (à monter avec l'extension, `npm test` vérifie). Sans fiche : installation à la main, avec un dessin de la page des extensions sur Chrome et Brave (relevé dans Chromium).
+- « C'est fait » recharge la page et dit si l'extension manque encore. Firefox pour Android : fiche de Mozilla ; autres téléphones : passage par un ordinateur ou l'UID.
+- Une fois lié : carte du joueur, « Mettre à jour mon compte » lance l'import directement, ligne « Extension » avec sa version et sa mise à jour si elle a été chargée à la main.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

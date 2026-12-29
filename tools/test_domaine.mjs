@@ -636,6 +636,20 @@ ok3("arrivée : personnages inconnus de HoYoLAB, sauf Voies liées et déjà gar
   assert.deepEqual(enTrop(c, [f("kafka", 1005)]).map((p) => p.id), ["saber"]);
   assert.deepEqual(enTrop(c, []), [], "réponse vide : rien à proposer");
 });
+const { navigateur, extensionVieille, VERSION_EXT } = await import("../assets/js/domain/extension.js");
+ok3("extension : fiche du magasin ou installation à la main selon le navigateur", () => {
+  const manifeste = (f) => JSON.parse(readFileSync(new URL(`../extension/${f}`, import.meta.url), "utf8")).version;
+  assert.deepEqual([manifeste("manifest.json"), manifeste("manifest.firefox.json")], [VERSION_EXT, VERSION_EXT]);
+  const chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
+  const vu = (ua, o) => { const n = navigateur(ua, o); return [n.nom, !!n.magasin, n.mobile]; };
+  assert.deepEqual(vu(chrome), ["Chrome", false, false]);
+  assert.deepEqual(vu(chrome, { brave: true }), ["Brave", false, false]);
+  assert.deepEqual(vu(`${chrome} Edg/140.0`), ["Edge", false, false]);
+  assert.deepEqual(vu(`${chrome} OPR/120.0`, { marques: "Opera GX" }), ["Opera GX", false, false]);
+  assert.deepEqual(vu("Mozilla/5.0 (Android 15; Mobile; rv:142.0) Gecko/142.0 Firefox/142.0"), ["Firefox", true, true]);
+  assert.equal(extensionVieille("1.3.0", navigateur(chrome)), true);
+  assert.equal(extensionVieille("1.3.0", navigateur("Firefox/142.0")), false, "Firefox la met à jour seul");
+});
 const { confier, TEXTES } = await import("../assets/js/domain/calcul.js");
 ok3("recherche : les données de combat partent une seule fois vers chaque cœur, en texte", () => {
   const ennemis = { a: 1 }, DATA = { ennemis, aideAha: 2 }, recus = [], w = { postMessage: (m) => recus.push(m) };

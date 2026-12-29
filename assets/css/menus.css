@@ -621,7 +621,32 @@ html, body { height: 100%; overflow: hidden; }
 .n .cte h3, .n .inf h3 { font-size:15px;font-weight:600;color:var(--dim);margin-top:8px }
 .n .ctj { display:grid;gap:14px;background:var(--pan);border-radius:16px;padding:16px }
 .n .ctj p { display:grid;gap:2px } .n .ctj b { font-size:20px } .n .ctj span { font-size:15px;color:var(--dim);line-height:1.35 }
-.lay.pc .n .cte { max-width:640px } .lay.pc .n .inf { max-width:1100px }
+/* Page Compte : carte du joueur et guide d'installation à gauche, réglages à droite sur PC. */
+.n .ctg, .n .ctd { display:grid;gap:12px;align-content:start } .n .lgn button:disabled { cursor:default }
+.n .ctd h3:first-child { margin-top:0 }
+.n .cth { display:flex;align-items:center;justify-content:space-between;gap:10px }
+.n .cth em { font-style:normal;font-weight:700;font-size:14px;color:var(--sor);background:var(--or);border-radius:8px;padding:4px 9px;white-space:nowrap }
+.n .ctt { display:flex;padding-left:10px } .n .ctt img { width:52px;height:52px;margin-left:-10px;border-radius:50%;background:var(--cas);border:2px solid var(--pan);object-fit:cover }
+.n .ctj ul { display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px } .n .ctj li { display:grid;background:var(--cas);border-radius:10px;padding:8px 12px } .n .ctj li b { font-variant-numeric:tabular-nums;line-height:1.2 } .n .ctj li span { font-size:14px }
+.n .gui { display:grid;gap:16px;background:var(--pan);border-radius:16px;padding:18px 16px }
+.n .gui header { display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:8px } .n .gui header h3 { font-size:21px;font-weight:700;color:var(--ink);margin:0 } .n .gui header span, .n .gui header p { font-size:15px;color:var(--dim) } .n .gui header p, .n .gub { grid-column:1/-1 }
+.n .gub { display:flex;gap:5px } .n .gub i { flex:1;height:5px;border-radius:3px;background:var(--fil) } .n .gub .ok { background:var(--or) } .n .gub .now { background:linear-gradient(90deg,var(--or) 50%,var(--fil) 50%) }
+.n .gul, .n .gup { list-style:none;margin:0;padding:0;display:grid }
+.n .gul>li { display:grid;grid-template-columns:32px 1fr;gap:12px;padding-bottom:18px;position:relative } .n .gul>li:last-child { padding-bottom:0 }
+.n .gul>li:not(:last-child)::before { content:"";position:absolute;left:15px;top:34px;bottom:2px;width:2px;background:var(--fil) } .n .gul>.ok::before { background:var(--or)!important }
+.n .gul>li>i { width:32px;height:32px;min-width:32px;min-height:32px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;font:700 16px Figtree;background:var(--cas);color:var(--dim) } .n .gul>.ok>i, .n .gul>.now>i { background:var(--or);color:var(--sor) }
+.n .gul>li>div { display:grid;gap:4px;padding-top:4px } .n .gul>li>div>b { font-size:17px;line-height:1.4 } .n .gul>li:not(.now)>div>b { color:var(--dim);font-weight:600 } .n .gul span { font-size:15px;color:var(--dim);line-height:1.35 }
+.n .gui .bts { margin-top:8px } .n .gui :is(.go,.sec), .n .gup :is(.go,.sec) { width:auto;min-height:48px;padding:0 18px;font-size:16px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none } .n .gup :is(.go,.sec) { justify-self:start;margin-top:6px } .n .gui .sec { color:var(--ink) }
+.n .gun { font-size:15px;line-height:1.4;margin-top:6px!important } .n .gui .gun { color:var(--dim) }
+.n .gup { counter-reset:g;gap:14px;margin-top:10px } .n .gup li { counter-increment:g;display:grid;gap:2px;padding-left:28px;position:relative } .n .gup li::before { content:counter(g)".";position:absolute;left:0;font-weight:700;color:var(--or) } .n .gup b { font-weight:600 } .n .gup span { font-size:15px;line-height:1.35 }
+#dlg .n .gup a { text-decoration:none } #dlg .n .gup li::before, #dlg .n .gup span { color:#3a475b } #dlg .n .gup .go { margin-top:6px }
+.n .gua { display:flex;align-items:center;gap:8px;margin-top:6px;padding:4px 4px 4px 12px;border-radius:9px;background:var(--cas);max-width:380px } .n .gua code { flex:1;font-size:15px;overflow-wrap:anywhere } .n .gua button { padding:0 14px;border-radius:7px;background:var(--or);color:var(--sor);font-weight:700;font-size:15px } #dlg .n .gua { background:#e0dace }
+/* Dessin de la page des extensions de Chrome : où sont l'interrupteur et le bouton. */
+.n .gus { max-width:380px;margin-top:8px;border-radius:10px;overflow:hidden;background:#fff;color:#1f1f1f;font-size:13px;display:grid;justify-items:start;padding-bottom:12px } .n .gus p { width:100%;background:#dfe3ea;padding:6px 10px } .n .gus u { display:block;text-decoration:none;background:#fff;border-radius:12px;padding:3px 12px;color:#444 }
+.n .gus div { width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 12px } .n .gus span { display:flex;align-items:center;gap:8px;font-size:13px!important;color:#1f1f1f!important } .n .gus s { width:28px;height:16px;border-radius:8px;background:radial-gradient(circle at 20px 8px,#fff 5px,#0b57d0 5.5px);outline:3px solid #e0a33a;outline-offset:3px }
+.n .gus em { background:#fff;font-style:normal;font-weight:600;color:#0b57d0;border:1px solid #a8c7fa;border-radius:16px;padding:6px 14px;margin:4px 0 4px 14px;outline:3px solid #e0a33a;outline-offset:2px }
+.n .gui footer { display:flex;flex-wrap:wrap;gap:0 20px;border-top:1px solid var(--fil);padding-top:6px } .n .gui footer .lien { font-size:15px;color:var(--dim) }
+.lay.pc .n .cte { max-width:1100px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px 24px } .lay.pc .n .cte>h2 { grid-column:1/-1 } .lay.pc .n .inf { max-width:1100px }
 .n .cnx { display:grid;gap:10px;margin-top:12px }
 .n .pals { display:grid;grid-template-columns:1fr 1fr;gap:8px }
 .n .pals button { display:grid;gap:6px;justify-items:center;padding:12px 6px;border-radius:12px;background:#e7e1d5;font-size:15px;font-weight:600 }

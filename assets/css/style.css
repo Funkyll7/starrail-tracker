@@ -1286,14 +1286,6 @@ label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--m
 .carte-hoyolab details[open] > summary { margin-bottom: 12px; }
 .carte-hoyolab details > * + * { margin-top: 10px; }
 .carte-hoyolab .pile { margin: 4px 0; }
-.etapes { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
-.etape { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }
-.etape-num { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: #1b1a17; font-weight: 700; }
-.etape b { display: block; margin-bottom: 4px; }
-.etape p { margin: 0; color: var(--muted); line-height: 1.45; }
-.adresse { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: var(--bg-inset); border: 1px solid var(--line); }
-.adresse code { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.popup-installation { display: grid; gap: 14px; max-width: 520px; }
 /* Onglet « Lier HoYoLAB » : pseudo puis UID en petit une fois le compte lié */
 .onglet-uid { display: block; font-size: .62rem; color: var(--muted); letter-spacing: 0; line-height: 1.1; }
 @media (max-width: 700px) {
