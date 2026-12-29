@@ -2476,5 +2476,6 @@
  "Layrical a joué {0} fois ce combat avec tes équipes. Le hasard (coups critiques, cibles) change le résultat à chaque fois.": "Layrical played this fight {0} times with your teams. Luck (critical hits, targets) changes the result each time.",
  "{0} points ou plus pour toutes les étoiles.": "{0} points or more for all the stars.",
  "{0} ou moins pour toutes les étoiles.": "{0} or fewer for all the stars.",
- "Étoiles": "Stars"
+ "Étoiles": "Stars",
+ "aucune étoile gagnée": "no star earned"
 }

@@ -242,14 +242,14 @@ function bilan() {
   const moins = R && x.etoilesMax < 0.3 && (n < R.etoiles || (n === R.etoiles && (c ? x.med > R.valeur : x.med < R.valeur)));
   return `${ong}<button class="ver tr" data-f="sta">${tuiles([
     [t(c ? "Meilleur résultat" : "Meilleur score"), z.haut == null ? t("perdu") : c ? cycles(z.haut) : nb(z.haut), z.haut == null ? "" : t(`${chance(z.foisHaut / z.n)} des combats`)],
-    [t("Étoiles"), `${z.etoiles} / ${x.max_etoiles} ★`, `<b>${chance(z.foisEtoiles / z.n)}</b> ${t("de chances")}`],
+    [t("Étoiles"), `${z.etoiles} / ${x.max_etoiles} ★`, z.etoiles ? `<b>${chance(z.foisEtoiles / z.n)}</b> ${t("de chances")}` : t("aucune étoile gagnée")],
     [t(c ? "En moyenne" : "Score moyen"), z.moy == null ? t("perdu") : dureeMoy(z.moy), moyenneDe(z)],
   ])}<p>${moins ? `<b>${t("Moins bien que ton record")}.</b> ` : ""}${besoin} <u>${t("Statistiques")}</u></p></button>`;
 }
 /** Part des combats, jamais arrondie à 0 % ni à 100 % quand ce n'est pas exact. */
 const chance = (v) => (v > 0 && v < 0.01 ? t(`moins de ${pct(1)}`) : pct(v < 1 ? Math.min(99, Math.round(v * 100)) : 100));
 const tuiles = (l) => `<span class="kpi3">${l.map(([nom, v, bas]) => `<span><small>${nom}</small><strong>${v}</strong><em>${bas}</em></span>`).join("")}</span>`;
-const dureeMoy = (v) => (points() ? nb(v) : `${nb(v, Number.isInteger(v) ? 0 : 1)} ${t(v >= 2 ? "cycles" : "cycle")}`);
+const dureeMoy = (v) => (points() ? nb(v) : `${nb(v, Number.isInteger(v) ? 0 : 1)} ${t(v >= 2 || (EN && v !== 1) ? "cycles" : "cycle")}`);
 /** En cycles, un combat perdu n'a pas de durée : la moyenne porte sur les combats gagnés, et on le dit. */
 const moyenneDe = (z) => (z.joues < z.n ? t(z.joues ? "si le combat est gagné" : "aucun combat gagné") : t(`sur ${z.n} combats`));
 /** Meilleur résultat, meilleures étoiles et moyenne des combats simulés, avec le nombre de combats qui y arrivent. */

@@ -438,7 +438,6 @@ html, body { height: 100%; overflow: hidden; }
 .n .det .hd>div:first-child { flex:1 }
 .n .eis { display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;justify-items:center;flex:none }
 .n .eis { position:relative } /* ordre du jeu : 1 2 3 / 6 5 4, l'Ex à gauche entre le 1 et le 6 */
-.n .eis [data-ei="4"] { order:3 } .n .eis [data-ei="5"] { order:2 } .n .eis [data-ei="6"] { order:1 }
 .n .eis button { position:relative;width:100%;height:clamp(84px,15.2cqh,124px);display:grid;place-items:center;border-radius:14px;border:2px solid #0000 }
 .n .eis .im { height:100%;max-width:100%;max-height:100%;aspect-ratio:1;background-size:600% 100%;filter:grayscale(1) brightness(.5) }
 .n .eis .on .im { filter:drop-shadow(0 0 7px color-mix(in srgb,var(--or) 40%,transparent)) }
@@ -677,7 +676,7 @@ html, body { height: 100%; overflow: hidden; }
 #dlg .n .enr .rsi { padding-bottom:10px }
 /* Formulaires sur papier : feuille et boîtes de dialogue reprises */
 /* La palette donne aux boîtes de dialogue ses couleurs de fond sombre : ici le fond est clair */
-.dlg, :root[data-palette] .dlg { --text:#152033;--muted:#3a475b;--accent:#2b5a8f;--lien:#2b5a8f;--line:#dcd5c7;color:#152033;color-scheme:light }
+.dlg, :root[data-palette] .dlg { --sor:#141a24;--text:#152033;--muted:#3a475b;--accent:#2b5a8f;--lien:#2b5a8f;--line:#dcd5c7;color:#152033;color-scheme:light }
 .dlg { background:var(--pap,#f6f3ec);border:0;border-radius:18px;width:min(560px,calc(100vw - 20px));max-height:92dvh;box-shadow:0 20px 60px #0008 }
 .dlg .dlg-tete, .dlg .dlg-pied { background:none;border-color:#dcd5c7;color:#152033 } .dlg .dlg-tete h2 { color:#152033;font:700 20px Figtree } .dlg .dlg-tete h2::before { display:none } .dlg .btn-icone { color:#152033;background:none;border:0;min-width:44px;min-height:44px }
 .dlg .dlg-contenu { background:none }
