@@ -3,7 +3,7 @@
  * (dernière saison de la Mémoire du chaos, stats par défaut des kits).
  */
 import { readFileSync } from "node:fs";
-import { Battle, effetSurAllie, gainPanache, remplirJauges, runRencontre, KITS_SIMULES as KITS, swTirage } from "../assets/js/domain/sim/battle.js";
+import { Battle, effetSurAllie, gainPanache, remplirJauges, runRencontre, KITS_SIMULES as KITS, swTirage, tourEnnemi } from "../assets/js/domain/sim/battle.js";
 import { moitiesDe, simulerMoitie, vaguesDe } from "../assets/js/domain/sim/modes.js";
 import { nv } from "../assets/js/domain/sim/eidolons.js";
 const R = new URL("..", import.meta.url).pathname;
@@ -508,6 +508,73 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   s.capProf = 1; for (let i = 0; i < 2; i++) s.suivre(() => cles.push(s.cleCapa()));
   const attendu = !cles.length; s.capProf = 0; s.viderSuivis();
   verif(attendu && cles.length === 2 && cles[0] !== cles[1], "suivis insérés : après la capacité en cours, une attaque chacun");
+}
+{ // Eidolon Ex d'Achéron « Regard omniscient » (docs/regles/1308-acheron.md)
+  const prepare = (exEidolon, autre = "ruanmei") => {
+    const s = sansCrit(combat({ acheron: { exEidolon }, [autre]: {}, sunday: {} })), ac = s.get("acheron"), x = s.get(autre), e = s.enc.champ[0], coups = [], hit = s.hit.bind(s);
+    for (const z of s.enc.champ) { z.hp = z.max = 1e12; z.tough = z.toughMax = 1e6; }
+    ac.stacks = ac.etrVu = 2; ac.etrLibre = 0; ac.etr = new Map([[e, 2]]);
+    s.hit = (o, v, el, c, opt) => { if (o === ac) coups.push([v / ac.atk, c.length, opt]); return hit(o, v, el, c, opt); };
+    const frappe = (z = e, qui = x) => { coups.length = 0; s.acteur = qui; hit(qui, 1000, qui.elem, [[z, 1, 0]], { kind: "basic" }); return coups.slice(); };
+    return { s, ac, e, frappe };
+  };
+  const { s, ac, e, frappe } = prepare(true), sans = s.enc.champ.find((z) => z !== e);
+  verif(sans && !frappe(sans).length, "Achéron Ex : rien si la cible ne porte pas l'Étreinte écarlate");
+  verif(!frappe(e, ac).length, "Achéron Ex : ses propres attaques ne la déclenchent pas");
+  const c = frappe();
+  verif(c.length === 7 && pres(c[0][0], 3) && c[0][1] > 1 && c.slice(1).every((y) => pres(y[0], 0.8) && y[1] === 1) && c.every((y) => y[2].kind === "ult"), `Achéron Ex : 300 % sur tous puis 6 × 80 %, en DGT d'ultime (${c.map((y) => y[0].toFixed(1))})`);
+  verif(!frappe().length, "Achéron Ex : une fois par tour");
+  const reves = ac.stacks;
+  s.sp = 5; KITS.acheron.turn(s, ac); // sa compétence répartit l'Étreinte gagnée par l'ATQ de suivi
+  verif(reves === 3 && ac.etr.get(e) === 4, `Achéron Ex : +1 Rêve flétri et +1 Étreinte sur l'ennemi qui en porte le plus (${reves}, ${ac.etr.get(e)})`);
+  verif(frappe().length === 7, "Achéron Ex : compteur remis à zéro au début de son tour");
+  verif(!prepare(false).frappe().length, "Achéron sans eidolon Ex : aucune ATQ de suivi");
+  verif(pres(prepare(true, "kafka").frappe()[0][2].extra_mult, 1.15), "Achéron Ex : la trace Abîme compte");
+}
+{ // Ultimes au tour de l'ennemi : après son action, avant la fin de son tour (vidéo du 2026-12-29)
+  const s = combat({ acheron: {}, kafka: {}, robin: {}, luocha: {} }), e = s.enc.champ[0], vus = {};
+  for (const a of s.allies) { a.hp0 = a.max = a.hp = 1e9; a.energy = a.energy === null ? null : 0; }
+  e.hp = e.max = 1e12;
+  const ultK = KITS.kafka.ult, ultA = KITS.acheron.ult;
+  const note = (k, f) => (z, a, ...r) => { if (k === "kafka" ? a.energy >= a.ecost : a.stacks >= 9) vus[k] = [z.dansTourEnnemi === true, z.tourDe === e, z.acteur === a, e.enAction]; return f(z, a, ...r); };
+  KITS.kafka.ult = note("kafka", ultK); KITS.acheron.ult = note("acheron", ultA);
+  s.get("kafka").energy = s.get("kafka").ecost; s.get("acheron").stacks = 9;
+  try { tourEnnemi(s, e, CAP); } finally { KITS.kafka.ult = ultK; KITS.acheron.ult = ultA; }
+  const bon = (v) => !!v && v.join() === "true,true,true,false";
+  verif(bon(vus.kafka) && s.get("kafka").energy < s.get("kafka").ecost, `ultime à énergie lancé pendant le tour de l'ennemi, après son action (${vus.kafka})`);
+  verif(bon(vus.acheron), `ultime sans énergie (Achéron) lancé pendant le tour de l'ennemi (${vus.acheron})`);
+  verif(!s.dansTourEnnemi && !s.tourEnnemiEnCours && !s.tourDe, "tour de l'ennemi refermé après les ultimes");
+}
+{ // Qingque E4 « Autonome » : 24 % par compétence, ATQ de suivi égale à 100 % des DGT de l'ATQ normale (docs/regles/1201-qingque.md)
+  const joue = (eidolon, tirage, kong) => {
+    const s = sansCrit(combat({ qingque: { eidolon }, ruanmei: {} })), q = s.get("qingque"), e = s.enc.champ[0], l = [], hit = s.hit.bind(s);
+    for (const z of s.enc.champ) { z.hp = z.max = 1e12; z.tough = z.toughMax = 1e6; }
+    s.enc.prefereNormale = () => false; // compétence imposée : le choix de l'auto-combat n'est pas le sujet
+    s.hit = (o, v, el, c, opt) => { if (o !== q) return hit(o, v, el, c, opt); const h = e.hp, r = hit(o, v, el, c, opt); l.push({ k: opt.kind, v, n: c.length, bonus: opt.dmg_bonus, pv: h - e.hp }); return r; };
+    q.energy = 0; q.main = kong ? [3, 0, 0] : [1, 1, 1]; q.pcRendu = true; s.sp = 1; s.acteur = q; s.rand = () => tirage;
+    KITS.qingque.turn(s, q);
+    return l;
+  };
+  for (const [kong, nom] of [[false, "ATQ normale"], [true, "ATQ normale renforcée"]]) {
+    const [n, f, ...reste] = joue(4, 0.23, kong);
+    verif(!!f && !reste.length && n.k === "basic" && f.k === "fua" && n.n === (kong ? 3 : 1) && f.n === n.n && pres(f.v, n.v) && pres(f.bonus, n.bonus) && n.pv > 0 && pres(f.pv, n.pv), `Qingque E4 : ${nom} suivie d'une ATQ de suivi aux mêmes DGT`);
+  }
+  verif(joue(4, 0.25, false).length === 1 && joue(3, 0.23, false).length === 1, "Qingque E4 : rien au-dessus de 24 %, rien avant l'E4");
+}
+{ // Pommy (Ombre 3022, Le conducteur martyr) : 200 charges au plus, donc 2 frappes renforcées et 40 charges restantes
+  const o = D("ombre").find((z) => String(z.id) === "3022"), part = moitiesDe("ombre", o, o.etages.find((z) => z.etage === 4), "normal")[0];
+  const s = new Battle([{ kit: "sw999", st: {} }, { kit: "ruanmei", st: {} }], null, { rencontre: { mode: "ombre", vagues: vaguesDe(part.moitie, ENNEMIS), cycles: 30, capacites: CAP, ennemis: ENNEMIS, ia: IA, facteur: 1, buffTexte: "", particularites: [], boss: D("boss"), inebranlable: true }, ptsTechnique: 0 }, 1);
+  for (const f of (s.enc.apresTech || []).splice(0)) f();
+  const e = s.enc.champ.find((z) => z.pam);
+  e.hp = e.max = 1e12; e.tough = e.toughMax = 1e6; e.lavage = 99;
+  e.pam.charges = 0; gainPanache(s, 150); const avant = e.pam.charges;
+  gainPanache(s, 100); const plein = e.pam.charges;
+  e.pam.charges = 150;
+  const m = s.enc.champ.find((z) => z.aurora); m.aurora.bouclier = false; m.hp = 1; s.enc.blesser(m, 1e9);
+  verif(avant === 150 && plein === 200, `Pommy : charges plafonnées à 200 par le Panache (${avant}, ${plein})`);
+  verif(!m.alive && e.pam.charges === 200, `Pommy : même plafond pour un membre de l'Escadron éliminé (${e.pam.charges})`);
+  s.toursInseres();
+  verif(e.pam.charges === 40 && e.lavage === 97, `Pommy : jauge pleine = 2 frappes, pas 3 (${99 - e.lavage}, reste ${e.pam.charges})`);
 }
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");

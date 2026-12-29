@@ -18656,7 +18656,7 @@ function finTempete(s, e) {
   if (e.iaMods) e.iaMods.delete("MCommon_FastAction");
 }
 /** Tour d'un ennemi : sortie de Rupture, DoT, gel, puis la capacité suivante de sa séquence d'IA. */
-function tourEnnemi(s, e, CAP) {
+export function tourEnnemi(s, e, CAP) {
   s.dernierTour = null; // plus de tour d'allié en cours (Phaénon, phUlt)
   if (e.idole) { idoleRaz(e.idole); if (e.idole.boost) e.gel = 0; } // OnListenTurnPhase1Begin ; contrôles sans effet pendant le Battle Boost
   if (rueeDe(s) && s.enc.ruee.e === e) return;
