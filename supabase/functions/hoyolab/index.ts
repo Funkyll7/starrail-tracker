@@ -184,6 +184,11 @@ Deno.serve(async (req) => {
     }
 
     if (action === "lire" || action === "calculateur") {
+      const autre = /^\d{9}$/.test(String(corps.uid ?? "")) ? String(corps.uid) : "";
+      if (autre) { // profil public d'un autre joueur : essai réservé à l'admin
+        const { data: a } = await admin.from("admins").select("user_id").eq("user_id", moi).maybeSingle();
+        if (!a) return json({ erreur: "Réservé à l'admin." }, 403);
+      }
       const chemin = CHEMINS[corps.quoi];
       if (action === "lire" && !chemin) return json({ erreur: "Donnée inconnue." }, 400);
       const { data: lien } = await admin.from("hoyolab_liens").select("uid, ltuid_v2, ltoken_v2").eq("user_id", moi).maybeSingle();
@@ -195,7 +200,7 @@ Deno.serve(async (req) => {
         // Arbitrage (API changée en 2026-04, genshin.py) : 1 = saison en cours, 3 = les trois dernières.
         : corps.quoi === "arbitrage" ? { schedule_type: corps.ancien ? "3" : "1" }
         : {};
-      const data = await hoyolab(chemin, /^\d{9}$/.test(String(corps.uid ?? "")) ? String(corps.uid) : lien.uid, ltuid, ltoken, extra);
+      const data = await hoyolab(chemin, autre || lien.uid, ltuid, ltoken, extra);
       return json({ data });
     }
 

@@ -34,7 +34,7 @@
     #charge.va { animation:chfin .3s .25s forwards } #charge.va .loco { animation:chpart .45s cubic-bezier(.6,0,.9,.4) forwards }
     @keyframes chvu { to { opacity:1 } } @keyframes chfin { to { opacity:0;visibility:hidden } } @keyframes chciel { to { background-position:-210px 0,-420px 0,-630px 0 } } @keyframes chsaut { from { translate:0 5px } to { translate:0 -5px } }
     @keyframes chroule { to { transform:translateY(-1.5px) } } @keyframes chvoie { to { transform:translateX(-40px) } } @keyframes chpart { to { transform:translateX(130vw) } }
-    @media (prefers-reduced-motion:reduce) { #charge .ciel,#charge .pom,#charge .loco,#charge .voie { animation:chvu .01s forwards } }
+    @media (prefers-reduced-motion:reduce) { #charge .ciel,#charge .pom,#charge .loco,#charge.va .loco,#charge .voie { animation:chvu .01s forwards } }
   </style>
   <link rel="modulepreload" href="assets/js/main.js">
   <link rel="modulepreload" href="assets/js/ui/images.js">

@@ -119,8 +119,8 @@
    "titre": "Mises au flop",
    "jeu": "« Mises au flop » (Skill11, phase 1, recharge 1, délai initial 1) — Active deux « Tout ou rien », verrouille une cible unique et utilise Pari osé sur la cible verrouillée au tour suivant. Battez toutes les unités « Tout ou rien » activées pour empêcher l'utilisation de Pari osé et activer l'ultime d'une cible unique. Paramètres du jeu : [].",
    "sim": "ennemis-propres.js, AVENTURINE_IF : active les deux « Tout ou rien » aux points les plus bas (égalités au hasard) et verrouille une cible. Si tous les activés sont vaincus avant son action suivante, la jauge d'ultime d'un allié tiré au hasard est remplie et Pari osé n'a pas lieu.",
-   "statut": "exact",
-   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "statut": "approche",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu ; gamersky.com/handbook/202409/1817522.shtml : 88 points au plus en phase 1. Le départ à 8 en est déduit (88 moins 80 de dés), jamais lu en jeu.",
    "maj": "2026-12-24"
   },
   {
