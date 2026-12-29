@@ -366,7 +366,7 @@ html, body { height: 100%; overflow: hidden; }
 .n .gri { display:grid;grid-template-columns:repeat(4,1fr);gap:8px }
 .n .gri button { position:relative;align-self:start;background:var(--pan);border-radius:10px;overflow:hidden;text-align:center;font-size:13px;font-weight:600;line-height:1.15 }
 /* Cartes hors de l'écran : place réservée, dessinées seulement en approchant. */
-.n .gri button { content-visibility:auto;contain-intrinsic-height:auto 132px }
+.n .gri button { content-visibility:auto;contain-intrinsic-height:auto 132px } .lay.pc .n .gri button { contain-intrinsic-height:auto 145px }
 .n .gri .im { display:block;width:100%;aspect-ratio:1/1.12;object-fit:cover;object-position:50% 12%;background:linear-gradient(#7d5b3c,#c99a5b) }
 .n .gri .r4 { background:linear-gradient(#453b7c,#7f6cc0) }
 .n .gri .r3 { background:linear-gradient(#2c4a76,#4f7fb8) }
