@@ -6,8 +6,11 @@ import { comparerVersions } from "../core/maj.js";
 /** Dernière version de l'extension (extension/manifest.json ; npm test vérifie qu'elles concordent). */
 export const VERSION_EXT = "1.3.1";
 
-/** Fiches publiées. Edge et Opera sont en examen : ajouter leur lien ici suffit pour que la page Compte y envoie. */
-export const MAGASINS = { Firefox: "https://addons.mozilla.org/firefox/addon/layrical/" };
+/** Fiches publiées. Opera est en examen : ajouter son lien ici suffit pour que la page Compte y envoie. */
+export const MAGASINS = {
+  Firefox: "https://addons.mozilla.org/firefox/addon/layrical/",
+  Edge: "https://microsoftedge.microsoft.com/addons/detail/ogogghbglpnohoogbmdgfpbikgekbcgf",
+};
 
 /** Navigateur du joueur : { nom, mobile, magasin (lien de la fiche, sinon null), page (adresse de sa page d'extensions) }. */
 export function navigateur(ua, { marques = "", brave = false } = {}) {
