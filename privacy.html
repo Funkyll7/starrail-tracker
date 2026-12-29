@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy · Layrical</title>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <style>
+    body { margin:0;background:#0e1521;color:#dbe2ec;font:17px/1.6 system-ui,sans-serif }
+    main { max-width:680px;margin:0 auto;padding:32px 20px 64px }
+    h1 { font-size:27px;line-height:1.25;color:#f2f4f8 } section+section { margin-top:48px;border-top:1px solid #2b3a50;padding-top:16px }
+    a { color:#e0b983 } p { overflow-wrap:break-word }
+  </style>
+</head>
+<body>
+<main>
+<p><a href="./">Layrical</a> · <a href="#fr">Français</a></p>
+<section>
+  <h1>Layrical browser extension: privacy policy</h1>
+  <p>This extension sends data to the Layrical server only when the user links their HoYoLAB account on the Layrical website (https://funkyll7.github.io/starrail-tracker/).</p>
+  <p>Data sent: the HoYoLAB cookies ltuid_v2 and ltoken_v2, the Honkai: Star Rail UID, and the user's Layrical session token. They are sent over HTTPS to the Layrical server, hosted by Supabase.</p>
+  <p>Use: the server uses the cookies only to ask HoYoLAB for the user's own Star Rail data (characters, equipment, endgame results), during an import and when the user opens Layrical. The two cookies are stored encrypted (AES-GCM), linked to the user's Layrical account, together with the UID, the game server and the date. They are never shown to the web page or sold. They are shared with no one other than HoYoLAB itself and Supabase, which hosts the server.</p>
+  <p>Warp history: when the user pastes a warp history link, the extension requests it directly from HoYoverse and gives the result to the Layrical page. It is not sent to the Layrical server by the extension.</p>
+  <p>Leveling Calculator: when the user imports their account, the extension requests their Trailblazer and March 7th Paths directly from HoYoLAB with the browser's own session (opening the calculator page in a background tab for a few seconds if it has no session yet) and gives the result to the Layrical page. It is not sent to the Layrical server by the extension; the page saves the resulting character sheets in the user's Layrical account.</p>
+  <p>Storage in the extension: none. No analytics, no ads, no tracking.</p>
+  <p>Retention and deletion: the cookies and UID are kept until the user unlinks HoYoLAB on Layrical, which deletes them from the server.</p>
+  <p>The use of information received by this extension adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
+</section>
+<section id="fr" lang="fr">
+  <h1>Extension Layrical : règles de confidentialité</h1>
+  <p>Cette extension n'envoie des données au serveur de Layrical que lorsque le joueur lie son compte HoYoLAB sur le site Layrical (https://funkyll7.github.io/starrail-tracker/).</p>
+  <p>Données envoyées : les cookies HoYoLAB ltuid_v2 et ltoken_v2, l'UID Honkai: Star Rail et le jeton de session Layrical du joueur. Elles partent en HTTPS vers le serveur de Layrical, hébergé par Supabase.</p>
+  <p>Usage : le serveur se sert des cookies uniquement pour demander à HoYoLAB les données Star Rail du joueur (personnages, équipement, résultats de fin de jeu), pendant un import et quand le joueur ouvre Layrical. Les deux cookies sont gardés chiffrés (AES-GCM), liés au compte Layrical du joueur, avec l'UID, le serveur de jeu et la date. Ils ne sont jamais montrés à la page ni vendus. Ils ne sont partagés avec personne d'autre que HoYoLAB et Supabase, qui héberge le serveur.</p>
+  <p>Historique des vœux : quand le joueur colle un lien d'historique, l'extension le demande directement à HoYoverse et donne le résultat à la page Layrical. L'extension ne l'envoie pas au serveur de Layrical.</p>
+  <p>Calculateur d'amélioration : quand le joueur importe son compte, l'extension demande ses Voies du Pionnier et de March 7th directement à HoYoLAB, avec la session du navigateur (elle ouvre la page du calculateur quelques secondes dans un onglet en arrière-plan s'il n'a pas encore de session), et donne le résultat à la page Layrical. L'extension ne l'envoie pas au serveur de Layrical ; la page enregistre les fiches obtenues dans le compte Layrical du joueur.</p>
+  <p>Stockage dans l'extension : aucun. Ni statistiques, ni publicité, ni pistage.</p>
+  <p>Conservation et suppression : les cookies et l'UID sont gardés jusqu'à ce que le joueur délie HoYoLAB sur Layrical, ce qui les efface du serveur.</p>
+  <p>L'usage des informations reçues par cette extension respecte les règles du Chrome Web Store sur les données des utilisateurs (User Data Policy), y compris les exigences d'usage limité (Limited Use).</p>
+</section>
+</main>
+</body>
+</html>

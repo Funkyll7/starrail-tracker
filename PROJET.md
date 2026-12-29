@@ -2901,6 +2901,7 @@ Demande du joueur : refonte visuelle et utile de la page Compte, avec un tutorie
 - Tant que HoYoLAB n'est pas lié : guide en trois étapes dans la page (connexion, extension, lien), l'étape à faire est ouverte. Il remplace les fenêtres « Lier HoYoLAB » et « Installer l'extension ».
 - `domain/extension.js` : `navigateur()`, `MAGASINS` (Firefox seulement ; **ajouter ici les liens d'Edge et d'Opera quand ils seront publiés**), `VERSION_EXT` (à monter avec l'extension, `npm test` vérifie). Sans fiche : installation à la main, avec un dessin de la page des extensions sur Chrome et Brave (relevé dans Chromium).
 - « C'est fait » recharge la page et dit si l'extension manque encore. Firefox pour Android : fiche de Mozilla ; autres téléphones : passage par un ordinateur ou l'UID.
+- Demandé pour le Chrome Web Store (choix du coordinateur, à valider par le joueur ; commit à part) : accord affiché sous « Lier avec l'extension » (deux cookies, serveur, chiffrement, effacement) et `privacy.html`, règles de confidentialité en anglais et en français.
 - Une fois lié : carte du joueur, « Mettre à jour mon compte » lance l'import directement, ligne « Extension » avec sa version et sa mise à jour si elle a été chargée à la main.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)

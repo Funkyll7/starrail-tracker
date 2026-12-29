@@ -2557,5 +2557,7 @@
  "Mon compte de jeu": "My game account",
  "HoYoLAB lié": "HoYoLAB linked",
  "Voir ou retirer le lien": "View or remove the link",
- "Extension Layrical": "Layrical extension"
+ "Extension Layrical": "Layrical extension",
+ "En touchant « Lier avec l'extension », tu acceptes que l'extension lise deux cookies de connexion HoYoLAB (ltuid_v2 et ltoken_v2) et les envoie au serveur de Layrical. Ils y sont gardés chiffrés, servent seulement à lire tes données Star Rail, et sont effacés quand tu délies ton compte.": "By clicking \"Link with the extension\", you agree that the extension reads two HoYoLAB sign-in cookies (ltuid_v2 and ltoken_v2) and sends them to the Layrical server. They are stored encrypted there, only used to read your Star Rail data, and deleted when you unlink your account.",
+ "Confidentialité": "Privacy"
 }

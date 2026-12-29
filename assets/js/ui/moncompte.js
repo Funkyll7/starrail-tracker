@@ -31,7 +31,7 @@ ${liee ? `<button class="go" data-km>${n ? t("Mettre à jour mon compte") : t("I
   peindre({ doux, html: `<div class="cte"><h2>${t("Compte")}</h2><div class="ctg">${joueur}${etape}${liee ? donnees : ""}</div>
 <div class="ctd">${liee ? "" : donnees}<h3>${t("Layrical")}</h3><div class="lgn">${on ? ligne("kc", t("Connecté"), esc(nuage.nom || ""), nuage.avatar ? img(nuage.avatar) : "›") : ligne("kc", t("Se connecter"), t("Pour retrouver ton compte sur tous tes appareils"))}
 ${ligne("kp", t("Couleurs"), te(pal.nom), `<s class="tons">${pal.couleurs.map((x) => `<u style="background:${x}"></u>`).join("")}</s>`)}${ligne("kl", t("Langue"), "", EN ? "English" : "Français")}${ligne("ks", t("Sauvegardes"), t("Télécharger ou reprendre une copie"))}${ligne("kn", t("Nouveautés"), t(`Version ${APP_VERSION}`), miseAJour.disponible ? `<em>${t("Mettre à jour")}</em>` : "›")}${ctx.estAdmin() ? ligne("kb", "Boss simulé", "Admin") : ""}</div>
-<p class="legn">${t("Site non officiel, sans lien avec HoYoverse. Images et données : © HoYoverse.")}</p></div></div>` });
+<p class="legn">${t("Site non officiel, sans lien avec HoYoverse. Images et données : © HoYoverse.")} <a href="privacy.html" target="_blank" rel="noopener">${t("Confidentialité")}</a></p></div></div>` });
   if (vu !== "compte") suite(".ctj,.gui,.lgn", MONTE, 60);
   vu = "compte";
 }
