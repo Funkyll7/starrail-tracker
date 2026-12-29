@@ -2837,6 +2837,7 @@ F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation),
 ### 1.201.2 (2026-12-29) — eidolon 6 plus bas
 - Quand le personnage a un Ex, l'eidolon 6 descend de 20 px : l'emblème le couvre moins (demande du joueur, captures à l'appui).
 - Contour de sélection (`--bord`, quatre `drop-shadow`) à la forme de l'éclat, de la relique ou de l'ensemble ; plus de flash carré d'Android au toucher.
+- **Éclats d'eidolons sans voile** : 13 images avaient un voile presque transparent hors de l'éclat, que le contour rendait blanc (rectangle derrière Kafka 6, Hysilens 6…) ; effacé dans les fichiers. `1209_1.webp` (Yanqing 1) était vide, repris de la même source que les autres.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
