@@ -3,7 +3,7 @@
   "nom": "Achéron",
   "cleSim": "acheron",
   "maj": "2026-12-24",
-  "resume": "DPS de la Nihilité (foudre) sans énergie : 9 points de Rêve flétri pour un ultime de 3 Lames de pluie et de la Vengeance du Styx. Corrigé le 2026-12-14 : trace Abîme compte tout perso de la Nihilité, E4 profite à tous les alliés, RÉS −20 % limitée à l'ultime, ultime lancé dès 9 Rêves à tout moment. Restent : suivi des cumuls d'Étreinte écarlate, Chemin de la réalisation, robustesse des DGT de zone.",
+  "resume": "DPS de la Nihilité (foudre) sans énergie : 9 points de Rêve flétri pour un ultime de 3 Lames de pluie et de la Vengeance du Styx. Étreinte écarlate suivie ennemi par ennemi, Rêves en trop gardés pour l'ultime suivant ; l'attaque Ex (Regard omniscient) passe en file après l'attaque du coéquipier, comme sur la vidéo du 2026-12-29.",
   "capacites": [
     {
       "cle": "atq",

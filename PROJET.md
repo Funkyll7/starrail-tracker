@@ -2840,7 +2840,7 @@ F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation),
 - **Éclats d'eidolons sans voile** : 13 images avaient un voile presque transparent hors de l'éclat, que le contour rendait blanc (rectangle derrière Kafka 6, Hysilens 6…) ; effacé dans les fichiers. `1209_1.webp` (Yanqing 1) était vide, repris de la même source que les autres.
 
 ### 1.202.0 (2026-12-29) — suivis, ultimes et attaques comptés comme dans le jeu
-Source : vidéo du joueur du 2026-12-29 (Ombre 30234 stellaire nœud 1, Achéron / Kafka / Hysilens / Aventurine, 2 722), lue action par action, et fichiers du jeu.
+Source : vidéo du joueur du 2026-12-29 (Ombre 30234 stellaire nœud 1, Achéron / Kafka / Hysilens / Aventurine, 2 689 en réalité : le 2 722 de l'écran final est l'ancien record, voir 1.203.0), lue action par action, et fichiers du jeu.
 - **Début du combat** : les suivis déclenchés par les techniques attendent « Début du combat » (`capProf` autour d'`appliquerTechniques`). La technique n'entame pas l'Armure de Nikador.
 - **Tour ennemi** : suivis et ultimes s'insèrent après chaque action ennemie (`dansTourEnnemi`), avant la fin de son tour ; ni Ferveur ni tour supplémentaire allié à ce moment.
 - **Une capacité = un identifiant** : `nouvelleCapa()` à chaque tour, ultime et suivi inséré. Avant, l'attaque Ex et l'ultime d'Achéron dans la même action comptaient pour une seule attaque (Armures, suivi de Kafka).
@@ -2851,6 +2851,17 @@ Source : vidéo du joueur du 2026-12-29 (Ombre 30234 stellaire nœud 1, Achéron
 - **Mesures** (F = 1, 200 combats, équipement du 28/12 ; ancien Kafka pour la Fiction 20284 n1) : 30234 stellaire n1 2 602 (1 189-2 742) pour 2 722, 2 % (médiane 2 337 avant) ; Fiction 20284 n1 15,5 % ; Chaos 1037-12 stellaire 10 au mieux pour 11 (2,5 % ; à la main 1,5 %). Un seul record absent des 200 combats : 3 860 (30224 stellaire n1), 7 sur 2 000.
 - **Reste ouvert** : 3 860 ; Hysilens / Kafka / Achéron / Gallagher au Chaos 12 stellaire perdent 35 % des combats (16 % avant, grâce aux Rêves en trop). Dégâts sur la durée d'Hysilens 3,6 % trop bas dans la 2e Rupture (12 829 réels, 12 381), cause non trouvée.
 - Essai de tous les personnages : 27 734 combats au hasard, 96 kits, quatre modes, aucun plantage. Comptes de Vhali et d'Ourzon non rejoués (absents de la session).
+
+### 1.203.0 (2026-12-29) — vrais scores des vidéos, équipe d'Aha au coup près, règles officielles, équipe à risque
+
+- **L'écran « Défi terminé » montre le meilleur score enregistré, pas celui du combat.** Vrais scores, lus sur l'AV restante à la mort du boss (Ombre) ou le compteur de points (Fiction) : vidéo du 30224 stellaire n1 = **3 849** (3 860 déjà enregistré avant) ; 30234 avec Louve / Aha / Fu Xuan / Yao Guang = **3 695** ; 30234 stellaire n1 du 29/12 = **2 689** (689 AV), et non 2 722 comme écrit en 1.202.0 ; Fiction 20284 n1 = 27 520.
+- Ces combats ordinaires se placent bien dans la répartition simulée (200 combats, F = 1) : 3 849 ou mieux 8 % (1 000 combats) ; 3 695 est le résultat le plus fréquent (3 626-3 733) ; 2 689 ou mieux environ 12 % ; 27 520 pour une médiane de 27 900 (équipement actuel).
+- **Corrections** (vidéo du 2026-12-27 et fichiers du jeu) : comidégâts d'Aha hors du Moment d'Aha au Banger absolu ; coup de la trace A2 infligé par l'Émanateur (OverrideAttacker) ; ordre des ultimes Aha, Yao Guang, Fu Xuan, et reprise au plus prioritaire dès qu'une jauge change ; charge de Pommy limitée à 200 (MaxSP) ; Belle aubaine parmi les ennemis encore en vie (GetAliveOnly).
+- **Règles officielles** des 101 personnages dans `docs/regles/` (`tools/extraire_regles.py`), rangées dans graphify. Chaque valeur des textes a été cherchée dans le code du personnage : aucun oubli trouvé. Ce contrôle prouve la présence des valeurs, pas leur bon usage. Relus en entier, texte contre code : Achéron, Jiaoqiu, Welt, Robin, Kafka, Hysilens, Aventurine, Cygne noir, Fu Xuan, Yao Guang.
+- **Équipe à risque** (`equipesARisque`, `calcul.js`) : la recherche classe sur les étoiles et la moyenne ; une équipe au record plus haut mais moins sûre est maintenant montrée dans les statistiques. En auto seulement, avec l'équipement actuel.
+- **Mesures** (200 combats, F = 1) : tous les records comparables sont atteints. Rares : 3 860 0,5 % ; Fiction 20284 n1 0,5 % (équipement actuel), 16 % (ancien, celui du record) ; 2 722 2 % ; Fiction 20284 n2 2,5 %, 4,5 % à la main ; 3 802 7,5 %. 30223 n1 (Phaénon) seulement à la main : 54,5 %.
+- **Piste du 3 860** : le joueur pense l'avoir fait avec Jiaoqiu et son cône signature, sans soigneur ; HoYoLAB donne Fu Xuan. Jiaoqiu à la place de Fu Xuan : 7 à 10 % de victoires, 2 à 6 combats sur 200 à 3 860 ou plus. Non tranché.
+- **Reste ouvert** : dégâts sur la durée d'Hysilens 3,6 % trop bas en 2e Rupture ; Chaos 12 stellaire nœud 2, 65 % de victoires.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 

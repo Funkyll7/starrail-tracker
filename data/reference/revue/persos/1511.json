@@ -2,7 +2,7 @@
   "id": "1511",
   "nom": "Aiôn ★ Aha",
   "cleSim": "aion",
-  "resume": "Soutien de l'Allégresse (quantique) : pas d'énergie, Souhaissence (8 pour l'ultime, 10 max), désigne un Émanateur et déclenche le Moment d'Aha. Le simulateur le joue avec le moteur d'Allégresse commun (Panache, comicompétences, Ascension via Facettes). Non simulés : Dette d'Allégresse (talent + E6), Taquinerie, texte de l'E2, niveaux de comicompétence par E3 / E5.",
+  "resume": "Soutien de l'Allégresse (quantique) : pas d'énergie, Souhaissence (8 pour l'ultime, 10 max), désigne un Émanateur et déclenche le Moment d'Aha. Le simulateur le joue avec le moteur d'Allégresse commun (Panache, comicompétences, Ascension via Facettes, Dette d'Allégresse).",
   "capacites": [
     {
       "cle": "atq",
@@ -28,7 +28,7 @@
       "jeu": "1 PC. Accorde le rôle d'Émanateur de l'Allégresse à un allié (pas elle-même), puis ATQ de suivi de 50 % de comidégâts quantiques à tous (niv. 10 ; 62,5 % au niv. 15). L'Émanateur : Allégresse +20 % ; au début de son tour, +1 Souhaissence pour Aha. Dure jusqu'au prochain choix. +1 Souhaissence.",
       "sim": "KITS.aion.turn : la compétence est utilisable dès que les PC le permettent, même avec un Émanateur existant (il est redésigné) ; suivi de 50 % et +1 PC (A2).",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : compétence non bloquée par un Émanateur déjà désigné.",
+      "note": "Corrigé le 2026-12-14 : compétence non bloquée par un Émanateur déjà désigné. Corrigé le 2026-12-29 (1.203.0) : hors du Moment d'Aha, les comidégâts d'Aha (compétence, ultime) comptent son Banger absolu et non le Panache de l'équipe (vidéo du 2026-12-27).",
       "source": "texte du jeu",
       "params": [
         {
@@ -151,7 +151,8 @@
           "defaut": 0.2,
           "unite": "× ATQ"
         }
-      ]
+      ],
+      "note": "Corrigé le 2026-12-29 (1.203.0) : ce coup est infligé par l'Émanateur, avec ses stats et son Banger absolu (OverrideAttacker, OverrideDamagePropertySource) ; vérifié au coup près sur la vidéo du 2026-12-27."
     },
     {
       "cle": "a4",

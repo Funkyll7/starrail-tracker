@@ -543,7 +543,14 @@ ${tuiles([[t("Meilleur"), v(z.haut), z.haut == null ? "" : t(`${chance(z.foisHau
 <p>${but ? `<b>${t("Objectif :")}</b> ${pts ? t(`${nb(but)} points ou plus pour toutes les étoiles.`) : t(`${cycles(but)} ou moins pour toutes les étoiles.`)} ` : ""}${pts ? "" : t("Moins il y a de cycles, mieux c'est.")}</p>
 ${barres(x, z)}
 ${x.noeuds.length > 1 || !pts ? `<h4>${t("Équipe par équipe")}</h4><table><tr><th></th><th>${t("Meilleur")}</th><th>${t("Typique")}</th><th>${t("Pire")}</th>${pts ? "" : `<th>${t("Gagné")}</th>`}</tr>${lig}</table><p class="q">${t("Typique : la moitié des combats fait mieux, l'autre moitié moins bien.")}</p>` : ""}
-${faible == null ? "" : `<p>${t(`L'équipe ${faible + 1} est la plus lente.`)}${record() && !(pts ? z.haut > record().valeur : z.haut != null && z.haut < record().valeur) ? ` ${t("Ton record en jeu reste ta meilleure référence.")}` : ""}</p>`}${am}<button class="lien" data-f="cal">${t("Détails du calcul")}</button>`, { garde });
+${faible == null ? "" : `<p>${t(`L'équipe ${faible + 1} est la plus lente.`)}${record() && !(pts ? z.haut > record().valeur : z.haut != null && z.haut < record().valeur) ? ` ${t("Ton record en jeu reste ta meilleure référence.")}` : ""}</p>`}${trouve().equipes.map((_, k) => risquee(k)).join("")}${am}<button class="lien" data-f="cal">${t("Détails du calcul")}</button>`, { garde });
+}
+/** Équipe au meilleur score plus haut, mais moins sûre, que celle retenue par la moyenne. */
+function risquee(k) {
+  const q = (trouve().risque || [])[k];
+  if (!q) return "";
+  const v = points() ? nb(q.record) : cycles(q.record);
+  return `<h4>${t(trouve().equipes.length > 1 ? `Équipe ${k + 1} : plus risquée, record plus haut` : "Plus risquée, record plus haut")}</h4><p><b>${q.membres.map((id) => esc(membre(id).nom)).join(", ")}</b></p><p>${t(`Jusqu'à ${v}.`)} ${t(`${chance(q.chance)} des combats font mieux que le record de ton équipe conseillée, ${chance(q.perdu)} sont perdus.`)}</p>`;
 }
 function calcul() {
   const r = trouve();

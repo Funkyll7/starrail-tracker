@@ -2477,5 +2477,9 @@
  "{0} points ou plus pour toutes les étoiles.": "{0} points or more for all the stars.",
  "{0} ou moins pour toutes les étoiles.": "{0} or fewer for all the stars.",
  "Étoiles": "Stars",
- "aucune étoile gagnée": "no star earned"
+ "aucune étoile gagnée": "no star earned",
+ "Équipe {0} : plus risquée, record plus haut": "Team {0}: riskier, higher record",
+ "Plus risquée, record plus haut": "Riskier, higher record",
+ "Jusqu'à {0}.": "Up to {0}.",
+ "{0} des combats font mieux que le record de ton équipe conseillée, {1} sont perdus.": "{0} of battles beat your recommended team's best, {1} are lost."
 }

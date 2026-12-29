@@ -286,7 +286,7 @@ import { vivier } from "./recherche.js";
 import { CONES, VOIE_KIT, coneParId } from "./catalogue-cones.js";
 
 const SOUTIENS = ["tribbie", "rmc", "sunday", "robin", "ruanmei", "bronya", "sparkle", "cyrene", "cerydra", "hyacine", "pela", "jiaoqiu", "silverwolf", "tingyun", "asta", "yukong", "hanya", "harmonie", "mcharmo"];
-const SURVIE = ["luocha", "gallagher", "aventurine", "fuxuan", "bailu", "natasha", "gepard", "danhengpermansorterrae", "lynx", "huohuo", "lingsha", "hyacine", "march7th", "mcpreserv"];
+export const SURVIE = ["luocha", "gallagher", "aventurine", "fuxuan", "bailu", "natasha", "gepard", "danhengpermansorterrae", "lynx", "huohuo", "lingsha", "hyacine", "march7th", "mcpreserv"];
 
 /** Équipes de départ variées : chaque DPS avec une survie et deux soutiens qui tournent. */
 const FORCE_MIN_RAPIDE = 0.12; // Prydwen : sous le seuil d'affichage en Fiction pure / Ombre, ou T5 en Mémoire du chaos

@@ -11,7 +11,7 @@ import { personneDe, tousDifferents } from "./groupes.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
-import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference, gagneNote, bilanEssais, meilleureFacon, reglerMain, seJoueALaMain, departsDivers, scoreEtage, candidatDe } from "./sim/modes.js";
+import { SURVIE, meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference, gagneNote, bilanEssais, meilleureFacon, reglerMain, seJoueALaMain, departsDivers, scoreEtage, candidatDe } from "./sim/modes.js";
 
 import { guideUtile, appliquerBuild } from "./sim/builds.js";
 import { explorer, valeurCombat } from "./sim/exploration.js";
@@ -387,7 +387,7 @@ async function rechercherMode({ reels = null, sansGuides = false, ...data }, pro
     const publier = (tr, etape, part = 0) => { const a = apercuDe(tr, objectifs, cyclesMax); if (a) progres({ etape, fait: Math.round(part * 100), total: 100, apercu: a }); };
     // Équipes choisies par le joueur : ni recherche ni essai d'équipement, seulement les 100 combats.
     let trouvees = propre.equipes ? { parties: parties.length, equipes: propre.equipes.map((membres) => ({ membres, note: 0, est: null })) } : null;
-    let joues = 0, duel = null;
+    let joues = 0, duel = null, vues = null;
     if (!trouvees) {
       progres({ etape: "équipes", fait: 0, total: 100 });
       const aJouer = Math.max(900, ESSAIS_PAR_NOEUD[propre.mode] * parties.length) * (profond ? 4 : 1);
@@ -395,6 +395,7 @@ async function rechercherMode({ reels = null, sansGuides = false, ...data }, pro
       const trouve = await explorerMode(pool, propre, parties, { essais: aJouer, fin: t0 + BUDGET, surMieux: (eqs, part) => publier(vers(eqs), "équipes", part * (deux ? 0.6 : 1)) });
       if (!trouve.meilleures.length) return { parties: parties.length, equipes: [], message: "Aucune répartition possible." };
       joues = trouve.joues;
+      vues = trouve;
       const TOP = 3, candidats = trouve.meilleures.slice(0, TOP).map((x) => ({ equipes: x.equipes, main: false }));
       // Répartitions déjà enregistrées par le joueur sur cet étage : la recherche ne doit jamais finir sur moins bien qu'elles.
       const permis = new Set(vivier(propre.personnages, propre.exclus || [], { voies: true }));
@@ -436,6 +437,7 @@ async function rechercherMode({ reels = null, sansGuides = false, ...data }, pro
       ? executerSur(pool.slice(-1), [{ type: "mode-conseils", data: { ...propre, res } }]).then((l) => l[0]).catch(() => null) : null;
     const essais = await centEssais(conseils && pool.length > 1 ? pool.slice(0, -1) : pool, propre, res, parties, objectifs, cyclesMax, progres);
     if (conseils) res.ameliorations = await conseils;
+    if (vues && essais) res.risque = await equipesARisque(pool, propre, vues, res.equipes, essais);
     if (essais && !sansGuides) res.guides = await essaisGuides(pool, propre, res, essais, reels, cyclesMax);
     delete res.hypos;
     return { ...res, essais, duree: Date.now() - t0, workers: pool.length, profondeur: profond ? "approfondie" : "rapide", combats: joues, duel,
@@ -475,6 +477,38 @@ async function centEssais(pool, propre, res, parties, objectifs, cyclesMax, prog
     bilan.main = { ...bilan.combis[tous.join()], persos: tous };
   }
   return bilan;
+}
+
+/**
+ * Équipes plus risquées que celles retenues, mais au meilleur score plus haut (souvent sans soigneur ni bouclier : elles meurent souvent, et
+ * la moyenne les écarte). Candidates d'un nœud : celles déjà vues avec les plus beaux combats, et l'équipe retenue sans son soigneur ou son bouclier.
+ * Rend, par nœud, null ou { membres, choix, record, chance (battre le meilleur combat de l'équipe retenue), perdu }.
+ */
+const RISQUE = [8, 3, 100]; // combats du premier tri, équipes gardées par nœud, combats neufs
+async function equipesARisque(pool, propre, trouve, retenues, essais) {
+  const points = essais.cle === "points", { personnages } = propre, ids = [...new Set(vivier(personnages, propre.exclus || [], { voies: true }))];
+  const val = (x) => (points ? x.p : x.v ? -x.c : -Infinity), haut = (l) => l.reduce((m, x) => Math.max(m, val(x)), -Infinity), cle = (m) => m.slice().sort().join();
+  const rejouer = async (l, deb, n) => {
+    const PAS = 4, t = l.flatMap((e) => Array.from({ length: Math.ceil(n / PAS) }, (_, i) => ({ e, deb: deb + i * PAS })));
+    (await executerSur(pool, t.map(({ e, deb: d }) => ({ type: "mode-eval", data: { k: e.k, membres: e.membres, choix: e.choix, main: false, deb: d, n: PAS } })))).forEach((r, i) => { t[i].e.choix ||= r.choix; t[i].e.l.push(...r.l); });
+  };
+  const listes = retenues.map((q, k) => {
+    const ailleurs = retenues.flatMap((x, j) => (j === k ? [] : x.membres)), vues = new Set([cle(q.membres)]), l = [];
+    const ajouter = (membres, choix) => { if (vues.has(cle(membres)) || !tousDifferents([...membres, ...ailleurs], personnages)) return; vues.add(cle(membres)); l.push({ k, membres, choix, l: [] }); };
+    trouve.vus.filter((e) => e.k === k && e.l.length).sort((x, y) => haut(y.l) - haut(x.l)).slice(0, 40).forEach((e) => { if (l.length < 10) ajouter(e.membres, e.choix); });
+    q.membres.forEach((x0, i) => { if (SURVIE.includes(x0)) for (const id of ids) if (!SURVIE.includes(id)) ajouter(q.membres.map((x, j) => (j === i ? id : x)), q.choix || null); });
+    return l;
+  });
+  await rejouer(listes.flat(), 900, RISQUE[0]);
+  const tetes = listes.map((l) => l.sort((x, y) => haut(y.l) - haut(x.l)).slice(0, RISQUE[1]));
+  for (const e of tetes.flat()) e.l = []; // combats neufs : le premier tri a gardé les plus chanceuses
+  await rejouer(tetes.flat(), 0, RISQUE[2]);
+  return tetes.map((l, k) => {
+    const n = essais.noeuds[k], ref = points ? n.max : n.victoire > 0 ? -n.min : -Infinity;
+    const e = l.sort((x, y) => haut(y.l) - haut(x.l))[0];
+    if (!e || !(haut(e.l) > ref)) return null;
+    return { membres: e.membres, choix: e.choix, record: Math.abs(haut(e.l)), chance: e.l.filter((x) => val(x) > ref).length / e.l.length, perdu: e.l.filter((x) => !x.v).length / e.l.length };
+  });
 }
 
 const NB_GUIDES = 50;

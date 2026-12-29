@@ -1,10 +1,21 @@
 {
-  "version": "1.202.0",
+  "version": "1.203.0",
   "date": "2026-12-29",
   "notes": [
-    "Simulateur plus proche du jeu, d'après une vidéo de Funkyll : les attaques de suivi et les ultimes partent au bon moment, y compris pendant le tour de l'ennemi, et chacune compte comme une attaque à part. La riposte d'Aventurine relance maintenant Kafka ; l'attaque Ex d'Achéron et l'attaque bonus de Qingque (eidolon 4) suivent la règle du jeu."
+    "Simulateur recoupé au coup près avec une vidéo de Funkyll : hors du Moment d'Aha, les dégâts d'Aha comptent son propre Banger absolu, et le coup bonus de sa compétence est infligé par l'Émanateur. Les ultimes prêts en même temps partent dans l'ordre du jeu.",
+    "Belle aubaine de Yao Guang vise seulement un ennemi encore en vie, et la charge de Pommy (Conducteur martyr) s'arrête à 200, comme dans le jeu.",
+    "Statistiques d'une recherche : quand une équipe moins sûre peut battre le record de l'équipe conseillée, Layrical la montre aussi, avec ses chances et le risque de perdre."
   ],
   "historique": [
+    {
+      "version": "1.203.0",
+      "date": "2026-12-29",
+      "notes": [
+        "Simulateur recoupé au coup près avec une vidéo de Funkyll : hors du Moment d'Aha, les dégâts d'Aha comptent son propre Banger absolu, et le coup bonus de sa compétence est infligé par l'Émanateur. Les ultimes prêts en même temps partent dans l'ordre du jeu.",
+        "Belle aubaine de Yao Guang vise seulement un ennemi encore en vie, et la charge de Pommy (Conducteur martyr) s'arrête à 200, comme dans le jeu.",
+        "Statistiques d'une recherche : quand une équipe moins sûre peut battre le record de l'équipe conseillée, Layrical la montre aussi, avec ses chances et le risque de perdre."
+      ]
+    },
     {
       "version": "1.202.0",
       "date": "2026-12-29",

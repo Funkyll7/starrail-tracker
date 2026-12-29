@@ -3302,7 +3302,7 @@ export class Battle {
     if (this.enUlts) return;
     // Un ultime peut en recharger un autre, placé avant lui dans l'ordre : la liste est reprise tant qu'un ultime est parti
     // (avant la 1.141.0 : un seul passage, l'allié rechargé attendait la fin de l'action suivante).
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 99; i++) {
       const avant = this.empreinteUlts();
       this.passeUlts();
       if (this.feverAvantUlts()) continue;
@@ -3331,8 +3331,10 @@ export class Battle {
     if (this.enc) for (const e of this.enc.champ || []) if (e.barriereArmee) this.enc.poserBarriere(e); // insérée avant tout ultime
     this.enUlts = true;
     const ordre = this.enc ? this.allies.map((x, i) => [x, i]).sort((p, q) => (PRIO_ULT[q[0].name] || 1) - (PRIO_ULT[p[0].name] || 1) || p[1] - q[1]).map((p) => p[0]) : this.allies;
+    const debut = this.empreinteUlts();
     for (const x of ordre) {
       this.toursInseres(); // un tour déjà en file passe avant l'ultime suivant
+      if (this.empreinteUlts() !== debut) break; // jauges changées : ultsPrets repart de l'ultime le plus prioritaire
       if (this.feverAttend()) break; // la Ferveur s'insère avant l'ultime suivant
       if (!x.alive || x.parti || x.mem || !KITS[x.name] || typeof KITS[x.name].ult !== "function") continue;
       if (this.enc && allieBloque(x)) continue;
@@ -4563,6 +4565,7 @@ KITS.ruanmei = {
  * Ordre des ultimes en auto-combat quand plusieurs sont prêts : AIUltraSkillPriority des Avatar_*_ComplexSkillAI, dans l'ordre des paliers
  * de la page « Auto-Battle » du wiki (7 : sans étiquette ou ChargeAllOtherSP ; 6 : OnlyBuff ; 5 : DamageAndBuff ; 4 : DamageBeforeHeal ;
  * 3 : AddHP ; 2 : DamageAfterHeal ; 1 : le reste). À palier égal : ordre de l'équipe, de gauche à droite.
+ * Yao Guang : étiquette InsertActionAndBuff, absente de la page ; la vidéo du 2026-12-27 donne Aha, Yao Guang puis Fu Xuan.
  */
 const PRIO_ULT = {};
 for (const [n, noms] of Object.entries({
@@ -4571,6 +4574,7 @@ for (const [n, noms] of Object.entries({
   5: "avw aventurine boothill jiaoqiu anaxa danhengpt rin cerydra gallagher lingsha luka luocha march sampo silverwolf welt blackswan hysilens pela yukong mcelation",
   4: "ellen astrayao evanescia gilgamesh argenti ashveil jingyuan theherta arlan cipher dhil herta jingliu mydei mcdestru qingque sparxie himeko jade kafka blade xueyi",
   3: "bailu lynx natasha serval hyacine",
+  2.5: "yaoguang",
   2: "rappa acheron archer danheng ratio nocterna fuxuan guinaifen himekonova hook misha moze seele sushang yanqing feixiao rmc saber aglaea fugue",
 })) for (const x of noms.split(" ")) PRIO_ULT[x] = Number(n);
 
@@ -13164,7 +13168,8 @@ function apresAttaqueAllegresse(s, a, owner, kind, targets) {
   if (s.enc && s.enc.mecanoide && s.enc.roi === "joie" && !a.mem && owner.voie === "Elation") s.enc.mecanoide.energie(2); // Joie suprême (MazeBuff 3033095 : 2 %)
   if (s.elaHook || owner.mem && !owner.owner) return;
   s.elaHook = true;
-  const cible = () => [[s.choice(targets.map((t) => t[0])), 1, 0]];
+  // AttackTargetList.GetAliveOnly : un ennemi tué par l'attaque n'est plus tiré ; s'il n'en reste aucun, le coup est perdu
+  const cible = () => { const v = targets.map((t) => t[0]).filter((k) => !(k instanceof Ennemi) || k.alive); return v.length ? [[s.choice(v), 1, 0]] : []; };
   const yg = s.get("yaoguang");
   if (yg && cbTotal(yg) > 0) {
     const n = 1 + (s.pcAction && s.acteur === owner ? 1 : 0);
@@ -14094,8 +14099,9 @@ KITS.mcelation = {
  * VIT ; avance de 30 % au début. E1 +5 Souhaissence au début, s'égaient +15 % pour tous ; E4 DGT
  * réels ×1,25 ; E6 Aha avance de 100 % et +100 Panache après le 1er ultime. Panache comptabilisé par
  * ses capacités : le Panache actuel de l'équipe (E4 : + le Banger absolu de ses coéquipiers). */
+/** Hors du Moment d'Aha, ses comidégâts comptent son Banger absolu, pas le Panache. Vidéo du 2026-12-27 : ultime critique de 120 616 (Banger 40, Panache 67) puis 182 048 (Banger 110). */
 function aionP(s, a, P = null) {
-  return (P ?? s.panache) + (E(a, 4) ? s.allies.filter((x) => x !== a).reduce((t, x) => t + cbTotal(x), 0) : 0);
+  return (P ?? cbTotal(a)) + (E(a, 4) ? s.allies.filter((x) => x !== a).reduce((t, x) => t + cbTotal(x), 0) : 0);
 }
 function aionUlt(s, a, free = false) {
   if (free || a.souh >= 8) {
@@ -14145,7 +14151,8 @@ KITS.aion = {
         if (a.auraEcho && !s.g.auraEcho) { s.g.auraEcho = true; for (const x of s.allies) x.defIgn = (x.defIgn || 0) + a.auraEcho; }
       }
       hitEla(s, a, PJ(a, "comp.mult", nv(a, 0.5, "BPSkill")), "quantum", AOE(10), P, { attack: true, kind: "fua" });
-      if (t && T(a, 1)) hitEla(s, a, PJ(a, "a2.mult", 0.2) /* SkillTreeParam PointB1 : fixe, ne suit pas le niveau de la compétence */, t.elem, AOE(0), P, { kind: "fua" });
+      // OverrideAttacker et OverrideDamagePropertySource : ce coup est infligé par l'Émanateur, avec ses stats et son Banger (vidéo du 2026-12-27 : 67 743 de Louve)
+      if (t && T(a, 1)) hitEla(s, t, PJ(a, "a2.mult", 0.2) /* SkillTreeParam PointB1 : fixe, ne suit pas le niveau de la compétence */, t.elem, AOE(0), cbTotal(t), { kind: "fua" });
       if (T(a, 1)) s.gagnePC();
       a.souh = Math.min(10, a.souh + 1);
       a.lastSkill = true;
@@ -18309,7 +18316,7 @@ function polluxSoif(s, u, m) {
  *     DGT subis +30 %, RÉS de son type −60 %, 2 tours, action retardée ;
  *   - membre éliminé par l'équipe : +80 charges (MAvatar_W5_PamPart_ExtraAction_Mark).
  * ------------------------------------------------------------------------------------------ */
-const POMMY_MAX = 999;
+const POMMY_MAX = 200; // MaxSP (Avatar_AvatarChange_W5_PamPart_00_Config_IF) ; vidéo du 2026-12-27 : 104 charges + deux membres éliminés = 2 frappes, pas 3
 const AURORA_REDUC = 0.75;
 const AURORA_IA = "Monster_W5_Ranger_00_AI_IF.json";
 const auroraP = (enc, r, cle) => { const C = enc.cfg.capacites || {}; const c = (r.d.competences || []).map((i) => C[i]).find((k) => k && k.cle === cle); return (c && c.params) || []; };
@@ -18793,7 +18800,7 @@ function tourEnnemi0(s, e, CAP) {
     if (s.g.calcin > 0 && s.g.tombeau) s.g.calcin += 1;
     if (s.enc.folie) folieVide(s, e);
     // Suivis et ultimes s'insèrent après chaque action ennemie, avant la fin de son tour (vidéo du 2026-12-29 : ultime de Kafka pendant « Tour de l'ennemi », avant la recharge de l'Armure)
-    if (e.alive && !globalThis.SANS_ULT_ENNEMI) { s.dansTourEnnemi = true; s.ultsPrets(); s.dansTourEnnemi = false; }
+    if (e.alive) { s.dansTourEnnemi = true; s.ultsPrets(); s.dansTourEnnemi = false; }
     if (e.regardPlus) { e.regardPlus = false; continue; } // Regard : OneMore porté à 2 (ou ajouté)
     if (e.oneMore || e.oneMoreAjout) { e.oneMore = false; continue; }
     break;

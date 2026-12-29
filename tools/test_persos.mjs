@@ -409,6 +409,19 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   // Butins (SilverWolf999_00_RollItemIndex) : premier tirage toujours le Biz'haricot ; peu de PC et assez de Score, les PC ; l'objet tiré ne revient presque pas
   const tire = (sp, score, poids) => { const n = [0, 0, 0]; for (let i = 0; i < 300; i++) n[swTirage({ sp, spMax: 5, allies: [], rand: () => (i + 0.5) / 300 }, { score, poidsButin: poids && [...poids] }) - 1]++; return n; };
   verif(tire(3, 80)[2] === 300 && tire(1, 90, [1, 1, 1])[1] === 250 && tire(3, 90, [1, 1, 0.01])[2] < 3, "Louve d'argent : tirage pondéré des Butins");
+  // Aha hors du Moment d'Aha : son Banger absolu compte, pas le Panache ; le coup de sa trace A2 est infligé par l'Émanateur (OverrideAttacker)
+  {
+    const coups = (panache, banger, jouer) => {
+      const s = gros(combat({ sw999: {}, aion: {}, fuxuan: {}, yaoguang: {} })), h = s.get("aion"), l = [], hit = s.hit.bind(s);
+      s.panache = panache; h.cb = [{ amt: banger, t: 3 }]; h.souh = 10; s.sp = 5;
+      s.hit = (att, base, elem, cibles, o = {}) => { if (o.elation !== undefined) l.push([att.name, o.elation, o.kind]); return hit(att, base, elem, cibles, o); };
+      s.acteur = h; jouer(s, h); return l;
+    };
+    const u = coups(67, 40, (s, h) => KITS.aion.ult(s, h)).filter((x) => x[0] === "aion" && x[2] === "ult");
+    verif(u.length === 6 && u.every((x) => x[1] === 40), `Aha : ultime compté sur son Banger absolu (${u[0] && u[0][1]}), pas sur le Panache`);
+    const c = coups(67, 40, (s, h) => { h.souh = 0; KITS.aion.turn(s, h); }).map((x) => x[0]);
+    verif(c.includes("aion") && c.some((x) => x !== "aion"), `Aha : le coup de la trace A2 est infligé par l'Émanateur (${[...new Set(c)].join(", ")})`);
+  }
   // Moment d'Aha : le Panache consommé, puis 1 par personnage de l'Allégresse AJOUTÉ (donc compté par le Score)
   s = gros(combat({ sw999: {}, aion: {}, fuxuan: {}, yaoguang: {} })); w = s.get("sw999"); w.score = 0; s.panache = 0; gainPanache(s, 7);
   verif(w.score >= 7 && s.panache >= 7, `Louve d'argent : chaque Panache gagné donne autant de Score (${w.score})`);
