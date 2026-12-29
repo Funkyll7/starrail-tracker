@@ -2,7 +2,7 @@
 src=open('degrade.py').read().split("def teinte")[0]
 exec(src)
 BOITE={'1015':(880,30,1500,1060),'1510':(1110,0,1850,1060),'1508':(400,0,1000,1070)}
-SEUL={'1301':(800,0,1870,1079),'1505':(430,0,990,1079),'1502':(1130,170,1740,1020),'1509':(270,0,880,1079),'1504':(1100,0,1610,1079),'1507':(880,0,1460,1079)} # détourage trop large : la zone du personnage seul
+SEUL={'1108':(900,30,1919,1079),'1201':(700,150,1600,1079),'1301':(800,0,1870,1079),'1505':(430,0,990,1079),'1502':(1130,170,1740,1020),'1509':(270,0,880,1079),'1504':(1100,0,1610,1079),'1507':(880,0,1460,1079)} # détourage trop large : la zone du personnage seul
 def autour(k,a,m):
     if k=='1101': net=Image.open('web/bronya.jpg').convert('RGB'); am=False; cx=.515; dec=net.copy()
     else: net,pers,tr,cx,am=faire(k); gros=pers.resize((480,270)).filter(F.MaxFilter(13)).resize(net.size)

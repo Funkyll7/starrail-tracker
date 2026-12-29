@@ -6,6 +6,7 @@ exec(src)
 arr=lambda x:np.asarray(x).astype('f4')
 def doux(d,n): m=np.clip(d/n,0,1); return m*m*(3-2*m)
 CAD={}
+RAMPE={'1108':170} # fondu du bord droit plus court (420 par défaut) : un pied ou un objet y serait transparent
 # au-delà (en 320 × 180, à gauche ou à droite), même ce qui est détouré est redessiné : titre, silhouette pâle, bloc carré
 COTE={'1108':(100,None),'1109':(77,None),'1201':(80,None),'1202':(45,None),'1307':(90,None),'1314':(100,None),'1401':(None,225),'1502':(110,None),'1504':(108,None),'1505':(None,225),'1507':(118,None),'1509':(None,195)}
 def cadrer(pers,s,y):
@@ -45,7 +46,7 @@ def couche(k):
             if k!='1101':
                 T=[t for t in D[k][1] if t[3]-t[1]>30 or t[2]-t[0]>60]; gauche=sum((t[0]+t[2])/2 for t in T)/max(len(T),1)<160 # côté du titre
                 l,r=max(l,CW//2-(600 if gauche else 800)),min(r,CW//2+(800 if gauche else 600)) # au-delà, l'affiche ne montre que le titre : redessiné
-            a=np.where(l>0,doux(X-l,420),1)*np.where(r<CW-1,doux(r-X,420),1)*((X>=l)&(X<=r)); 
+            a=np.where(l>0,doux(X-l,420),1)*np.where(r<CW-1,doux(r-X,RAMPE.get(k,420)),1)*((X>=l)&(X<=r)); 
             r=np.where(g.any(1))[0]; Y=np.arange(CH); a=a[None]*(np.where(r[0]>0,doux(Y-r[0],110),1)*np.where(r[-1]<CH-1,doux(r[-1]-Y,110),1)*((Y>=r[0])&(Y<=r[-1])))[:,None]; g0,d1=COTE.get(k,(None,None)); e0,e1=x+(b[0] if g0 is None else g0*6)*s,x+(b[2] if d1 is None else d1*6)*s # une silhouette qui touche le bord de l'affiche s'y fond aussi
             p=p*(np.where(e0>5,doux(X-e0,240),1)*np.where(e1<CW-5,doux(e1-X,240),1))[None]; m=np.maximum(a,p)
         if k in ('1201','1202'): m=m*q # nom posé sur le dessin : tout l'endroit est redessiné
