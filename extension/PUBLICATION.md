@@ -14,7 +14,7 @@ What it does, only when you ask:
 - When you import your account on Layrical, it reads your Trailblazer and March 7th Paths (gear, traces, Eidolons) from the official HoYoLAB Leveling Calculator, using your open HoYoLAB session, and gives them to the page. If the calculator has not been opened in this browser yet, the extension opens it in a background tab for a few seconds, then closes that tab.
 - When you paste your warp history link on Layrical, it reads your warp history from the official HoYoverse server and gives it to the page.
 
-It does nothing in the background, contains no ads or tracking, and only runs on the Layrical website. You can remove the link at any time on Layrical.
+It does nothing until you ask, contains no ads or tracking, and only runs on the Layrical website. You can remove the link at any time on Layrical.
 
 Unofficial project, not affiliated with HoYoverse.
 
