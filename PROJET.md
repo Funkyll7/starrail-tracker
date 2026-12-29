@@ -2818,6 +2818,11 @@ F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation),
 - **Garde-fou 1.199.0 : REFUSÉE, non publiée** (agent indépendant). Un seul motif : 30224 stellaire n1, réel 3 860, absent de la série standard de 200 combats (max 3 849) ; 10 combats sur 2 000 l'atteignent (0,5 %). Tous les autres records sont atteints. Diff et cinq suites de tests sans anomalie. Non vérifié : recherche d'équipes face aux records, chances d'étoiles.
 - **Même nœud, Score de Louve d'argent comparé à la vidéo du 3 849** : 62, 65, 105, 143, 146, 149, puis 239 à 58 AV (119 pour l'E2), identiques à la graine 21. Sur 60 combats : Rupture à 58 AV dans 42 (3 821 au mieux), à 91 AV comme sur la vidéo dans 7 (3 849 pour 5 d'entre eux). La bascule tient au seuil de 240 de Score (239 ou 241 selon les Butins). Piste restante : le déroulement après une Rupture à 58 AV, jamais vu en vidéo.
 
+### 1.200.0 — Pages des modes animées d'après le jeu (2026-12-29)
+- D'après la vidéo du joueur (écrans des quatre modes) : `assets/js/ui/effets.js` dessine sur un canevas les particules de chaque mode (éclats, plumes, braises, pluie, rayons), l'éclair en étoile et la salve d'arrivée. Rejoué quand on active Stellaire ou Désespérance.
+- Arrivée des étages propre au mode (`ENTREES` dans `combats.js`), fond qui dérive, figures animées en décalé, cercle sur l'étage choisi (`menus.css`). Cristaux violets au Chaos, bleus pour Xianzhou et Belobog, comme dans le jeu.
+- Rien ne bouge si l'appareil demande moins d'animations ; le canevas s'arrête dès qu'on quitte la page. Aucun changement du simulateur.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

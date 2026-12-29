@@ -58,13 +58,13 @@ html, body { height: 100%; overflow: hidden; }
 .n .ong { display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:color-mix(in srgb,var(--bg) 90%,transparent);border-radius:10px;padding:3px }
 .n .ong button { border-radius:8px;font-size:14px }
 .n .ong [aria-pressed=true] { background:var(--ink);color:var(--enc);font-weight:700 }
-.lay #ec>.sc { flex:1;margin:-12px;padding:12px;display:flex;flex-direction:column;gap:10px;background-size:cover;background-position:50%;text-shadow:0 1px 3px #04081eaa }
+.lay #ec>.sc { flex:1;margin:-12px;padding:12px;display:flex;flex-direction:column;gap:10px;text-shadow:0 1px 3px #04081eaa }
 .n .sc .ong, .n .sc .sec { text-shadow:none }
 .n .cr { flex:1;display:grid;grid-template-columns:repeat(var(--c),1fr);align-content:space-evenly;justify-items:center }
 .n .cr button { font-weight:700;font-size:18px;line-height:1.15;width:100% }
 .n .cr button:nth-child(even) { transform:translateY(12px) }
 .n .cr.fige button { transform:none }
-.n .cr img { height:var(--h);margin:0 auto 3px;filter:var(--f) }
+.n .cr img { height:var(--hi,var(--h));margin:0 auto 3px;filter:var(--f) }
 .n .cr i { display:block;font:14px Figtree;letter-spacing:1px;color:#ffdf9e }
 .n .cr i u { text-decoration:none;color:#bcd9ff }
 .n .cr [aria-current=true] img { filter:var(--f) brightness(1.15) drop-shadow(0 0 9px #fff) }
@@ -209,7 +209,7 @@ html, body { height: 100%; overflow: hidden; }
 .n .inv { border:2px dashed var(--lig);border-radius:12px;min-height:300px;display:grid;place-content:center;text-align:center;gap:14px;padding:20px;color:var(--dim) }
 @container (max-height:700px) {
   .lay #ec { gap:7px;padding:10px 12px }
-  .n .cr img { height:calc(var(--h)*.68) }
+  .n .cr button { --hi:calc(var(--h)*.68) }
   .n .cr button { font-size:16px }
   .n .cr button:nth-child(even) { transform:translateY(6px) }
   .n .mds button { min-height:56px;padding:4px 1px }
@@ -294,8 +294,23 @@ html, body { height: 100%; overflow: hidden; }
 .lay .nav .pil { background:var(--or);height:3px!important }
 .lay.pc .nav [aria-current=true] { border-color:transparent }
 .lay.pc .nav .pil { top:auto!important;bottom:0 }
-.n .cr [aria-current=true] img { animation:flo 3s ease-in-out infinite alternate }
-@keyframes flo {to{translate:0 -5px}}
+/* Décor animé des modes (effets.js) : le fond dérive, chaque figure bouge à son rythme, l'étage choisi a son cercle. */
+.n .sc { position:relative;isolation:isolate }
+.n .decormode { position:absolute;inset:0;overflow:hidden;z-index:-1 }
+.n .fnd { position:absolute;inset:0;background-size:cover;background-position:50%;transform:scale(1.06);animation:der 26s ease-in-out infinite alternate }
+.n .decormode canvas, #ec .ecl { position:absolute;inset:0;width:100%;height:100%;pointer-events:none }
+#ec .ecl { position:fixed;z-index:5 }
+@keyframes der {from{translate:-1.4% -1%}to{translate:1.4% 1%}}
+.n .cr button { position:relative }
+.n .cr img { animation:flo 3.4s ease-in-out calc(var(--i,0)*-1.3s) infinite alternate;transition:scale .3s var(--res) }
+@keyframes flo {from{translate:0 3px;rotate:-2deg}to{translate:0 -6px;rotate:2deg}}
+.n .m-fiction .cr img { animation:vol 2.6s ease-in-out calc(var(--i,0)*-1.1s) infinite alternate }
+@keyframes vol {from{translate:-4px 5px;rotate:-5deg;transform:scaleX(1)}to{translate:5px -8px;rotate:5deg;transform:scaleX(.9)}}
+.n .m-arbitrage .cr img { animation:bri 2.4s ease-in-out calc(var(--i,0)*-.8s) infinite alternate }
+@keyframes bri {to{opacity:.82;translate:0 -2px}}
+.n .cr [aria-current=true]::before { content:"";position:absolute;left:50%;top:0;height:var(--hi,var(--h));aspect-ratio:1;translate:-50% 0;border:2px solid #fff;border-radius:50%;box-shadow:0 0 12px #fff8,inset 0 0 12px #fff5;animation:cer 2.2s ease-out infinite;opacity:0;pointer-events:none }
+@keyframes cer {from{scale:.55;opacity:.85}to{scale:1.35;opacity:0}}
+@media(hover:hover) { .n .cr button:hover img { scale:1.1 } }
 .n #uid[aria-invalid]:focus-visible { outline-color:#b3261e;border-color:transparent }
 .n .pas.et .bas button { grid-column:2;justify-self:start }
 .n .sai em { margin-left:0 }

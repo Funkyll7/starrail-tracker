@@ -7,6 +7,7 @@ import { t, EN, dictionnaire } from "../core/langue.js";
 import { charger } from "./base.js";
 import { urlJeu, urlMonstre, urlPerso, idPerso } from "./images.js";
 import { A, el, esc, te, nb, pct, par, img, bouge, suite, MONTE, SAUTE, RM, pilules, pose, morph, anim, ouvre, ferme, dit, peindre, surClic, surRetour } from "./coque.js";
+import { animer, eclat } from "./effets.js";
 import { chercher, annuler, enCours, ranger, resultat, surProgres, oublierRecherches } from "./recherche.js";
 import { AIDE_MAIN, pasLisible, niveauAideAha } from "./simmode.js";
 import { blocScenario, lireScenario, poserStats } from "./scenario.js";
@@ -22,7 +23,7 @@ const NOMS = { chaos: "Salle de l'oubli", fiction: "Fiction pure", ombre: "Fant�
 const FICHIERS = { chaos: "chaos.json", fiction: "fiction.json", ombre: "ombre.json", arbitrage: "arbitrage.json" };
 /** Dessin des étages : colonnes sur téléphone / grand écran, hauteur, filtre. */
 const FORMES = {
-  chaos: { fig: "cristal", c: 4, cp: 6, h: "72px", f: "hue-rotate(-38deg) saturate(1.2) drop-shadow(0 6px 9px #04081e99)" },
+  chaos: { fig: "cristal", c: 4, cp: 6, h: "72px", f: "saturate(1.2) drop-shadow(0 6px 9px #04081e99)" },
   fiction: { fig: "oiseau", c: 2, cp: 4, h: "138px", f: "drop-shadow(0 8px 10px #04081e99)" },
   ombre: { fig: "ombre", c: 2, cp: 4, h: "104px", f: "drop-shadow(0 8px 10px #04081e99)" },
   arbitrage: { fig: "cavalier", c: 2, cp: 4, h: "128px", f: "drop-shadow(0 8px 10px #04081e99)" },
@@ -164,12 +165,12 @@ function scene() {
   const s = S.saison, f = FORMES[V.m], l = etagesDe(V.m, s), fond = D.decors[V.m] && D.decors[V.m][s.id];
   const fig = (n) => (V.m === "ombre" ? "assets/img/icones/mode-ombre.webp" : V.m === "arbitrage" && n.boss ? "assets/img/icones/roi.webp" : D.decors.figures[f.fig]);
   const b = bilanSaison(V.m, s), arb = V.m === "arbitrage";
-  return `<div class="sc" id="sc" style="background-image:linear-gradient(#080c18b3,#080c189e 12%,#080c1866 25%,#080c1833 36%,#080c1826 45%,#0c122033 60%,#0d13205c 75%,#0e15218c 88%,#0e1521a6)${fond ? `,url('${esc(fond)}')` : ""}">${modes()}
+  return `<div class="sc m-${V.m}" id="sc"><div class="decormode" aria-hidden="true"><div class="fnd" style="background-image:linear-gradient(#080c18b3,#080c189e 12%,#080c1866 25%,#080c1833 36%,#080c1826 45%,#0c122033 60%,#0d13205c 75%,#0e15218c 88%,#0e1521a6)${fond ? `,url('${esc(fond)}')` : ""}"></div><canvas></canvas></div>${modes()}
 <div class="sai"><p><b>${te(s.nom || "Prochaine saison")}</b>${reste(s)}${b ? `, ${b} ${t("étoiles")}` : `<br>${vide() ? t("Importe pour voir tes étoiles") : t("Lie HoYoLAB pour voir tes étoiles")}`}</p>${V.m === "chaos" && V.mem ? "" : `<button class="sec" data-f="sai">${t("Autres saisons")}</button>`}</div>
 ${V.m === "chaos" ? `<div class="ong">${MEMOIRES.map((x, i) => `<button data-me="${i}" aria-pressed="${i === V.mem}">${te(x[0])}</button>`).join("")}</div>` : ""}
-<div class="cr ${V.m === "chaos" || V.m === "fiction" ? "" : "fige"}" style="--c:${f.c};--cp:${l.length > 12 ? 8 : f.cp};--h:${f.h};--f:${f.f}">${l.map((n) => {
+<div class="cr ${V.m === "chaos" || V.m === "fiction" ? "" : "fige"}" style="--c:${f.c};--cp:${l.length > 12 ? 8 : f.cp};--h:${f.h};--f:${V.mem && V.m === "chaos" ? "hue-rotate(-38deg) " : ""}${f.f}">${l.map((n, i) => {
     const nom = nomEtage(V.m, s, n), x = etoiles(V.m, s, n);
-    return `<button data-z="${esc(n.id)}" aria-current="${!vide() && n.id === V.n}" aria-label="${esc(nom)}${x ? `, ${esc(t(`${x.n + (x.extra ? 1 : 0)} étoiles`))}` : ""}">${img(fig(n))}<b class="${arb ? "pla" : ""}">${arb ? esc(nom) : numero(n, l.indexOf(n))}</b>${etoile3(x)}</button>`;
+    return `<button data-z="${esc(n.id)}" style="--i:${i}" aria-current="${!vide() && n.id === V.n}" aria-label="${esc(nom)}${x ? `, ${esc(t(`${x.n + (x.extra ? 1 : 0)} étoiles`))}` : ""}">${img(fig(n))}<b class="${arb ? "pla" : ""}">${arb ? esc(nom) : numero(n, l.indexOf(n))}</b>${etoile3(x)}</button>`;
   }).join("")}</div></div>`;
 }
 
@@ -343,6 +344,14 @@ function vue(doux = false) {
 }
 const parties3 = () => S && S.n && V.e !== "avant" && parties().length > 2;
 
+const genre = () => (V.m === "chaos" && V.mem ? "memoire" : V.m);
+/** Arrivée des étages, comme dans le jeu : cristaux qui éclosent, oiseaux qui sortent de la cage, sablier qui se retourne, pièces posées. */
+const ENTREES = {
+  chaos: SAUTE,
+  fiction: [{ opacity: 0, translate: "-38vw 60px", scale: 0.35, rotate: "-35deg" }, { opacity: 1, translate: "8px -14px", scale: 1.05, rotate: "6deg", offset: 0.75 }, { opacity: 1, translate: "0 0", scale: 1, rotate: "0deg" }],
+  ombre: [{ opacity: 0, transform: "perspective(500px) rotateY(-200deg) scale(.7)" }, { opacity: 1, offset: 0.5 }, { opacity: 1, transform: "perspective(500px) rotateY(0) scale(1)" }],
+  arbitrage: [{ opacity: 0, translate: "0 -120px" }, { opacity: 1, translate: "0 0", offset: 0.55, easing: "ease-out" }, { translate: "0 -9px", offset: 0.75, easing: "ease-in" }, { opacity: 1, translate: "0 0" }],
+};
 /** Animations d'arrivée, seulement quand l'écran a changé. */
 function entre(doux) {
   pilules(el("lay"));
@@ -352,14 +361,16 @@ function entre(doux) {
   if (V.e === "rech") { if (!doux) suite(".rch,.eq", MONTE, 60); return; }
   if (V.e === "home") { if (v[0] !== "home" || v[5] !== String(vide())) { bouge(el("ec").querySelector(".acc"), [{ opacity: 0 }, { opacity: 1 }], { duration: 400 }); suite(".pas button,.car button", MONTE, 60); } return; }
   if (V.e === "avant") {
+    animer(el("sc").querySelector("canvas"), genre(), { coup: v[0] !== "avant" || v[1] !== V.m || v[6] !== String(V.mem) });
     if (v[0] !== "avant" || v[1] !== V.m || v[6] !== String(V.mem)) {
       if (v[1] !== V.m || v[0] !== "avant") bouge(el("sc"), [{ opacity: 0.15 }, { opacity: 1 }], { duration: 420 });
-      suite(".cr button", SAUTE, V.m === "chaos" ? 26 : 70, { duration: 380 });
+      bouge(el("sc").querySelector(".fnd"), [{ transform: "scale(1.22)" }, { transform: "scale(1.06)" }], { duration: 1100 });
+      suite(".cr button", ENTREES[V.m], V.m === "chaos" ? 26 : 90, { duration: V.m === "chaos" ? 380 : 620, d: 120 });
       if (v[1] !== V.m) bouge(el("sc").querySelector(".sai"), MONTE);
     }
     return;
   }
-  if (V.e === "etage") { if (v[0] === "etage" && v[2] !== V.d && v[8] === String(V.n)) morph(avant0); else if (v[0] !== "etage") suite(".en,.obj,.opt", MONTE, 50); return; }
+  if (V.e === "etage") { if (v[0] === "etage" && v[2] !== V.d && v[8] === String(V.n)) { morph(avant0); if (V.d === "stellaire") eclat(el("ec"), genre()); } else if (v[0] !== "etage") suite(".en,.obj,.opt", MONTE, 50); return; }
   if (v[0] !== "res" || v[3] !== String(V.vr) || v[4] !== String(V.main)) {
     bouge(el("ec").querySelector(".ver strong"), SAUTE, { duration: 460 });
     bouge(el("ec").querySelector(".ver"), [{ opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1 }]);
