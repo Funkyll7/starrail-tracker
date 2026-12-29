@@ -2874,7 +2874,7 @@ Source : vidéo du joueur du 2026-12-29 (Ombre 30234 stellaire nœud 1, Achéron
 
 ### 1.205.0 — Import : personnages nouveaux ou mis à jour (2026-12-29)
 - `changement(avant, p)` (`domain/arrivee.js`) compare la fiche d'avant l'import à celle reçue : niveau, eidolon, cône, reliques (0,3 d'écart toléré, les deux sources HoYoLAB n'arrondissent pas pareil), traces. Rien au premier import ni pour une Voie jamais lue. Pastilles dans `ui/arrivee.js`, détail en fin d'import (`bilanChangements`, `ui/liaison.js`).
-- `enTrop` (`domain/arrivee.js`) : fiches absentes de la réponse HoYoLAB (elle contient tous les personnages possédés), hors Pionnier et March 7th. Cartes en fin d'import, rien de coché d'avance ; « Tout garder » pose `garde: true` sur la fiche ; suppression annulable.
+- `enTrop` (`domain/arrivee.js`) : fiches ajoutées à la main (`source: manuel`) absentes de la réponse HoYoLAB (elle contient tous les personnages possédés), hors Pionnier et March 7th. Juste après la chute des icônes, une carte se retourne pour chacune et demande « Le garde-t-on ? » (demande du joueur) ; gardé = `garde: true`, plus redemandé ; suppression annulable ; « Passer » reporte la question au prochain import.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 

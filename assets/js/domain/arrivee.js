@@ -47,11 +47,11 @@ export function changement(avant, p) {
 
 const LIES = GROUPES.map((g) => String(g[0]));
 /**
- * Fiches que HoYoLAB ne connaît pas (il rend tous les personnages possédés) : ajoutées à la main, à garder ou à retirer au choix du joueur.
+ * Fiches ajoutées à la main que HoYoLAB ne connaît pas (il rend tous les personnages possédés) : à garder ou à supprimer au choix du joueur.
  * Jamais le Pionnier ni March 7th (une seule Voie rendue), ni celles qu'il a déjà choisi de garder.
  */
 export function enTrop(personnages, recus) {
   if (!recus.length) return [];
   const connues = new Set(recus.map((r) => retrouver(personnages, r)?.id));
-  return Object.values(personnages).filter((p) => !connues.has(p.id) && !p.garde && !LIES.includes(personneDe(p)));
+  return Object.values(personnages).filter((p) => !connues.has(p.id) && (p.source || "manuel") === "manuel" && !p.garde && !LIES.includes(personneDe(p)));
 }

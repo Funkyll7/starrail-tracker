@@ -4,10 +4,9 @@
  */
 import { t } from "../core/langue.js";
 import { CONFIG } from "../config.js";
-import { el, esc, te, bouge, SAUTE, ouvre, ferme, surClic, img, dit } from "./coque.js";
+import { el, esc, te, bouge, SAUTE, ouvre, ferme, surClic, dit } from "./coque.js";
 import { importerEtoilesJeu, demanderExtension, telechargerExtension } from "./reglages.js";
 import { arrivee } from "./arrivee.js";
-import { urlPerso } from "./images.js";
 import { changement, enTrop } from "../domain/arrivee.js";
 import { importerVoeux, COMMANDE_PS } from "./hoyolab.js";
 import { fournisseursActifs } from "../domain/nuage.js";
@@ -150,7 +149,7 @@ export async function importerHoyolab(c, suivi = {}) {
   const calc = await lireVoies(c, persos, sets, suivi);
   let etoiles = "";
   try { etoiles = (await importerEtoilesJeu(nuage, compte)).texte; } catch (e) { etoiles = `Étoiles non lues : ${e.message}`; }
-  return { trop: enTrop(compte.personnages, persos), n: n + calc.lues.length, inconnus, etoiles, calc, nonLues: voiesNonLues(compte.listePersos(), persos, calc.lues) };
+  return { n: n + calc.lues.length, inconnus, etoiles, calc, nonLues: voiesNonLues(compte.listePersos(), persos, calc.lues) };
 }
 /**
  * À l'ouverture du site et au retour sur l'onglet, compte HoYoLAB lié : relève en silence la Voie active du Pionnier et de March 7th.
@@ -185,27 +184,18 @@ function bilanChangements(bilan) {
   if (!bilan.size) return "";
   return `<details class="plus" open><summary>${t("Depuis ton dernier import")}</summary>${[...bilan].map(([nom, x]) => `<p><b>${te(nom)}</b> : ${x.nouveau ? t("nouveau personnage") : x.quoi.map((q) => t(q)).join(", ")}</p>`).join("")}</details>`;
 }
-/** Personnages ajoutés à la main que HoYoLAB ne connaît pas : le joueur touche ceux à retirer (rien de coché d'avance). */
-const choixEnTrop = (l) => (l.length ? `<div class="trop"><p><b>${t("Ces personnages ne sont pas sur ton compte HoYoLAB")}</b><br>${t("Ajoutés à la main ou par erreur ? Touche ceux à supprimer.")}</p><div class="gri">${l.map((p) => `<button data-lz="${esc(p.id)}" aria-pressed="false">${img(urlPerso(p, "icon") || "", "", `im r${p.rarete === 4 ? 4 : 5}`)}<span>${te(p.nom)}</span></button>`).join("")}</div><button class="go" data-lzs disabled>${t("Supprimer")}</button><button class="lien" data-lzg>${t("Tout garder")}</button></div>` : "");
-/** `garder` : ne plus proposer ces fiches ; sinon retire celles choisies (annulable), et garde les autres. */
-function trancher(garder) {
-  const z = el("dlg").querySelector(".trop"), { compte } = ctx;
-  const fiche = (b) => compte.personnages[b.dataset.lz], b = [...z.querySelectorAll("[data-lz]")];
-  const choisis = garder ? [] : b.filter((x) => x.getAttribute("aria-pressed") === "true").map(fiche).filter(Boolean);
-  const gardes = b.map(fiche).filter((p) => p && !choisis.includes(p));
-  if (gardes.length) compte.enregistrerPersos(gardes.map((p) => ({ ...p, garde: true })), "personnages ajoutés à la main, gardés");
-  for (const p of choisis) compte.supprimerPerso(p.id);
-  z.remove();
-  if (choisis.length) dit(choisis.length > 1 ? `${choisis.length} personnages supprimés` : `${choisis[0].nom} retiré de ton compte`, () => { compte.enregistrerPersos(choisis, "suppression annulée"); ctx.rafraichir(); });
-}
 async function lancerImport() {
   attente("Import en cours", "Lecture de tes personnages et de leur équipement.");
   try {
     let film = null; // les personnages arrivent à l'écran pendant que HoYoLAB rend les Voies
     const avant = structuredClone(ctx.compte.personnages), bilan = new Map();
     const change = (p) => { const x = changement(avant, p); if (x) bilan.set(p.nom, x); return x; };
-    const b = await importerHoyolab(ctx, { persos: (l) => { l.forEach(change); if (encore()) film = arrivee(l, change); }, voies: (l) => film?.voies(l), voie: (id, p) => film?.voie(id, p && { change: change(p) }) }).finally(() => film?.fini());
-    if (encore()) fini(b.n, `${choixEnTrop(b.trop)}${bilanChangements(bilan)}<p>${te(b.etoiles)}</p>${bilanVoies(b)}${b.inconnus.length ? `<p>${t("Statistiques inconnues, ignorées :")} ${esc(b.inconnus.join(", "))}</p>` : ""}`);
+    const otes = [];
+    /** Gardé : la fiche est marquée, la question ne revient plus. */
+    const choisir = (p, garder) => { if (garder) ctx.compte.enregistrerPerso({ ...p, garde: true }); else { otes.push(p); ctx.compte.supprimerPerso(p.id); } };
+    const b = await importerHoyolab(ctx, { persos: (l) => { l.forEach(change); if (encore()) film = arrivee(l, { change, choisir, manuels: enTrop(ctx.compte.personnages, l) }); }, voies: (l) => film?.voies(l), voie: (id, p) => film?.voie(id, p && { change: change(p) }) }).finally(() => film?.fini());
+    if (encore()) fini(b.n, `${bilanChangements(bilan)}<p>${te(b.etoiles)}</p>${bilanVoies(b)}${b.inconnus.length ? `<p>${t("Statistiques inconnues, ignorées :")} ${esc(b.inconnus.join(", "))}</p>` : ""}`);
+    if (otes.length) dit(otes.length > 1 ? `${otes.length} personnages supprimés` : `${otes[0].nom} retiré de ton compte`, () => { ctx.compte.enregistrerPersos(otes, "suppression annulée"); ctx.rafraichir(); });
   } catch (e) { if (encore()) { ouvre(`<h3>${t("L'import n'a pas marché")}</h3>${erreur(e.message)}<button class="go" data-li>${t("Réessayer")}</button>`); } }
 }
 function fini(n, suite) {
@@ -274,12 +264,6 @@ surClic((b, d) => {
     b.disabled = true;
     nuage.hoyolab({ action: "lier", uid: v("luid"), ltuid_v2: v("ltu"), ltoken_v2: v("lto") }).then((r) => { vue.hoyo = { lie: true, ...r }; noterJoueur(r); lancerImport(); }).catch((e) => { vue.erreur = `Lien impossible : ${e.message}`; sansExtension(); });
   } else if ("li" in d) lancerImport();
-  else if (d.lz) {
-    b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
-    const n = document.querySelectorAll('.trop [aria-pressed="true"]').length, s = document.querySelector("[data-lzs]");
-    s.disabled = !n;
-    s.textContent = n ? t(`Supprimer (${n})`) : t("Supprimer");
-  } else if ("lzs" in d || "lzg" in d) trancher("lzg" in d);
   else if ("ld" in d) { nuage.hoyolab({ action: "delier" }).catch(() => {}).then(() => { vue.hoyo = null; ctx.compte.enregistrerJoueur({ hoyolab: false }); ferme(); ctx.rafraichir(); }); }
   else if ("lo" in d && b.closest("#dlg")) { ferme(); ctx.aller("mode-chaos"); }
   else if ("lpub" in d) {

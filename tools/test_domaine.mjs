@@ -632,7 +632,7 @@ ok3("arrivée : nouveau, mis à jour ou inchangé depuis le dernier import", () 
 });
 ok3("arrivée : personnages inconnus de HoYoLAB, sauf Voies liées et déjà gardés", () => {
   const f = (id, gameId, x = {}) => ({ id, gameId, nom: id, ...x });
-  const c = { kafka: f("kafka", 1005), saber: f("saber", 1014), archer: f("archer", 1015, { garde: true }), chasse: f("chasse", 1224), pionnier: f("pionnier", 8005) };
+  const c = { kafka: f("kafka", 1005), saber: f("saber", 1014), archer: f("archer", 1015, { garde: true }), robin: f("robin", 1309, { source: "hoyolab" }), chasse: f("chasse", 1224), pionnier: f("pionnier", 8005) };
   assert.deepEqual(enTrop(c, [f("kafka", 1005)]).map((p) => p.id), ["saber"]);
   assert.deepEqual(enTrop(c, []), [], "réponse vide : rien à proposer");
 });
