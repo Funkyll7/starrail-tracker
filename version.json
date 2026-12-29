@@ -1,11 +1,17 @@
 {
-  "version": "1.205.0",
+  "version": "1.205.1",
   "date": "2026-12-29",
   "notes": [
-    "Import : une pastille « NEW » sur les personnages que tu viens d'obtenir, « MAJ » sur ceux dont le niveau, l'eidolon, le cône, les reliques ou les traces ont changé depuis ton dernier import. Le détail s'affiche à la fin.",
-    "Pendant l'import, juste après la chute des icônes : chaque personnage ajouté à la main que HoYoLAB ne connaît pas arrive en carte, et le site demande si on le garde. Un personnage gardé n'est plus demandé."
+    "Nouvelle icône : l'astrolabe redessiné, sur le site et dans l'extension."
   ],
   "historique": [
+    {
+      "version": "1.205.1",
+      "date": "2026-12-29",
+      "notes": [
+        "Nouvelle icône : l'astrolabe redessiné, sur le site et dans l'extension."
+      ]
+    },
     {
       "version": "1.205.0",
       "date": "2026-12-29",

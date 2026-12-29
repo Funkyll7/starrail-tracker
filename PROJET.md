@@ -2877,6 +2877,9 @@ Source : vidéo du joueur du 2026-12-29 (Ombre 30234 stellaire nœud 1, Achéron
 - `enTrop` (`domain/arrivee.js`) : fiches ajoutées à la main (`source: manuel`) absentes de la réponse HoYoLAB (elle contient tous les personnages possédés), hors Pionnier et March 7th. Juste après la chute des icônes, une carte se retourne pour chacune et demande « Le garde-t-on ? » (demande du joueur) ; gardé = `garde: true`, plus redemandé ; suppression annulable ; « Passer » reporte la question au prochain import.
 - Garde-fou de la 1.204.0 (refusée) : lecture d'un autre UID réservée à l'admin dans `clever-function` (elle ne l'était que sur le site) ; train immobile avec « moins d'animations ». 1.204.0 et 1.205.0 publiées ensemble.
 
+### 1.205.1 (2026-12-29)
+Nouvelle icône choisie par le joueur : astrolabe redessiné en vectoriel, version simplifiée (sans cadran) pour les petites tailles. Site (`favicon.svg`, `apple-touch-icon.png`) et extension 1.3.0 (paquets reconstruits, addons-linter : 0 erreur). Aucun changement de code.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
