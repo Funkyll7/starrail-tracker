@@ -108,3 +108,19 @@ export function fusionnerCones(existants, trouves) {
   }
   return { liste, ajoutes, augmentes };
 }
+
+/** Fichier de HSR-Scanner (light_cones : id du jeu, superimposition) → cônes 4★ et 5★ du sac ; les exemplaires en trop comptent dans n. */
+export function conesDuScanner(json) {
+  if (!json || !Array.isArray(json.light_cones)) throw new Error("ce n'est pas un fichier de HSR-Scanner");
+  const cones = new Map(), inconnus = new Set();
+  for (const l of json.light_cones) {
+    if (/^20\d{3}$/.test(String(l.id))) continue; // 3★
+    const c = coneParIdJeu(l.id);
+    if (!c) { inconnus.add(l.name || String(l.id)); continue; }
+    const e = cones.get(c.id) || { id: c.id, s: 1, n: 0 };
+    e.s = Math.min(5, Math.max(e.s, Number(l.superimposition) || 1));
+    e.n += 1;
+    cones.set(c.id, e);
+  }
+  return { cones: [...cones.values()], inconnus: [...inconnus] };
+}

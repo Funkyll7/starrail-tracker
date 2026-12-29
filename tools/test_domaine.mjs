@@ -583,3 +583,14 @@ ok("ensembles : nom brut de HoYoLAB reconnu, une seule pièce sans effet", () =>
   assert.equal(lireConfig([{ nom: "Quille brisée", n: 1 }, { nom: "Salsotto inerte", n: 1 }]).planaire, null);
   assert.equal(lireConfig([{ nom: "Prisonnier enchaîné", n: 1 }]).caverne, null);
 });
+
+const { conesDuScanner, fusionnerCones } = await import("../assets/js/domain/voeux.js");
+ok3("import du sac : fichier de HSR-Scanner, meilleure superposition, 3★ ignorés, rien de retiré", () => {
+  const l = (id, superimposition) => ({ id, superimposition, name: `cône ${id}` });
+  const { cones, inconnus } = conesDuScanner({ light_cones: [l("23002", 1), l("21015", 2), l("21015", 5), l("20003", 5), l("99999", 1)] });
+  assert.deepEqual(cones, [{ id: "j23002", s: 1, n: 1 }, { id: "j21015", s: 5, n: 2 }]);
+  assert.deepEqual(inconnus, ["cône 99999"]);
+  const f = fusionnerCones([{ id: "j23002", s: 3, n: 1 }, { id: "autre", s: 1, n: 1 }], cones);
+  assert.deepEqual([f.liste.length, f.liste[0].s, f.ajoutes], [3, 3, 1]);
+  assert.throws(() => conesDuScanner({ relics: [] }));
+});

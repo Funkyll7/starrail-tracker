@@ -1,19 +1,25 @@
 {
   "version": "1.199.0",
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "notes": [
     "Ombre apocalyptique, L'Invincible dévasté : chaque allié commence le combat avec 1 Gloire et subit le cri d'entrée du boss, comme dans le jeu. Son Armure de guerre tombe donc aussi vite que sur la vidéo du 28 décembre.",
     "Ombre apocalyptique, nœud supplémentaire : certains combats de Louve d'argent Niv. 999 ne finissaient jamais et pouvaient bloquer la recherche d'équipe. C'est corrigé.",
-    "Import HoYoLAB : le bilan annonçait à tort la Voie active du Pionnier comme « pas lue ». Il ne le fait plus, et il cite maintenant le personnage en entier, par exemple « March 7th (Préservation) »."
+    "Import HoYoLAB : le bilan annonçait à tort la Voie active du Pionnier comme « pas lue ». Il ne le fait plus, et il cite maintenant le personnage en entier, par exemple « March 7th (Préservation) ».",
+    "Louve d'argent Niv. 999 : quand le boss change de phase en pleine série de tirs, la série s'arrête puis reprend sur les ennemis qui arrivent, comme dans le jeu. Avant, les tirs restants étaient perdus. Ses Butins suivent aussi le tirage du jeu, qui dépend des PC et du Score.",
+    "Ombre apocalyptique, Conducteur martyr : Pommy frappe au bon moment, avant l'ultime suivant. Le simulateur retrouve maintenant pas à pas la vidéo du record à 3 849 points.",
+    "Compte : « Importer mon sac » ajoute tous tes cônes d'un coup, à partir du fichier de HSR-Scanner, un logiciel tiers gratuit pour Windows. Aucun cône n'est retiré."
   ],
   "historique": [
     {
       "version": "1.199.0",
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "notes": [
         "Ombre apocalyptique, L'Invincible dévasté : chaque allié commence le combat avec 1 Gloire et subit le cri d'entrée du boss, comme dans le jeu. Son Armure de guerre tombe donc aussi vite que sur la vidéo du 28 décembre.",
         "Ombre apocalyptique, nœud supplémentaire : certains combats de Louve d'argent Niv. 999 ne finissaient jamais et pouvaient bloquer la recherche d'équipe. C'est corrigé.",
-        "Import HoYoLAB : le bilan annonçait à tort la Voie active du Pionnier comme « pas lue ». Il ne le fait plus, et il cite maintenant le personnage en entier, par exemple « March 7th (Préservation) »."
+        "Import HoYoLAB : le bilan annonçait à tort la Voie active du Pionnier comme « pas lue ». Il ne le fait plus, et il cite maintenant le personnage en entier, par exemple « March 7th (Préservation) ».",
+        "Louve d'argent Niv. 999 : quand le boss change de phase en pleine série de tirs, la série s'arrête puis reprend sur les ennemis qui arrivent, comme dans le jeu. Avant, les tirs restants étaient perdus. Ses Butins suivent aussi le tirage du jeu, qui dépend des PC et du Score.",
+        "Ombre apocalyptique, Conducteur martyr : Pommy frappe au bon moment, avant l'ultime suivant. Le simulateur retrouve maintenant pas à pas la vidéo du record à 3 849 points.",
+        "Compte : « Importer mon sac » ajoute tous tes cônes d'un coup, à partir du fichier de HSR-Scanner, un logiciel tiers gratuit pour Windows. Aucun cône n'est retiré."
       ]
     },
     {

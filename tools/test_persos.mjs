@@ -3,7 +3,7 @@
  * (dernière saison de la Mémoire du chaos, stats par défaut des kits).
  */
 import { readFileSync } from "node:fs";
-import { Battle, effetSurAllie, gainPanache, remplirJauges, runRencontre, KITS_SIMULES as KITS } from "../assets/js/domain/sim/battle.js";
+import { Battle, effetSurAllie, gainPanache, remplirJauges, runRencontre, KITS_SIMULES as KITS, swTirage } from "../assets/js/domain/sim/battle.js";
 import { moitiesDe, simulerMoitie, vaguesDe } from "../assets/js/domain/sim/modes.js";
 import { nv } from "../assets/js/domain/sim/eidolons.js";
 const R = new URL("..", import.meta.url).pathname;
@@ -396,6 +396,19 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   verif(reste && reste.tirs > 0 && reste.tirs < 100 && reste.butins === 3 && w.renf === charges, `Louve d'argent : ATQ renforcée interrompue, ${reste && reste.tirs} tirs et ${reste && reste.butins} Butins gardés`);
   KITS.sw999.turn(s, w);
   verif(!w.succession && w.renf === charges - 1, "Louve d'argent : reprise jusqu'au coup final, une seule charge consommée");
+  // Ennemi seul qui change de phase pendant la salve (PV verrouillés) : l'attaque s'interrompt, puis reprend dans un tour inséré, nouvelle attaque
+  s = gros(combat({ sw999: {}, aion: {}, fuxuan: {}, yaoguang: {} })); w = s.get("sw999");
+  w.score = 60; s.acteur = w; KITS.sw999.ult(s, w); w.sommeE2 = 0;
+  const frappe = s.hit.bind(s), attaques = []; let nb = 0;
+  s.hit = (...a) => { const r = frappe(...a); if (a[0] === w) { if (a[4].finAttaque) attaques.push(nb); if (++nb === 2) for (const e of s.enc.vivants()) e.transition = s.enc.cleAction(); } return r; };
+  KITS.sw999.turn(s, w);
+  const coupee = w.succession && w.succession.tirs;
+  s.toursInseres();
+  s.hit = frappe;
+  verif(coupee > 0 && !w.succession && attaques.length === 2 && attaques[1] === 2, `Louve d'argent : changement de phase, ${coupee} tirs gardés puis tirés dans une nouvelle attaque`);
+  // Butins (SilverWolf999_00_RollItemIndex) : premier tirage toujours le Biz'haricot ; peu de PC et assez de Score, les PC ; l'objet tiré ne revient presque pas
+  const tire = (sp, score, poids) => { const n = [0, 0, 0]; for (let i = 0; i < 300; i++) n[swTirage({ sp, spMax: 5, allies: [], rand: () => (i + 0.5) / 300 }, { score, poidsButin: poids && [...poids] }) - 1]++; return n; };
+  verif(tire(3, 80)[2] === 300 && tire(1, 90, [1, 1, 1])[1] === 250 && tire(3, 90, [1, 1, 0.01])[2] < 3, "Louve d'argent : tirage pondéré des Butins");
   // Moment d'Aha : le Panache consommé, puis 1 par personnage de l'Allégresse AJOUTÉ (donc compté par le Score)
   s = gros(combat({ sw999: {}, aion: {}, fuxuan: {}, yaoguang: {} })); w = s.get("sw999"); w.score = 0; s.panache = 0; gainPanache(s, 7);
   verif(w.score >= 7 && s.panache >= 7, `Louve d'argent : chaque Panache gagné donne autant de Score (${w.score})`);

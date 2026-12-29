@@ -3414,6 +3414,9 @@ export class Battle {
         tourSup(this, x);
       }
     }
+    // Pommy (Ombre 3022) : ses frappes s'insèrent après les tours insérés, avant l'ultime suivant (vidéo du record 3 849 : à 117 AV, trois frappes entre la
+    // série de Louve d'argent et l'ultime de Fu Xuan ; à 91 AV, une entre le Moment d'Aha et ce même ultime).
+    if (this.enc && !fini()) pamApres(this);
   }
 
   /** gele : Phaénon vient de se transformer pendant ce tour, ses effets positifs ne perdent pas de tour (voir tourAllie). */
@@ -13331,7 +13334,7 @@ function tourSup(s, u, avant = null, apres = null) {
   s.pcTour = 0;
   s.acteur = u;
   s.pcAction = false;
-  if (s.enc) s.enc.cibleAuto(u);
+  if (s.enc) { s.enc.arrivees(); s.enc.cibleAuto(u); } // l'action précédente est finie : les ennemis arrivés entre-temps sont là
   cerCoupDeMain(s, u, () => KITS[u.name].turn(s, u));
   if (u.savon) savonApres(s, u);
   if (u.lastSkill || u.lastBasic) ellenAllie(s, u);
@@ -13740,16 +13743,31 @@ function swScore(s, a, n) {
   // à la valeur du Score, additionne chaque hausse tant qu'il dure (les baisses ne comptent pas) et disparaît avec lui. Chaque tour inséré en retire 120.
   if (E(a, 2) && a.mvp && a.score > av) a.sommeE2 = (a.sommeE2 || 0) + a.score - av;
 }
+/**
+ * Tirage du Butin légendaire (Avatar_SilverWolf999_00_Ability, gabarit SilverWolf999_00_RollItemIndex) : 1 Giga épée, 2 Bomb'œuf, 3 Biz'haricot.
+ * Les poids restent d'un tirage à l'autre : ×10 si la ressource manque (PC ≤ 1 ; Score < 60), ×0,1 dès 4 PC ou 120 de Score, ×0,001 au maximum.
+ * Après le tirage, l'objet sorti garde 1 % de son poids et les deux autres reviennent à 1.
+ */
+export function swTirage(s, a) {
+  const p = a.poidsButin || (a.poidsButin = [0, 0, 0]); // le jeu ne leur donne aucune valeur de départ
+  const max = Math.max(300, innees(s) ? innee(s, "sw999")[0] : 0);
+  p[1] *= s.sp <= 1 ? 10 : s.sp >= (s.spMax || 5) ? 0.001 : s.sp >= 4 ? 0.1 : 1;
+  p[2] *= a.score < 60 ? 10 : a.score >= max ? 0.001 : a.score >= 120 ? 0.1 : 1;
+  const r = s.rand() * (p[0] + p[1] + p[2]);
+  const i = r < p[0] ? 0 : r < p[0] + p[1] ? 1 : 2; // premier tirage, poids tous nuls : le dernier de la liste (Biz'haricot sur les deux vidéos d'Ombre du joueur, saisons 3022 et 3023)
+  a.poidsButin = p.map((x, k) => (k === i ? x * 0.01 : 1));
+  return i + 1;
+}
 function swButin(s, a, P = null, renf = null) {
   const cb = P ?? cbTotal(a); // technique : Butin à 99 Banger (texte du jeu)
-  const r = s.rand();
-  if (r >= 2 / 3) gainPanache(s, 3); // Item3 : le Panache arrive avant les DGT (vidéo du 2026-12-27 : compteur à 6 au moment du coup, DÉF ignorée +1 %)
+  const objet = P === null ? swTirage(s, a) : 3; // technique (MazeSkill_Insert) : toujours le Biz'haricot, sans tirage
+  if (objet === 3) gainPanache(s, 3); // Item3 : le Panache arrive avant les DGT (vidéo du 2026-12-27 : compteur à 6 au moment du coup, DÉF ignorée +1 %)
   const d = hitEla(s, a, PJ(a, "ult.mult", nv(a, 0.9, "Ultra")), "imag", PARTAGE(10), cb, { reparti: true, ...(renf ? renf : { attack: true }) }) || 0; // robustesse 10 à chaque ennemi (AvatarSkillConfig 150610 / 150612 / 150618 : ShowStanceList [0, 30, 0])
-  if (r < 1 / 3) { // Item1_Listener : 20 % du total en DGT réels, sur l'ennemi en vie qui a le plus de PV
+  if (objet === 1) { // Item1_Listener : 20 % du total en DGT réels, sur l'ennemi en vie qui a le plus de PV
     const z = s.enc ? s.enc.vivants().sort((x, y) => y.hp - x.hp)[0] : null;
     if (z) s.enc.degats(z, 0.2 * d); else s.pool -= 0.2 * d;
   }
-  else if (r < 2 / 3) s.gagnePC(2);
+  else if (objet === 2) s.gagnePC(2);
 }
 function swMvp(s, a) {
   a.score = Math.max(0, a.score - 60); // coût de l'ultime (AvatarSkillConfig 150603, SPNeed 60, comme Achéron et Aha) ; l'excédent est rendu (Skill03_Phase02 : CurExtraSpecialSP)
@@ -13784,7 +13802,8 @@ function swAtqRenf(s, a, cb) {
   const o = () => (cb > 0 ? { kind: "basic", elation: cb, renforce: true, extra_mult: f() } : { kind: "basic", extra_mult: f() });
   const base = (m) => (cb > 0 ? NIV80_ELATION * m : a.atk * m) / 3;
   const m = PJ(a, "atq-renforcee.mult", nv(a, 2.4, "Normal"));
-  const cible = () => !s.enc || s.enc.vivants().length > 0;
+  // MCommon_LockHPThresholdReached_Mark : un boss qui vient de changer de phase n'est plus une cible jusqu'à la fin de l'action
+  const cible = () => !s.enc || s.enc.vivants().some((e) => !e.transition || e.transition !== s.enc.cleAction());
   const coupe = () => {
     if (s.enc.finie) return true; // ByCheckFightFinish
     a.succession = r;
@@ -13796,7 +13815,7 @@ function swAtqRenf(s, a, cb) {
     s.say("sw999 : ATQ renforcée interrompue (" + r.tirs + " tirs, " + r.butins + " Butins restants)");
     return false;
   };
-  let premier = debut;
+  let premier = true; // reprise comprise : l'interruption a clos l'attaque (DamagePerformFinish), la suite en est une nouvelle (vidéo du joueur, saison 3022 : le coup final repris charge l'Escadron Aurora)
   if (!debut) s.say("sw999 : reprise de l'ATQ renforcée");
   while (r.butins > 0) {
     let salve = r.butins > 1 ? Math.max(r.tirs > 0 ? 1 : 0, Math.floor(r.tirs / r.butins)) : r.tirs;
@@ -13814,7 +13833,7 @@ function swAtqRenf(s, a, cb) {
     swButin(s, a, null, { renforce: true, extra_mult: f() }); // pendant l'ATQ renforcée (IsDuringSkill11) : bonus de Score et E6 compris
     if (!cible()) return coupe();
   }
-  s.hit(a, base(PJ(a, "atq-renforcee.mult2", nv(a, 1, "Normal"))), "imag", AOE(10), { ...o(), attack: false, reparti: true });
+  s.hit(a, base(PJ(a, "atq-renforcee.mult2", nv(a, 1, "Normal"))), "imag", AOE(10), { ...o(), reparti: true, ...(premier ? { finAttaque: true } : { attack: false }) });
   // « Après une attaque » (Belle aubaine, Ferveur…) : au DamagePerformFinish, donc après le coup final et non après les premiers tirs. Vidéo du 2026-12-27 :
   // l'instance de Belle aubaine s'ajoute au total du coup final, cible déjà en Rupture.
   { const c = AOE(0).filter((x) => !s.enc || s.enc.slot(x[0])); if (c.length && s.elation && s.elation.length) apresAttaqueAllegresse(s, a, a, "basic", c); }
@@ -15438,7 +15457,7 @@ class Rencontre {
 
   cleAction() {
     const a = this.s.acteur;
-    return `${this.s.t}|${a ? a.name : ""}|${this.s.nActions || 0}`; // nActions : deux tours d'une même unité au même instant sont deux actions
+    return `${this.s.t}|${a ? a.name : ""}|${this.s.nActions || 0}${this.s.tourSupEnCours ? `|${this.s.nSup}` : ""}`; // nActions : deux tours d'une même unité au même instant sont deux actions ; un tour inséré aussi
   }
 
   /**
