@@ -64,7 +64,17 @@ function noterJoueur(e) {
 }
 function lie() {
   const j = ctx.compte.data.joueur || {};
-  ouvre(`<h3>${t("HoYoLAB est lié")}</h3><p>${esc(j.pseudo || "Star Rail")}, UID ${esc(vue.hoyo.uid || j.uid || "")}</p><button class="go" data-li>${ctx.compte.listePersos().length ? t("Mettre à jour mon compte") : t("Importer mon compte")}</button><p>${t("Personnages, équipement, traces, eidolons et étoiles.")}</p><button class="lien" data-ld>${t("Délier")}</button>`);
+  ouvre(`<h3>${t("HoYoLAB est lié")}</h3><p>${esc(j.pseudo || "Star Rail")}, UID ${esc(vue.hoyo.uid || j.uid || "")}</p><button class="go" data-li>${ctx.compte.listePersos().length ? t("Mettre à jour mon compte") : t("Importer mon compte")}</button><p>${t("Personnages, équipement, traces, eidolons et étoiles.")}</p><button class="lien" data-ld>${t("Délier")}</button>${ctx.estAdmin && ctx.estAdmin() ? `<details class="plus"><summary>Essai : profil public d'un autre UID</summary><input id="lpu" inputmode="numeric" placeholder="UID" aria-label="UID"><button class="lien" data-lpub>Essayer</button><p id="lpr" style="white-space:pre-line"></p></details>` : ""}`);
+}
+/** Essai réservé à l'admin : que rend HoYoLAB pour le profil public d'un autre joueur ? Rien n'est enregistré. */
+async function essaiPublic(uid) {
+  const lire = (quoi) => ctx.nuage.hoyolab({ action: "lire", quoi, uid }).then((r) => r.data || {});
+  const lignes = await Promise.all([
+    lire("index").then((d) => `Profil : ${(d.avatar_list || []).length} personnages`, (e) => `Profil : ${e.message}`),
+    lire("persos").then(({ avatar_list: l = [] }) => `Détail : ${l.length} personnages, ${l.filter((a) => (a.relics || []).length).length} avec reliques, ${l.filter((a) => (a.properties || []).length).length} avec stats, ${l.filter((a) => (a.skills || []).length).length} avec traces, ${l.filter((a) => a.equip).length} avec cône`, (e) => `Détail : ${e.message}`),
+    ...["chaos", "fiction", "ombre", "arbitrage"].map((q) => lire(q).then((d) => `${q} : lu, ${JSON.stringify(d).length} caractères`, (e) => `${q} : ${e.message}`)),
+  ]);
+  return lignes.join("\n");
 }
 /** Une lecture du calculateur HoYoLAB : par le serveur (sans extension, sur tout appareil), sinon par l'extension. */
 async function calculateur(demande, nuage) {
@@ -238,6 +248,11 @@ surClic((b, d) => {
   } else if ("li" in d) lancerImport();
   else if ("ld" in d) { nuage.hoyolab({ action: "delier" }).catch(() => {}).then(() => { vue.hoyo = null; ctx.compte.enregistrerJoueur({ hoyolab: false }); ferme(); ctx.rafraichir(); }); }
   else if ("lo" in d && b.closest("#dlg")) { ferme(); ctx.aller("mode-chaos"); }
+  else if ("lpub" in d) {
+    const u = el("lpu").value.trim(), z = el("lpr");
+    if (!/^\d{9}$/.test(u)) z.textContent = "Écris un UID de 9 chiffres.";
+    else { b.disabled = true; z.textContent = "Lecture…"; essaiPublic(u).then((x) => { z.textContent = x; b.disabled = false; }); }
+  }
   else if ("lw" in d) lireUid();
   else if ("lt" in d) { try { garder(lireReponse(JSON.parse(el("uidt").value))); } catch { uid(el("uid").value, "Ce texte n'est pas lisible. Copie toute la page.", true); } }
   else if ("lp" in d) { navigator.clipboard.writeText(COMMANDE_PS).then(() => { b.textContent = t("Copié ✓"); bouge(b, SAUTE); }, () => { el("lvx").value = COMMANDE_PS; el("lvx").select(); }); }

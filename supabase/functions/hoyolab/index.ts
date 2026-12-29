@@ -9,8 +9,9 @@
 //   { action: "etat" }                                  → { lie, uid, serveur, maj }
 //   { action: "lier", uid, ltuid_v2, ltoken_v2 }        → vérifie auprès de HoYoLAB puis enregistre
 //   { action: "delier" }                                → efface le lien
-//   { action: "lire", quoi: "persos" | "index" | "chaos" | "fiction" | "ombre" | "arbitrage", ancien?: bool }
-//                                                       → réponse brute de HoYoLAB (data)
+//   { action: "lire", quoi: "persos" | "index" | "chaos" | "fiction" | "ombre" | "arbitrage", ancien?: bool, uid?: "9 chiffres" }
+//                                                       → réponse brute de HoYoLAB (data). `uid` : profil public d'un autre joueur,
+//                                                         HoYoLAB refuse s'il est privé
 //   { action: "calculateur", quoi: "liste" | "detail" | "reliques", perso?, equipe?, job? }
 //                                                       → calculateur d'amélioration (toutes les Voies), réponse brute (data)
 //
@@ -194,7 +195,7 @@ Deno.serve(async (req) => {
         // Arbitrage (API changée en 2026-04, genshin.py) : 1 = saison en cours, 3 = les trois dernières.
         : corps.quoi === "arbitrage" ? { schedule_type: corps.ancien ? "3" : "1" }
         : {};
-      const data = await hoyolab(chemin, lien.uid, ltuid, ltoken, extra);
+      const data = await hoyolab(chemin, /^\d{9}$/.test(String(corps.uid ?? "")) ? String(corps.uid) : lien.uid, ltuid, ltoken, extra);
       return json({ data });
     }
 
