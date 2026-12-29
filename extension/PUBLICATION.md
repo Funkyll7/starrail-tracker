@@ -34,6 +34,6 @@ Deletion: unlinking HoYoLAB on Layrical deletes the stored cookies and UID from 
 
 ## Notes for reviewers
 No build step, no minified code, no third-party library: the package is the source code.
-How to test: 1) open https://funkyll7.github.io/starrail-tracker/ and sign in (Google or Discord); 2) sign in at https://www.hoyolab.com in the same browser, with any HoYoLAB account that has a Honkai: Star Rail character; 3) reload Layrical, open the "Link HoYoLAB" tab and tap "Link with the extension".
+How to test: 1) open https://funkyll7.github.io/starrail-tracker/ and sign in (Google or Discord); 2) sign in at https://www.hoyolab.com in the same browser, with any HoYoLAB account that has a Honkai: Star Rail character; 3) open "Account", then "Link HoYoLAB", and click the link button in step 3; 4) click "Update my account": the Trailblazer and March 7th Paths are read from the HoYoLAB Leveling Calculator.
 Without a HoYoLAB session, the same button returns a clear message and sends nothing. I cannot share HoYoLAB credentials because they are my personal game account.
 Permissions: "cookies" and hoyolab.com to read the two cookies on request and the Leveling Calculator during an import; the two hoyoverse.com / mihoyo.com hosts for the warp history; supabase.co for the Layrical server.
