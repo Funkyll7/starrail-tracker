@@ -15,3 +15,5 @@
 - Karma : Jiaoqiu « le plus souvent » avec Achéron et Hysilens (hoyolab, Polus Polaris, 2025/09/11).
 - hoyolab.com/article/47970554 : la page ne donne que les équipes ; il faut regarder la vidéo.
 - **Avant de modifier `tirePorteur`, `sundayTarget`, `perleCanon`** : export du compte du joueur, mesure de tous les records avant et après.
+- **En cours (à mesurer jusqu'au bout, puis tests, garde-fou et version)** : `puissanceIA` dans `battle.js` remplace la puissance égale et l'ordre de PRIORITE_DPS (`tirePorteur`, `sundayTarget`, `bronyaCible`, `perleCanon`). Hoolay = BattleEvent 20018 (même tirage).
+- **Karma = BattleEvent 20023** : note 50 à 0 quand l'étiquette va de 0 à 1, donc un allié SANS étiquette DPS d'abord (colle avec Jiaoqiu). Le moteur le fait déjà ; la fiche `203501201-204` dit encore l'inverse : à corriger.

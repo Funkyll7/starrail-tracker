@@ -3664,13 +3664,15 @@ export function changerVit(x, delta) {
 const SOUTIENS_BP = new Set(["asta", "astrayao", "bronya", "fuxuan", "fugue", "hanya", "hysilens", "rmc", "robinest", "robin", "ruanmei", "silverwolf", "sparkle", "sunday", "tingyun", "tribbie", "yaoguang", "yukong"]);
 /** Étiquette d'IA DamageCarry (mêmes fichiers, clé dynamique 762466). */
 export const PORTEURS = new Set(["acheron", "ellen", "aglaea", "aion", "anaxa", "archer", "argenti", "arlan", "ashveil", "aventurine", "avw", "blackswan", "blade", "bladem", "boothill", "castorice", "cerydra", "cipher", "clara", "cyrene", "dahlia", "danheng", "danhengpt", "dhil", "evanescia", "feixiao", "gilgamesh", "guinaifen", "herta", "himeko", "himekonova", "hook", "hyacine", "hysilens", "jade", "jingliu", "jingyuan", "kafka", "lingsha", "luciole", "luka", "march", "mcdestru", "micha", "moze", "mydei", "nocterna", "perle", "phainon", "qingque", "rappa", "ratio", "rin", "saber", "sampo", "seele", "serval", "sparxie", "sushang", "sw999", "theherta", "topaz", "welt", "xueyi", "yanqing", "yunli"]);
+/** Puissance de combat de l'auto-combat : VIT/100 × ATQ × (1 + TC × DC). Source : honkai-star-rail.fandom.com/wiki/Auto-Battle, note 1. */
+export const puissanceIA = (x) => ((x.spd || 0) / 100) * (x.atk || 0) * (1 + Math.min(1, Math.max(0, x.cr || 0)) * (x.cd || 0));
 /**
- * Allié choisi par l'auto-combat pour un événement à cibler (20029, 20040 : ComplexSkillAI, Base_Common_CompareDPTWithDamageCarry =
- * IsCombatPowerWeightedRandomTarget, PowerOfDamageCarry 2) : tirage au hasard, un DamageCarry compte double.
- * Approche : la puissance de combat, calculée par le jeu, est prise égale pour tous les alliés.
+ * Allié choisi par l'auto-combat pour un événement à cibler (20018, 20029, 20040 : ComplexSkillAI, Base_Common_CompareDPTWithDamageCarry =
+ * IsCombatPowerWeightedRandomTarget) : tirage au hasard, poids = puissance de combat × étiquette DamageCarry ^ PowerOfDamageCarry (2).
  */
 export function tirePorteur(s, l) {
-  const w = l.map((a) => (PORTEURS.has(a.name) ? 2 : 1));
+  let w = l.map((a) => puissanceIA(a) * etiquetteDPS(s, a) ** 2);
+  if (!w.some((x) => x > 0)) w = l.map((a) => puissanceIA(a) || 1);
   let q = s.rand() * w.reduce((x, y) => x + y, 0);
   for (let i = 0; i < l.length; i++) if ((q -= w[i]) < 0) return l[i];
   return l[l.length - 1];
@@ -4371,7 +4373,7 @@ function estDps(x) {
 /**
  * Allié visé en auto-combat (AutoLockType HighWP_DamageCarry et groupes « …DamageCarry » des ComplexSkillAI) : puissance × étiquette DamageCarry.
  * Valeurs de l'étiquette posées par les capacités du jeu ; les autres porteurs déclarés valent 100 (leur valeur de départ n'est pas dans l'export),
- * un perso sans étiquette vaut 0. À égalité, le jeu compare la puissance de combat (non exportée) : ordre de PRIORITE_DPS, puis de l'équipe.
+ * un perso sans étiquette vaut 0. À égalité : la plus grande puissance de combat (puissanceIA).
  */
 function etiquetteDPS(s, x) {
   switch (x.name) {
@@ -4387,8 +4389,8 @@ function etiquetteDPS(s, x) {
 function sundayTarget(s, soi = null, filtre = null) {
   const l0 = s.allies.filter((x) => x.alive && !x.parti && x !== soi && x.name !== "sunday");
   const l = filtre && l0.some(filtre) ? l0.filter(filtre) : l0;
-  const rang = (x) => { const i = PRIORITE_DPS.indexOf(x.name); return i >= 0 ? i : x.role === "dps" ? 100 : 200; };
-  l.sort((x, y) => etiquetteDPS(s, y) - etiquetteDPS(s, x) || rang(x) - rang(y));
+  const note = (x) => etiquetteDPS(s, x) * puissanceIA(x);
+  l.sort((x, y) => note(y) - note(x) || puissanceIA(y) - puissanceIA(x));
   return l[0] || s.allies.find((x) => x !== soi) || s.allies[0];
 }
 /** Mnémesprit présent d'un allié (celui qui reçoit les bonus « et à son invocation » au moment du lancer). */
@@ -5854,8 +5856,7 @@ KITS.himeko = {
  * Trace : +10 % DGT à toute l'équipe tant qu'elle est là (cf. hit()).
  */
 function bronyaCible(s, a) {
-  for (const n of PRIORITE_DPS) if (s.get(n)) return s.get(n);
-  return s.allies.find((x) => x !== a && x.role === "dps") || s.allies.find((x) => x !== a);
+  return sundayTarget(s, a); // AutoLockType HighWP_DamageCarry, comme Dimanche
 }
 function bronyaUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
@@ -13561,14 +13562,14 @@ function perleSoin(s, a, k, plat) {
 }
 /**
  * Canon esthétique en auto-combat (Avatar_Pearl_00_ComplexSkillAI) : +500 pour un perso de l'Allégresse, et 1,2 × puissance (60 à 100) × étiquette
- * DamageCarry (0,01 à 1 jusqu'à 10, 1 à 10 jusqu'à 100). La puissance de combat n'est pas exportée : 100 pour tous, puis PRIORITE_DPS.
+ * DamageCarry (0,01 à 1 jusqu'à 10, 1 à 10 jusqu'à 100). Puissance = part de l'équipe (WeightedTotalPower, SourceValueInTeamRatio ; rapportée au total : lecture du nom).
  */
 function perleCanon(s, a) {
   const l = s.allies.filter((x) => x !== a && x.alive && !x.parti);
   const etq = (v) => (v <= 10 ? 0.01 + 0.099 * v : 1 + (v - 10) / 10);
-  const note = (x) => (PID_ELATION[x.name] ? 500 : 0) + 120 * etq(etiquetteDPS(s, x));
-  const rang = (x) => { const i = PRIORITE_DPS.indexOf(x.name); return i >= 0 ? i : 200; };
-  return l.sort((x, y) => note(y) - note(x) || rang(x) - rang(y))[0] || null;
+  const total = l.reduce((n, x) => n + puissanceIA(x), puissanceIA(a)) || 1;
+  const note = (x) => (PID_ELATION[x.name] ? 500 : 0) + 1.2 * (60 + (40 * puissanceIA(x)) / total) * etq(etiquetteDPS(s, x));
+  return l.sort((x, y) => note(y) - note(x))[0] || null;
 }
 function perleUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
