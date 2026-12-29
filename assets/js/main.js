@@ -121,11 +121,12 @@ function lireOnglet() {
 function entete() {
   const e = nuage.etat.statut, on = nuage.configure;
   const mot = on ? { error: "Pas enregistré", attente: "Hors ligne", busy: "Envoi…" }[e] || "Connecté" : e === "busy" ? "Connexion…" : "Se connecter";
-  const x = `<button data-lo>Layrical</button><button data-l aria-label="${EN ? "Passer le site en français" : "Switch the site to English"}">${EN ? "<b>EN</b> | <s>FR</s>" : "<s>EN</s> | <b>FR</b>"}</button><button data-co data-statut="${esc(e)}" title="${esc(trad(nuage.etat.message || ""))}">${trad(mot)}</button>`;
+  const nom = compte.joueur?.pseudo || nuage.nom.split("@")[0], ok = mot === "Connecté";
+  const x = `<button data-lo><img src="assets/img/favicon.svg" alt="">Layrical</button><button data-l aria-label="${EN ? "Passer le site en français" : "Switch the site to English"}">${EN ? "<b>EN</b><s>FR</s>" : "<s>EN</s><b>FR</b>"}</button><button data-co ${on ? `aria-label="${trad("Compte")}, ${trad(mot)}"` : `class="cxb"`} data-statut="${esc(e)}" title="${esc(trad(nuage.etat.message || ""))}">${on ? `<span${ok ? ` class="nom"` : ""}>${ok ? esc(nom) : trad(mot)}</span><em>${nuage.avatar ? `<img src="${esc(nuage.avatar)}" alt="">` : esc(nom.slice(0, 1).toUpperCase())}</em>` : trad(mot)}</button>`;
   if (el("haut").innerHTML !== x) el("haut").innerHTML = x;
 }
 function menu() {
-  const k = PAGE[ctx.onglet] || "combats", x = MENU.map(([o, nom, ico]) => `<button data-na="${o}" aria-current="${PAGE[o] === k}"><img src="assets/img/icones/nav-${ico}.webp" alt="">${trad(nom)}</button>`).join("");
+  const k = PAGE[ctx.onglet] || "combats", x = MENU.map(([o, nom, ico]) => `<button data-na="${o}" aria-current="${PAGE[o] === k}"><i class="mi" style="--i:url(${new URL(`assets/img/icones/nav-${ico}.webp`, document.baseURI)})"></i>${trad(nom)}</button>`).join("");
   if (el("nav").dataset.k === k) return;
   el("nav").dataset.k = k;
   el("nav").innerHTML = x;

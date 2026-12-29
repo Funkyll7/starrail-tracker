@@ -2905,6 +2905,7 @@ Demande du joueur : refonte visuelle et utile de la page Compte, avec un tutorie
 - Firefox pour Android : fiche de Mozilla ; autres téléphones : passage par un ordinateur ou l'UID.
 - Demandé pour le Chrome Web Store (choix du coordinateur, à valider par le joueur) : accord affiché au-dessus de « Lier avec l'extension » et `privacy.html`, règles de confidentialité en anglais et en français.
 - Une fois lié : « Mettre à jour mon compte » lance l'import directement ; ligne « Extension » avec sa version et sa mise à jour si elle a été chargée à la main.
+- Barre du haut refaite (demande du joueur) : posée sur la page (`--ht` dans `menus.css`), les grandes images passent dessous ; voile flou dès que la page défile (classe `dfl`, `coque.js`). Menu avec les icônes du jeu, onglet actif en lame inclinée comme les personnages de la page Compte (aussi en bas sur téléphone et dans les onglets d'une fiche). Profil (nom, image de connexion ou initiale) à la place de « Connecté » ; « Hors ligne », « Pas enregistré » et « Envoi… » restent écrits.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
