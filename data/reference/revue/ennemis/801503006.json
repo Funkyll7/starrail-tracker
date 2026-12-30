@@ -79,10 +79,10 @@
    "groupe": "Coups",
    "titre": "Duel des destinées convergentes",
    "jeu": "Lance plusieurs dés, en sélectionne un pour appliquer son effet sur les alliés, tandis que les effets restants s'appliquent sur les ennemis. Paramètres du jeu [] ; élément quantum ; cible autre ; phases [2, 3] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Arbitrage : deux jeux de trois dés en alternance (Moment d'Aha, barrière, DGT ; puis Affaiblissement, bouclier, DGT). Le dé choisi profite à l'équipe, les deux autres au camp ennemi : ultime du boss avancé, barrière qui bloque une attaque, bouclier de 5 % des PV max, Affaiblissement de 30 % pendant 2 tours, ou DGT de feu de 300 % et Forte réverbération à 90 %. Reste à confirmer : l'auto-combat est supposé garder le dé au poids AutoSelectWeight le plus haut (Moment d'Aha avec un personnage de l'Allégresse, sinon DGT).",
-   "statut": "approche",
-   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
-   "maj": "2026-12-24"
+   "sim": "Arbitrage : deux jeux de trois dés en alternance (Moment d'Aha, barrière, DGT ; puis Affaiblissement, bouclier, DGT). Le dé choisi profite à l'équipe, les deux autres au camp ennemi : ultime du boss avancé, barrière qui bloque une attaque, bouclier de 5 % des PV max, Affaiblissement de 30 % pendant 2 tours, ou DGT de feu de 300 % et Forte réverbération à 90 %. L'auto-combat garde le dé au poids AutoSelectWeight le plus haut : Moment d'Aha avec un personnage de l'Allégresse, sinon DGT. Relu sur 5 combats filmés en auto-combat, 12 choix sur 12 ; l'alternance des deux jeux de dés aussi.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu ; vidéos https://www.bilibili.com/video/BV1onWj6KET9, https://www.bilibili.com/video/BV18pW968E7C, https://www.bilibili.com/video/BV19pW26jEbz, https://www.bilibili.com/video/BV1eiWa63E66 et https://www.bilibili.com/video/BV1mNWa6aE7B",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-801503008",

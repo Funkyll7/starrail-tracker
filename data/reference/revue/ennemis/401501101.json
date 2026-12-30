@@ -225,10 +225,10 @@
    "groupe": "Coups",
    "titre": "Marée noire",
    "jeu": "« Marée noire » (SkillP07, phase 3, recharge 1, délai initial 1) — Ajoute la Marée noire à l'ordre d'action. Chaque fois que la Marée noire agit, applique Putréfaction à toutes les cibles. La valeur de Putréfaction est cumulable. Lorsqu'une cible subit un coup fatal, elle entre dans l'état Corrosion des marées. Lorsque toutes les cibles sont dans l'état Corrosion des marées ou à terre, le combat se termine par une défaite. Paramètres du jeu : [300, 1, 30, 0.8, 130, 150].",
-   "sim": "La Marée noire agit à part (VIT [4], première action à [3] de jauge) : chaque allié reçoit une Putréfaction de [1] × ATQ du boss, soit autant de PV max bloqués, cumulable et non dissipable. Reste à confirmer : le facteur MDF_DamageRatio de ce blocage manque dans les fichiers extraits, il est pris à 1.",
-   "statut": "approche",
-   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
-   "maj": "2026-12-24"
+   "sim": "La Marée noire agit à part (VIT [4], première action à [3] de jauge) : chaque allié reçoit une Putréfaction de [1] × ATQ du boss, soit autant de PV max bloqués, cumulable et non dissipable. Facteur 1 relu sur un combat filmé : 641 PV max bloqués par vague pour 641 d'ATQ du boss.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu ; vidéo https://www.bilibili.com/video/BV1ie1hB8E1t (12:36 à 12:57)",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-401501122",

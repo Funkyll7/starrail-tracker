@@ -2979,6 +2979,14 @@ Demande du joueur : « Couleurs » devient « Thèmes », de meilleures combinai
 - Les décors dessinés en marine (guide d'import, voile des feuilles, dos des cartes) suivent le thème, sauf dans Layrical (valeurs de repli dans `menus.css`).
 - Corrigé au passage : le style plein écran de l'arrivée des personnages (`.arr`) s'appliquait aussi aux panneaux d'un étage, qui portent la classe d'animation `arr`. Avec les animations réduites, il couvrait la page et bloquait les boutons. Il est limité à `dialog.arr`.
 
+### 1.222.0 : personnages relevés face à Hoolay et à la Super idole (2026-12-30)
+Demande du joueur : continuer les vidéos jusqu'à tout trouver. Combats en auto lus sur Bilibili ; sources dans les fiches.
+- **Hoolay, Super idole** : tirage au hasard confirmé (même équipe, élus différents : Louve LV.999 puis Evanescia, BV1H62pzTE9V p1 et p9). `etiquetteDPS` : Sparxie (0 élection sur environ 8 duels), Ashveil (0 sur 6, alors qu'il est le plus fort de son équipe), Dahlia (0 sur environ 9), Hyacine (0 sur 6) et Perle (0 sur 12) passent de 100 à 10. Confirmés à 100 : Louve LV.999, Evanescia, Luciole, Aventurine • Croisette, Lame • Mortenax, Saber ; Gilgamesh à 10 avec Saber (4 sur 4). Perle et Hyacine : 3 à 4 % de chances que ce soit un hasard.
+- **Marée noire** (401501101) : facteur 1 confirmé (641 PV max bloqués pour 641 d'ATQ), exacte. **Asat Pramad** (801503006) : 12 choix sur 12 au poids le plus haut, exacte. Aucun changement de calcul.
+- **Dimanche / Bronya et Archer** : la réserve de 7 PC du jeu est confirmée par le test d'un joueur (miyoushe 76973037).
+- Restent « approche » : l'étiquette des attaquants jamais filmés dans ces combats (10 fiches, supposée à 100) ; Dimanche ou Bronya à 1 PC avec Dan Heng • IL (aucun combat en auto trouvé ; aucun des deux comptes n'a ce personnage).
+- Compte de contrôle et compte du joueur rejoués avant et après (200 combats par record).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

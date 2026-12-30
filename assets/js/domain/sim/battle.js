@@ -4388,7 +4388,9 @@ function etiquetteDPS(s, x) {
     case "cyrene": return E(x, 6) ? 10 : 0;
     case "cerydra": return E(x, 6) ? 0.001 : 0;
     case "danhengpt": return E(x, 2) ? 0.001 : 0;
-    case "aion": return 10; // jamais choisie face à Louve LV.999 ou Evanescia (Super idole, 4 combats filmés, BV1H62pzTE9V et BV1Fn2HzwEfa) : 10 est la plus haute valeur du jeu sous 100
+    // Porteurs secondaires, 10 (plus haute valeur du jeu sous 100). Combats filmés en auto (duels de Hoolay et de la Super idole, sources dans leurs fiches) :
+    // jamais élus face à un porteur principal, alors qu'à 100 ils auraient dû l'être.
+    case "aion": case "ashveil": case "dahlia": case "hyacine": case "perle": case "sparxie": return 10;
     default: return PORTEURS.has(x.name) ? 100 : 0;
   }
 }
@@ -4480,7 +4482,9 @@ function sundayTalent(s, a) {
  * Auto-combat, Mul_Sunday_10_CheckBPSkill et Mul_Bronya_CheckBPSkill : la compétence part avec 2 PC, ou si le « MaxTeamBPCost » de
  * l'équipe est ≤ 0,5 (ou, pour Dimanche, si le Béatifié est actif). Cette valeur est calculée par le moteur du jeu, pas dans ses fichiers ;
  * vidéo du 2026-12-27 (Ombre 3022, Anaxa / Dimanche / Robin / Fuofuo) : un seul PC, pas de Béatifié, et Dimanche lance sa compétence.
- * Une équipe à 1 PC par compétence n'est donc pas retenue ; approche : la retenue reste pour qui dépense plusieurs PC à la fois.
+ * Une équipe à 1 PC par compétence n'est donc pas retenue. Avec Archer elle l'est : un joueur a mesuré en auto que Sparkle garde 6 PC
+ * (miyoushe.com/ys/article/76973037), soit la réserve de 6,5 du jeu (reservePC), qui exige ce même MaxTeamBPCost > 0,5.
+ * Dan Heng • IL (3 PC) : le même joueur dit que Dimanche attaque normalement à côté de lui ; approche, aucun combat filmé en auto.
  */
 const GROS_PC = new Set(["dhil", "archer"]); // BPNeed 2 et 3 (AvatarSkillConfig 121310 / 121312 ; Archer : 2 PC par compétence)
 const dernierPcLibre = (s) => !s.allies.some((x) => x.alive !== false && GROS_PC.has(x.name));

@@ -417,6 +417,9 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const w = [0, 0], s = { rand: () => (w[0] + w[1] + 0.5) / 200, has: () => false }, eq = ["aion", "sw999"].map((name) => ({ name, spd: 100, atk: 1000, cr: 0, cd: 0 }));
   for (let n = 0; n < 200; n++) w[eq.indexOf(tirePorteur(s, eq))]++;
   verif(w[0] <= 2, "Tirage de l'attaquant principal : Aha presque jamais face à Louve LV.999");
+  const elus = (noms) => { let i = 0; const q = noms.map((name) => ({ name, spd: 100, atk: 1000, cr: 0, cd: 0 })), g = { rand: () => (i++ + 0.5) / 200, has: () => false }, c = noms.map(() => 0); while (i < 200) c[q.indexOf(tirePorteur(g, q))]++; return c; };
+  verif(elus(["bladem", "ashveil", "hyacine"])[0] >= 190 && elus(["luciole", "dahlia"])[0] >= 190 && elus(["sw999", "sparxie", "perle"])[0] >= 190, "Tirage de l'attaquant principal : Ashveil, Hyacine, Dahlia, Sparxie et Perle rares face à un porteur principal");
+  verif(elus(["sw999", "evanescia"]).every((x) => x >= 90), "Tirage de l'attaquant principal : Louve LV.999 et Evanescia élues toutes les deux");
 }
 {
   // L'Immortel crépusculaire (Ombre 3023) : invocations continues, Pouvoir de subsistance, phase 2.
