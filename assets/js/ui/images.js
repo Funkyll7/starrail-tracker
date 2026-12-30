@@ -9,13 +9,14 @@
 import { h } from "../core/dom.js";
 import { progression } from "../domain/sim/profils.js";
 import { CAVERNES, PLANAIRES } from "../domain/sim/sets.js";
+import { avecBeta } from "../domain/beta.js";
 
 let T = null; // table chargée par chargerImages()
 
 export async function chargerImages() {
   try {
     const r = await fetch("data/images.json");
-    if (r.ok) T = await r.json();
+    if (r.ok) T = await avecBeta("data/images.json")(await r.json());
   } catch {
     T = null;
   }
@@ -24,7 +25,7 @@ export async function chargerImages() {
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\{[^}]*\}/g, "").replace(/[^a-z0-9]+/g, "");
 
 /** Voie du site (français) → clé du jeu. */
-const VOIE_JEU = { destruction: "Warrior", chasse: "Rogue", erudition: "Mage", harmonie: "Shaman", nihilite: "Warlock", preservation: "Knight", abondance: "Priest", souvenir: "Memory", memoire: "Memory", allegresse: "Elation" };
+const VOIE_JEU = { destruction: "Warrior", chasse: "Rogue", erudition: "Mage", harmonie: "Shaman", nihilite: "Warlock", preservation: "Knight", abondance: "Priest", souvenir: "Memory", memoire: "Memory", allegresse: "Elation", finalite: "Finality" };
 /** Élément du site → nom de l'icône du jeu. */
 const ELEM_JEU = { quantum: "quantum", imag: "imaginary", ice: "ice", wind: "wind", fire: "fire", phys: "physical", lightning: "thunder", light: "thunder" };
 /** Noms du site qui ne suivent pas ceux du jeu. */

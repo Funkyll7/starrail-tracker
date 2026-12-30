@@ -6,6 +6,7 @@ import { simulerMode, TEXTES } from "../domain/calcul.js";
 import { trouverCone } from "../domain/sim/catalogue-cones.js";
 import { cleNiveau, perfDeResultat, meilleureQue, repartitionsDuCompte } from "../domain/performances.js";
 import { persosPourCalcul, lireScenario } from "./scenario.js";
+import { estBeta, persosBeta } from "../domain/beta.js";
 import { guideSiNonLu } from "../domain/sim/builds.js";
 import { empreinte } from "../core/langue.js";
 import { APP_VERSION } from "../config.js";
@@ -21,7 +22,7 @@ const cle = (mode, saison, niv, d) => `${mode}|${saison}|${niv}|${d}`;
    uniquement avec le compte, les réglages et la version du site qui les ont donnés. */
 const RANGES = "srt.recherches", GARDES = 8;
 const lireRanges = () => { try { const l = JSON.parse(localStorage.getItem(RANGES) || "[]"); return Array.isArray(l) ? l : []; } catch { return []; } };
-const signature = (compte) => { const c = compte.data || {}; return empreinte(JSON.stringify([APP_VERSION, c.personnages, c.cones, c.joueur, lireScenario()])); };
+const signature = (compte) => { const c = compte.data || {}; return empreinte(JSON.stringify([APP_VERSION, c.personnages, c.cones, c.joueur, lireScenario(), persosBeta()])); };
 let faite = false; // une recherche a abouti depuis l'ouverture de la page
 export const rechercheFaite = () => faite;
 let relus = null; // signature des résultats déjà repris du navigateur
@@ -78,14 +79,17 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
     const [DATA, prydwen, synergies] = await Promise.all([donneesCombat(compte), lire("data/reference/prydwen.json").catch(() => null), lire("data/modes/synergies.json").catch(() => null)]);
     if (tache !== t) return null;
     const { calage } = DATA;
-    const persos = persosPourCalcul(compte);
+    const persos = persosPourCalcul(compte), reels = persosPourCalcul(compte, "reliques");
+    // beta : seulement choisis à la main.
+    const pretes = [...new Set((equipes || []).flat())].filter(estBeta);
+    for (const id of pretes) persos[id] = reels[id] = compte.personnages[id];
     // Équipe choisie à la main : un personnage jamais lu en jeu (autre Voie du Pionnier) joue avec son guide, il n'a aucune statistique.
     for (const id of (equipes || []).flat()) if (persos[id]) persos[id] = guideSiNonLu(persos[id]);
     const prevus = (ids) => ids.filter((id) => persos[id] && persos[id].buildUtilise);
     const commun = { mode, saison, niv, difficulte: d, signal: t.stop.signal };
     const res = await simulerMode({
       ...(equipes ? { equipes } : {}), ...commun, profondeur, sansSets: true,
-      personnages: persos, reels: persosPourCalcul(compte, "reliques"), DATA: { ...DATA, synergies }, inventaire: compte.inventaireCones(trouverCone),
+      personnages: persos, reels, DATA: { ...DATA, synergies }, inventaire: compte.inventaireCones(trouverCone),
       // Départs : les équipes du joueur (meilleures simulations, équipes jouées en jeu), puis les plus jouées.
       equipesRef: { compte: equipesDuCompte(compte, mode, saison.id), ...((prydwen && prydwen.equipes) || {}) }, forces: forcesMode(mode, prydwen),
       repartitions: repartitionsDuCompte(compte, mode, saison.id, niv.id, d !== "normal", niv.cavaliers),
@@ -103,7 +107,7 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
     for (const id of autres) t.resultat.prevus[id] = { id: persos[id].buildUtilise, stats: persos[id].stats, sets: persos[id].sets, cone: persos[id].cone };
     if (autres.length && res.essais && autres.every((id) => (compte.personnages[id].stats || {}).hp)) {
       t.etape = "simulation finale";
-      const reel = await simulerMode({ ...commun, sansGuides: true, profondeur: "rapide", equipes: res.equipes.map((q) => q.membres), personnages: persosPourCalcul(compte, "reliques"), DATA: { ...DATA, synergies }, inventaire: compte.inventaireCones(trouverCone), equipesRef: {}, forces: forcesMode(mode, prydwen) }, () => {});
+      const reel = await simulerMode({ ...commun, sansGuides: true, profondeur: "rapide", equipes: res.equipes.map((q) => q.membres), personnages: reels, DATA: { ...DATA, synergies }, inventaire: compte.inventaireCones(trouverCone), equipesRef: {}, forces: forcesMode(mode, prydwen) }, () => {});
       if (tache !== t) return null;
       t.resultat.actuel = reel.essais || null;
     }
@@ -112,7 +116,7 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
       faite = true;
       garder(compte, cle(mode, saison.id, niv.id, d), t.resultat);
       // Un résultat obtenu avec un build que le joueur n'a pas encore ne devient pas son record.
-      if (!autres.length) t.record = compte.enregistrerMeilleure(cleNiveau(mode, saison.id, niv.id, d !== "normal"), perfDeResultat(mode, res, equipes ? "à la main" : profondeur), (x, y) => meilleureQue(mode, x, y));
+      if (!autres.length && !pretes.length) t.record = compte.enregistrerMeilleure(cleNiveau(mode, saison.id, niv.id, d !== "normal"), perfDeResultat(mode, res, equipes ? "à la main" : profondeur), (x, y) => meilleureQue(mode, x, y));
     } else t.erreur = res.message || "Aucune équipe trouvée.";
   } catch (e) {
     if (e.name === "AbortError" || tache !== t) return null;

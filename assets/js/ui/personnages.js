@@ -9,7 +9,7 @@ import { h, toast } from "../core/dom.js";
 import { charger } from "./base.js";
 import { urlJeu, urlVoie, urlPerso, urlElement, urlCone, urlSet, idPerso, idSet, idCone, ordreJeu } from "./images.js";
 import { ELEMENTS, genre, libelleMineure } from "./commun.js";
-import { A, el, esc, te, nb, pct, par, img, bouge, suite, REB, RES, MONTE, SAUTE, pileF, fondu, ouvre, ferme, dit, tait, peindre, surClic, surRetour, surGlisse } from "./coque.js";
+import { A, el, esc, te, nb, pct, par, img, badgeBeta, bouge, suite, REB, RES, MONTE, SAUTE, pileF, fondu, ouvre, ferme, dit, tait, peindre, surClic, surRetour, surGlisse } from "./coque.js";
 import { editerPerso, chargerDonneesJeu, regleTraces } from "./persos.js";
 import { couvertureDe, poserStats } from "./scenario.js";
 import { blocRevue, chargerFichePerso } from "./revue.js";
@@ -25,13 +25,14 @@ import { competencesNiveaux, NIVEAU_MAX_COMP } from "../domain/sim/eidolons.js";
 import { listeBuilds, copierBuild } from "../domain/sim/builds.js";
 import { importer } from "./liaison.js";
 import { cadrage } from "./cadrages.js";
+import { persosBeta } from "../domain/beta.js";
 
 let ctx = null, J = null;
 /** e : liste, fiche (téléphone) ; cur : perso affiché ; tab : onglet ; cones : liste des cônes. */
 const V = { e: "liste", cur: null, tab: 0, cones: false, el: "", q: "", ch: false, voie: "", tri: "jeu", triC: "rar", rel: 0, nd: 1, eid: 1, build: 0, y: 0, sens: 0, vu: "", eAv: 0, tv: false, aj: "" };
 
-const VOIES = ["Destruction", "Chasse", "Érudition", "Harmonie", "Nihilité", "Préservation", "Abondance", "Souvenir", "Allégresse"];
-const COMP = { Normal: "ATQ normale", BPSkill: "Compétence", Ultra: "Ultime", Talent: "Talent", Maze: "Technique", ElationDamage: "Comicompétence", MemospriteSkill: "Compétence de mnémesprit", MemospriteTalent: "Talent de mnémesprit" };
+const VOIES = ["Destruction", "Chasse", "Érudition", "Harmonie", "Nihilité", "Préservation", "Abondance", "Souvenir", "Allégresse", "Finalité"];
+const COMP = { Normal: "ATQ normale", BPSkill: "Compétence", Ultra: "Ultime", Talent: "Talent", Maze: "Technique", ElationDamage: "Comicompétence", MemospriteSkill: "Compétence de mnémesprit", MemospriteTalent: "Talent de mnémesprit", Finality: "Compétence de la Finalité", Innate: "Trace innée" };
 const EMPL = ["Tête", "Mains", "Corps", "Pieds", "Sphère", "Corde"];
 const STATS = { hp: "PV", atk: "ATQ", def: "DÉF", spd: "VIT", cr: "Taux CRIT", cd: "DGT CRIT", dmg: "Bonus DGT", brk: "Rupture", ehr: "Chances d'app.", res: "RÉS effets", err: "Régén. énergie", heal: "Soins", elation: "Allégresse" };
 const TABS = [["Détails", "details"], ["Cône", "cone"], ["Reliques", "reliques"], ["Traces", "traces"], ["Eidolons", "eidolons"]];
@@ -53,7 +54,7 @@ async function charge() {
   const [jeu, arbres, formes, ex, imgs, sets, cones, tous] = await Promise.all([chargerDonneesJeu(), chargerArbres(), chargerFormes(), chargerEx(), chargerImgsEidolons(), charger("data/reference/sets.json"), charger("data/reference/cones.json"), chargerPersosJeu(), dictionnaire("textes")]);
   J = { persos: jeu.persos, arbres, formes, ex, imgs, sets: Object.values(sets.sets), cones: cones.cones, tous };
 }
-const persos = () => ctx.compte.listePersos();
+const persos = () => [...persosBeta(), ...ctx.compte.listePersos()]; // beta : prêtés, jamais dans le compte
 const perso = () => ctx.compte.personnages[V.cur];
 const g = (s, p = perso()) => { const id = Number(p.gameId) || 0; return genre(s, id >= 8000 ? id % 2 === 0 : undefined); };
 const idDe = (p) => { const i = String(idPerso(p) || p.gameId || ""); return J.persos[i] ? i : Object.keys(J.persos).find((k) => norm(J.persos[k].nom) === norm(p.nom)) || i; };
@@ -95,7 +96,7 @@ const vignette = (p) => img(urlPerso(p, "icon") || "", "", `im r${p.rarete === 4
 
 const grille = () => {
   const l = vus();
-  return `<div class="gri">${l.map((p) => `<button data-pp="${esc(p.id)}" ${A.pc && p.id === V.cur ? 'aria-current="true"' : ""}>${vignette(p)}${p.element ? `<img class="el" src="${urlElement(p.element)}" alt="${te(ELEMENTS[p.element]?.nom)}">` : ""}${p.nonLu ? "" : `<u>E${p.eidolon || 0}</u>`}<span class="no">${te(p.nom)}</span></button>`).join("")}${!l.length && persos().length ? `<p class="vid0">${t("Aucun personnage ne correspond.")}</p>` : ""}${V.el || V.q || V.voie ? "" : `<button class="aj" data-aj><span class="im">+</span><span class="no">${t("Ajouter")}</span></button>`}</div>`;
+  return `<div class="gri">${l.map((p) => `<button data-pp="${esc(p.id)}" ${p.beta ? 'class="be"' : ""} ${A.pc && p.id === V.cur ? 'aria-current="true"' : ""}>${vignette(p)}${badgeBeta(p)}${p.element ? `<img class="el" src="${urlElement(p.element)}" alt="${te(ELEMENTS[p.element]?.nom)}">` : ""}${p.nonLu ? "" : `<u>E${p.eidolon || 0}</u>`}<span class="no">${te(p.nom)}</span></button>`).join("")}${!l.length && persos().length ? `<p class="vid0">${t("Aucun personnage ne correspond.")}</p>` : ""}${V.el || V.q || V.voie ? "" : `<button class="aj" data-aj><span class="im">+</span><span class="no">${t("Ajouter")}</span></button>`}</div>`;
 };
 const grilleCones = () => {
   const l = trie(mesCones().filter(garde), V.triC);
@@ -105,7 +106,7 @@ const champ = () => { const x = V.cones ? t("Nom du cône") : t("Nom du personna
 const voieB = (v, attr, on) => `<button data-${attr}="${esc(v)}" aria-pressed="${on}"><i style="--i:url(${new URL(urlVoie(v) || "", document.baseURI)})"></i>${te(v)}</button>`;
 const filtreActif = () => (V.voie ? `<button class="past" data-ef aria-label="${t("Retirer le filtre")} ${te(V.voie)}"><i style="--i:url(${new URL(urlVoie(V.voie) || "", document.baseURI)})"></i>${te(V.voie)}<b>✕</b></button>` : "");
 const vide = () => `<div class="vde"><h2>${t("Tes personnages")}</h2><p>${t("Importe ton compte de jeu, ou ajoute-les un par un.")}</p><button class="go" data-ip>${t("Importer mes personnages")}</button></div>`;
-const liste = () => `<div class="plt"><div class="ong"><button data-vc="0" aria-pressed="${!V.cones}">${t("Personnages")}</button><button data-vc="1" aria-pressed="${V.cones}">${t("Cônes")}</button></div><button data-ch aria-pressed="${V.ch}" aria-label="${t("Chercher")}">${LOUPE}</button><button data-fi class="${V.voie ? "act" : ""}" aria-label="${t("Filtrer et trier")}">${FILTRE}</button></div>${V.cones || persos().length ? "" : vide()}${champ()}${V.cones ? "" : `<div class="els" role="group" aria-label="${t("Élément")}">${Object.keys(ELEMENTS).map((k) => `<button data-fe="${k}" aria-pressed="${V.el === k}" aria-label="${te(ELEMENTS[k].nom)}"><img src="${urlElement(k)}" alt=""></button>`).join("")}</div>`}${filtreActif()}<div id="plg">${V.cones ? grilleCones() : grille()}</div>${V.cones ? `<p class="legn">${t("La recherche essaie tous ces cônes.")}</p>` : ""}`;
+const liste = () => `<div class="plt"><div class="ong"><button data-vc="0" aria-pressed="${!V.cones}">${t("Personnages")}</button><button data-vc="1" aria-pressed="${V.cones}">${t("Cônes")}</button></div><button data-ch aria-pressed="${V.ch}" aria-label="${t("Chercher")}">${LOUPE}</button><button data-fi class="${V.voie ? "act" : ""}" aria-label="${t("Filtrer et trier")}">${FILTRE}</button></div>${V.cones || ctx.compte.listePersos().length ? "" : vide()}${champ()}${V.cones ? "" : `<div class="els" role="group" aria-label="${t("Élément")}">${Object.keys(ELEMENTS).map((k) => `<button data-fe="${k}" aria-pressed="${V.el === k}" aria-label="${te(ELEMENTS[k].nom)}"><img src="${urlElement(k)}" alt=""></button>`).join("")}</div>`}${filtreActif()}<div id="plg">${V.cones ? grilleCones() : grille()}</div>${V.cones ? `<p class="legn">${t("La recherche essaie tous ces cônes.")}</p>` : ""}`;
 const filtres = (doux) => ouvre(`<h3>${t("Filtrer et trier")}</h3><p>${t("Voie")}</p><div class="voi">${VOIES.map((v) => voieB(v, "fv", V.voie === v)).join("")}</div><p>${t("Trier par")}</p><div class="rap" style="margin-top:0;grid-template-columns:repeat(${V.cones ? 3 : 4},1fr)">${(V.cones ? ["rar", "sup", "nom"] : ["jeu", "nom", "rar", "eid"]).map((k) => `<button data-tr="${k}" aria-pressed="${(V.cones ? V.triC : V.tri) === k}">${t(TRI[k][0])}</button>`).join("")}</div>`, { garde: doux });
 
 /** Ajouter : personnages du jeu absents du compte, ou cônes pas encore cochés. */

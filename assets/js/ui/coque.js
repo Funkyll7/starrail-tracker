@@ -16,6 +16,7 @@ export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&a
 export const te = (s) => esc(t(String(s ?? "")));
 export const nb = (x, d = 0) => nombre(x, d).replace(/\u202f/g, "\u00a0");
 export const pct = (x) => (EN ? `${x}%` : `${x}\u00a0%`);
+export const badgeBeta = (p) => (p && p.beta ? `<strong class="bet">${t("Bêta")}</strong>` : "");
 export const par = (s) =>
   t(String(s || ""))
     .replace(/(?<![\d.,])1 tours\b/g, "1 tour") // pluriel fixe dans les textes français du jeu

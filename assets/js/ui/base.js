@@ -21,6 +21,7 @@ import { CONES_JEU, SETS_JEU } from "../domain/sim/equipement-jeu.js";
 import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
 import { blocSimulation } from "./simmode.js";
 import { t as trad } from "../core/langue.js";
+import { avecBeta } from "../domain/beta.js";
 
 const NOM_STAT_BASE = { atk_pct: "ATQ", hp_pct: "PV", def_pct: "DÉF", cr: "CRIT", cd: "DGT CRIT", spd_pct: "VIT", spd: "VIT", ehr: "chances d'app.", res: "RÉS effets", brk: "Rupture", heal: "soins", err: "RÉG", dmg: "DGT", elation: "Allégresse" };
 const cache = new Map();
@@ -32,7 +33,7 @@ export function charger(url) {
       if (!r.ok) throw new Error(`${url} : ${r.status}`);
       return r.json();
     });
-    const p = essai(0);
+    const p = essai(0).then(avecBeta(url));
     p.catch(() => cache.delete(url)); // un échec n'est pas gardé : le prochain affichage réessaie
     cache.set(url, p);
   }
@@ -41,7 +42,7 @@ export function charger(url) {
 
 export const ELEM_JEU = { Physical: "phys", Fire: "fire", Ice: "ice", Thunder: "lightning", Wind: "wind", Quantum: "quantum", Imaginary: "imag" };
 export const elemSite = (e) => (e === "light" ? "lightning" : ELEM_JEU[e] || e);
-export const VOIES = { Warrior: "Destruction", Rogue: "Chasse", Mage: "Érudition", Shaman: "Harmonie", Warlock: "Nihilité", Knight: "Préservation", Priest: "Abondance", Memory: "Souvenir", Elation: "Allégresse" };
+export const VOIES = { Warrior: "Destruction", Rogue: "Chasse", Mage: "Érudition", Shaman: "Harmonie", Warlock: "Nihilité", Knight: "Préservation", Priest: "Abondance", Memory: "Souvenir", Elation: "Allégresse", Finality: "Finalité" };
 export const RANGS = { BigBoss: "boss", Elite: "élite", LittleBoss: "boss", MinionLv1: "sbire", MinionLv2: "sbire", Minion: "sbire" };
 
 const etat = { section: "modes", mode: null, saison: null, etage: null, filtre: "", voie: "", sel: null };
