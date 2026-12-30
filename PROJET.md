@@ -2963,6 +2963,11 @@ Demande du joueur : s'aider de vidéos d'autres joueurs. Combats en auto lus sur
 Le joueur demandait s'il était possible de mettre la photo de profil ; ajout décidé par le coordinateur, à confirmer par le joueur.
 - « Changer la photo » dans « Mon profil » : un personnage du compte, gardé dans `joueur.photo` (id du jeu), donc retrouvé sur tous les appareils. Vide : photo de Discord ou de Google, sinon l'initiale (`photo()` dans `moncompte.js`, aussi dans la barre du haut).
 
+### 1.216.0 (2026-12-30)
+Durée de l'écran de chargement (demande du joueur) : moins de 0,4 s en tout si la page est prête, sinon jusqu'à son affichage, images visibles comprises. La règle des 2,5 s est retirée.
+- `partir` (`chargement.js`) : 120 ms au moins depuis le premier affichage, puis départ du train en 240 ms ; plus de fondu d'arrivée. Mesuré : 370 à 390 ms sur connexion rapide ; 12,5 s à 1,6 Mbit/s à la première visite (accueil et sa grande image).
+- Secours : script qui ne charge pas (écran retiré aussitôt), erreur au démarrage, et 20 s au plus (animation CSS). Un appui ferme l'écran dès que la page est dessinée.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

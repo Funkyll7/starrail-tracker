@@ -194,7 +194,7 @@ async function demarrer() {
   });
   const premiere = ctx.rafraichir(true);
   large.addEventListener("change", () => { taille(); ferme(); ctx.rafraichir(true); });
-  Promise.resolve(premiere).then(pagePrete).then(() => imagesDAvance(compte)).then(enArrierePlan).catch(() => {});
+  Promise.resolve(premiere).catch(() => {}).then(pagePrete).then(() => imagesDAvance(compte)).then(enArrierePlan).catch(() => {});
 
   // Session Supabase existante, ou retour de la connexion : fusion avec le compte en ligne.
   if (await nuage.demarrer()) { ctx.rafraichir(); reprendreLien(ctx); }
@@ -222,4 +222,4 @@ async function demarrer() {
   miseAJour.demarrer().then(() => accueillirNouvelleVersion()).catch(() => {});
 }
 
-demarrer();
+demarrer().catch((e) => { partir(); throw e; });
