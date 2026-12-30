@@ -3098,6 +3098,9 @@ Demande du joueur : pas d'équipes imposées à tous (Luciole hors Rupture n'a p
 ### 1.239.1 : bénédiction conseillée du Roi (2026-12-30)
 Signalé par le joueur : la simulation du Roi ne disait pas quelle bénédiction prendre. Le simulateur jouait déjà les trois et gardait la meilleure (`buffRoi`), mais `finirMode` ne remplissait `bonus`, lu par la page Combats, que pour l'Ombre et la Fiction pure. Rempli aussi pour le Roi et Désespérance ; la ligne dit « Bénédiction à choisir ». Aucun combat ne change. Test : la bénédiction rendue est la mieux notée des trois jouées une par une. La Mémoire du chaos n'a pas de choix. Restent sans règle simulée des bénédictions d'anciennes saisons de l'Ombre (3001 à 3021, terminées) : elles ne sont pas comparées.
 
+### 1.240.0 : page Compte sur grand écran (2026-12-30)
+Retour du joueur : « c'est décalé en haut il y a un trou à gauche de funkyll ». Le texte suivait une colonne centrée de 1 100 px, les portraits allaient jusqu'au bord. Bandeau et cartes partent maintenant de 28 px, comme le logo et la photo de la barre (`.hro`, `.hro~.cte` dans `menus.css`) ; hauteur, nom et cartes grandissent avec l'écran. Sans bandeau, la colonne reste centrée.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

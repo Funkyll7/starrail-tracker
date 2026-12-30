@@ -1,10 +1,17 @@
 {
-  "version": "1.239.1",
+  "version": "1.240.0",
   "date": "2026-12-30",
   "notes": [
-    "La bénédiction à choisir pour le Roi est maintenant écrite sous l'équipe trouvée."
+    "Page Compte : sur grand écran, ton nom et tes cartes sont alignés sur le logo, sans vide à gauche."
   ],
   "historique": [
+    {
+      "version": "1.240.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Page Compte : sur grand écran, ton nom et tes cartes sont alignés sur le logo, sans vide à gauche."
+      ]
+    },
     {
       "version": "1.239.1",
       "date": "2026-12-30",
