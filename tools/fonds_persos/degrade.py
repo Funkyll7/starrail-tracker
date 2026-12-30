@@ -10,7 +10,7 @@ RAMPE={'1108':170} # fondu du bord droit plus court (420 par défaut) : un pied 
 # au-delà (en 320 × 180, à gauche ou à droite), même ce qui est détouré est redessiné : titre, silhouette pâle, bloc carré
 COTE={'1108':(100,None),'1109':(77,None),'1201':(80,None),'1202':(45,None),'1307':(90,None),'1314':(100,None),'1401':(None,225),'1502':(110,None),'1504':(108,None),'1505':(None,225),'1507':(118,None),'1509':(None,195)}
 # affiche montrée sur toute sa hauteur : sinon la tête, une main ou les pieds seraient coupés
-PLEIN=set('1003 1004 1013 1015 1103 1104 1111 1112 1202 1203 1204 1205 1209 1210 1212 1214 1220 1224 1225 1302 1303 1304 1306 1307 1310 1313 1314 1315 1317 1401 1507 1508 1510'.split())
+PLEIN=set('1003 1004 1013 1015 1103 1104 1111 1112 1202 1203 1204 1205 1209 1210 1212 1214 1220 1224 1225 1302 1303 1304 1306 1307 1310 1313 1314 1315 1317 1401 1507 1508 1510 1006 1207 1208 1213'.split())
 def cadrer(pers,s,y):
     # personnage entier, 25 px de marge en haut et en bas ; s'il est coupé par l'affiche elle-même, on ne change rien
     lb,n=nd.label(np.asarray(pers)>0); t=np.bincount(lb.ravel()); t[0]=0
@@ -30,10 +30,11 @@ def couche(k):
         s=CH/(b[3]-b[1]) if not am else 1.16; y=round(-b[1]*s) if not am else round((CH-H*s)/2); s,y=(CH/H,0) if k in PLEIN else cadrer(pers,s,y); large=912/1080 if k in PLEIN else 1; x=round(CW/2-cx*W*s); w,h=round(W*s),round(H*s); CAD[k]=(s,x,y,b)
         def toile(v,f=0): o=Image.new(v.mode,(CW,CH),f); o.paste(v.resize((w,h),Image.LANCZOS),(x,y)); return o
         p=arr(toile(pers.filter(F.MinFilter(3)).filter(F.GaussianBlur(1.2))))/255
-        if k in FORCE: # pas d'arête droite au bord d'une zone de texte effacée
+        def trou(B): # 0 dans les boîtes, fondu de 70 px autour
             q=np.ones((net.height,net.width),bool)
-            for t in FORCE[k]: q[t[1]*6:t[3]*6,t[0]*6:t[2]*6]=False
-            q=arr(toile(Image.fromarray((doux(nd.distance_transform_edt(q),70)*255).astype('u1')),255))/255; p*=q
+            for t in B: q[t[1]*6:t[3]*6,t[0]*6:t[2]*6]=False
+            return arr(toile(Image.fromarray((doux(nd.distance_transform_edt(q),70)*255).astype('u1')),255))/255
+        if k in FORCE: q=trou(FORCE[k]); p*=q # pas d'arête droite au bord d'une zone de texte effacée
         z=Image.new('L',net.size)
         if am:
             X=cx*1920; ImageDraw.Draw(z).ellipse([X+EL[k][0],EL[k][1],X+EL[k][2],EL[k][3]] if k in EL else [X-600,300,X+600,930],fill=255)
@@ -52,6 +53,7 @@ def couche(k):
             r=np.where(g.any(1))[0]; Y=np.arange(CH); a=a[None]*(np.where(r[0]>0,doux(Y-r[0],110),1)*np.where(r[-1]<CH-1,doux(r[-1]-Y,110),1)*((Y>=r[0])&(Y<=r[-1])))[:,None]; g0,d1=COTE.get(k,(None,None)); e0,e1=x+(b[0] if g0 is None else g0*6)*s,x+(b[2] if d1 is None else d1*6)*s # une silhouette qui touche le bord de l'affiche s'y fond aussi
             p=p*(np.where(e0>5,doux(X-e0,240),1)*np.where(e1<CW-5,doux(e1-X,240),1))[None]; m=np.maximum(a,p)
         if k in ('1201','1202'): m=m*q # nom posé sur le dessin : tout l'endroit est redessiné
+        if k in RED: m=np.maximum(m*trou(RED[k]),p)
         lim=arr(toile(Image.new('L',net.size,255).crop((0,0,W,H))))/255
         cadre=Image.new('L',net.size); cadre.paste(255,(75,80,1845,1000)); m=np.maximum(m*((arr(toile(cadre.filter(F.GaussianBlur(3))))/255) if am else 1),p)*lim
         return arr(toile(net)),m
