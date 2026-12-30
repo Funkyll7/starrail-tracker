@@ -3029,6 +3029,16 @@ Demande du joueur (sur téléphone, sans extension). Aucune attente ni échec n'
 - Énergie de départ : 50 % vus à l'écran avant le combat en Chaos, Ombre et Arbitrage (vidéos de joueurs), comme en Fiction : règle exacte.
 - Vu par des joueurs en auto : Sparkle aide Achéron et parfois Welt (même rang).
 
+### 1.229.0 : onglet « Tier list » calculé par la simulation (2026-12-30)
+Demande du joueur : une tier list par mode, tirée de nos données et non d'avis. Aucun compte de joueur n'est lu.
+- Compte de référence (`tools/tierlist/reference.mjs`) : niveau 80, 5★ E0, 4★ et Pionnier E6, cône (S1) et reliques du guide officiel, 26 améliorations de sous-stats pour tous. Achéron, Jing Yuan et Dan Heng • IL sont classés sans puis avec leur eidolon d'affinité (offert au choix en 4.7, actif dès E0).
+- Terrain (`combats.mjs`) : trois dernières saisons de Chaos, Fiction et Ombre (dernier étage normal), deux d'Arbitrage. Auto-combat, facteur 1.
+- Attaquants : meilleure équipe où il fait le plus de DGT, cherchée parmi tous les persos ; rang = vitesse face à l'attaquant médian (S 2, A 1,5, B 1,15, C 0,85, D 0,6). Soutiens et survie : temps avec ÷ sans, chez leurs 3 meilleurs attaquants parmi les 12 plus rapides (0,90, 1, 1,10, 1,25, 1,50). Seuils fixés avant toute comparaison.
+- Deux persos trop proches gardent le même rang : la limite glisse dans l'écart net le plus proche du seuil (`coupes`, `publier.mjs`). « ? » : rang incertain (règle approchée, jeu à la main, hasard des combats), dit dans la fiche.
+- Comparaison avec Prydwen (Chaos, jamais affichée) : corrélation des rangs 0,87 pour 32 attaquants, 0,68 pour 25 alliés. Achéron sort C sans son eidolon d'affinité et S avec : l'écart vu à l'essai venait de là. Reste : les alliés de Rupture (Pérégrine, Gallagher, Ruan Mei) sont plus bas, car jugés chez les 12 attaquants les plus rapides, dont aucun n'est de Rupture.
+- Calcul : `.github/workflows/tierlist.yml`, à la main seulement, sur une branche (20 machines gratuites, environ 30 min, 790 000 combats). À refaire à chaque saison, personnage ou règle du simulateur changée.
+- `battle.js` : deux plantages corrigés (`jadeAttaque` sans cible, `idoleFin` après la fin du terrain secondaire). Records des deux comptes rejoués avant et après : résultats identiques.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

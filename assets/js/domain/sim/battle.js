@@ -9929,7 +9929,7 @@ function jadeAttaque(s, jd, owner, targets, attack, kind) {
   if (attack) jd.att = { vus: new Set(), e1: 0 };
   const at = jd.att;
   if (!at || !jd.alive) return;
-  const cle = (t) => (s.enc ? s.enc.slot(t) || (t.alive === false ? t : null) : t);
+  const cle = (t) => (s.enc ? s.enc.slot(t) || (t && t.alive === false ? t : null) : t);
   const neufs = [...new Set(targets.map((t) => cle(t[0])).filter((e) => e && !at.vus.has(e)))];
   if (!attack && !neufs.length) return;
   for (const e of neufs) at.vus.add(e);
@@ -16861,8 +16861,9 @@ function idoleRetire(enc, e) {
   return part;
 }
 function idoleFin(s, e, victoire) {
-  const n = e.idole, enc = s.enc, allie = n.boost.allie;
-  const part = idoleRetire(enc, e);
+  const n = e.idole, enc = s.enc;
+  if (!n.boost) return; // terrain secondaire déjà fini
+  const allie = n.boost.allie, part = idoleRetire(enc, e);
   n.flag = -1;
   if (n.IF && e.broken) { e.broken = false; e.tough = e.toughMax; n.verrou = true; for (const x of n.ports) { x.broken = false; x.tough = x.toughMax; } } // ExitBreakState au début de Skill06 et Skill07
   e.gel = 0;

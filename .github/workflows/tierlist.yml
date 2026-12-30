@@ -1,0 +1,98 @@
+# Calcule la tier list (tools/tierlist/) sur 20 machines à la fois (environ 30 min), puis enregistre data/tierlist.json sur la branche choisie au lancement.
+# Lancé sur main, il n'enregistre rien : le résultat se relit d'abord sur une branche.
+# À lancer à la main (onglet Actions) à chaque nouvelle saison, nouveau personnage ou règle du simulateur corrigée.
+# Rien d'autre n'est modifié, et aucun compte de joueur n'est lu.
+name: Calculer la tier list
+
+on:
+  workflow_dispatch:
+    inputs:
+      reprise: { description: "Numéro d'un calcul à reprendre (ses fichiers déjà faits ne sont pas refaits)", required: false }
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: tierlist-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REPRISE: ${{ inputs.reprise }}
+
+jobs:
+  attaquants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: env.REPRISE != ''
+        uses: actions/download-artifact@v4
+        with: { path: calcul, merge-multiple: true, run-id: "${{ env.REPRISE }}", github-token: "${{ github.token }}" }
+      - run: node tools/tierlist/calculer.mjs calcul
+        env: { ETAPE: 1, PART: "${{ matrix.part }}/20" }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "a-${{ matrix.part }}", path: calcul, retention-days: 7 }
+  allies:
+    needs: attaquants
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { pattern: a-*, path: calcul, merge-multiple: true }
+      - run: node tools/tierlist/calculer.mjs calcul
+        env: { ETAPE: 2, PART: "${{ matrix.part }}/20" }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "p-${{ matrix.part }}", path: "calcul/p-*", retention-days: 7 }
+  mesures:
+    needs: allies
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { path: calcul, merge-multiple: true }
+      - run: node tools/tierlist/calculer.mjs calcul
+        env: { ETAPE: 3, PART: "${{ matrix.part }}/20" }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "m-${{ matrix.part }}", path: "calcul/[my]-*", retention-days: 7 }
+  publier:
+    needs: mesures
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { path: calcul, merge-multiple: true }
+      - run: node tools/tierlist/publier.mjs calcul
+      - if: github.ref_name != 'main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tierlist.json
+          git commit -m "Tier list : calcul du $(date +%F)"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
