@@ -755,7 +755,7 @@ export async function rendreCombats(c, mode, doux = false) {
     if (!mode && vide()) { V.e = "home"; vue(doux); donnees().then(placer, () => {}); return; }
     if (!el("ec").innerHTML || V.e === "home") peindre({ html: `<div class="att" role="status">${t("Chargement…")}</div>` });
     try { await donnees(); } catch (e) { peindre({ html: `<div class="inv"><p>${t("Impossible de charger les données. Vérifie ta connexion.")}</p></div>` }); return; }
-    if (A.page !== "combats") return;
+    if (A.page !== "combats" || (mode && ctx.onglet !== `mode-${mode}`)) return; // parti ailleurs pendant la lecture
     if (mode) reprendrePlace(mode);
   }
   if (!mode) V.e = "home";

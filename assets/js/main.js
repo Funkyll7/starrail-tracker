@@ -163,6 +163,7 @@ function taille() {
 }
 
 async function demarrer() {
+  await compte.charger(); // avant toute attente : un clic sur la langue enregistrerait sinon un compte vide
   await langueChargee;
   if (!EN) document.title = "Layrical — simulateur d'équipes pour Honkai: Star Rail";
   taille();
@@ -178,7 +179,7 @@ async function demarrer() {
     partir();
     return;
   }
-  await Promise.all([compte.charger(), images]);
+  await images;
   suivreLangueDuCompte();
 
   // Toute modification locale part vers le dépôt (avec un délai, pour

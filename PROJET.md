@@ -2933,6 +2933,7 @@ Vitesse, d'après l'enquête du 29/12 (reel sur les applis lentes) ; consigne du
 - Mesuré (téléphone ralenti 4 fois, 4 Mbit/s, 3 essais) : accueil affiché en 4,2 s au lieu de 5,5 s, grande image à 6,1 s au lieu de 6,4 s ; même accueil au pixel près une fois chargé.
 - `importerEtoilesJeu` : quatre modes en même temps, une saison après l'autre dans un mode ; une demande refusée est refaite seule.
 - `choisirLangue` : n'attend plus l'envoi (jusqu'à 3 s) ; il part au rechargement (`compte.sale`), la date du choix l'emporte sur la langue en ligne.
+- Corrigé au passage (trouvé par le garde-fou, déjà là avant) : changer de langue avant la fin du chargement remplaçait le compte gardé dans le navigateur par un compte vide ; le compte est maintenant lu en premier.
 - Écartés : image d'accueil allégée (perte de qualité), préchargement des textes (gain de 0,05 s), moteur de combat chargé à la demande (environ 0,6 s, mais il faut découper des fichiers du simulateur).
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
