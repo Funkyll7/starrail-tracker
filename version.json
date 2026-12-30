@@ -1,10 +1,17 @@
 {
-  "version": "1.215.0",
+  "version": "1.216.0",
   "date": "2026-12-30",
   "notes": [
-    "« Mon profil » : tu peux choisir un de tes personnages comme photo."
+    "L'écran de chargement s'adapte : à peine visible quand la page est déjà prête, sinon le train reste jusqu'à ce qu'elle soit affichée."
   ],
   "historique": [
+    {
+      "version": "1.216.0",
+      "date": "2026-12-30",
+      "notes": [
+        "L'écran de chargement s'adapte : à peine visible quand la page est déjà prête, sinon le train reste jusqu'à ce qu'elle soit affichée."
+      ]
+    },
     {
       "version": "1.215.0",
       "date": "2026-12-30",
