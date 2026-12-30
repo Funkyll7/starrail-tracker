@@ -22,19 +22,20 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
-  <link rel="preload" href="assets/img/depart-fond.webp" as="image" fetchpriority="high">
-  <link rel="preload" href="assets/img/depart-train.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/img/depart-fond.avif" as="image" type="image/avif" fetchpriority="high">
+  <link rel="preload" href="assets/img/depart-train.avif" as="image" type="image/avif" fetchpriority="high">
   <link rel="preload" href="assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <style>
     /* Écran de chargement (ui/chargement.js) : ici pour s'afficher avant tout le reste. Il s'efface seul après 2,5 s, scripts chargés ou non. */
-    #charge { position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;overflow:hidden;background:#0d0d10;color:#b3a079;font:500 clamp(13px,1.1vw + 8px,17px)/1.45 Figtree,system-ui,sans-serif;text-align:center;animation:chfin .3s 2.2s forwards }
+    #charge { --fond:url(assets/img/depart-fond.webp);--train:url(assets/img/depart-train.webp);position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;overflow:hidden;background:#0d0d10;color:#b3a079;font:500 clamp(13px,1.1vw + 8px,17px)/1.45 Figtree,system-ui,sans-serif;text-align:center;animation:chfin .3s 2.2s forwards }
+    @supports (background:image-set(url(a.avif) type("image/avif"))) { #charge { --fond:image-set(url(assets/img/depart-fond.avif) type("image/avif"),url(assets/img/depart-fond.webp) type("image/webp"));--train:image-set(url(assets/img/depart-train.avif) type("image/avif"),url(assets/img/depart-train.webp) type("image/webp")) } }
     #charge>* { opacity:0;animation:chvu .25s .2s forwards }
     #charge .esp { position:relative;flex:1;min-height:0;width:100%;overflow:hidden;container-type:size;-webkit-mask:linear-gradient(#000 78%,#0000);mask:linear-gradient(#000 78%,#0000) }
-    #charge .sc { position:absolute;left:50%;top:50%;width:max(117cqw,187cqh);aspect-ratio:1500/845;background:url(assets/img/depart-fond.webp) 0 0/100% 100%;transform-origin:57% 48%;animation:chzoom 6s linear forwards }
-    #charge .loco { position:absolute;left:0;top:30.77%;width:74%;height:69.23%;background:url(assets/img/depart-train.webp) 0 0/100% 100%;animation:chroule 1.8s ease-in-out infinite alternate }
+    #charge .sc { position:absolute;left:50%;top:50%;width:max(117cqw,187cqh);aspect-ratio:1500/845;background:var(--fond) 0 0/100% 100%;transform-origin:57% 48%;animation:chzoom 6s linear forwards }
+    #charge .loco { position:absolute;left:0;top:30.77%;width:74%;height:69.23%;background:var(--train) 0 0/100% 100%;animation:chroule 1.8s ease-in-out infinite alternate }
     #charge .fen { display:flex;gap:clamp(12px,2.4vw,34px);padding-bottom:16px;margin:4px 0 clamp(16px,3.4vh,34px);background:linear-gradient(90deg,#0000,#c79a5b,#0000) bottom/100% 1px no-repeat }
     #charge .fen>i { position:relative;width:clamp(92px,11vw,164px);aspect-ratio:1.9;overflow:hidden;border:2px solid #d8c396 } #charge .fen>i::after { content:"";position:absolute;inset:0 17%;border:solid #d8c396;border-width:0 2px }
-    #charge .fen>i::before { content:"";position:absolute;left:0;top:0;width:130%;height:100%;background:url(assets/img/depart-fond.webp) 88% 62%/480% auto;filter:brightness(1.35);animation:chvue 5s linear infinite alternate } #charge .fen>i:first-child::before { background-position:78% 74% } #charge .fen>i:last-child::before { background-position:100% 40% }
+    #charge .fen>i::before { content:"";position:absolute;left:0;top:0;width:130%;height:100%;background:var(--fond) 88% 62%/480% auto;filter:brightness(1.35);animation:chvue 5s linear infinite alternate } #charge .fen>i:first-child::before { background-position:78% 74% } #charge .fen>i:last-child::before { background-position:100% 40% }
     #charge .fen>i:first-child { -webkit-mask:linear-gradient(90deg,#0000,#000 45%);mask:linear-gradient(90deg,#0000,#000 45%) } #charge .fen>i:last-child { -webkit-mask:linear-gradient(270deg,#0000,#000 45%);mask:linear-gradient(270deg,#0000,#000 45%) }
     #charge .pom { position:absolute;z-index:1;left:25%;top:4%;width:50%;height:auto;animation:chsaut .9s ease-in-out infinite alternate }
     #charge p { margin:0;padding:0 20px;max-width:900px;text-wrap:balance } #charge b { display:block;color:#ecd5a0;font-size:1.2em;font-weight:600 } #charge:lang(fr) p[lang=en],#charge:not(:lang(fr)) p[lang=fr] { display:none }

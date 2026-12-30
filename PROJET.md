@@ -2949,7 +2949,7 @@ Demande du joueur : retirer « Langue » (déjà dans la barre du haut) et réun
 
 ### 1.214.0 (2026-12-30)
 Écran de chargement refait (demande du joueur ; premier essai dessiné refusé : « trop IA, plus photoréaliste »). Rien ne change dans `chargement.js` ni dans la règle des 2,5 s.
-- Image du jeu envoyée par le joueur, coupée en deux : `depart-fond.webp` (décor repeint derrière le train) et `depart-train.webp` (train détouré), agrandies avec Real-ESRGAN (`tools/agrandir_images.py`, modèle « photo »). Zoom lent, léger flottement, puis le train file.
+- Image du jeu envoyée par le joueur, coupée en deux : `depart-fond.webp` (décor repeint derrière le train) et `depart-train.webp` (train détouré), agrandies avec Real-ESRGAN (`tools/agrandir_images.py`, modèle « photo »). Zoom lent, léger flottement, puis le train file. AVIF (67 Ko les deux), WebP en repli. Mesuré (téléphone ralenti 4 fois, 1,6 Mbit/s, première visite) : écran de chargement 0,2 s plus tôt, accueil 0,3 s plus tard (7,8 s au lieu de 7,5 s).
 - Bas de l'écran comme en jeu : trois fenêtres sur le vrai décor, Pom-Pom, titre, phrase, ligne dorée (avancement), rose des vents. Phrase anglaise du jeu (« Astral Express », wiki) ; française traduite, version officielle non trouvée.
 - La langue enregistrée est posée sur la page dès l'en-tête, pour la phrase. Page Compte : `train.webp`, tiré de la même image, remplace `train.svg`.
 
