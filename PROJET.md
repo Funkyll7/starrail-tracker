@@ -2947,6 +2947,12 @@ Demande du joueur : retirer « Langue » (déjà dans la barre du haut) et réun
 - `profil()` dans `moncompte.js` : en-tête avec l'image et l'état de l'envoi, lien HoYoLAB, sauvegardes, déconnexion. Sans connexion : bouton « Se connecter » et sauvegardes. Carte `.prf` en tête des Réglages ; les autres lignes ont une icône du jeu.
 - Le numéro 1.212.0 est laissé à un travail en cours sur une autre branche.
 
+### 1.214.0 (2026-12-30)
+Écran de chargement refait (demande du joueur ; premier essai dessiné refusé : « trop IA, plus photoréaliste »). Rien ne change dans `chargement.js` ni dans la règle des 2,5 s.
+- Image du jeu envoyée par le joueur, coupée en deux : `depart-fond.webp` (décor repeint derrière le train) et `depart-train.webp` (train détouré), agrandies avec Real-ESRGAN (`tools/agrandir_images.py`, modèle « photo »). Zoom lent, léger flottement, puis le train file.
+- Bas de l'écran comme en jeu : trois fenêtres sur le vrai décor, Pom-Pom, titre, phrase, ligne dorée (avancement), rose des vents. Phrase anglaise du jeu (« Astral Express », wiki) ; française traduite, version officielle non trouvée.
+- La langue enregistrée est posée sur la page dès l'en-tête, pour la phrase. Page Compte : `train.webp`, tiré de la même image, remplace `train.svg`.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
