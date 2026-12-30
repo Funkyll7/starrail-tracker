@@ -3098,6 +3098,11 @@ Suite des règles « approche ». Toutes les ComplexSkillAI des persos et des mn
 
 - **Traduction anglaise du site entier** (demande du joueur, 2026-12-24) : anglais par défaut à l'arrivée, français au choix. À faire juste après la refonte (1.172.0).
 
+### Pistes fermées sur l'étiquette DamageCarry (2026-12-30, ne pas refaire)
+- `ExcelOutput/GridFightRoleAutoWeight.json` (`OverWriteDamageCarry`) donne une valeur par personnage, mais seulement pour la Guerre des devises : c'est un remplacement (-1 pour ceux qui jouent à l'arrière, attaquants compris). Elle met Hysilens (80) devant Kafka (60), alors qu'en mode normal les joueurs voient toujours Kafka passer avant (miyoushe 69635905, 69790957). Elle ne prouve donc rien pour les modes normaux.
+- Vidéos sans choix lisible entre deux attaquants : miyoushe 60884993, 63105565 (un seul attaquant par équipe), 66026812 (Hoolay, un seul attaquant), 77485139 (Guerre des devises).
+- Record de l'Arbitre III 1103 n1 du compte de contrôle (5 cycles) : 0,2 à 0,3 % de 4 000 combats de la 1.208.0 à la 1.238.0. Le mesurer avec 4 000 combats, pas 200.
+
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
 - Phaénon : kit (KITS.phainon) à comparer aux tables du jeu (Cavalier III de l'Arbitrage, Mémoire du chaos).
 - Arbitrage : Joie suprême (Mécanoïde épéiste, BattleEvent 60061, valeurs de charge non résolues) ; Asat Pramad, Murata, Personnel bananacadémique ; Yabuli (Lysisgénèse ; la réduction flottante ne concerne que la variante d'histoire 5034011) ; Marteau et l'Enclume (bouclier posé sur soi) ; b-s10, b-autres, n-invocations, e-cav2 / e-cav3 / e-roi ; objectif F = 1 (1,5 aujourd'hui).
