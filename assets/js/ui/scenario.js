@@ -15,7 +15,7 @@ import { h } from "../core/dom.js";
 import { niveauSim, kitPour, kitAutoDe } from "../domain/sim/profils.js";
 import { couvertureEidolons, ID_KIT } from "../domain/sim/eidolons.js";
 import { persosAvecBuilds, SOURCES_STATS } from "../domain/sim/builds.js";
-import { t as trad } from "../core/langue.js";
+import { ordreJeu } from "./images.js";
 
 const CLE = "srt.scenario-eidolons";
 // stats : « reliques » (panneau réel), « guides » (build des guides), « choisis » (build de chaque fiche).
@@ -98,7 +98,7 @@ const COUV = { exact: "✓", approché: "≈", "non modélisé": "–" };
 export function blocScenario(ctx, surChange) {
   const { compte } = ctx;
   const s = lireScenario();
-  const persos = compte.listePersos().filter((p) => niveauSim(p)).sort((a, b) => trad(a.nom).localeCompare(trad(b.nom)));
+  const persos = compte.listePersos().filter((p) => niveauSim(p)).sort(ordreJeu);
   const maj = (f) => {
     const n = lireScenario();
     f(n);

@@ -1,5 +1,5 @@
 {
-  "version": "1.210.0",
+  "version": "1.211.0",
   "date": "2026-12-30",
   "notes": [
     "Sur un téléphone lent, la première visite affiche l'accueil plus tôt, sans attendre les données du jeu.",
@@ -8,12 +8,19 @@
   ],
   "historique": [
     {
-      "version": "1.210.0",
+      "version": "1.211.0",
       "date": "2026-12-30",
       "notes": [
         "Sur un téléphone lent, la première visite affiche l'accueil plus tôt, sans attendre les données du jeu.",
         "Import HoYoLAB : les étoiles des quatre modes sont lues en même temps.",
         "Le changement de langue est immédiat, même connecté."
+      ]
+    },
+    {
+      "version": "1.210.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Les personnages sont rangés comme dans le jeu : niveau, rareté, élément, puis les plus récents d'abord. Le tri par nom reste dans « Filtrer et trier »."
       ]
     },
     {

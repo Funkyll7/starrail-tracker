@@ -5,7 +5,7 @@
  */
 import { t, EN, dictionnaire } from "../core/langue.js";
 import { charger } from "./base.js";
-import { urlJeu, urlMonstre, urlPerso, idPerso } from "./images.js";
+import { urlJeu, urlMonstre, urlPerso, idPerso, ordreJeu } from "./images.js";
 import { A, el, esc, te, nb, pct, par, img, bouge, suite, MONTE, SAUTE, RM, pilules, pose, morph, anim, ouvre, ferme, dit, peindre, surClic, surRetour } from "./coque.js";
 import { animer, eclat } from "./effets.js";
 import { chercher, annuler, enCours, ranger, resultat, surProgres, oublierRecherches } from "./recherche.js";
@@ -603,7 +603,7 @@ function composer(garde) {
   if (!V.place) { for (let k = 0; k < c.length && !V.place; k++) { const j = c[k].indexOf(null); if (j >= 0) V.place = [k, j]; } }
   const plein = c.every((e) => e.every(Boolean));
   const y = el("dlg").querySelector(".ros") ? el("dlg").querySelector(".ros").scrollTop : 0;
-  const persos = ctx.compte.listePersos().filter((p) => niveauSim(p));
+  const persos = ctx.compte.listePersos().filter((p) => niveauSim(p)).sort(ordreJeu);
   ouvre(`<h3>${t("Choisir mes équipes")}</h3><div class="cpo">${c.map((e, k) => `<div><b>${l.length > 1 ? t(`Équipe ${k + 1}`) : t("Ton équipe")}</b>${e.map((id, j) => { const m = id && membre(id); return `<button data-pl="${k},${j}" aria-pressed="${!!V.place && V.place[0] === k && V.place[1] === j}" aria-label="${m ? `${t("Retirer")} ${esc(m.nom)}` : t("Place libre")}">${m ? img(m.src) : "+"}</button>`; }).join("")}</div>`).join("")}</div>
 ${plein ? "" : `<input class="plq" id="roq" type="search" value="${esc(V.rq || "")}" placeholder="${t("Nom du personnage")}" aria-label="${t("Nom du personnage")}"><div class="ros">${persos.map((p) => { const m = membre(p.id); return `<button data-ch="${esc(p.id)}" ${pris.has(p.id) || gens.has(personneDe(p)) ? "disabled" : ""}>${img(m.src)}<span>${esc(m.nom)}${Number(m.gid) >= 8000 && Number(m.gid) < 9000 && p.voie ? `<small>${t(p.voie)}</small>` : ""}</span></button>`; }).join("")}</div>`}
 <div class="cpb">${R && !plein ? `<button class="lien" data-rj>${t("Reprendre mes équipes en jeu")}</button>` : ""}${trouve() && !plein ? `<button class="lien" data-rt>${t("Reprendre les équipes trouvées")}</button>` : ""}${pris.size ? `<button class="lien" data-vi>${t("Tout enlever")}</button>` : ""}</div>
