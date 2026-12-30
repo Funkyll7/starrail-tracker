@@ -4,7 +4,7 @@
 
 import { chargerPersosJeu, aCompleter } from "../domain/groupes.js";
 import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
-import { TRACES_BRANCHEES, TRACES_SANS_EFFET, RAISON_SANS_EFFET } from "../domain/sim/battle.js";
+import { TRACES_BRANCHEES, RAISON_SANS_EFFET } from "../domain/sim/battle.js";
 import { imgPerso, imgCone, imgSet, imgElement, imgVoie, rarete } from "./images.js";
 import { couvertureDe } from "./scenario.js";
 import { h, vider, remplir, toast, nb, dialogue, maintenant, pluriel } from "../core/dom.js";
@@ -525,9 +525,8 @@ export function blocTraces(p, id, g = genre) {
       h("button", { type: "button", class: "btn", onclick: () => tout(false) }, "Tout décocher")),
     h("ul", { class: "liste-kit" }, Object.entries(tj.majeures || {}).map(([n, t]) => {
       const branchee = (TRACES_BRANCHEES[p.kit] || []).includes(Number(n));
-      const sansEffet = (TRACES_SANS_EFFET[p.kit] || []).includes(Number(n));
       const raison = RAISON_SANS_EFFET[p.kit]?.[n];
-      const etat = raison ? ` (sans effet sur ce boss : ${raison})` : branchee ? " (prise en compte par la simulation)" : sansEffet ? " (sans effet sur ce boss)" : " (toujours active dans la simulation)";
+      const etat = raison ? ` (sans effet en fin de jeu : ${raison})` : branchee ? " (prise en compte par la simulation)" : " (toujours active dans la simulation)";
       return h("li", {}, h("label", {}, caseDe(n), " ", h("b", {}, `${nomMaj[n]} — ${g(t.nom)}`)),
         h("small", { class: "aide" }, etat), " : ", g(t.texte));
     })),

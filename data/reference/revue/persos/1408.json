@@ -162,7 +162,7 @@
       "groupe": "Compétences",
       "titre": "Compétence renforcée (Khaslana) — Fondation : Jugement de la mort stellaire",
       "jeu": "Dissipe les malus de Khaslana, puis physique : pour chaque Fléau consommé (4 max), 4 instances de 45 % ATQ de Khaslana sur une cible aléatoire ; à 4 Fléaux consommés, 450 % ATQ supplémentaires répartis équitablement entre tous les ennemis ; total max 1170 % (495 % / 4950 % = 1287 % au niv. 12). Robustesse : 10 par instance, 60 sur la partie répartie (3 / 20 par ennemi).",
-      "sim": "khaslanaTour (fleaux ≥ 4) : 16 × 45 % ATQ (robustesse 3) puis 450 % ATQ réparti, robustesse 20 par ennemi. Copie du Coup de main (Cérydra) : pleine puissance, sans Fléau consommé ; Fléaux restants gardés pour la transformation suivante (7 max) : vidéo du joueur, 2026-12-26.",
+      "sim": "khaslanaTour (fleaux ≥ 4) : 16 × 45 % ATQ (robustesse 3) puis 450 % ATQ réparti, robustesse 20 par ennemi. Copie du Coup de main (Cérydra) : pleine puissance, sans Fléau consommé ; Fléaux restants gardés pour la transformation suivante (7 max) : vidéo du joueur, 2026-12-26. Tous ses malus sont dissipés avant les DGT (ajouté le 2026-12-30).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse de la part répartie 10 → 20 par ennemi (AvatarSkillConfig 140811 ShowStanceList [10,60,0] ; Skill22_v2 : Stance_All).",
       "source": "texte du jeu",

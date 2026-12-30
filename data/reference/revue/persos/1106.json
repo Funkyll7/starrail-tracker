@@ -35,7 +35,7 @@
       "jeu": "Supprime 1 bonus et inflige 210 % de l'ATQ en DGT de glace à une cible (niv. 10/10 ; 262,5 % au niv. 15). Coûte 1 point de compétence. Énergie : 30. Robustesse : 20 (60 affichés). N'applique pas Exposé.",
       "sim": "hit(ATQ × nv(2,1, BPSkill), glace, boss, 20 de robustesse), +30 énergie, talent : +10 énergie si nbMalus > 0, +1 Rêve flétri pour Achéron. Ne touche plus g.pela.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : la compétence ne pose plus Exposé. Aucun bonus n'est retiré (non modélisé).",
+      "note": "Corrigé le 2026-12-14 : la compétence ne pose plus Exposé.",
       "source": "texte du jeu + AvatarSkillConfig 110602",
       "params": [
         {

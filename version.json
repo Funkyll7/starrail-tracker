@@ -1,10 +1,17 @@
 {
-  "version": "1.231.0",
+  "version": "1.232.0",
   "date": "2026-12-30",
   "notes": [
-    "Simulateur : les ennemis appelés en renfort arrivent à leur vraie place, l'Automate grizzly provoque vos alliés, les Magorets s'enfuient, la Projection dans le miroir se transforme"
+    "Fiction pure : les 34 bénédictions des saisons 2011 à 2026 et 2029 sont jouées. Dissipations et résistances aux contrôles des alliés reprises des fichiers du jeu (Bronya, Robin, Huohuo, Aventurine, Yunli, Jing Yuan, Khaslana, Louve d'argent Niv. 999, Robin • Estivaria, Pionnier de l'Allégresse). Équipement : boucliers d'Ermite des étoiles et d'Une route à jamais paisible, provocation de Moment de victoire et de Danse au crépuscule, soins reçus de Flamme de sang, illumine mon chemin, énergie de Remède à la solitude, réduction de dégâts de Garde des neiges hurlantes."
   ],
   "historique": [
+    {
+      "version": "1.232.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Fiction pure : les 34 bénédictions des saisons 2011 à 2026 et 2029 sont jouées. Dissipations et résistances aux contrôles des alliés reprises des fichiers du jeu (Bronya, Robin, Huohuo, Aventurine, Yunli, Jing Yuan, Khaslana, Louve d'argent Niv. 999, Robin • Estivaria, Pionnier de l'Allégresse). Équipement : boucliers d'Ermite des étoiles et d'Une route à jamais paisible, provocation de Moment de victoire et de Danse au crépuscule, soins reçus de Flamme de sang, illumine mon chemin, énergie de Remède à la solitude, réduction de dégâts de Garde des neiges hurlantes."
+      ]
+    },
     {
       "version": "1.231.0",
       "date": "2026-12-30",

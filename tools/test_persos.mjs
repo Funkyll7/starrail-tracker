@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { Battle, explosionFrappe, effetSurAllie, gainPanache, puissanceIA, remplirJauges, runRencontre, KITS_SIMULES as KITS, swTirage, tirePorteur, tourEnnemi } from "../assets/js/domain/sim/battle.js";
 import { moitiesDe, simulerMoitie, vaguesDe } from "../assets/js/domain/sim/modes.js";
 import { nv } from "../assets/js/domain/sim/eidolons.js";
+import { effetsConfig } from "../assets/js/domain/sim/sets.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
 const ENNEMIS = D("ennemis"), CAP = D("capacites"), IA = D("ia"), CALAGE = D("calage");
@@ -604,6 +605,19 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   b.hp = b.max = 1e9; b.tough = 1; b.faibles = new Set(["fire"]); b.res = {}; s.dernierAttaquant = s.get("seele");
   explosionFrappe(s.enc, a, b, { part: 0, elem: "fire", robV: 30, p: [] });
   verif(b.broken && !auteur && b.hp < 1e9 && b.saignCamp && b.saignCamp[0].tours === 2, `Explosion d'un ennemi : Rupture sans auteur dans l'équipe, DGT ${Math.round(1e9 - b.hp)} et Brûlure`);
+}
+{
+  // Contrôles : états à « Endurance », RÉS aux contrôles, dissipations ; boucliers d'Ermite des étoiles.
+  const ctrl = (u, s) => { s.rand = () => 0; return s.malusAllie(u, { nom: "gel", chance: 99, controle: true, dissipable: true }); };
+  const s = combat({ robin: { ...E6 }, aventurine: {}, bronya: {}, huohuo: {} });
+  const ro = s.get("robin"), av = s.get("aventurine"), br = s.get("bronya");
+  const avant = ctrl(ro, s);
+  KITS.robin.ult(s, ro, true); // gratuit : la règle d’attente de l’auto-combat ne joue pas
+  verif(avant && !(ro.malus || []).length && !ctrl(ro, s) && s.get("huohuo").resCtrl === 0.35, "Robin : E4 dissipe les contrôles, Concerto immunisé ; Huohuo : RÉS aux contrôles +35 %");
+  KITS.aventurine.turn(s, av);
+  verif(!ctrl(av, s) && av.buffs.avCtrlCd === 2, "Aventurine sous Mise renforcée : un contrôle annulé, puis 2 tours de recharge");
+  const e = effetsConfig({ caverne: { quatre: "recluse" } }).filter((x) => x.t === "bouclierDonne").reduce((n, x) => n + x.v, 0);
+  verif(pres(e, 0.22), "Ermite des étoiles : boucliers +10 % et +12 %");
 }
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");
