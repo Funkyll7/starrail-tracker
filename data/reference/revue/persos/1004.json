@@ -2,7 +2,7 @@
   "id": "1004",
   "nom": "Welt",
   "cleSim": "welt",
-  "maj": "2026-12-24",
+  "maj": "2026-12-30",
   "resume": "DPS/contrôle de l'Érudition (imaginaire), version renforcée 4.7 par défaut (Apesanteur). Le simulateur gère les deux versions (st.renforce). Écarts : cumuls d'Acharnement partagés et jamais remis à zéro, retard de 4 % d'Apesanteur absent, DGT additionnels de la trace Jugement possiblement surévalués, talent limité aux ralentissements de sa compétence.",
   "capacites": [
     {
@@ -325,7 +325,7 @@
       "cle": "origine",
       "groupe": "Particularités",
       "titre": "Version d'origine (renforce = faux)",
-      "jeu": "Compétence 3 frappes, ultime retard 40 %, talent 60 %. Traces d'origine non présentes dans persos.json (non trouvé).",
+      "jeu": "Compétence 3 frappes, ultime retard 40 %, talent 60 %. A2 : 100 % de chances de base d'infliger +12 % de DGT subis 2 tours à l'ultime. A4 : +10 d'énergie à l'ultime. A6 : +20 % de DGT contre un ennemi en Rupture.",
       "sim": "Chemins du code pour renforce === faux : 3 frappes, retard 40 %, DGT subis +12 % 2 tours, +10 énergie à l'ultime, talent 60 %.",
       "statut": "exact",
       "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : les traces de la version d'origine sont celles d'AvatarSkillTreeConfig, la version renforcée celles des identifiants 11004xxx.",
