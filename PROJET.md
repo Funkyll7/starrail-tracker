@@ -2927,6 +2927,21 @@ Demande du joueur : refonte visuelle et utile de la page Compte, avec un tutorie
 - Une fois lié : « Mettre à jour mon compte » lance l'import directement ; ligne « Extension » avec sa version et sa mise à jour si elle a été chargée à la main.
 - Barre du haut refaite (demande du joueur) : posée sur la page (`--ht` dans `menus.css`), les grandes images passent dessous ; voile flou dès que la page défile (classe `dfl`, `coque.js`). Menu avec les icônes du jeu, onglet actif en lame inclinée comme les personnages de la page Compte (aussi en bas sur téléphone et dans les onglets d'une fiche). Profil (nom, image de connexion ou initiale) à la place de « Connecté » ; « Hors ligne », « Pas enregistré » et « Envoi… » restent écrits.
 
+### 1.210.0 : personnages rangés comme dans le jeu (2026-12-30)
+Demande du joueur : l'ordre du jeu à la place de l'ordre alphabétique, qui reste en option.
+- `ordreJeu` (`ui/images.js`) : niveau, élévation, rareté, élément (Physique, Feu, Glace, Foudre, Vent, Quantique, Imaginaire), puis identifiant décroissant. C'est le tri « Niveau », celui par défaut du jeu, lu dans ses scripts d'interface (`AvatarUtils._default_compare`, dépôt Hiro420/StarRail_Lua, avril 2024, favoris de la 2.2 déjà présents) ; ordre des éléments : `ExcelOutput/DamageType.json`.
+- Approché : depuis la 3.4, le jeu met aussi en tête les personnages tout juste obtenus et l'objectif de développement (notes officielles 3.4), et depuis la 2.2 les favoris. Les imports ne les donnent pas. À confirmer avec une capture du joueur.
+- Utilisé dans Personnages, « Ajouter un personnage », le choix des équipes, « Eidolons simulées » et Infos du jeu. « Jeu » remplace le tri « Niveau », qui donnait le même ordre ; il départage aussi « Rareté » et « Eidolons ». `listePersos()` n'a pas changé : la recherche d'équipes n'est pas touchée.
+
+### 1.211.0 (2026-12-30)
+Vitesse, d'après l'enquête du 29/12 (reel sur les applis lentes) ; consigne du joueur : aucune perte de qualité d'image ni de simulation. Aucun fichier de `domain/sim`, de `data/modes` ni d'image n'est modifié.
+- Nouveau joueur : l'accueil est dessiné sans attendre les sept fichiers de `donnees()` (`combats.js`), lus derrière ; un clic avant la fin montre « Chargement… ». `data/images.json` se lit en même temps que le boss.
+- Mesuré (téléphone ralenti 4 fois, 4 Mbit/s, 3 essais) : accueil affiché en 4,2 s au lieu de 5,5 s, grande image à 6,1 s au lieu de 6,4 s ; même accueil au pixel près une fois chargé.
+- `importerEtoilesJeu` : quatre modes en même temps, une saison après l'autre dans un mode ; une demande refusée est refaite seule.
+- `choisirLangue` : n'attend plus l'envoi (jusqu'à 3 s) ; il part au rechargement (`compte.sale`), la date du choix l'emporte sur la langue en ligne.
+- Corrigé au passage (trouvé par le garde-fou, déjà là avant) : changer de langue avant la fin du chargement remplaçait le compte gardé dans le navigateur par un compte vide ; le compte est maintenant lu en premier.
+- Écartés : image d'accueil allégée (perte de qualité), préchargement des textes (gain de 0,05 s), moteur de combat chargé à la demande (environ 0,6 s, mais il faut découper des fichiers du simulateur).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

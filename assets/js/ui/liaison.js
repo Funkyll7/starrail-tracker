@@ -233,7 +233,7 @@ function bilanVoies({ calc, nonLues }) {
   if (calc.lues.length) p.push(t("Tes autres Voies ont été lues, reliques et eidolons compris."));
   if (calc.douteux.length) p.push(`${t("Superposition inconnue, comptée S1 :")} ${[...new Set(calc.douteux)].map(te).join(", ")}`);
   if (nonLues.length) {
-    if (calc.vieille) p.push(t("Pour lire toutes tes Voies d'un coup, installe la dernière extension Layrical sur ordinateur (1.3.0), puis réimporte. Sinon, le site relève la Voie active à chaque visite."));
+    if (calc.vieille) p.push(t("Pour lire toutes tes Voies d'un coup, installe la dernière extension Layrical sur ordinateur, puis réimporte. Sinon, le site relève la Voie active à chaque visite."));
     if (calc.fermee) p.push(`${t("Pour lire toutes tes Voies, ouvre une fois cette page HoYoLAB dans ce navigateur, attends tes personnages, puis réimporte :")} <a href="https://act.hoyolab.com/sr/event/cultivation-tool/index.html?game_biz=hkrpg_global&hyl_auth_required=true&hyl_hide_status_bar=true&hyl_landscape=true&hyl_presentation_style=fullscreen&mode=fullscreen&win_mode=fullscreen&lang=${EN ? "en-us" : "fr-fr"}&bbs_theme=dark&bbs_theme_device=1#/tools/suggestion" target="_blank" rel="noopener">${t("Améliorations recommandées")}</a>`);
     if (calc.manque) p.push(`${t("Voies non lues par le calculateur HoYoLAB :")} ${te(calc.manque)}`);
     p.push(`${t("Pas lues cette fois :")} ${nonLues.map(te).join(", ")}`);

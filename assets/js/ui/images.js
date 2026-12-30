@@ -7,6 +7,7 @@
  */
 
 import { h } from "../core/dom.js";
+import { progression } from "../domain/sim/profils.js";
 import { CAVERNES, PLANAIRES } from "../domain/sim/sets.js";
 
 let T = null; // table chargée par chargerImages()
@@ -113,6 +114,17 @@ export const imgSet = (nomOuId, cls = "img-set") => {
 
 /** Portrait d'un ennemi : copie locale (assets/img/ennemis), du jeu ou fournie par le joueur ; null si aucune source configurée. */
 export const urlMonstre = (icone) => (T && T.monstres && icone ? T.monstres.modele.replace("{icone}", icone) : null);
+/** Rang des éléments dans le jeu (ExcelOutput/DamageType.json). */
+const RANG_ELEM = ["physical", "fire", "ice", "thunder", "wind", "quantum", "imaginary"];
+const rangElem = (p) => { const i = RANG_ELEM.indexOf(ELEM_JEU[p.element]); return i < 0 ? 9 : i; };
+/**
+ * Ordre de la liste de personnages du jeu, tri par défaut « Niveau » (scripts du jeu, AvatarUtils._default_compare) :
+ * niveau, élévation, rareté, élément, puis identifiant décroissant (les plus récents d'abord).
+ * Les favoris, les nouveaux et l'objectif de développement, que le jeu met en tête, ne sont pas dans les imports.
+ */
+export const ordreJeu = (a, b) => (b.niveau || 80) - (a.niveau || 80) || progression(b).elevation - progression(a).elevation || (b.rarete || 0) - (a.rarete || 0)
+  || rangElem(a) - rangElem(b) || Number(idPerso(b) || b.gameId || 0) - Number(idPerso(a) || a.gameId || 0);
+
 export const imgElement = (el, cls = "img-icone") => (T ? img(url(T.elements[ELEM_JEU[el] || norm(el)]), cls) : null);
 export const imgVoie = (voie, cls = "img-icone") => (T ? img(url(T.voies[VOIE_JEU[norm(voie)] || voie] || T.voies[norm(voie)]), cls) : null);
 

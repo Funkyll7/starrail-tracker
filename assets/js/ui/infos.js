@@ -6,7 +6,7 @@ import { t, dictionnaire, EN } from "../core/langue.js";
 import { h } from "../core/dom.js";
 import { charger, compter, elemSite, ELEM_JEU, VOIES, RANGS, effetsCone, effetsSet, nomPerso } from "./base.js";
 import { genre, ELEMENTS, libelleMineure } from "./commun.js";
-import { urlJeu, urlVoie, urlElement, urlCone, urlSet, urlMonstre } from "./images.js";
+import { urlJeu, urlVoie, urlElement, urlCone, urlSet, urlMonstre, ordreJeu } from "./images.js";
 import { A, el, esc, te, nb, pct, par, img, ouvre, ferme, peindre, surClic, surRetour, suite, SAUTE, MONTE, pilules } from "./coque.js";
 import { blocRevue, chargerFicheEnnemi, chargerFicheMode, chargerFichePerso, chargerIndexRevue, chargerMecaniques } from "./revue.js";
 import { chargerEx } from "./arbre-traces.js";
@@ -25,7 +25,7 @@ const tri = (l) => l.sort((a, b) => (b.r || 0) - (a.r || 0) || t(a.nom).localeCo
 async function charge() {
   const [p, c, s, idx, enn, don, mec, dec] = await Promise.all([charger("data/reference/persos.json"), charger("data/reference/cones.json"), charger("data/reference/sets.json"), chargerIndexRevue(), charger("data/modes/ennemis.json"), charger("data/modes/donjons.json"), chargerMecaniques(), charger("data/decors.json"), chargerEx(), dictionnaire("textes"), dictionnaire("fiches")]);
   J = { idx, enn, don, mec, dec, ex: await chargerEx() };
-  J.persos = tri(Object.values(p.persos).map((x) => ({ id: x.id, nom: nomPerso(x), r: x.rarete, voie: VOIES[x.voie] || x.voie, el: ELEM_JEU[x.element], src: urlJeu(`image/character_preview/${x.id}.png`), jeu: x })));
+  J.persos = Object.values(p.persos).map((x) => ({ id: x.id, gameId: x.id, rarete: x.rarete, element: ELEM_JEU[x.element], nom: nomPerso(x), r: x.rarete, voie: VOIES[x.voie] || x.voie, el: ELEM_JEU[x.element], src: urlJeu(`image/character_preview/${x.id}.png`), jeu: x })).sort(ordreJeu);
   J.cones = tri(Object.values(c.cones).map((x) => ({ id: x.id, nom: x.nom, r: Number(x.rarete), voie: VOIES[x.voie] || x.voie, src: urlCone(x.id), jeu: x })));
   J.reliques = Object.values(s.sets).map((x) => ({ id: x.id, nom: genre(x.nom), type: x.planaire ? "Ornements" : "Caverne", src: urlSet(x.id), jeu: x })).sort((a, b) => t(a.nom).localeCompare(t(b.nom)));
   // Ennemis : un seul portrait par nom, celui des modes en cours d'abord ; ses variantes sont dans la fiche.

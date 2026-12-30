@@ -8,6 +8,7 @@ import { lireReponse, fusionImport, tracesImportees } from "../assets/js/domain/
 import { convertirHoyolab, importerDansCompte, voiesDesRecords, completerVoies, voiesNouvelles, fichesDesVoies, memeCompte, voiesNonLues } from "../assets/js/domain/hoyolab.js";
 import { fusionner, Compte, VIDE } from "../assets/js/domain/compte.js";
 import { statsPourSim, kitPour } from "../assets/js/domain/sim/profils.js";
+import { ordreJeu } from "../assets/js/ui/images.js";
 import { deltaDepuisRolls } from "../assets/js/domain/sim/palier.js";
 
 let n = 0;
@@ -669,4 +670,33 @@ ok3("recherche : les données de combat partent une seule fois vers chaque cœur
   ]);
   confier(w, { id: 3, type: "mode", data: { DATA: { ennemis } } });
   assert.equal(recus.length, 6, "autres données : renvoyées");
+});
+const { importerEtoilesJeu } = await import("../assets/js/ui/reglages.js");
+{
+  const appels = [], refus = new Set(["fiction,false"]);
+  let enVol = 0, max = 0;
+  const nuage = { hoyolab: async ({ quoi, ancien }) => {
+    appels.push(`${quoi},${ancien}`); max = Math.max(max, ++enVol);
+    await new Promise((r) => setTimeout(r, 5)); enVol--;
+    if (refus.delete(`${quoi},${ancien}`)) throw new Error("trop de demandes");
+    if (quoi === "ombre" && !ancien) throw new Error("panne");
+    return { data: {} };
+  } };
+  const vrai = globalThis.fetch;
+  globalThis.fetch = async () => ({ json: async () => [] });
+  const { texte } = await importerEtoilesJeu(nuage, { data: {}, personnages: {}, enregistrerEtoilesJeu: (l) => l.length });
+  globalThis.fetch = vrai;
+  ok3("étoiles : quatre modes en même temps, une demande refusée refaite, une panne n'arrête pas les autres", () => {
+    assert.equal(max, 4);
+    assert.equal(new Set(appels).size, 8);
+    assert.equal(appels.filter((a) => a === "fiction,false").length, 2);
+    assert.ok(texte.includes("Fantômes : panne") && !texte.includes("Fiction pure :"), texte);
+  });
+}
+
+ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, puis les plus récents", () => {
+  const p = (gameId, element, rarete = 5, niveau = 80, elevation) => ({ gameId, element, rarete, niveau, elevation });
+  const attendu = [p(1408, "phys"), p(1309, "phys"), p(1310, "fire"), p(1401, "ice"), p(1308, "lightning"), p(1412, "wind"), p(1407, "quantum"), p(1305, "imag"),
+    p(1301, "fire", 4), p(1211, "lightning", 5, 70, 6), p(1104, "ice", 5, 70, 5), p(1215, "phys", 4, 70, 5)];
+  assert.deepEqual([...attendu].reverse().sort(ordreJeu), attendu);
 });

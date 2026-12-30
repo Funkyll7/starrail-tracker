@@ -7,7 +7,7 @@
 import { t, dictionnaire } from "../core/langue.js";
 import { h, toast } from "../core/dom.js";
 import { charger } from "./base.js";
-import { urlJeu, urlVoie, urlPerso, urlElement, urlCone, urlSet, idPerso, idSet, idCone } from "./images.js";
+import { urlJeu, urlVoie, urlPerso, urlElement, urlCone, urlSet, idPerso, idSet, idCone, ordreJeu } from "./images.js";
 import { ELEMENTS, genre, libelleMineure } from "./commun.js";
 import { A, el, esc, te, nb, pct, par, img, bouge, suite, REB, RES, MONTE, SAUTE, pileF, fondu, ouvre, ferme, dit, tait, peindre, surClic, surRetour, surGlisse } from "./coque.js";
 import { editerPerso, chargerDonneesJeu, regleTraces } from "./persos.js";
@@ -28,7 +28,7 @@ import { cadrage } from "./cadrages.js";
 
 let ctx = null, J = null;
 /** e : liste, fiche (téléphone) ; cur : perso affiché ; tab : onglet ; cones : liste des cônes. */
-const V = { e: "liste", cur: null, tab: 0, cones: false, el: "", q: "", ch: false, voie: "", tri: "nom", triC: "rar", rel: 0, nd: 1, eid: 1, build: 0, y: 0, sens: 0, vu: "", eAv: 0, tv: false, aj: "" };
+const V = { e: "liste", cur: null, tab: 0, cones: false, el: "", q: "", ch: false, voie: "", tri: "jeu", triC: "rar", rel: 0, nd: 1, eid: 1, build: 0, y: 0, sens: 0, vu: "", eAv: 0, tv: false, aj: "" };
 
 const VOIES = ["Destruction", "Chasse", "Érudition", "Harmonie", "Nihilité", "Préservation", "Abondance", "Souvenir", "Allégresse"];
 const COMP = { Normal: "ATQ normale", BPSkill: "Compétence", Ultra: "Ultime", Talent: "Talent", Maze: "Technique", ElationDamage: "Comicompétence", MemospriteSkill: "Compétence de mnémesprit", MemospriteTalent: "Talent de mnémesprit" };
@@ -82,13 +82,14 @@ function change(f, texte, { feu = null, dire = true } = {}) {
 const TRI = {
   nom: ["Nom", (a, b) => t(a.nom).localeCompare(t(b.nom))],
   rar: ["Rareté", (a, b) => (b.rarete || b.r || 0) - (a.rarete || a.r || 0)],
-  niv: ["Niveau", (a, b) => (b.niveau || 80) - (a.niveau || 80)],
+  jeu: ["Jeu", ordreJeu], // le tri « Niveau » du jeu
   eid: ["Eidolons", (a, b) => (b.eidolon || 0) - (a.eidolon || 0)],
   sup: ["Superposition", (a, b) => b.s - a.s],
 };
 const trie = (l, k) => l.sort((a, b) => TRI[k][1](a, b) || TRI.nom[1](a, b));
+const triePersos = (l, k) => l.sort((a, b) => TRI[k][1](a, b) || ordreJeu(a, b));
 const garde = (x) => (!V.voie || x.voie === V.voie) && (!V.q || norm(t(x.nom)).includes(norm(V.q)) || norm(x.nom).includes(norm(V.q)));
-const vus = () => trie(persos().filter((p) => (!V.el || p.element === V.el) && garde(p)), V.tri);
+const vus = () => triePersos(persos().filter((p) => (!V.el || p.element === V.el) && garde(p)), V.tri);
 const vignette = (p) => img(urlPerso(p, "icon") || "", "", `im r${p.rarete === 4 ? 4 : 5}`, true);
 
 const grille = () => {
@@ -104,14 +105,14 @@ const voieB = (v, attr, on) => `<button data-${attr}="${esc(v)}" aria-pressed="$
 const filtreActif = () => (V.voie ? `<button class="past" data-ef aria-label="${t("Retirer le filtre")} ${te(V.voie)}"><i style="--i:url(${new URL(urlVoie(V.voie) || "", document.baseURI)})"></i>${te(V.voie)}<b>✕</b></button>` : "");
 const vide = () => `<div class="vde"><h2>${t("Tes personnages")}</h2><p>${t("Importe ton compte de jeu, ou ajoute-les un par un.")}</p><button class="go" data-ip>${t("Importer mes personnages")}</button></div>`;
 const liste = () => `<div class="plt"><div class="ong"><button data-vc="0" aria-pressed="${!V.cones}">${t("Personnages")}</button><button data-vc="1" aria-pressed="${V.cones}">${t("Cônes")}</button></div><button data-ch aria-pressed="${V.ch}" aria-label="${t("Chercher")}">${LOUPE}</button><button data-fi class="${V.voie ? "act" : ""}" aria-label="${t("Filtrer et trier")}">${FILTRE}</button></div>${V.cones || persos().length ? "" : vide()}${champ()}${V.cones ? "" : `<div class="els" role="group" aria-label="${t("Élément")}">${Object.keys(ELEMENTS).map((k) => `<button data-fe="${k}" aria-pressed="${V.el === k}" aria-label="${te(ELEMENTS[k].nom)}"><img src="${urlElement(k)}" alt=""></button>`).join("")}</div>`}${filtreActif()}<div id="plg">${V.cones ? grilleCones() : grille()}</div>${V.cones ? `<p class="legn">${t("La recherche essaie tous ces cônes.")}</p>` : ""}`;
-const filtres = (doux) => ouvre(`<h3>${t("Filtrer et trier")}</h3><p>${t("Voie")}</p><div class="voi">${VOIES.map((v) => voieB(v, "fv", V.voie === v)).join("")}</div><p>${t("Trier par")}</p><div class="rap" style="margin-top:0;grid-template-columns:repeat(${V.cones ? 3 : 4},1fr)">${(V.cones ? ["rar", "sup", "nom"] : ["nom", "rar", "niv", "eid"]).map((k) => `<button data-tr="${k}" aria-pressed="${(V.cones ? V.triC : V.tri) === k}">${t(TRI[k][0])}</button>`).join("")}</div>`, { garde: doux });
+const filtres = (doux) => ouvre(`<h3>${t("Filtrer et trier")}</h3><p>${t("Voie")}</p><div class="voi">${VOIES.map((v) => voieB(v, "fv", V.voie === v)).join("")}</div><p>${t("Trier par")}</p><div class="rap" style="margin-top:0;grid-template-columns:repeat(${V.cones ? 3 : 4},1fr)">${(V.cones ? ["rar", "sup", "nom"] : ["jeu", "nom", "rar", "eid"]).map((k) => `<button data-tr="${k}" aria-pressed="${(V.cones ? V.triC : V.tri) === k}">${t(TRI[k][0])}</button>`).join("")}</div>`, { garde: doux });
 
 /** Ajouter : personnages du jeu absents du compte, ou cônes pas encore cochés. */
 function ajouter(quoi, doux) {
   V.aj = quoi;
   const f = (x) => !V.qa || norm(t(x.nom)).includes(norm(V.qa)) || norm(x.nom).includes(norm(V.qa));
   const liste = () => {
-    if (quoi === "p") return trie(J.tous.filter((x) => !possede(ctx.compte.personnages, x) && f(x)), "nom").map((x) => `<button data-ap="${x.gameId}">${vignette(x)}<span class="no">${te(x.nom)}</span></button>`).join("");
+    if (quoi === "p") return triePersos(J.tous.filter((x) => !possede(ctx.compte.personnages, x) && f(x)), "jeu").map((x) => `<button data-ap="${x.gameId}">${vignette(x)}<span class="no">${te(x.nom)}</span></button>`).join("");
     const a = new Set(mesCones().map((c) => c.id));
     return trie(CONES.filter((c) => !a.has(c.id)).map((c) => { const i = c.idJeu || idCone(c.nom) || idCone(c.fr); return { ...c, gid: i, nom: (J.cones[i] || {}).nom || c.fr || c.nom }; }).filter(f), "rar").map((c) => `<button class="co" data-ax="${esc(c.id)}">${img(urlCone(c.gid), "", `im r${c.r}`)}<span class="no">${te(c.nom)}</span></button>`).join("");
   };
@@ -277,7 +278,7 @@ function retour() {
 }
 function voisin(d) {
   let l = vus().map((p) => p.id);
-  if (!l.includes(V.cur)) l = trie(persos(), V.tri).map((p) => p.id);
+  if (!l.includes(V.cur)) l = triePersos(persos(), V.tri).map((p) => p.id);
   V.sens = d;
   voir(l[(l.indexOf(V.cur) + d + l.length) % l.length]);
 }
