@@ -1,12 +1,21 @@
 {
-  "version": "1.209.0",
+  "version": "1.210.0",
   "date": "2026-12-30",
   "notes": [
-    "Page Compte refaite : tes personnages en grand, un seul bouton pour mettre ton compte à jour, et un guide pas à pas pour l'importer selon ton navigateur.",
-    "Nouvelle barre du haut : les grandes images passent dessous, le menu a les icônes du jeu et ton profil est à droite.",
-    "Extension Layrical : un bouton l'ouvre dans le magasin de Firefox ou d'Edge ; sur Chrome, l'installation se fait en trois petites étapes."
+    "Sur un téléphone lent, la première visite affiche l'accueil plus tôt, sans attendre les données du jeu.",
+    "Import HoYoLAB : les étoiles des quatre modes sont lues en même temps.",
+    "Le changement de langue est immédiat, même connecté."
   ],
   "historique": [
+    {
+      "version": "1.210.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Sur un téléphone lent, la première visite affiche l'accueil plus tôt, sans attendre les données du jeu.",
+        "Import HoYoLAB : les étoiles des quatre modes sont lues en même temps.",
+        "Le changement de langue est immédiat, même connecté."
+      ]
+    },
     {
       "version": "1.209.0",
       "date": "2026-12-30",
