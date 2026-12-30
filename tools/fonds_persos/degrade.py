@@ -10,7 +10,7 @@ RAMPE={} # fondu du bord droit propre à une affiche (sinon 150 px du côté du 
 # au-delà (en 320 × 180, à gauche ou à droite), même ce qui est détouré est redessiné : titre, silhouette pâle, bloc carré
 COTE={'1312':(None,350),'1506':(None,350),'1108':(100,None),'1109':(77,None),'1201':(80,None),'1202':(45,None),'1307':(90,None),'1314':(100,None),'1401':(None,225),'1502':(110,None),'1504':(108,None),'1505':(None,225),'1507':(118,None),'1509':(None,195)}
 # affiche montrée sur toute sa hauteur : sinon la tête, une main ou les pieds seraient coupés
-PLEIN=set('1003 1004 1013 1015 1103 1104 1111 1112 1202 1203 1204 1205 1209 1210 1212 1214 1220 1224 1225 1302 1303 1304 1306 1307 1310 1313 1314 1315 1317 1401 1507 1508 1510 1006 1207 1208 1213 1312 1506'.split())
+PLEIN=set('1512 1513 1003 1004 1013 1015 1103 1104 1111 1112 1202 1203 1204 1205 1209 1210 1212 1214 1220 1224 1225 1302 1303 1304 1306 1307 1310 1313 1314 1315 1317 1401 1507 1508 1510 1006 1207 1208 1213 1312 1506'.split())
 DEBUT={'1203':470,'1205':490} # distance au personnage où l'affiche commence, côté titre (600 sinon) : l'arc du cadre reste dehors
 def cadrer(pers,s,y):
     # personnage entier, 25 px de marge en haut et en bas ; s'il est coupé par l'affiche elle-même, on ne change rien
@@ -27,7 +27,7 @@ def couche(k):
     if k in D or k in A or k=='1101':
         if k=='1101':
             net=Image.open('web/bronya.jpg').convert('RGB'); W,H=net.size; cx,b=.515,(0,86,W-6,884); am=False; pers=Image.new('L',net.size); tr=Image.new('L',net.size); ImageDraw.Draw(tr).rectangle((752,150,818,185),fill=255); net=lama(net.resize((1920,960)),tr.resize((1920,960))).resize(net.size)
-        else: net,pers,tr,cx,am=faire(k); W,H=net.size; b=(84,84,1836,996)
+        else: net,pers,tr,cx,am=faire(k); W,H=net.size; b=(40,40,1880,1040) if k in PLEIN else (84,84,1836,996) # le cadre fin tient dans les 40 premiers pixels
         s=CH/(b[3]-b[1]) if not am else 1.16; y=round(-b[1]*s) if not am else round((CH-H*s)/2); s,y=(CH/H,0) if k in PLEIN else cadrer(pers,s,y); large=912/1080 if k in PLEIN else 1; x=round(CW/2-cx*W*s); w,h=round(W*s),round(H*s); CAD[k]=(s,x,y,b)
         def toile(v,f=0): o=Image.new(v.mode,(CW,CH),f); o.paste(v.resize((w,h),Image.LANCZOS),(x,y)); return o
         p=arr(toile(pers.filter(F.MinFilter(3)).filter(F.GaussianBlur(1.2))))/255
@@ -51,8 +51,8 @@ def couche(k):
                 T=[t for t in D[k][1] if t[3]-t[1]>30 or t[2]-t[0]>60]; gauche=sum((t[0]+t[2])/2 for t in T)/max(len(T),1)<160 # côté du titre
                 l,r=max(l,CW//2-(DEBUT.get(k,600) if gauche else 800)*large),min(r,CW//2+(800 if gauche else 600)*large) # au-delà, l'affiche ne montre que le titre : redessiné
             rg,rd=(420,420) if k=='1101' else (280,150) if gauche else (150,280); a=np.where(l>0,doux(X-l,rg),1)*np.where(r<CW-1,doux(r-X,RAMPE.get(k,rd)),1)*((X>=l)&(X<=r)); 
-            r=np.where(g.any(1))[0]; Y=np.arange(CH); a=a[None]*(np.where(r[0]>0,doux(Y-r[0],110),1)*np.where(r[-1]<CH-1,doux(r[-1]-Y,110),1)*((Y>=r[0])&(Y<=r[-1])))[:,None]; g0,d1=COTE.get(k,(None,None)); e0,e1=x+(b[0] if g0 is None else g0*6)*s,x+(b[2] if d1 is None else d1*6)*s # une silhouette qui touche le bord de l'affiche s'y fond aussi
-            p=p*(np.where(e0>5,doux(X-e0,240),1)*np.where(e1<CW-5,doux(e1-X,240),1))[None]; m=np.maximum(a,p)
+            r=np.where(g.any(1))[0]; Y=np.arange(CH); a=a[None]*(np.where(r[0]>0,doux(Y-r[0],45),1)*np.where(r[-1]<CH-1,doux(r[-1]-Y,45),1)*((Y>=r[0])&(Y<=r[-1])))[:,None]; g0,d1=COTE.get(k,(None,None)); e0,e1=x+(b[0] if g0 is None else g0*6)*s,x+(b[2] if d1 is None else d1*6)*s # une silhouette qui touche le bord de l'affiche s'y fond aussi
+            p=p*(np.where(e0>5,doux(X-e0,80),1)*np.where(e1<CW-5,doux(e1-X,80),1))[None]; m=np.maximum(a,p)
         if k in ('1201','1202'): m=m*q # nom posé sur le dessin : tout l'endroit est redessiné
         if k in RED: m=np.maximum(m*trou(RED[k]),p)
         lim=arr(toile(Image.new('L',net.size,255).crop((0,0,W,H))))/255

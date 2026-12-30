@@ -22,10 +22,15 @@ def autour(k,a,m):
         for j in (-1,0,1):
             for i in (-1,0,1): t=f if i else c; o.paste(t.transpose(Image.FLIP_TOP_BOTTOM) if j else t,(x+i*w,y+j*h))
     return arr(o)
+def plage():
+    # 1513 : ciel, mer et sable à la même hauteur des deux côtés, d'après la gauche de l'affiche
+    y=np.arange(CH); P=[(0,18,20,110),(330,110,80,205),(560,240,175,235),(578,250,205,240),(580,70,140,205),(690,120,205,225),(715,245,240,240),(735,228,200,190),(1080,205,172,170)]
+    return np.stack([np.repeat(np.interp(y,[p[0] for p in P],[p[c] for p in P])[:,None],CW,1) for c in (1,2,3)],2)
 if __name__=='__main__':
     os.makedirs('dep',exist_ok=True)
     for k in sys.argv[1:]:
         a,m=couche(k)
         if k in GARDE: g=Image.new('L',(CW,CH)); ImageDraw.Draw(g).polygon([(150+x*1.25,y*1.25) for x,y in GARDE[k]],fill=255); m=np.maximum(m,arr(g.filter(F.GaussianBlur(14 if k=='1308' else 2)))/255)
-        r=autour(k,a,m); Image.fromarray(np.clip(a*m[...,None]+r*(1-m[...,None]),0,255).astype('u1')).save(f'dep/{k}.png',compress_level=1)
+        r=autour(k,a,m) if k!='1513' else plage(); n=np.clip((m-.08)/.12,0,1); m=doux(m-.2,.35) # le modèle voit l'affiche entière partout où elle sera fondue : ni membre transparent, ni double
+        Image.fromarray(np.clip(a*n[...,None]+r*(1-n[...,None]),0,255).astype('u1')).save(f'dep/{k}.png',compress_level=1)
         Image.fromarray((m*255).astype('u1')).save(f'dep/{k}-m.png'); Image.fromarray(a.astype('u1')).save(f'dep/{k}-a.png',compress_level=1); print(k,flush=True)
