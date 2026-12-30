@@ -1,10 +1,19 @@
 {
-  "version": "1.231.0",
+  "version": "1.232.0",
   "date": "2026-12-30",
   "notes": [
-    "Simulateur : les ennemis appelés en renfort arrivent à leur vraie place, l'Automate grizzly provoque vos alliés, les Magorets s'enfuient, la Projection dans le miroir se transforme"
+    "Tier list : la page explique le calcul étape par étape, avec un exemple chiffré, et ce que veut dire chaque rang",
+    "Sur téléphone, la barre du bas revient à quatre onglets : la tier list s'ouvre en haut d'Infos du jeu"
   ],
   "historique": [
+    {
+      "version": "1.232.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Tier list : la page explique le calcul étape par étape, avec un exemple chiffré, et ce que veut dire chaque rang",
+        "Sur téléphone, la barre du bas revient à quatre onglets : la tier list s'ouvre en haut d'Infos du jeu"
+      ]
+    },
     {
       "version": "1.231.0",
       "date": "2026-12-30",

@@ -6,7 +6,7 @@
 import { t, dictionnaire } from "../core/langue.js";
 import { charger, ELEM_JEU, VOIES, nomPerso } from "./base.js";
 import { urlJeu, urlElement, urlCone } from "./images.js";
-import { A, el, te, nb, pct, img, ouvre, peindre, surClic, suite, SAUTE, pilules } from "./coque.js";
+import { A, el, te, nb, pct, img, ouvre, peindre, surClic, surRetour, suite, SAUTE, pilules } from "./coque.js";
 
 const MODES = [["chaos", "Mémoire du chaos"], ["fiction", "Fiction pure"], ["ombre", "Ombre apocalyptique"], ["arbitrage", "Arbitrage d'anomalie"]];
 const ROLES = [["attaquant", "Attaquants"], ["soutien", "Soutiens"], ["survie", "Survie"]];
@@ -35,25 +35,48 @@ const liste = () => (V.r === "attaquant" ? T.modes[V.m].attaquants : T.modes[V.m
 const chiffre = (x) => (x.v ? fois(x.v) : ecart(x.g));
 
 const case_ = (x) => `<button data-tp="${cle(x)}" aria-label="${nomLigne(x)}, ${t("rang")} ${x.rang}, ${chiffre(x)}${x.d ? `, ${t("rang incertain")}` : ""}"><span class="im r${P[x.id].rarete}">${img(portrait(x.id), "", "", true)}</span>${img(urlElement(ELEM_JEU[P[x.id].element]), "", "el")}${x.d ? "<u>?</u>" : ""}${x.ex ? `<i>${t("Affinité")}</i>` : ""}<span class="no">${nom(x.id)}</span><b>${chiffre(x)}</b></button>`;
-const LEGENDES = {
-  attaquant: "Vitesse de sa meilleure équipe. ×1 : l'attaquant du milieu de la liste ; ×2 : deux fois plus rapide.",
-  soutien: "Temps gagné (−) ou perdu (+) par les équipes de ses trois meilleurs attaquants quand il y joue.",
-  survie: "Temps gagné (−) ou perdu (+) par les équipes de ses trois meilleurs attaquants quand il y joue.",
+/** Ce que veut dire chaque rang, écrit à côté de sa lettre. */
+const SENS = {
+  attaquant: ["environ deux fois plus rapide que le milieu de la liste, ou mieux", "au moins 1,5 fois plus rapide", "un peu plus rapide", "dans la moyenne", "plus lent", "beaucoup plus lent"],
+  allie: ["fait gagner au moins 10 % de temps", "fait gagner un peu de temps", "un autre allié fait un peu mieux", "un autre allié fait mieux", "un autre allié fait nettement mieux", "un autre allié fait beaucoup mieux"],
 };
+const role = () => (V.r === "attaquant" ? "attaquant" : "allie");
+/** L'attaquant du milieu de la liste : le ×1 du mode. */
+const milieu = () => T.modes[V.m].attaquants.filter((x) => !x.ex).reduce((a, x) => (Math.abs(x.v - 1) < Math.abs(a.v - 1) ? x : a));
+/** « 1 813 ÷ 245 = ×7,4 » : le calcul du chiffre, avec les vrais temps. */
+const calcul = (x) => `${num(T.modes[V.m].median, 0)} ÷ ${num(x.t, 0)} = ${fois(x.v)}`;
+const but = () => (V.m === "fiction" ? "pour atteindre 40 000 points" : "pour gagner");
+function explication(l) {
+  const M = T.modes[V.m], x = l[0], [c, r] = x.avec ? x.avec[0] : [];
+  const etapes = V.r === "attaquant" ? [
+    t("Le simulateur essaie tous les personnages comme alliés et garde la meilleure équipe de chaque attaquant."),
+    t(`Cette équipe joue ${M.combats.length} vrais combats du mode, 10 fois chacun. On mesure le temps qu'elle met ${but()}, en valeur d'action (l'unité de temps du jeu).`),
+    t("Ce temps est comparé à celui de l'attaquant du milieu de la liste. ×2 veut dire deux fois plus rapide, ×0,5 deux fois plus lent."),
+  ] : [
+    t("Le simulateur prend les 12 attaquants les plus rapides et cherche leur meilleure équipe avec cet allié, puis leur meilleure équipe sans lui."),
+    t(`Les deux équipes jouent les ${M.combats.length} mêmes combats. On compare le temps qu'elles mettent ${but()}.`),
+    t("Le chiffre est la moyenne chez les trois attaquants à qui il va le mieux. −30 % : l'équipe met 30 % de temps en moins avec lui. +30 % : elle va plus vite avec un autre allié."),
+  ];
+  const exemple = x.avec
+    ? t(`${nom(x.id)} : la meilleure équipe avec ${nom(c)} met ${pct(Math.round(Math.abs(r - 1) * 100))} de temps en ${r < 1 ? "moins" : "plus"} que sans cet allié.`)
+    : `${t(`${nomLigne(x)} met ${num(x.t, 0)} de temps de jeu. ${nom(milieu().id)}, au milieu de la liste, met ${num(M.median, 0)}.`)}<br>${calcul(x)}, ${t(`Rang ${x.rang}`)}.`;
+  return `<details class="tlx"${V.ferme ? "" : " open"}><summary>${t("Comment c'est calculé")}</summary><ol><li>${t("Tout le monde reçoit le même équipement : niveau 80, 5★ en E0, 4★ en E6, cône et reliques du guide officiel. Tout est joué en auto-combat.")}</li>${etapes.map((e) => `<li>${e}</li>`).join("")}</ol><p><b>${t("Exemple.")}</b> ${exemple}</p><button class="lien" data-tq>${t("Tous les détails")}</button></details>`;
+}
 const page = () => {
   const l = liste();
-  return `<div class="inf tls"><h2>${t("Tier list")}</h2><p class="q">${t("Classement calculé par le simulateur, pas par des avis.")} <button class="lien" data-tq>${t("Comment ?")}</button></p>
-<p class="tlc">${t("Joué en auto-combat, avec les 5★ en E0, les 4★ en E6 et le même équipement pour tous.")} ${t(`Calculé le ${T.date.split("-").reverse().join("/")}, version ${T.version} du site.`)}</p>
+  return `<div class="inf tls"><div class="tet"><button class="ret" data-na="base" aria-label="${t("Retour")}">‹</button><h2>${t("Tier list")}</h2></div><p class="q">${t("Classement calculé par le simulateur, pas par des avis.")} ${t(`Calculé le ${T.date.split("-").reverse().join("/")}, version ${T.version} du site.`)}</p>
 <div class="mds">${MODES.filter(([k]) => T.modes[k]).map(([k, n]) => `<button data-tm="${k}" aria-pressed="${k === V.m}">${img(`assets/img/icones/mode-${k}.webp`)}${te(n)}</button>`).join("")}</div>
 <div class="ong">${ROLES.map(([k, n]) => `<button data-tr="${k}" aria-pressed="${k === V.r}">${t(n)}</button>`).join("")}</div>
-<p class="q">${t(LEGENDES[V.r])}</p>
-${RANGS.map((r) => [r, l.filter((x) => x.rang === r)]).filter(([, x]) => x.length).map(([r, x]) => `<section class="tlr" data-rang="${r}"><h3><span class="vh">${t("Rang")} </span>${r}</h3><div class="gri">${x.map(case_).join("")}</div></section>`).join("")}
+${explication(l)}
+${RANGS.map((r) => [r, l.filter((x) => x.rang === r)]).filter(([, x]) => x.length).map(([r, x]) => `<section class="tlr" data-rang="${r}"><h3><span class="vh">${t("Rang")} </span>${r}</h3><p>${t(SENS[role()][RANGS.indexOf(r)])}</p><div class="gri">${x.map(case_).join("")}</div></section>`).join("")}
 ${V.r === "attaquant" && T.modes[V.m].sansRang ? `<p class="q">${t("Sans rang, car aucune équipe essayée où il fait le plus de dégâts :")} ${T.modes[V.m].sansRang.map(nom).join(", ")}.</p>` : ""}
 <p class="q">${t("« ? » : rang incertain, la fiche dit pourquoi.")}</p></div>`;
 };
 function rendre(doux) {
   peindre({ html: page(), doux });
   pilules(el("ec"));
+  const d = el("ec").querySelector(".tlx");
+  d.ontoggle = () => { V.ferme = !d.open; };
   const k = V.m + V.r;
   if (V.vu !== k) suite(".gri button:nth-child(-n+12)", SAUTE, 12);
   V.vu = k;
@@ -87,7 +110,7 @@ function fiche(k) {
   const tete = `<div class="dc">${img(portrait(id))}<div><h3>${nomLigne(x)}</h3><p>${t(`Rang ${x.rang}`)}, ${t(`n° ${i + 1} sur ${l.length}`)}</p><p>${te(VOIES[p.voie] || p.voie)}, ${te(MODES.find(([k]) => k === V.m)[1])}</p></div></div>`;
   if (x.v) {
     const max = Math.max(...x.n, 1), res = x.pts !== undefined ? ligne(t("Points par combat"), num(x.pts, 0)) : ligne(t("Cycles par combat"), num(x.cy, 1));
-    return ouvre(`${tete}<p class="tlg"><b>${fois(x.v)}</b> ${t("la vitesse de l'attaquant du milieu de la liste")}</p><h4>${t("Sa meilleure équipe")}</h4>${equipe(x.eq)}
+    return ouvre(`${tete}<p class="tlg"><b>${fois(x.v)}</b> ${t("la vitesse de l'attaquant du milieu de la liste")}</p><p class="q">${t(`Temps moyen ${but()} : ${num(x.t, 0)}. Milieu de la liste (${nom(milieu().id)}) : ${num(M.median, 0)}.`)}<br>${calcul(x)}</p><h4>${t("Sa meilleure équipe")}</h4>${equipe(x.eq)}
 <table class="tlt">${res}${ligne(t(V.m === "fiction" ? "Combats à 40 000 points" : "Combats gagnés"), pct(Math.round((V.m === "fiction" ? x.plein : x.vic) * 100)))}${ligne(t("Sa part des dégâts"), pct(Math.round(x.part * 100)))}${ligne(t("Équipement"), `${eid}${x.ex ? ` ${t("+ affinité")}` : ""}, ${cone(x.cone)}`)}${jumeau ? ligne(t(x.ex ? "Sans son eidolon d'affinité" : "Avec son eidolon d'affinité"), `${fois(jumeau.v)}, ${t(`Rang ${jumeau.rang}`)}`) : ""}${x.libre ? ligne(`${t("Avec un cône plus facile à avoir :").replace(" :", "\u00a0:")} ${cone(x.libre[0])}`, fois(x.v / x.libre[1])) : ""}</table>
 <h4>${t("Combat par combat")}</h4><p class="q">${t("Vitesse face à l'attaquant du milieu de la liste (trait).")}</p><div class="tlb">${x.n.map((v, k) => `<div><small>${nomCombat(M.combats[k].nom)}${M.combats[k].approche ? ` (${t("règle du boss approchée")})` : ""}</small><i style="--v:${(100 * v) / max}%;--u:${100 / max}%"></i><b>${fois(v)}</b></div>`).join("")}</div>${doutes(x)}`, { large: true });
   }
@@ -113,6 +136,7 @@ function methode() {
 <p class="q">${t(`${nb(T.combats)} combats simulés.`)}</p>`, { large: true });
 }
 
+surRetour(() => { if (A.page !== "tierlist" || A.pc) return false; el("ec").querySelector(".ret").click(); return true; });
 surClic((b, d) => {
   if (A.page !== "tierlist") return false;
   if (d.tm) { V.m = d.tm; rendre(true); }

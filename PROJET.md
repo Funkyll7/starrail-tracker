@@ -3049,6 +3049,9 @@ Essai du joueur avec son vrai compte dans Firefox pour Android : 59 personnages,
 - Les 666 capacités d'ennemis « Aucun effet simulable lu » sont toutes relues et leur fiche dit ce qu'il en est.
 - Records rejoués (200 combats, deux comptes, auto et à la main) : les parts restent dans l'écart du hasard ; Phaénon / Robin / Dimanche en Ombre 3023 : 2 392 → 2 428.
 
+### 1.232.0 : tier list expliquée, barre du bas à quatre onglets (2026-12-30)
+Demandes du joueur, sur son téléphone. « Comment c'est calculé » est ouvert sur la page : quatre étapes, un exemple avec les vrais temps du mode, et chaque rang dit ce qu'il veut dire ; la fiche montre la division. Cinq onglets se touchaient à 360 px (la zone jaune passait sur le voisin) : sur téléphone, la tier list s'ouvre depuis une grande tuile en haut d'Infos du jeu ; sur ordinateur, l'onglet reste.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
