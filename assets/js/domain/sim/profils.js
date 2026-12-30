@@ -23,7 +23,7 @@ import { lireConfig, effetsConfig, statsConfig, VIT_BASE } from "./sets.js";
 import { trouverCone, coneParId, coneParIdJeu, aS } from "./catalogue-cones.js";
 import { CROISSANCE_PERSOS, CROISSANCE_CONES } from "./croissance-jeu.js";
 import { KITS_AUTO } from "./kits-auto.js";
-import { TRACES_JEU } from "./traces-jeu.js";
+import { TRACES_JEU, tracesDe } from "./traces-jeu.js";
 import { ID_KIT } from "./eidolons.js";
 
 /** Normalise un nom : minuscules, sans accents ni ponctuation. */
@@ -389,7 +389,7 @@ export function mineureActive(traces, cle) {
 const ELEM_TRACE = { phys: "dmg_physical", fire: "dmg_fire", ice: "dmg_ice", lightning: "dmg_lightning", wind: "dmg_wind", quantum: "dmg_quantum", imag: "dmg_imaginary" };
 export function ajusterMineures(perso, stats, traces) {
   const id = String(perso.gameId || ID_KIT[perso.kit || kitPour(perso)] || "");
-  const noeuds = (TRACES_JEU[id] || {}).noeuds || [];
+  const noeuds = tracesDe(id, perso).noeuds || [];
   const b = perso.base || {};
   const s = { ...stats };
   const plus = (k, v) => { if (Number.isFinite(s[k]) && v) s[k] += v; };

@@ -3,7 +3,7 @@
  * (dernière saison de la Mémoire du chaos, stats par défaut des kits).
  */
 import { readFileSync } from "node:fs";
-import { Battle, echoFrappe, explosionFrappe, effetSurAllie, gainPanache, puissanceIA, remplirJauges, runRencontre, KITS_SIMULES as KITS, swTirage, tirePorteur, tourEnnemi } from "../assets/js/domain/sim/battle.js";
+import { Battle, ajoutArcanes, echoFrappe, explosionFrappe, effetSurAllie, gainPanache, puissanceIA, remplirJauges, runRencontre, KITS_SIMULES as KITS, swTirage, tirePorteur, tourEnnemi } from "../assets/js/domain/sim/battle.js";
 import { moitiesDe, simulerMoitie, vaguesDe } from "../assets/js/domain/sim/modes.js";
 import { nv } from "../assets/js/domain/sim/eidolons.js";
 import { effetsConfig } from "../assets/js/domain/sim/sets.js";
@@ -510,6 +510,30 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   let casse = 0;
   for (let g = 1; g <= 60; g++) for (const pt of mo) try { simulerMoitie(["theherta", "yunli", "cyrene", "robin"].map((kit) => ({ kit, st: { eidolon: g % 7 } })), "fiction", structuredClone(pt.niv), pt.moitie, { ennemis: ENNEMIS, capacites: CAP, calage: CALAGE, boss: D("boss"), ia: D("ia") }, 1, g); } catch { casse++; }
   verif(!casse, `zone de Cyrène avec Robin : ${casse} combats plantés`);
+}
+{ // Novaflare : règles propres à chaque version, puis les dix jouent un combat entier dans les deux versions
+  const enigme = (st) => { const s = combat({ sparkle: st, sunday: {} }); ult(s, "sparkle"); return s.g.enigme; };
+  verif(enigme({}) === 3 && enigme(E6) === 3 && enigme({ renforce: false }) === 2 && enigme({ renforce: false, eidolon: 1 }) === 3, "Sparkle : l'E1 renforcé n'allonge plus Énigme");
+  const duree = (st) => { // tours de la cible couverts par le bonus de DGT CRIT de la compétence
+    const s = combat({ sparkle: st, welt: {} }); s.sp = 5; KITS.sparkle.turn(s, s.get("sparkle"));
+    const t = s.allies.find((x) => x.buffs.spark > 0);
+    let n = 0; for (; n < 5; n++) { if (!(t.buffs.spark > 0)) break; s.tourAllie(t); }
+    const fin = !!t.sparkFin; s.debutTour(t);
+    return `${n}${fin && !t.sparkFin ? "+" : ""}`;
+  };
+  verif(duree({}) === "2" && duree({ renforce: false }) === "1+", `Sparkle : DGT CRIT pendant 2 tours de l'allié ; d'origine, 1 tour et jusqu'au début du suivant (${duree({})}, ${duree({ renforce: false })})`);
+  const reste = (st) => { const s = combat({ blackswan: st, kafka: {} }), e = s.enc.champ[0]; e.hp = e.max = 1e12; ajoutArcanes(s, 200, [s.enc.cleDe(e)]); s.detoner(1, s.enc.cleDe(e)); return s.dots[`arcanes#${e.id}`].n; };
+  verif(reste({}) === 50 && reste(E6) === 80, `Cygne noir : après une explosion, 50 Arcanes gardés, 80 à l'E6 (${reste({})}, ${reste(E6)})`);
+  const penE1 = () => { const s = sansCrit(combat({ blackswan: { eidolon: 1 }, kafka: {} }, 1)); const [x, y] = s.enc.champ; for (const e of [x, y]) { e.hp = e.max = 1e12; e.res = {}; } for (const k in s.dots) delete s.dots[k]; ajoutArcanes(s, 5, [s.enc.cleDe(x)]); const d = (e) => perte(e, () => s.hit(s.get("kafka"), 1e6, "light", [[e, 1, 0]], { kind: "other", attack: false })); return [d(x), d(y)]; };
+  if (vagues[1] && combat({ kafka: {} }, 1).enc.champ.length > 1) { const [x, y] = penE1(); verif(pres(x / y, 1.25, 1e-3), `Cygne noir E1 : RÉS réduite pour l'ennemi qui porte l'état seulement (${(x / y).toFixed(3)})`); }
+  for (const k of ["welt", "kafka", "silverwolf", "seele", "blade", "jingliu", "huohuo", "sparkle", "blackswan", "luciole"]) {
+    let plante = null;
+    for (const renforce of [true, false]) for (const eidolon of [0, 6]) for (let g = 1; g <= 4; g++) try {
+      const r = simulerMoitie([{ kit: k, st: { renforce, eidolon } }, ...["ruanmei", "gallagher", "robin"].map((kit) => ({ kit, st: {} }))], "chaos", N, moitiesDe("chaos", S, N, "normal")[0].moitie, { ennemis: ENNEMIS, capacites: CAP, calage: CALAGE, boss: D("boss"), ia: IA }, 1, g);
+      if (JSON.stringify(r).includes("null,null,null")) plante = "résultat vide";
+    } catch (e) { plante = `${renforce ? "Novaflare" : "origine"} E${eidolon} : ${e.message}`; }
+    verif(!plante, `${k} : combat entier dans les deux versions${plante ? ` (${plante})` : ""}`);
+  }
 }
 { // OnAfterAttack : la riposte d'Aventurine est une seule attaque, comptée au dernier rebond (vidéo du 2026-12-29)
   const s = combat({ aventurine: {}, ruanmei: {} }), av = s.get("aventurine"), n0 = s.attacks;

@@ -2,7 +2,7 @@
   "id": "1307",
   "nom": "Cygne noir",
   "cleSim": "blackswan",
-  "maj": "2026-12-24",
+  "maj": "2026-12-30",
   "resume": "Soutien de la Nihilité (vent) basé sur Arcanes, un DoT de 240 % ATQ + 12 % par cumul qui ignore 20 % de DÉF, et sur la réduction de DÉF de sa compétence. Le simulateur implémente la version renforcée du kit (jeu 4.7) : Arcanes, Épiphanie, chances d'application avec RÉS aux effets du boss. Écarts : l'ATQ normale utilise 60 % (version de base) au lieu de 100 %, la vulnérabilité d'Épiphanie ne s'applique qu'aux DoT pendant le tour ennemi, et la compétence retire 10 de robustesse au lieu de 20 sur la cible.",
   "capacites": [
     {
@@ -200,9 +200,9 @@
       "groupe": "Eidolons",
       "titre": "E1 — Les sept piliers de la sagesse",
       "jeu": "Tant que Cygne noir est en état de combattre, la RÉS au vent, physique, feu ou foudre des ennemis sous Faille du vent, Saignement, Brûlure ou Stupéfaction respectivement baisse de 25 % (Arcanes les compte tous, version renforcée).",
-      "sim": "hit() / penEquipe : −25 % de RÉS (PÉN +0,25) au vent, physique, feu ET foudre dès qu'Arcanes est présent (compte pour les quatre DoT) ; Stupéfaction et Charbons ardents gardent leur propre règle.",
+      "sim": "malusCoup : −25 % de RÉS (PÉN +0,25) pour chaque ennemi touché, au type dont il porte l'état : vent, physique, feu et foudre s'il porte Arcanes (version d'origine : Arcanes seul ne compte que pour le vent, les quatre sous Épiphanie).",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : Arcanes compte désormais pour les quatre éléments (avant : vent seulement), ce qui profite à Achéron / Kafka (foudre).",
+      "note": "Corrigé le 2026-12-14 : Arcanes compte désormais pour les quatre éléments (avant : vent seulement), ce qui profite à Achéron / Kafka (foudre). Corrigé le 2026-12-30 : l'effet est lu ennemi par ennemi (avant : sur toute l'équipe ennemie dès que l'un d'eux portait Arcanes).",
       "source": "texte du jeu"
     },
     {
@@ -248,7 +248,7 @@
       "groupe": "Eidolons",
       "titre": "E6 — Panthéon miséricordieux des masses pitoyables",
       "jeu": "Version renforcée : limite de cumuls d'Arcanes +30. Quand un coéquipier attaque un ennemi, 65 % de chances de base de lui appliquer 1 cumul. Chaque cumul appliqué en donne 1 de plus. (Version d'origine : 50 % de chances fixes d'1 cumul de plus.)",
-      "sim": "hit() : tirage 65 % par cible touchée par un coéquipier ; ajoutArcanes : +1 par cumul posé, seuil porté à 80 (version d'origine : 50 % d'1 cumul, seuil 50).",
+      "sim": "hit() : tirage 65 % par cible touchée par un coéquipier ; ajoutArcanes : +1 par cumul posé, seuil porté à 80, aussi après une détonation (version d'origine : 50 % d'1 cumul, seuil 50).",
       "statut": "exact",
       "source": "Avatar_Advanced_BlackSwan_00_Ability.json, PassiveSkill01 (DOT_Layer_Threshold), modèle TAvatar_Advanced_BlackSwan_AddDOT, MAvatar_Advanced_BlackSwan_00_Rank06 ; AvatarEnhancedRank 1130706",
       "note": "Corrigé le 2026-12-24 : la version renforcée utilisait l'effet d'origine."

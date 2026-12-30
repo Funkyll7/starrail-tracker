@@ -6,12 +6,11 @@
  *
  * Numérotation des traces majeures : suffixe de l'ID du jeu 101 → 1 (A2), 102 → 2 (A4),
  * 103 → 3 (A6), autre (501, 601 : trace du Souvenir / de l'Allégresse) → 4. Pour les persos
- * à version renforcée, on garde le texte de la version renforcée.
+ * à version renforcée (Novaflare), TRACES_JEU donne cette version et TRACES_ORIGINE celle d'avant (tools/versions_novaflare.py).
  */
 import { readFileSync, writeFileSync } from "node:fs";
 const R = JSON.parse(readFileSync(new URL("../data/reference/persos.json", import.meta.url))).persos;
-const out = {};
-for (const [id, p] of Object.entries(R)) {
+const lireTraces = (p) => {
   const majeures = {};
   for (const t of p.traces) {
     const suf = t.id.slice(-3);
@@ -26,9 +25,11 @@ for (const [id, p] of Object.entries(R)) {
     return { 101: "1", 102: "2", 103: "3" }[suf] || (suf.startsWith("2") ? suf : "4");
   };
   const noeuds = (p.noeudsTraces || []).map((x) => ({ cle: x.id.slice(-3), stats: x.stats, parent: cle(x.parent), ascension: x.ascension, niveau: x.niveau }));
-  out[id] = { majeures, mineures: p.statsTraces || {}, noeuds };
-}
-const js = `/** traces-jeu.js — GÉNÉRÉ par tools/extraire_traces.mjs : ne pas éditer. */\nexport const TRACES_JEU = ${JSON.stringify(out)};\n`;
+  return { majeures, mineures: p.statsTraces || {}, noeuds };
+};
+const out = {}, origine = {};
+for (const [id, p] of Object.entries(R)) { out[id] = lireTraces(p); if (p.origine) origine[id] = lireTraces(p.origine); }
+const js = `/** traces-jeu.js — GÉNÉRÉ par tools/extraire_traces.mjs : ne pas éditer. */\nexport const TRACES_JEU = ${JSON.stringify(out)};\n/** Personnages Novaflare : traces de la version d'origine. */\nexport const TRACES_ORIGINE = ${JSON.stringify(origine)};\n/** Traces du personnage dans la version que le compte utilise. */\nexport const tracesDe = (id, p) => (p && p.renforce === false && TRACES_ORIGINE[id]) || TRACES_JEU[id] || {};\n`;
 writeFileSync(new URL("../assets/js/domain/sim/traces-jeu.js", import.meta.url), js);
 console.log(`${Object.keys(out).length} persos → traces-jeu.js (${Math.round(js.length / 1024)} Ko)`);
 
