@@ -642,7 +642,7 @@ ok3("Voies en arrière-plan : rien de changé, supprimé ou ajouté entre-temps 
   const avant = { a: p("a", 1001), b: p("b", 8003), c: p("c", 8005) }, lue = [p("a", 1001, { eidolon: 6, nonLu: false }), p("b", 8003), p("c", 8005), p("d", 8007)];
   const garde = (l) => voiesIntactes(avant, l, lue).map((f) => f.id);
   assert.deepEqual(garde({ ...avant, a: { ...avant.a, notes: "à moi", maj: "x" } }), ["a", "b", "c", "d"], "une note n'empêche rien");
-  assert.deepEqual(garde({ a: p("a", 1001, { eidolon: 2 }), b: avant.b, d: p("d", 8007) }), ["b"], "a changée, c supprimée, d ajoutée");
+  assert.deepEqual(garde({ a: p("a", 1001, { cone: { idJeu: "1" } }), b: p("b", 8003, { eidolon: 4 }), d: p("d", 8007) }), ["b"], "a rééquipée, eidolon de b lu dans un record, c supprimée, d ajoutée");
 });
 const { navigateur, extensionVieille, VERSION_EXT } = await import("../assets/js/domain/extension.js");
 ok3("extension : fiche du magasin ou installation à la main selon le navigateur", () => {

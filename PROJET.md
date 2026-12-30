@@ -3002,7 +3002,7 @@ Ancien logo sur l'écran d'ouverture d'Android (site installé), avant l'écran 
 
 ### 1.225.0 : les autres Voies importées en arrière-plan (2026-12-30)
 Demande du joueur : ne plus être bloqué sur l'écran d'import pendant que HoYoLAB prépare les autres Voies du Pionnier et l'autre March 7th. Site seul, extension 1.3.1 inchangée.
-- `arrivee()` (`ui/arrivee.js`) se ferme après la chute des personnages. `voiesEnFond()` (`ui/liaison.js`) lit ensuite les Voies, même quand on change de page, et les enregistre d'un coup.
+- `arrivee()` (`ui/arrivee.js`) se ferme après la chute des personnages. Les étoiles se lisent aussi en arrière-plan (`lancerImport`), dès les personnages reçus : « Passer » n'arrête rien. `voiesEnFond()` (`ui/liaison.js`) lit ensuite les Voies, même quand on change de page, et les enregistre d'un coup.
 - Rien n'est écrasé : `voiesIntactes()` écarte une fiche changée, supprimée ou ajoutée entre-temps ; l'enregistrement attend la fin d'une recherche ou d'une saisie (`ctx.occupe`). Un nouvel import, un autre compte ou un lien retiré annulent la lecture en cours. Une Voie en échec garde sa fiche.
 - Site fermé en route : `srt.voies` retient le compte, `releverVoie()` reprend à la visite suivante, dans un seul onglet (verrou `layrical-voies`).
 - Signe discret : « Voies 2/5 » dans l'en-tête, ligne « Pionnier et March 7th » dans Compte (qui garde aussi le détail d'un échec), message à la fin.

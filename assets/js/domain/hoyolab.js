@@ -187,10 +187,13 @@ export function completerVoies(personnages, lus) {
 }
 
 const net = (p) => JSON.stringify(["niveau", "eidolon", "cone", "sets", "stats", "reliques", "traces", "niveauxComp", "nonLu"].map((k) => p[k] ?? null));
-/** Fiches lues en arrière-plan qu'on peut enregistrer : ni supprimées, ni ajoutées, ni rééquipées depuis le début de la lecture (`avant`). */
+/**
+ * Fiches lues en arrière-plan qu'on peut enregistrer : ni supprimées, ni ajoutées, ni rééquipées depuis le début de la lecture (`avant`).
+ * L'eidolon et le niveau d'une fiche jamais lue ne comptent pas : les records les remplissent pendant ce temps (completerVoies), et le plus haut eidolon est gardé.
+ */
 export const voiesIntactes = (avant, personnages, fiches) => fiches.filter((f) => {
   const a = retrouver(avant, f), b = retrouver(personnages, f);
-  return a && b ? net(a) === net(b) : !a && !b;
+  return a && b ? net(a.nonLu && b.nonLu ? { ...a, eidolon: b.eidolon, niveau: b.niveau } : a) === net(b) : !a && !b;
 });
 
 /** Fiches de la réponse « avatar/info » qui sont une Voie du Pionnier ou une March 7th, et qui diffèrent du compte (date d'import mise à part). */

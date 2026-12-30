@@ -263,7 +263,7 @@ function voiesEnFond(c, persos, sets, change = () => {}) {
     if (b.n) c.rafraichir();
   });
 }
-/** Import HoYoLAB : persos puis étoiles. Rend le bilan. `recus(liste)` est appelé dès que les persos sont enregistrés. */
+/** Import HoYoLAB des persos. `recus(liste)` est appelé dès qu'ils sont enregistrés. Étoiles et autres Voies suivent en arrière-plan. */
 async function importerHoyolab(c, recus) {
   const { nuage, compte } = c;
   const [r, sets] = await Promise.all([nuage.hoyolab({ action: "lire", quoi: "persos" }), fetch("data/reference/sets.json").then((x) => x.json()).then((x) => x.sets || {})]);
@@ -276,9 +276,7 @@ async function importerHoyolab(c, recus) {
   // HoYoLAB ne renvoie qu'une March 7th et une Voie du Pionnier : les autres du groupe, au même niveau.
   const plus = aCompleter(compte.personnages, await chargerPersosJeu());
   if (plus.length) compte.enregistrerPersos(plus, `persos liés (${plus.map((p) => p.nom).join(", ")})`);
-  let etoiles = "";
-  try { etoiles = (await importerEtoilesJeu(nuage, compte)).texte; } catch (e) { etoiles = `Étoiles non lues : ${e.message}`; }
-  return { n, inconnus, etoiles, persos, sets };
+  return { n, inconnus, persos, sets };
 }
 /**
  * À l'ouverture du site et au retour sur l'onglet, compte HoYoLAB lié : relève en silence la Voie active du Pionnier et de March 7th.
@@ -321,8 +319,8 @@ const bilanOtes = () => (otes.length ? `<p class="otes">${t(otes.length > 1 ? `$
 export async function lancerImport(c = ctx) {
   ctx = c;
   attente("Import en cours", "Lecture de tes personnages et de leur équipement.");
+  let film = null; // l'écran où les personnages arrivent
   try {
-    let film = null; // les personnages arrivent à l'écran pendant que HoYoLAB rend les étoiles
     const avant = structuredClone(ctx.compte.personnages), bilan = new Map();
     const change = (p) => { const x = changement(avant, p); if (x) bilan.set(p.nom, x); return x; };
     otes = [];
@@ -331,13 +329,20 @@ export async function lancerImport(c = ctx) {
     const b = await importerHoyolab(ctx, (l) => {
       l.forEach(change);
       if (!encore()) return;
-      el("dlg").querySelector("p").textContent = t("Lecture de tes étoiles.");
       film = arrivee(l, { change, choisir, manuels: enTrop(ctx.compte.personnages, l) });
-    }).finally(() => film);
+    });
+    // Lancé tout de suite : ni l'écran d'arrivée, ni « Passer », ni le bilan n'arrêtent la suite.
+    const etoiles = importerEtoilesJeu(ctx.nuage, ctx.compte).then((r) => r.texte, (e) => `Étoiles non lues : ${e.message}`);
     const lisibles = voiesLisibles();
     if (lisibles) voiesEnFond(ctx, b.persos, b.sets, (p) => { change(p); const z = el("lchg"); if (z) z.innerHTML = bilanChangements(bilan); });
-    if (encore()) fini(b.n, `${bilanOtes()}<div id="lchg">${bilanChangements(bilan)}</div><p>${te(b.etoiles)}</p>${lisibles ? `<div id="lvoi" role="status">${attenteVoies()}</div>` : bilanVoies({ n: 0, douteux: [], vieille: true, nonLues: voiesNonLues(ctx.compte.listePersos(), b.persos, []) })}${b.inconnus.length ? `<p>${t("Statistiques inconnues, ignorées :")} ${esc(b.inconnus.join(", "))}</p>` : ""}`);
-  } catch (e) { if (encore()) { ouvre(`<h3>${t("L'import n'a pas marché")}</h3>${erreur(e.message)}${bilanOtes()}<button class="go" data-li>${t("Réessayer")}</button>`); } }
+    await film;
+    if (encore()) fini(b.n, `${bilanOtes()}<div id="lchg">${bilanChangements(bilan)}</div><p id="letoi" role="status">${t("Lecture de tes étoiles.")}</p>${lisibles ? `<div id="lvoi" role="status">${voiesEnCours() ? attenteVoies() : voies ? voies.html : `<p><b>${t("Tes autres Voies sont arrivées.")}</b></p>`}</div>` : bilanVoies({ n: 0, douteux: [], vieille: true, nonLues: voiesNonLues(ctx.compte.listePersos(), b.persos, []) })}${b.inconnus.length ? `<p>${t("Statistiques inconnues, ignorées :")} ${esc(b.inconnus.join(", "))}</p>` : ""}`);
+    etoiles.then((texte) => {
+      const z = el("dlg").open && el("letoi");
+      if (z) z.innerHTML = te(texte); else dit(texte);
+      if (!ctx.occupe()) ctx.rafraichir();
+    });
+  } catch (e) { await film; if (encore()) { ouvre(`<h3>${t("L'import n'a pas marché")}</h3>${erreur(e.message)}${bilanOtes()}<button class="go" data-li>${t("Réessayer")}</button>`); } }
 }
 function fini(n, suite) {
   ouvre(`<h3>${t(`${n} personnages importés`)}</h3>${suite}<button class="go" data-lo style="margin-top:10px">${t("Choisir un étage")}</button>`, { apres: () => ctx.rafraichir() });
