@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const R = new URL("../../", import.meta.url).pathname;
 import { definirGlobaux } from "../../assets/js/domain/sim/battle.js";
 import { globauxDuCompte, equipePourSim } from "../../assets/js/domain/sim/profils.js";
-import { simulerMoitie, moitiesDe } from "../../assets/js/domain/sim/modes.js";
+import { simulerMoitie, moitiesDe, FEVER_CLES } from "../../assets/js/domain/sim/modes.js";
 const c = lireCompte();
 if (process.env.MAIN) for (const k of ["phainon", "robin"]) if (c.personnages[k]) c.personnages[k].modeMain = true; // MAIN=1 : Phaénon et Robin joués à la main
 definirGlobaux(globauxDuCompte(c.personnages));
@@ -15,7 +15,6 @@ const parJeu = {};
 for (const [slug, p] of Object.entries(c.personnages)) if (p.gameId) parJeu[String(p.gameId)] = slug;
 Object.assign(parJeu, { 8007: "rmc", 8008: "rmc" });
 const N = Number(process.env.N || 200), filtre = process.argv[2];
-const FEVER = { "Délire": "delire", "Euphorie": "euphorie", "Fan de devinettes": "fan" }; // Toccata, Fugato : effets non simulés (saison 2027)
 // Un étage importé peut porter deux records : le normal et le stellaire (r.stellaire), chacun avec ses équipes.
 const records = Object.entries(c.jeu || {}).flatMap(([cle, r]) => (r.stellaire && r.stellaire.noeuds ? [[cle, r], [cle, { ...r.stellaire, tierce: true, stel: true }]] : [[cle, r]]));
 for (const [cle, r] of records) {
@@ -42,7 +41,7 @@ for (const [cle, r] of records) {
     const { team, manquants } = equipePourSim(m, c.personnages);
     if (!parts[i] || manquants.length) { console.log(cle, i + 1, m.join(","), "non simulable", manquants); return; }
     const p = parts[i], nv = { ...p.niv };
-    if (mode === "fiction" && saison.type === "Fever" && FEVER[n.bonus]) nv.fever = { buff: FEVER[n.bonus] };
+    if (mode === "fiction" && saison.type === "Fever" && FEVER_CLES[n.bonus]) nv.fever = { ...nv.fever, buff: FEVER_CLES[n.bonus] }; // la règle de la saison reste
     if (mode === "ombre" && n.bonus && nv.buffsNoeud) nv.buffsNoeud = nv.buffsNoeud.filter((b) => b.nom === n.bonus);
     const x = simulerMoitie(team, mode, nv, p.moitie, DATA, N, 1);
     const pts = mode === "fiction" || mode === "ombre", v = pts ? x.points : x.cycles;

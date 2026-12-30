@@ -102,7 +102,7 @@ export const CONES = [
     id: "btbio", voie: "Harmonie", r: 5, nom: "But the Battle Isn't Over", motif: /battle isn.?t over/,
     base: { hp: 1164, atk: 529, def: 463 }, stats: { err: [10, 12, 14, 16, 18] },
     effets: [{ t: "dmgAllieSuivant", v: [0.3, 0.35, 0.4, 0.45, 0.5] }],
-    texte: "RÉG +10–18 % ; compétence : le prochain allié à agir +30–50 % DGT ; PC sur ultime (non modélisé)",
+    texte: "RÉG +10–18 % ; compétence : le prochain allié à agir +30–50 % DGT ; +1 PC tous les 2 ultimes lancés sur un allié",
   },
   {
     id: "earthly", voie: "Harmonie", r: 5, nom: "Earthly Escapade", motif: /earthly escapade/,

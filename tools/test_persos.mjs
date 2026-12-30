@@ -3,7 +3,7 @@
  * (dernière saison de la Mémoire du chaos, stats par défaut des kits).
  */
 import { readFileSync } from "node:fs";
-import { Battle, explosionFrappe, effetSurAllie, gainPanache, puissanceIA, remplirJauges, runRencontre, KITS_SIMULES as KITS, swTirage, tirePorteur, tourEnnemi } from "../assets/js/domain/sim/battle.js";
+import { Battle, echoFrappe, explosionFrappe, effetSurAllie, gainPanache, puissanceIA, remplirJauges, runRencontre, KITS_SIMULES as KITS, swTirage, tirePorteur, tourEnnemi } from "../assets/js/domain/sim/battle.js";
 import { moitiesDe, simulerMoitie, vaguesDe } from "../assets/js/domain/sim/modes.js";
 import { nv } from "../assets/js/domain/sim/eidolons.js";
 import { effetsConfig } from "../assets/js/domain/sim/sets.js";
@@ -618,6 +618,24 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   verif(!ctrl(av, s) && av.buffs.avCtrlCd === 2, "Aventurine sous Mise renforcée : un contrôle annulé, puis 2 tours de recharge");
   const e = effetsConfig({ caverne: { quatre: "recluse" } }).filter((x) => x.t === "bouclierDonne").reduce((n, x) => n + x.v, 0);
   verif(pres(e, 0.22), "Ermite des étoiles : boucliers +10 % et +12 %");
+}
+{ // Attaques de suivi d'un allié contrôlé : retenues puis reprises (OnModifierRemove), ou refusées sans dépenser la charge
+  const s = combat({ himeko: {}, blade: {}, kafka: {}, march7p: {} }); for (const e of s.enc.champ) e.hp = e.max = 1e12;
+  const [hm, bl, ka, m7] = ["himeko", "blade", "kafka", "march7p"].map((n) => s.get(n));
+  for (const x of [hm, bl, ka, m7]) { x.energy = 0; x.malus = [{ type: "gel" }]; }
+  hm.charge = 3; bl.charges = 4; ka.fua = 2; hm.shield = 100;
+  KITS.himeko.turn(s, hm); s.lose(bl, 1, false); s.passeUlts();
+  const retenus = hm.charge === 3 && bl.charges === 5 && ka.fua === 2;
+  for (const x of [hm, bl, ka, m7]) { x.malus = []; x.energy = 0; }
+  s.passeUlts();
+  verif(retenus && hm.charge < 3 && bl.charges < 5, `Suivis retenus par un contrôle, repris à sa levée (Himeko ${hm.charge}, Blade ${bl.charges})`);
+}
+{ // Écho mystérieux, vidéo BV1TWUGBKEN6 (Fiction pure 2019, étage 4, Inscription au cinabre) : 3 769 pour 1 cumul hors Ferveur, RÉS au vent 20 %
+  const o = JSON.parse(readFileSync(new URL("../data/modes/fiction.json", import.meta.url))).find((z) => String(z.id) === "2019"), part = moitiesDe("fiction", o, o.etages.at(-1), "normal")[0];
+  const s = new Battle([{ kit: "seele", st: {} }], null, { rencontre: { mode: "fiction", vagues: vaguesDe(part.moitie, ENNEMIS), cycles: 4, capacites: CAP, ennemis: ENNEMIS, ia: IA, facteur: 1, buffTexte: "", particularites: [], fever: { ...part.niv.fever, buff: "cinabre" } } });
+  const e = s.enc.champ[2]; e.hp = e.max = 1e9; e.echo = 1; e.broken = false; e.res = { wind: 0.2 }; const avant = e.hp;
+  echoFrappe(s, { ennemi: e }, 1);
+  verif(Math.abs(avant - e.hp - 3769) <= 1, `Écho mystérieux : ${Math.round(avant - e.hp)} pour 3 769 sur la vidéo`);
 }
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");

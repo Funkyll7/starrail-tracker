@@ -3065,6 +3065,12 @@ Demande du joueur (« Sunday s'appelle aussi Sunday en français »). Source : t
 - Modes : Mémoire du Chaos, Pure fiction, Fantômes de l'apocalypse, Arbitre de l'instable, Salle oubliée. Les 174 cônes, 64 ensembles et 230 ennemis étaient justes.
 - Test : `test_domaine.mjs` refuse un nom de kit différent du nom du jeu et tout ancien nom dans un texte affiché (interface, fiches, notes, journal de combat). Les anciennes entrées de ce fichier, les commentaires du code et `calage.json` gardent les anciens noms.
 
+### 1.235.0 : suivis d'un allié contrôlé, niveau des événements de combat (2026-12-30)
+- `TurnInsertAbility` porte `AbortBehaviorFlags` STAT_CTRL et DisableAction : liste complète des fichiers `Avatar_*` comparée au moteur. Charge gardée : Kafka, Archer, Rin, Gilgamesh, Cipher, Ashveil, Le Dahlia, Ratio, March 7th (deux formes), Bronya E4, Feixiao, Moze, Achéron Ex, Tribbie, Natasha E1, Clara, Dan Heng • IL Ex, réanimation de Bailu. Reprise à la levée du contrôle (`SUIVIS_REPRIS`, `OnModifierRemove`) : Himeko, Luocha, Aventurine, Blade, Xueyi, Jade, Mydei, Jingliu, Evanescia.
+- Événements de combat `HardLevel` : ils ont le niveau de l'étape, pas 80. Vidéo BV1TWUGBKEN6 (Pure fiction 2019, étage 4) : 3 769 pour 1 cumul d'Écho mystérieux, soit une DÉF de 0,5 exactement. Appliqué à l'Écho (2016, 2019), à Ravages (2020) et à Pommy (BattleEvent 20058 ; preuve : le réglage `HardLevel` du jeu, pas de mesure en vidéo). `BASE_RUPTURE` couvre les niveaux 1 à 100 (`baseRupt`).
+- `tools/mesure/reels.mjs` : la règle de la saison était perdue quand la bénédiction du record était connue ; corrigé, toutes les bénédictions sont reconnues.
+- 16 règles « approche » restantes : 10 fiches d'ennemis (étiquettes des duels de Hoolay et de la Super idole), Tingyun, Sparkle, Dimanche (2), Rin et Archer (seuil 60 ou 65). Leurs valeurs manquent dans tous les extraits publics du jeu (`AITagList` y est vide) : il faut des combats en auto filmés.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

@@ -221,9 +221,9 @@
    "groupe": "Étages / nœuds",
    "titre": "Écho mystérieux : saisons 2016 et 2019",
    "jeu": "Dégâts sur la durée de vent, 60 % des PV de l'événement de combat par cumul (10 au plus, 3 tours) : 1 cumul à l'entrée d'un ennemi et après son action, 5 à l'entrée en Ferveur, puis tous les dégâts sur la durée éclatent. +2 de valeur de combat par dégât sur la durée subi. Pendant la Ferveur, les ennemis subissent 50 % de DGT en plus, en infligent 35 % de moins et ont 50 % de VIT en plus.",
-   "sim": "echoPose, echoFrappe, saisonDgt : les mêmes règles, avec Exposition, Intertextualité, Mauvais emplacement, Tissu déchiré et Inscription au cinabre. Reste approché : le niveau de l'auteur de ce dégât (l'étape), supposé à 80 dans la formule de DÉF.",
-   "statut": "approche",
-   "source": "FantasticStoryHard_Ability_5.json ; MazeBuff 3031216 à 3031219, 3031340 à 3031342, 3031350, 3031351"
+   "sim": "echoPose, echoFrappe, saisonDgt : les mêmes règles, avec Exposition, Intertextualité, Mauvais emplacement, Tissu déchiré et Inscription au cinabre. L'événement de combat a le niveau de l'étape : 3 769 de dégâts pour 1 cumul, sur la vidéo comme dans la simulation (à 1 près).",
+   "statut": "exact",
+   "source": "FantasticStoryHard_Ability_5.json ; MazeBuff 3031216 à 3031219, 3031340 à 3031342, 3031350, 3031351 ; BattleEventConfig 31001 (HardLevel) ; vidéo bilibili.com/video/BV1TWUGBKEN6 (saison 2019, étage 4)"
   },
   {
    "cle": "saison-suivi",
@@ -257,9 +257,9 @@
    "groupe": "Étages / nœuds",
    "titre": "Ravages : saison 2020",
    "jeu": "À l'entrée en Ferveur : 4 points de compétence, puis chaque ennemi subit la Rupture de chacune de ses faiblesses. DGT de rupture subis +50 %, +5 de valeur de combat par Rupture.",
-   "sim": "saisonDebut : la même règle. Chaque Rupture pose aussi son effet (Saignement, Gel…) à 150 % de chances de base. Reste approché : le niveau de l'étape, supposé à 80.",
-   "statut": "approche",
-   "source": "FantasticStoryHard_Ability_2.json ; MazeBuff 3031352"
+   "sim": "saisonDebut : la même règle. Chaque Rupture pose aussi son effet (Saignement, Gel…) à 150 % de chances de base. Les dégâts de rupture sont ceux du niveau de l'étape : l'auteur est l'événement de combat 31001, dont le niveau est vérifié sur vidéo (voir Écho mystérieux).",
+   "statut": "exact",
+   "source": "FantasticStoryHard_Ability_2.json ; MazeBuff 3031352 ; GlobalTaskListTemplate StanceBreak_* (SetDynamicValueByBreakBaseDamage) ; AvatarBreakDamage ; BattleEventConfig 31001 (HardLevel)"
   },
   {
    "cle": "ennemis-n1",

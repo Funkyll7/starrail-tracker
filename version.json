@@ -1,10 +1,17 @@
 {
-  "version": "1.234.0",
+  "version": "1.235.0",
   "date": "2026-12-30",
   "notes": [
-    "Noms français officiels du jeu partout : Sunday, Huohuo, Achéron, Phaénon, Le Fossoyeur… Les modes aussi : Mémoire du Chaos, Pure fiction, Fantômes de l'apocalypse, Arbitre de l'instable, Salle oubliée. La recherche trouve toujours les anciens noms et les noms anglais."
+    "Un allié sous contrôle ne lance plus ses attaques de suivi : la charge est gardée, ou l'attaque part dès que le contrôle est levé. Pure fiction : dégâts des saisons 2016, 2019 et 2020 calculés au niveau de l'étape, vérifiés sur vidéo."
   ],
   "historique": [
+    {
+      "version": "1.235.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Un allié sous contrôle ne lance plus ses attaques de suivi : la charge est gardée, ou l'attaque part dès que le contrôle est levé. Pure fiction : dégâts des saisons 2016, 2019 et 2020 calculés au niveau de l'étape, vérifiés sur vidéo."
+      ]
+    },
     {
       "version": "1.234.0",
       "date": "2026-12-30",

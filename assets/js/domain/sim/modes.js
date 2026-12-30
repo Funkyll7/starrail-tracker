@@ -361,7 +361,7 @@ const MNEMESPRITS = new Set(["rmc", "castorice", "aglaea", "hyacine", "cyrene", 
  * Bénédiction du Roi (Arbitrage, Échec et mat) : Joie suprême pour une équipe de l'Allégresse (≥ 2
  * persos), sinon Baiser de fin. Valeur par défaut seulement : simulerMoitie essaie toutes les
  * bénédictions simulées (Joie suprême, Baiser de fin, Le Marteau et l'Enclume ; saison 10 : Nuit d'extase,
- * Serment du navigateur ; Endocytose n'a pas d'effet : le Déséquilibre homéostasique n'est pas simulé).
+ * Serment du navigateur, Endocytose).
  */
 export function buffRoi(team, buffs) {
   const noms = (buffs || []).map((b) => b.nom);

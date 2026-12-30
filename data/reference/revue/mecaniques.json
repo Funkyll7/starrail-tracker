@@ -43,10 +43,10 @@
    "cle": "fua",
    "groupe": "Tours et avance",
    "titre": "ATQ de suivi",
-   "jeu": "Une ATQ de suivi est une capacité insérée : elle part à la fin de la capacité qui la déclenche, avant les réactions des ennemis. Elle ne fait pas tourner la durée des effets.",
-   "sim": "Même file (suivre / viderSuivis) : les suivis attendent la fin du tour, de l'ultime ou de la comicompétence en cours, puis partent dans l'ordre de déclenchement. Avant, ils partaient au milieu de l'action.",
+   "jeu": "Une ATQ de suivi est une capacité insérée : elle part à la fin de la capacité qui la déclenche, avant les réactions des ennemis. Elle ne fait pas tourner la durée des effets. Si son auteur est sous contrôle, elle ne part pas.",
+   "sim": "Même file (suivre / viderSuivis) : les suivis attendent la fin du tour, de l'ultime ou de la comicompétence en cours, puis partent dans l'ordre de déclenchement. Si l'auteur est contrôlé, la charge est gardée ; pour Himeko, Luocha, Aventurine, Blade, Xueyi, Jade, Mydei, Jingliu et Evanescia, le suivi part dès que le contrôle est levé.",
    "statut": "exact",
-   "source": "PriorityConfig.json, InsertAbilityPriority : AvatarInsertAttackSelf 95, réactions des monstres 165 à 247"
+   "source": "PriorityConfig.json, InsertAbilityPriority : AvatarInsertAttackSelf 95, réactions des monstres 165 à 247 ; TurnInsertAbility, AbortBehaviorFlags STAT_CTRL et DisableAction ; OnModifierRemove des fichiers Avatar_*_Ability"
   },
   {
    "cle": "tour-supp",
@@ -391,10 +391,9 @@
    "groupe": "Dégâts",
    "titre": "DGT de Rupture",
    "jeu": "DGT de Rupture = base de rupture (niveau 80 : 3 767,55) × multiplicateur d'élément × (0,5 + robustesse max / 40) × (1 + effet de Rupture) × DÉF × RÉS × vulnérabilité. Pas de CRIT, pas de bonus de DGT.",
-   "sim": "encRupture : 3767.55 × MULT_ELEM × (0,5 + robMax/40) × (1 + brk + bonus de rupture) × defm × resm × vuln. Robustesse max = valeur affichée (données / 3).",
+   "sim": "encRupture : base du niveau de l'auteur × MULT_ELEM × (0,5 + robMax/40) × (1 + brk + bonus de rupture) × defm × resm × vuln × 0,9 (l'ennemi n'est pas encore en Rupture au moment du coup). Robustesse max = valeur affichée (données / 3).",
    "statut": "exact",
-   "source": "https://www.hoyolab.com/article/18525394 ; AvatarBreakDamage (niveau 80 = 3 767,5535)",
-   "note": "Une source (hoyolab) cite aussi un ×0,9 ; non retenu, non confirmé."
+   "source": "https://www.hoyolab.com/article/18525394 ; AvatarBreakDamage (niveau 80 = 3 767,5535) ; ×0,9 vérifié au chiffre près sur une vidéo du joueur du 2026-12-27"
   },
   {
    "cle": "rupture-elem",
