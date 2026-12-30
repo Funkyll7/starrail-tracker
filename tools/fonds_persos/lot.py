@@ -37,7 +37,7 @@ L2=[(0,1,320,6),(0,174,320,179)]
 TRAIT={'8008':[(88,132,99,142)],'1111':L2,'1202':L2,'1307':L2,'1314':L2+[(262,2,320,32)],'1401':L2}
 CIT={'1003':(224,106,300,122),'1004':(210,106,276,122),'1006':(224,98,316,114),'1102':(208,104,316,130),'1104':(194,112,310,128),'1107':(198,108,314,124),'1005':(206,96,296,114),'1111':(190,112,318,152),'1203':(202,108,320,144),'1204':(186,106,320,140),'1207':(180,96,314,138)}
 # zones entièrement redessinées, sauf le personnage : citations ci-dessus, nom posé sur le décor, papier blanc
-RED={k:[b] for k,b in CIT.items()}
+RED={k:[b] for k,b in CIT.items() if k!='1107'} # 1107 : la citation est sur Svarog, l'effacement suffit
 RED['1006'].append((230,138,294,180)); RED.update({'1009':[(46,0,90,44)],'1208':[(4,120,134,168)],'1211':[(222,0,320,180)],'1217':[(0,128,100,180)]})
 # décor flou tiré de l'affiche entière (personnage trop grand pour être retiré proprement)
 ENTIER={'1504','1505','1507','1509'}
@@ -68,7 +68,7 @@ def faire(k):
         b=(480,774,612,864); z=np.asarray(im.crop(b)).astype(int); l=nd.binary_dilation((z[...,0]>190)&(z[...,1]>130)&(z[...,0]-z[...,2]>60),iterations=9); tr.paste(255,b[:2],Image.fromarray((l*255).astype('u1')))
     if k in CIT:
         b=[v*6 for v in CIT[k]]; z=np.asarray(im.crop(b).convert('L')).astype('f4'); med=nd.median_filter(z,size=31)
-        l=nd.binary_dilation(np.abs(z-med)>(16 if k!='1005' else 22),iterations=4); tr.paste(Image.fromarray((l*255).astype('u1')),b[:2])
+        l=nd.binary_dilation(np.abs(z-med)>{'1005':22,'1107':6}.get(k,16),iterations=7 if k=='1107' else 4); tr.paste(Image.fromarray((l*255).astype('u1')),b[:2])
     net=lama(im,tr)
     gros=pers.resize((480,270)).filter(F.MaxFilter(13)).resize(im.size)
     deco=net if k in ENTIER else lama(net,gros)
