@@ -2979,8 +2979,9 @@ Demande du joueur : « Couleurs » devient « Thèmes », de meilleures combinai
 - Les décors dessinés en marine (guide d'import, voile des feuilles, dos des cartes) suivent le thème, sauf dans Layrical (valeurs de repli dans `menus.css`).
 - Corrigé au passage : le style plein écran de l'arrivée des personnages (`.arr`) s'appliquait aussi aux panneaux d'un étage, qui portent la classe d'animation `arr`. Avec les animations réduites, il couvrait la page et bloquait les boutons. Il est limité à `dialog.arr`.
 
-### Étapes d'« Importe ton compte » en lames (2026-12-30, à publier)
-Demande du joueur : le train et les rails n'étaient pas beaux, le reste convient. Les trois étapes sont des lames inclinées comme le menu du haut et les personnages du bandeau (`.voy`), à la couleur du thème ; étape faite cochée. `train.webp`, qui ne servait que là, est retiré.
+### 1.220.0 : étapes d'« Importe ton compte » en lames (2026-12-30)
+Demande du joueur : le train et les rails n'étaient pas beaux, le reste convient. Les trois étapes sont des lames inclinées comme le menu du haut et les personnages du bandeau (`.voy`), à la couleur du thème ; étape faite cochée. `train.webp`, qui ne servait que là, est retiré. Barre du haut : fin trait à gauche de la langue choisie sur certains écrans, corrigé.
+- Écran incurvé (téléphone du joueur) : marge fixe `--cote` (5 % de la largeur, 12 à 28 px) de chaque côté du menu du bas et des onglets des fiches, 18 px pour la barre du haut ; la zone de sécurité du navigateur vaut 0 sur ces écrans. Vérifié de 320 à 430 px, français et anglais.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 

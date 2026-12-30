@@ -1,11 +1,19 @@
 {
-  "version": "1.219.0",
+  "version": "1.220.0",
   "date": "2026-12-30",
   "notes": [
-    "Mon compte → Réglages : « Couleurs » devient « Thèmes », et « Ivoire et marine » s'appelle maintenant « Layrical », sans changer d'aspect.",
-    "Les cinq autres thèmes ont de nouvelles couleurs, chacune tirée d'un lieu du jeu : Penacony en bleu roi et ambre, Penacony de nuit en prune et jaune, Express astral en bordeaux et ivoire, Xianzhou en vert laqué et jade, Amphoréus en pierre et terre cuite. Ton choix est gardé."
+    "Page Compte : les trois étapes d'« Importe ton compte » ont un nouveau dessin, à la place du train et des rails.",
+    "Téléphone : le menu du bas et les onglets des fiches s'écartent des bords, pour rester lisibles sur un écran incurvé."
   ],
   "historique": [
+    {
+      "version": "1.220.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Page Compte : les trois étapes d'« Importe ton compte » ont un nouveau dessin, à la place du train et des rails.",
+        "Téléphone : le menu du bas et les onglets des fiches s'écartent des bords, pour rester lisibles sur un écran incurvé."
+      ]
+    },
     {
       "version": "1.219.0",
       "date": "2026-12-30",
