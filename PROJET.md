@@ -2933,6 +2933,11 @@ Demande du joueur : l'ordre du jeu à la place de l'ordre alphabétique, qui res
 - Approché : depuis la 3.4, le jeu met aussi en tête les personnages tout juste obtenus et l'objectif de développement (notes officielles 3.4), et depuis la 2.2 les favoris. Les imports ne les donnent pas. À confirmer avec une capture du joueur.
 - Utilisé dans Personnages, « Ajouter un personnage », le choix des équipes, « Eidolons simulées » et Infos du jeu. « Jeu » remplace le tri « Niveau », qui donnait le même ordre ; il départage aussi « Rareté » et « Eidolons ». `listePersos()` n'a pas changé : la recherche d'équipes n'est pas touchée.
 
+### 1.213.0 : « Mon profil » sur la page Compte (2026-12-30)
+Demande du joueur : retirer « Langue » (déjà dans la barre du haut) et réunir « Connecté », « HoYoLAB » et « Sauvegardes » en un seul menu mieux dessiné. Nom choisi : « Mon profil ».
+- `profil()` dans `moncompte.js` : en-tête avec l'image et l'état de l'envoi, lien HoYoLAB, sauvegardes, déconnexion. Sans connexion : bouton « Se connecter » et sauvegardes. Carte `.prf` en tête des Réglages ; les autres lignes ont une icône du jeu.
+- Le numéro 1.212.0 est laissé à un travail en cours sur une autre branche.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
