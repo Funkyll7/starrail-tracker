@@ -7,6 +7,7 @@ GARDE={'1312':[(108,490),(480,640),(607,765),(595,790),(560,775),(553,828),(520,
 CIEL={'1312':[(1230,30),(1660,40),(1660,1040),(1290,1050),(1300,880),(1250,650),(1240,480),(1330,300)]} # coin de vrai décor à garder, en pixels de l'image finale, bord fondu
 # 1513 : l'affiche est penchée ; sous l'horizon on ne garde que le transat, la serviette et le panneau (coordonnées ×1,6, x décalé de 420)
 PLAGE=[[(343,0),(375,0),(395,45),(415,110),(420,165),(330,165),(327,80)],[(185,415),(240,420),(240,515),(211,512),(222,438),(187,428)],[(240,425),(392,470),(392,505),(240,455)],[(338,442),(400,445),(388,495),(364,575),(357,608),(343,592),(331,500)],[(400,465),(600,520),(640,560),(635,595),(560,570),(400,512)],[(600,530),(720,525),(820,535),(858,605),(862,622),(700,635),(655,580)],[(650,575),(700,632),(860,612),(862,632),(848,640),(858,675),(838,675),(828,640),(700,648),(692,675),(668,675),(632,595)],[(500,470),(523,473),(610,510),(600,590),(592,675),(438,675),(436,647),(487,619),(512,562)],[(640,165),(860,170),(882,190),(860,212),(850,225),(868,250),(840,285),(812,300),(804,350),(740,335),(730,370),(722,395),(700,415),(690,480),(676,492),(660,480),(680,410),(650,380),(665,345),(622,310),(622,275),(640,265),(625,245),(640,220)]]
+UNI={'1312':((1,.92,.78),(.86,.8,.9)),'1205':((.12,.16,.26),(.07,.09,.16)),'1112':((.1,.13,.25),(.16,.13,.2)),'1512':((.15,.75,.85),(1,.9,.72))} # teintes de départ, de gauche à droite, quand le bord de l'affiche ne donne rien de bon
 def autour(k,a,m):
     if k=='1101': net=Image.open('web/bronya.jpg').convert('RGB'); am=False; cx=.515; dec=net.copy()
     else: net,pers,tr,cx,am=faire(k); gros=pers.resize((480,270)).filter(F.MaxFilter(13)).resize(net.size)
@@ -39,6 +40,6 @@ if __name__=='__main__':
             net,pers,*_=faire(k); c,x,y,b=CAD[k]; g=Image.new('L',(CW,CH)); g.paste(pers.resize((round(1920*c),round(1080*c))),(x,y)); d=ImageDraw.Draw(g)
             for q in PLAGE: d.polygon([(420+u*1.6,v*1.6) for u,v in q],fill=255)
             m=np.maximum(m*np.clip((550-np.arange(CH))/120,0,1)[:,None],arr(g.filter(F.GaussianBlur(2)))/255)
-        r=plage() if k=='1513' else np.linspace([1,.92,.78],[.86,.8,.9],CW)[None].repeat(CH,0)*255 if k=='1312' else autour(k,a,m) # 1312 : crème à gauche, lilas des nuages à droite; n=np.clip((m-.08)/.12,0,1); m=doux(m-.2,.35) # le modèle voit l'affiche entière partout où elle sera fondue : ni membre transparent, ni double
+        r=plage() if k=='1513' else np.linspace(*UNI[k],CW)[None].repeat(CH,0)*255 if k in UNI else autour(k,a,m); n=np.clip((m-.08)/.12,0,1); m=doux(m-.2,.35) # le modèle voit l'affiche entière partout où elle sera fondue : ni membre transparent, ni double
         Image.fromarray(np.clip(a*n[...,None]+r*(1-n[...,None]),0,255).astype('u1')).save(f'dep/{k}.png',compress_level=1)
         Image.fromarray((m*255).astype('u1')).save(f'dep/{k}-m.png'); Image.fromarray(a.astype('u1')).save(f'dep/{k}-a.png',compress_level=1); print(k,flush=True)
