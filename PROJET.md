@@ -3018,6 +3018,9 @@ Choix de l’allié par les soutiens en auto-combat.
   (hoyolab 35401709) ; l'étiquette d'Achéron n'est donc pas prouvée à 100.
 - Joué à la main (`main`) : le curseur, comme avant. Tingyun, Sparkle : leurs étiquettes DamageNeedAttack / DamageNeedNoCrit ne sont pas dans les fichiers, remplacées par DamageCarry.
 
+### 1.227.0 : autres Voies sur téléphone (2026-12-30)
+Demande du joueur (sur téléphone, sans extension). Aucune attente ni échec n'y était affiché, mais l'explication était repliée et disait « pas lues » même pour des Voies déjà lues sur ordinateur. `sansLecture()` (`ui/liaison.js`) le dit en clair et ne nomme que les fiches jamais lues. Essai à deux appareils : lues sur ordinateur, reçues sur le téléphone par le compte Layrical, gardées quand le téléphone réimporte.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

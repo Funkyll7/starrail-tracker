@@ -297,12 +297,13 @@ export async function releverVoie(c) {
   if (lectureLaissee() === aQui(compte) && voiesLisibles() && !voiesEnCours() && !(await navigator.locks?.query())?.held.some((x) => x.name === VERROU)) voiesEnFond(c, persos, sets);
   return fiches.length;
 }
-function bilanVoies({ n, douteux, manque, fermee, vieille, nonLues }) {
+/** Navigateur sans l'extension (téléphone surtout) : rien n'arrivera ici tout seul, on dit où lire les autres Voies. `jamais` : noms des fiches jamais lues. */
+const sansLecture = (jamais) => `<p><b>${t("Les autres Voies du Pionnier et l'autre March 7th ne se lisent pas ici.")}</b> ${t(NAV.mobile && !NAV.magasin ? "Il faut un ordinateur avec l'extension Layrical. Une fois lues là-bas, elles arrivent ici avec ton compte." : "Installe la dernière extension Layrical dans ce navigateur, puis réimporte.")}</p>${jamais.length ? `<p>${t("Pas encore lues :")} ${jamais.map(te).join(", ")}</p>` : ""}`;
+function bilanVoies({ n, douteux, manque, fermee, nonLues }) {
   const p = [];
   if (n && !manque) p.push(t("Tes autres Voies ont été lues, reliques et eidolons compris."));
   if (douteux.length) p.push(`${t("Superposition inconnue, comptée S1 :")} ${[...new Set(douteux)].map(te).join(", ")}`);
   if (nonLues.length) {
-    if (vieille) p.push(t("Pour lire toutes tes Voies d'un coup, installe la dernière extension Layrical sur ordinateur, puis réimporte. Sinon, le site relève la Voie active à chaque visite."));
     if (fermee) p.push(`${t("Pour lire toutes tes Voies, ouvre une fois cette page HoYoLAB dans ce navigateur, attends tes personnages, puis réimporte :")} <a href="https://act.hoyolab.com/sr/event/cultivation-tool/index.html?game_biz=hkrpg_global&hyl_auth_required=true&hyl_hide_status_bar=true&hyl_landscape=true&hyl_presentation_style=fullscreen&mode=fullscreen&win_mode=fullscreen&lang=${EN ? "en-us" : "fr-fr"}&bbs_theme=dark&bbs_theme_device=1#/tools/suggestion" target="_blank" rel="noopener">${t("Améliorations recommandées")}</a>`);
     if (manque) p.push(`${t("Voies non lues par le calculateur HoYoLAB :")} ${te(manque)}`);
     p.push(`${t("Pas lues cette fois :")} ${nonLues.map(te).join(", ")}`);
@@ -336,7 +337,7 @@ export async function lancerImport(c = ctx) {
     const lisibles = voiesLisibles();
     if (lisibles) voiesEnFond(ctx, b.persos, b.sets, (p) => { change(p); const z = el("lchg"); if (z) z.innerHTML = bilanChangements(bilan); });
     await film;
-    if (encore()) fini(b.n, `${bilanOtes()}<div id="lchg">${bilanChangements(bilan)}</div><p id="letoi" role="status">${t("Lecture de tes étoiles.")}</p>${lisibles ? `<div id="lvoi" role="status">${voiesEnCours() ? attenteVoies() : voies ? voies.html : `<p><b>${t("Tes autres Voies sont arrivées.")}</b></p>`}</div>` : bilanVoies({ n: 0, douteux: [], vieille: true, nonLues: voiesNonLues(ctx.compte.listePersos(), b.persos, []) })}${b.inconnus.length ? `<p>${t("Statistiques inconnues, ignorées :")} ${esc(b.inconnus.join(", "))}</p>` : ""}`);
+    if (encore()) fini(b.n, `${bilanOtes()}<div id="lchg">${bilanChangements(bilan)}</div><p id="letoi" role="status">${t("Lecture de tes étoiles.")}</p>${lisibles ? `<div id="lvoi" role="status">${voiesEnCours() ? attenteVoies() : voies ? voies.html : `<p><b>${t("Tes autres Voies sont arrivées.")}</b></p>`}</div>` : sansLecture(voiesNonLues(ctx.compte.listePersos().filter((p) => p.nonLu), b.persos, []))}${b.inconnus.length ? `<p>${t("Statistiques inconnues, ignorées :")} ${esc(b.inconnus.join(", "))}</p>` : ""}`);
     etoiles.then((texte) => {
       const z = el("dlg").open && el("letoi");
       if (z) z.innerHTML = te(texte); else dit(texte);

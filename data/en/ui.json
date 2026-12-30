@@ -2440,7 +2440,6 @@
  "Tes personnages sont joués avec leurs reliques, et le meilleur cône de ton compte. Une Voie du Pionnier jamais importée n'est pas essayée : choisis « Guide si meilleur ».": "Your characters use their own Relics and the best Light Cone in your account. A Trailblazer Path never imported is not tried: choose \"Guide if better\".",
  "Tes autres Voies ont été lues, reliques et eidolons compris.": "Your other Paths were read, relics and Eidolons included.",
  "Superposition inconnue, comptée S1 :": "Unknown Superimposition, counted as S1:",
- "Pour lire toutes tes Voies d'un coup, installe la dernière extension Layrical sur ordinateur, puis réimporte. Sinon, le site relève la Voie active à chaque visite.": "To read all your Paths at once, install the latest Layrical extension on a computer, then import again. Otherwise, the site picks up the active Path at each visit.",
  "Voies non lues par le calculateur HoYoLAB :": "Paths not read from the HoYoLAB calculator:",
  "analyse HoYoLAB non terminée": "the HoYoLAB analysis did not finish",
  "réponse HoYoLAB incomplète": "incomplete HoYoLAB response",
@@ -2577,5 +2576,9 @@
  "Certaines Voies n'ont pas été lues": "Some Paths were not read",
  "Certaines Voies n'ont pas été lues. Le détail est dans Compte.": "Some Paths were not read. Details are in Account.",
  "Tes autres Voies sont arrivées.": "Your other Paths have arrived.",
- "Tes autres Voies sont arrivées. Relance ta recherche pour en tenir compte.": "Your other Paths have arrived. Run your search again to include them."
+ "Tes autres Voies sont arrivées. Relance ta recherche pour en tenir compte.": "Your other Paths have arrived. Run your search again to include them.",
+ "Les autres Voies du Pionnier et l'autre March 7th ne se lisent pas ici.": "The other Trailblazer Paths and the other March 7th can't be read here.",
+ "Il faut un ordinateur avec l'extension Layrical. Une fois lues là-bas, elles arrivent ici avec ton compte.": "You need a computer with the Layrical extension. Once read there, they arrive here with your account.",
+ "Installe la dernière extension Layrical dans ce navigateur, puis réimporte.": "Install the latest Layrical extension in this browser, then import again.",
+ "Pas encore lues :": "Not read yet:"
 }
