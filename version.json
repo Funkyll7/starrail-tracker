@@ -1,10 +1,17 @@
 {
-  "version": "1.214.0",
+  "version": "1.215.0",
   "date": "2026-12-30",
   "notes": [
-    "Écran de chargement refait d'après le jeu : le vrai Express astral devant sa planète, les fenêtres du train avec Pom-Pom et la ligne dorée."
+    "Simulateur vérifié sur des combats filmés par d'autres joueurs : la Sombre générale du karma change le bon allié en loup, au bon tour ; face à la Super idole, Louve d'argent LV.999 et Evanescia sont envoyées sur le terrain secondaire avant Aha."
   ],
   "historique": [
+    {
+      "version": "1.215.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Simulateur vérifié sur des combats filmés par d'autres joueurs : la Sombre générale du karma change le bon allié en loup, au bon tour ; face à la Super idole, Louve d'argent LV.999 et Evanescia sont envoyées sur le terrain secondaire avant Aha."
+      ]
+    },
     {
       "version": "1.214.0",
       "date": "2026-12-30",

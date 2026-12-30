@@ -4896,7 +4896,7 @@ const KARMA = {
   debut(s, e) {
     if (e.kar) return;
     const b = s.enc.cfg.ennemis[e.d.invocations[0]], p = cap(s, e, "PassiveSkill02").params;
-    e.kar = { p: [], max: b.robustesse, rob: b.robustesse, brise: false, nu: false, tc: undefined, ultra: null };
+    e.kar = { p: [], max: b.robustesse, rob: b.robustesse, brise: false, nu: false, tc: 2, ultra: null }; // compteur affiché à côté du boss : 2 au départ dans les 6 combats filmés
     e.kar.p = b.invocations.map((cle, i) => {
       const x = s.enc.creer({ d: s.enc.cfg.ennemis[cle], cle }, true);
       Object.assign(x, { invocateur: e, partageAvec: e, karRang: i, propre: KAR_MEMBRE, frais: true });
@@ -4912,7 +4912,7 @@ const KARMA = {
     e.intouchable = false;
     karPrepare(s, e);
   },
-  finTour(s, e) { karTours(s, e, (e.kar.tc ?? 0) - 1); },
+  finTour(s, e) { karTours(s, e, e.kar.tc - 1); },
   rupture(s, e) { karEvenements(s, e); karBris(s, e); },
   phase(s, e) {
     karEvenements(s, e);
@@ -4958,7 +4958,7 @@ const KARMA = {
     },
     Skill09(s, e, c) {
       noterRetard(e, c);
-      const l = karVivants(s).filter((a) => !a.parti), a = l.find((x) => !PORTEURS.has(x.name)) || l[0]; // BattleEvent20023_Pick : DamageCarry en dernier
+      const l = karVivants(s).filter((a) => !a.parti), a = l.findLast((x) => !PORTEURS.has(x.name)) || l[l.length - 1]; // BattleEvent20023_Pick : DamageCarry en dernier ; à égalité, le dernier de l'équipe (7 combats filmés, BV1W7t469ESf p3 à p5)
       if (!a) return true;
       karFrappe(s, e, c, { cible: "unique", surCibles: [a], params: [c.params[0]] });
       e.kar.tc = 4;

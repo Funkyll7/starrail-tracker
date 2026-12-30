@@ -4388,6 +4388,7 @@ function etiquetteDPS(s, x) {
     case "cyrene": return E(x, 6) ? 10 : 0;
     case "cerydra": return E(x, 6) ? 0.001 : 0;
     case "danhengpt": return E(x, 2) ? 0.001 : 0;
+    case "aion": return 10; // jamais choisie face à Louve LV.999 ou Evanescia (Super idole, 4 combats filmés, BV1H62pzTE9V et BV1Fn2HzwEfa) : 10 est la plus haute valeur du jeu sous 100
     default: return PORTEURS.has(x.name) ? 100 : 0;
   }
 }

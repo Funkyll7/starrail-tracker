@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser, noteMoitie, seJoueALaMain } from "../assets/js/domain/sim/modes.js";
-import { siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phCalcinContre, phRetientCalamite, phAttendRobin, phBossRompu, phFondation, ennemisCalamite, KITS_SIMULES, robinAttend } from "../assets/js/domain/sim/battle.js";
+import { tirePorteur, siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phCalcinContre, phRetientCalamite, phAttendRobin, phBossRompu, phFondation, ennemisCalamite, KITS_SIMULES, robinAttend } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 import { creerEtat, preparer, suivre } from "../assets/js/domain/sim/ia-ennemi.js";
 const R = new URL("..", import.meta.url).pathname;
@@ -403,6 +403,20 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(!/Le Conquis : Triomphe/.test(texte), "Le Conquis n'agit jamais");
   // Vidéo du 2026-12-28 : cri de bataille et 1 Gloire pour chacun avant la première action, l'équipe entière comprise.
   verif((texte.split("\n").filter((l) => / 0 AV /.test(l)).join("\n").split("entrée en scène")[1] || "").match(/CriticalDamageBase \+2 %/g)?.length === 4, "Invincible dévasté : 1 Gloire par allié au début du combat");
+}
+{
+  // Karma (Ombre 3020) : première Malédiction au 2e tour du boss (compteur à 2), sur le dernier allié de l'équipe à égalité d'étiquette (7 combats filmés).
+  const st = { hp: 9000, atk: 3000, df: 1800, spd: 120, cr: 0.5, cd: 1, dmg: 0, brk: 0, err: 0, heal: 0, ehr: 0, elation: 0, batk: 700, bdef: 500, bhp: 1200, effets: [], eidolon: 0 };
+  const o = D("ombre").find((x) => String(x.id) === "3020"), part = moitiesDe("ombre", o, o.etages.find((x) => x.etage === 4), "normal")[1];
+  const DATAX = { ennemis: D("ennemis"), capacites: D("capacites"), calage: { facteurDegats: 1, parMode: {} }, corruption: D("corruption"), boss: D("boss"), ia: D("ia") };
+  const j = []; journaliser(j);
+  simulerMoitie(["kafka", "blackswan", "luocha", "gallagher"].map((k) => ({ kit: k, id: k, st: { ...st } })), "ombre", part.niv, part.moitie, DATAX, 1, 1, "colere");
+  journaliser(null);
+  const l = j[0].filter((x) => /karma : (?!Étreinte)|: Malédiction \(/.test(x)).slice(0, 4).map((x) => x.split(" | ")[4]);
+  verif(/Dent de sabre/.test(l[0]) && /Malédiction fragmentâme/.test(l[1]) && /^gallagher : Malédiction/.test(l[2]) && /Griffe de fer/.test(l[3]), "Karma : Dent de sabre, puis Malédiction sur le dernier de l'équipe et Griffe de fer");
+  const w = [0, 0], s = { rand: () => (w[0] + w[1] + 0.5) / 200, has: () => false }, eq = ["aion", "sw999"].map((name) => ({ name, spd: 100, atk: 1000, cr: 0, cd: 0 }));
+  for (let n = 0; n < 200; n++) w[eq.indexOf(tirePorteur(s, eq))]++;
+  verif(w[0] <= 2, "Tirage de l'attaquant principal : Aha presque jamais face à Louve LV.999");
 }
 {
   // L'Immortel crépusculaire (Ombre 3023) : invocations continues, Pouvoir de subsistance, phase 2.

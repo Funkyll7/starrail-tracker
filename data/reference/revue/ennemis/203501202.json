@@ -78,10 +78,10 @@
    "groupe": "Coups",
    "titre": "Malédiction fragmentâme",
    "jeu": "« Malédiction fragmentâme » (Skill09, phases 1/2, recharge 1, délai initial 1) — Les alliés peuvent sélectionner un personnage. Inflige ensuite des DGT de vent au personnage sélectionné et lui applique l'état Malédiction. Dans l'état Malédiction, le personnage allié et son invocation sont en Retrait. D'autre part, invoque le Loup sanguinolent pour remplacer le personnage en retrait au combat. Le Loup sanguinolent est considéré comme un personnage cible. Élément : vent. Cible : —. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "Tout est joué (ennemis-propres.js, KARMA et loupNe) : DGT de vent, personnage et invocation en retrait, Loup sanguinolent à sa place. Le personnage visé est un allié sans étiquette DamageCarry s'il y en a un (événement 20023 : la note baisse quand l'étiquette monte). Reste approché : le choix entre plusieurs alliés sans étiquette (le premier de l'équipe) et, en phase 1, le tour de la première Malédiction, qui dépend d'un compteur dont la valeur de départ manque dans les fichiers (prise à 0).",
-   "statut": "approche",
-   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
-   "maj": "2026-12-24"
+   "sim": "Tout est joué (ennemis-propres.js, KARMA et loupNe) : DGT de vent, personnage et invocation en retrait, Loup sanguinolent à sa place. Le personnage visé est un allié sans étiquette DamageCarry s'il y en a un (événement 20023 : la note baisse quand l'étiquette monte). À égalité, le dernier de l'équipe est pris. Un compteur affiché à côté du boss donne le tour de la Malédiction : 2 au début du combat, 1 de moins par tour du boss. Choix et compteur relus sur 6 combats filmés en auto-combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu ; vidéos https://www.bilibili.com/video/BV1W7t469ESf (p3 à p5), https://www.bilibili.com/video/BV1cKw5zYEQW (p4, p5) et https://www.bilibili.com/video/BV1iCYnzJEH4",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-203501207",

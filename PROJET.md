@@ -2953,6 +2953,13 @@ Demande du joueur : retirer « Langue » (déjà dans la barre du haut) et réun
 - Bas de l'écran comme en jeu : trois fenêtres sur le vrai décor, Pom-Pom, titre, phrase, ligne dorée (avancement), rose des vents. Phrase anglaise du jeu (« Astral Express », wiki) ; française traduite, version officielle non trouvée.
 - La langue enregistrée est posée sur la page dès l'en-tête, pour la phrase. Page Compte : `train.webp`, tiré de la même image, remplace `train.svg`.
 
+### 1.215.0 : règles « approche » relues sur les vidéos d'autres joueurs (2026-12-30)
+Demande du joueur : s'aider de vidéos d'autres joueurs. Combats en auto lus sur Bilibili (YouTube bloque le téléchargement).
+- **Karma** (`KARMA`) : compteur de la Malédiction à 2 au départ (6 combats ; avant : 0, donc Malédiction un tour trop tôt) ; à égalité d'étiquette, le dernier de l'équipe devient Loup (7 combats sur 7 ; avant : le premier). Fiches 2035012xx exactes. Le début du combat simulé suit la vidéo coup par coup. BV1W7t469ESf p3 à p5, BV1cKw5zYEQW p4 et p5, BV1iCYnzJEH4, BV1dCYnzJE2Q.
+- **Super idole** : Aha n'est jamais envoyée face à Louve LV.999 ou Evanescia ; étiquette DamageCarry d'Aha à 10 (choix entre 0, 1 et 10 sans effet visible). BV1H62pzTE9V p8 et p12, BV1Fn2HzwEfa p7 et p8. Record 3 802 du joueur (Ombre 3023, nœud 3) : au moins aussi bon dans 48,5 % des 200 combats, contre 10 % avant.
+- **Immortel crépusculaire** : ordre des réinvocations confirmé, fiches 2024016xx exactes. BV1H62pzTE9V p6.
+- Restent « approche » : l'étiquette de départ des autres attaquants (Hoolay, Super idole), le facteur de PV bloqués de la Marée noire (401501101), le dé d'Asat Pramad sans personnage de l'Allégresse ; et, dans le code, la compétence de Dimanche à 1 PC avec Dan Heng IL ou Archer. Aucune vidéo utilisable trouvée.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
