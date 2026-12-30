@@ -1,15 +1,22 @@
 {
-  "version": "1.214.0",
+  "version": "1.215.0",
   "date": "2026-12-30",
   "notes": [
     "« Mon profil » : tu peux choisir un de tes personnages comme photo."
   ],
   "historique": [
     {
-      "version": "1.214.0",
+      "version": "1.215.0",
       "date": "2026-12-30",
       "notes": [
         "« Mon profil » : tu peux choisir un de tes personnages comme photo."
+      ]
+    },
+    {
+      "version": "1.214.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Écran de chargement refait d'après le jeu : le vrai Express astral devant sa planète, les fenêtres du train avec Pom-Pom et la ligne dorée."
       ]
     },
     {

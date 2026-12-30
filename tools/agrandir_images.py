@@ -2,8 +2,9 @@
 """Agrandit ×2 les images des menus (personnages, cônes, ennemis) avec Real-ESRGAN (modèles pour dessins), sans carte graphique.
 
 Usage : agrandir_images.py <dossier des modèles ncnn> <liste.tsv> [part/total]
-liste.tsv : source <tab> sortie <tab> modèle (net | fidele) <tab> largeur <tab> hauteur <tab> qualité
+liste.tsv : source <tab> sortie <tab> modèle (net | fidele | photo) <tab> largeur <tab> hauteur <tab> qualité
 « net » = realesrgan-x4plus-anime (traits nets) ; « fidele » = realesr-animevideov3-x2 (ne retouche pas les petits visages).
+« photo » = realesrgan-x4plus (rendus réalistes : écran de chargement).
 Modèles : ceux du paquet PyPI realesrgan-ncnn-py. Dépendances : ncnn, numpy, pillow.
 """
 import os, sys
@@ -11,7 +12,7 @@ import ncnn
 import numpy as np
 from PIL import Image
 
-MODELES = {"net": ("realesrgan-x4plus-anime", 4), "fidele": ("realesr-animevideov3-x2", 2)}
+MODELES = {"net": ("realesrgan-x4plus-anime", 4), "fidele": ("realesr-animevideov3-x2", 2), "photo": ("realesrgan-x4plus", 4)}
 MARGE, CARREAU = 12, 128
 reseaux = {}
 

@@ -2947,6 +2947,12 @@ Demande du joueur : retirer « Langue » (déjà dans la barre du haut) et réun
 - `profil()` dans `moncompte.js` : en-tête avec l'image et l'état de l'envoi, lien HoYoLAB, sauvegardes, déconnexion. Sans connexion : bouton « Se connecter » et sauvegardes. Carte `.prf` en tête des Réglages ; les autres lignes ont une icône du jeu.
 - Le numéro 1.212.0 est laissé à un travail en cours sur une autre branche.
 
+### 1.214.0 (2026-12-30)
+Écran de chargement refait (demande du joueur ; premier essai dessiné refusé : « trop IA, plus photoréaliste »). Rien ne change dans `chargement.js` ni dans la règle des 2,5 s.
+- Image du jeu envoyée par le joueur, coupée en deux : `depart-fond.webp` (décor repeint derrière le train) et `depart-train.webp` (train détouré), agrandies avec Real-ESRGAN (`tools/agrandir_images.py`, modèle « photo »). Zoom lent, léger flottement, puis le train file. AVIF (67 Ko les deux), WebP en repli. Mesuré (téléphone ralenti 4 fois, 1,6 Mbit/s, première visite) : écran de chargement 0,2 s plus tôt, accueil 0,3 s plus tard (7,8 s au lieu de 7,5 s).
+- Bas de l'écran comme en jeu : trois fenêtres sur le vrai décor, Pom-Pom, titre, phrase, ligne dorée (avancement), rose des vents. Phrase anglaise du jeu (« Astral Express », wiki) ; française traduite, version officielle non trouvée.
+- La langue enregistrée est posée sur la page dès l'en-tête, pour la phrase. Page Compte : `train.webp`, tiré de la même image, remplace `train.svg`.
+
 ### 1.215.0 : photo de profil au choix (2026-12-30)
 Le joueur demandait s'il était possible de mettre la photo de profil ; ajout décidé par le coordinateur, à confirmer par le joueur.
 - « Changer la photo » dans « Mon profil » : un personnage du compte, gardé dans `joueur.photo` (id du jeu), donc retrouvé sur tous les appareils. Vide : photo de Discord ou de Google, sinon l'initiale (`photo()` dans `moncompte.js`, aussi dans la barre du haut).
