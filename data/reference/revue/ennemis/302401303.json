@@ -1,10 +1,10 @@
 {
  "id": "302401303",
  "nom": "Chevalier d'argent de la galanterie vertueuse",
- "groupe": "Ombre apocalyptique — Cavalier d'avant-garde",
- "sous": "Apparaît dans : Ombre apocalyptique « Chevaliers cyclone » ; Ombre apocalyptique « Cavalier primate » ; Ombre apocalyptique « Cavalier d'avant-garde ».",
+ "groupe": "Fantômes de l'apocalypse — Cavalier d'avant-garde",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Chevaliers cyclone » ; Fantômes de l'apocalypse « Cavalier primate » ; Fantômes de l'apocalypse « Cavalier d'avant-garde ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 80) présent dans Ombre apocalyptique. Modélisé à la main dans boss.json. 25 capacités. Bilan de la fiche : 1 exact, 26 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveaux 80) présent dans Fantômes de l'apocalypse. Modélisé à la main dans boss.json. 25 capacités. Bilan de la fiche : 1 exact, 26 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

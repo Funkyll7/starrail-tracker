@@ -1,10 +1,10 @@
 {
  "id": "5012050",
  "nom": "Assistant graffitiste : Pressé",
- "groupe": "Fiction pure — Mots imaginaires",
- "sous": "Apparaît dans : Donjons (échos, boss de monde) « Caverne de la corrosion : Voie de la Possession » ; Fiction pure « Récit d'un monde virtuel » ; Fiction pure « Concepts illusoires » ; Fiction pure « Quand le mensonge devient vérité » ; Fiction pure « Mots imaginaires ».",
+ "groupe": "Pure fiction — Mots imaginaires",
+ "sous": "Apparaît dans : Donjons (échos, boss de monde) « Caverne de la corrosion : Voie de la Possession » ; Pure fiction « Récit d'un monde virtuel » ; Pure fiction « Concepts illusoires » ; Pure fiction « Quand le mensonge devient vérité » ; Pure fiction « Mots imaginaires ».",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 75, 82, 85) présent dans Donjons (échos, boss de monde), Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 2 capacités. Bilan de la fiche : 1 exact, 2 approché, 1 absent, 0 faux.",
+ "resume": "sbire (niveaux 75, 82, 85) présent dans Donjons (échos, boss de monde), Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 2 capacités. Bilan de la fiche : 1 exact, 2 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

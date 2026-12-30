@@ -1,10 +1,10 @@
 {
  "id": "401401301",
  "nom": "L'Invincible dévasté",
- "groupe": "Ombre apocalyptique — Cavalier d'avant-garde",
- "sous": "Apparaît dans : Ombre apocalyptique « Loup guerrier » ; Ombre apocalyptique « Cavalier d'avant-garde ».",
+ "groupe": "Fantômes de l'apocalypse — Cavalier d'avant-garde",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Loup guerrier » ; Fantômes de l'apocalypse « Cavalier d'avant-garde ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 60) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W4_Nikadory_00_AI_IF.json). 21 capacités. Bilan de la fiche : 15 exact, 2 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveau 60) présent dans Fantômes de l'apocalypse. Joue ses capacités selon son fichier d'IA (Monster_W4_Nikadory_00_AI_IF.json). 21 capacités. Bilan de la fiche : 15 exact, 2 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

@@ -8,7 +8,7 @@ import { charger, ELEM_JEU, VOIES, nomPerso } from "./base.js";
 import { urlJeu, urlElement, urlCone } from "./images.js";
 import { A, el, te, nb, pct, img, ouvre, peindre, surClic, surRetour, suite, SAUTE, pilules } from "./coque.js";
 
-const MODES = [["chaos", "Mémoire du chaos"], ["fiction", "Fiction pure"], ["ombre", "Ombre apocalyptique"], ["arbitrage", "Arbitrage d'anomalie"]];
+const MODES = [["chaos", "Mémoire du Chaos"], ["fiction", "Pure fiction"], ["ombre", "Fantômes de l'apocalypse"], ["arbitrage", "Arbitre de l'instable"]];
 const ROLES = [["attaquant", "Attaquants"], ["soutien", "Soutiens"], ["survie", "Survie"]];
 const RANGS = ["S", "A", "B", "C", "D", "E"];
 /** Pourquoi un rang est incertain : codes posés par tools/tierlist/publier.mjs. */
@@ -28,7 +28,7 @@ const fois = (v) => `×${num(v, v >= 9.95 ? 0 : 1)}`;
 const ecart = (g) => { const x = Math.round((g - 1) * 100); return x === 0 ? pct(0) : `${x < 0 ? "−" : "+"}${pct(Math.abs(x))}`; };
 const portrait = (id) => urlJeu(`image/character_preview/${id}.png`);
 const nom = (id) => te(nomPerso(P[id]));
-/** Achéron, Jing Yuan et Dan Heng • IL sont classés deux fois : sans puis avec leur eidolon d'affinité. */
+/** Achéron, Jing Yuan et Dan Heng • Imbibitor Lunae sont classés deux fois : sans puis avec leur eidolon d'affinité. */
 const cle = (x) => x.id + (x.ex ? "x" : "");
 const nomLigne = (x) => (x.ex ? `${nom(x.id)} ${t("+ affinité")}` : nom(x.id));
 const liste = () => (V.r === "attaquant" ? T.modes[V.m].attaquants : T.modes[V.m].allies.filter((x) => x.role === V.r));
@@ -126,7 +126,7 @@ function methode() {
 <li><b>${t("Le même équipement pour tous.")}</b> ${t(`Niveau 80, reliques et cône du guide officiel (HoYoLAB), cône en S1, et le même nombre d'améliorations de sous-stats (${T.reference.sousStats}). Les 5★ sont en E0, les 4★ et le Pionnier en E6.`)}</li>
 <li><b>${t("De vrais combats du jeu.")}</b> ${t("Dernier étage en difficulté normale, saisons :")} ${s}.</li>
 <li><b>${t("La meilleure équipe de chacun.")}</b> ${t("Le simulateur essaie tous les personnages comme alliés. Un attaquant doit faire plus de dégâts que chacun d'eux.")}</li>
-<li><b>${t("Attaquants : la vitesse.")}</b> ${t("Le temps pour finir le combat (en Fiction pure, pour atteindre 40 000 points), comparé à l'attaquant du milieu de la liste. S : environ ×2 et plus, A : ×1,5, B : ×1,15, C : ×0,85, D : ×0,6, E : moins.")}</li>
+<li><b>${t("Attaquants : la vitesse.")}</b> ${t("Le temps pour finir le combat (en Pure fiction, pour atteindre 40 000 points), comparé à l'attaquant du milieu de la liste. S : environ ×2 et plus, A : ×1,5, B : ×1,15, C : ×0,85, D : ×0,6, E : moins.")}</li>
 <li><b>${t("Soutiens et survie : le temps gagné.")}</b> ${t("La meilleure équipe d'un attaquant avec lui, comparée à la meilleure sans lui, pour ses trois meilleurs attaquants parmi les 12 plus rapides. Un allié qui sert surtout un attaquant plus lent, comme ceux de la Rupture, est donc plus bas. S : 10 % de temps gagné ou plus, A : rien de perdu, B : jusqu'à 10 % de perdu, C : 25 %, D : 50 %, E : plus.")}</li>
 <li><b>${t("Un attaquant peut aussi être un bon second.")}</b> ${t("Il est alors rangé une deuxième fois parmi les soutiens, s'il y est S, A ou B.")}</li>
 <li><b>${t("Trop proches pour être départagés : même rang.")}</b> ${t("La limite entre deux rangs passe toujours dans un vrai écart, plus grand que la part de hasard des combats, quand il y en a un près du seuil.")}</li>

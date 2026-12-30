@@ -288,7 +288,7 @@
       "jeu": "En manuel, le joueur choisit. En auto, le jeu tire l'allié au hasard : le poids de chacun est sa puissance de combat multipliée par le carré de son étiquette DamageCarry (ComplexSkillAI, SourceIsCombatPowerWeightedRandomTarget).",
       "sim": "battle.js cibleSoutien : le même tirage. À la main : l'allié placé sous le curseur (plus grande puissance × étiquette).",
       "statut": "info",
-      "source": "Config/ConfigAI du jeu ; formule de puissance : honkai-star-rail.fandom.com/wiki/Auto-Battle ; Tests de joueurs en auto-combat : bbs.animanch.com/board/5272941 (Dimanche, Mydei et Phaénon), forum.gamer.com.tw sn=137437 (Dimanche, Herta et La Herta)",
+      "source": "Config/ConfigAI du jeu ; formule de puissance : honkai-star-rail.fandom.com/wiki/Auto-Battle ; Tests de joueurs en auto-combat : bbs.animanch.com/board/5272941 (Sunday, Mydei et Phaénon), forum.gamer.com.tw sn=137437 (Sunday, Herta et La Grande Herta)",
       "maj": "2026-12-30"
     }
   ]

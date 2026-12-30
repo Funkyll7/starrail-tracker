@@ -10,7 +10,7 @@ import { couvertureDe } from "./scenario.js";
 import { h, vider, remplir, toast, nb, dialogue, maintenant, pluriel } from "../core/dom.js";
 import { CONFIG } from "../config.js";
 import { importerUid, lireReponse, fusionImport, retrouver, NOM_STAT, NOM_SLOT, STAT_EN_PCT } from "../domain/mihomo.js";
-import { NOM_KIT, cle, kitAutoDe, progression } from "../domain/sim/profils.js";
+import { NOM_KIT, repondA, cle, kitAutoDe, progression } from "../domain/sim/profils.js";
 import { rollsActuels } from "../domain/sim/palier.js";
 import { CONES, trouverCone, seulementS1 } from "../domain/sim/catalogue-cones.js";
 import { ELEMENTS, pastilleElement, etoiles, badgeSim, badgeSource, champ, genre, libelleMineure } from "./commun.js";
@@ -219,7 +219,7 @@ function blocListe(ctx) {
     const f = cle(etat.filtre);
     const liste = compte
       .listePersos()
-      .filter((p) => (!f || cle(`${p.nom} ${trad(p.nom)}`).includes(f)) && (!etat.simulesSeulement || p.kit));
+      .filter((p) => (!f || cle(trad(p.nom)).includes(f) || repondA(p, f)) && (!etat.simulesSeulement || p.kit));
     if (!liste.length) grille.append(h("p", { class: "vide" }, "Aucun perso ne correspond."));
     for (const p of liste) grille.append(cartePerso(ctx, p));
   };

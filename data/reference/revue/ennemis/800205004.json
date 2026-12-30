@@ -1,10 +1,10 @@
 {
  "id": "800205004",
  "nom": "Magoret séquenceur",
- "groupe": "Fiction pure — Facéties de Youci",
- "sous": "Apparaît dans : Fiction pure « Facéties de Youci ».",
+ "groupe": "Pure fiction — Facéties de Youci",
+ "sous": "Apparaît dans : Pure fiction « Facéties de Youci ».",
  "maj": "2026-12-24",
- "resume": "sbire (niveau 65) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_XP_Minion04_01_AI.json). 3 capacités. Bilan de la fiche : 1 exact, 1 approché, 0 absent, 0 faux.",
+ "resume": "sbire (niveau 65) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_XP_Minion04_01_AI.json). 3 capacités. Bilan de la fiche : 1 exact, 1 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

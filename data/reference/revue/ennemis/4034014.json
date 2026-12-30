@@ -1,10 +1,10 @@
 {
  "id": "4034014",
  "nom": "Voleur de flammes de la lame des ténèbres",
- "groupe": "Fiction pure — Fiction devenue réalité",
- "sous": "Apparaît dans : Fiction pure « Régularité structurelle » ; Fiction pure « Récit subjectif » ; Fiction pure « Mots imaginaires » ; Fiction pure « Fiction devenue réalité ».",
+ "groupe": "Pure fiction — Fiction devenue réalité",
+ "sous": "Apparaît dans : Pure fiction « Régularité structurelle » ; Pure fiction « Récit subjectif » ; Pure fiction « Mots imaginaires » ; Pure fiction « Fiction devenue réalité ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 75, 85) présent dans Fiction pure. Modélisé à la main dans boss.json. 10 capacités. Bilan de la fiche : 1 exact, 11 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveaux 75, 85) présent dans Pure fiction. Modélisé à la main dans boss.json. 10 capacités. Bilan de la fiche : 1 exact, 11 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -70,7 +70,7 @@
    "groupe": "Passifs et phases",
    "titre": "Lamentation silencieuse",
    "jeu": "« Lamentation silencieuse » (Skill04, phase 1, recharge 1, délai initial 1) — Obtient de la Puissance de la calamité et entre dans l'état Lamentation silencieuse. Utilise Départ sans larmes lors de la prochaine action. Paramètres du jeu : [8, 0, 1.5]. Énergie donnée à l'allié touché : 15.",
-   "sim": "Gagne 8 cumuls de Puissance de la calamité, puis joue Départ sans larmes à 150 % d'une action de délai. Aucun Réceptacle invoqué en Fiction pure. La Rupture annule la charge et retire les cumuls.",
+   "sim": "Gagne 8 cumuls de Puissance de la calamité, puis joue Départ sans larmes à 150 % d'une action de délai. Aucun Réceptacle invoqué en Pure fiction. La Rupture annule la charge et retire les cumuls.",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"
@@ -100,7 +100,7 @@
    "groupe": "Passifs et phases",
    "titre": "Douleur de la séparation",
    "jeu": "« Douleur de la séparation » (PassiveSkill01, recharge 1, délai initial 1) — Lors de l'utilisation de Tempête de la mort ou de Destin déclinant, consomme des PV pour invoquer un Réceptacle d'anéantissement et convertit les PV consommés en Tourment enchaîné. Si le Réceptacle d'anéantissement invoqué par cette attaque est éliminé, inflige des DGT physiques supplémentaires à cette unité. Lorsque cette unité utilise à nouveau Tempête de la mort ou Destin déclinant, le Réceptacle d'anéantissement invoqué par cette capacité attaque en même temps que cette unité. Puis, cette unité absorbe le Réceptacle d'anéantissement, ce qui restaure les PV convertis en Tourment enchaîné et accorde de la Puissance de la calamité à cette unité. Paramètres du jeu : [100, 16].",
-   "sim": "Aucun effet en Fiction pure : le jeu n'y invoque aucun Réceptacle (condition du fichier), donc aucun PV n'est dépensé.",
+   "sim": "Aucun effet en Pure fiction : le jeu n'y invoque aucun Réceptacle (condition du fichier), donc aucun PV n'est dépensé.",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"
@@ -110,7 +110,7 @@
    "groupe": "Passifs et phases",
    "titre": "Sacrifice perdu",
    "jeu": "« Sacrifice perdu » (PassiveSkill02, phase 1, recharge 1, délai initial 1) — Lorsque le nombre de cumuls de Puissance de la calamité n'est pas de 0, si un Réceptacle d'anéantissement subit un coup fatal, consomme immédiatement 1 cumul de Puissance de la calamité. Paramètres du jeu : [0.6, 0.8, 0.3, 1, 0.2].",
-   "sim": "En Fiction pure, chaque Réceptacle arrivé par les vagues retire 1 cumul de Puissance de la calamité quand il est éliminé, sans revenir.",
+   "sim": "En Pure fiction, chaque Réceptacle arrivé par les vagues retire 1 cumul de Puissance de la calamité quand il est éliminé, sans revenir.",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"
@@ -120,7 +120,7 @@
    "groupe": "Passifs et phases",
    "titre": "Irrévocabilité des adieux",
    "jeu": "« Irrévocabilité des adieux » (PassiveSkill03, recharge 1, délai initial 1) — Reçoit un certain nombre de cumuls de réduction de DGT, ce qui réduit les DGT subis par cette unité. Perd 1 cumul après la défaite d'1 Réceptacle d'anéantissement. Paramètres du jeu : [].",
-   "sim": "Aucun effet en Fiction pure : le jeu ne pose pas cette réduction de DGT (condition du fichier).",
+   "sim": "Aucun effet en Pure fiction : le jeu ne pose pas cette réduction de DGT (condition du fichier).",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"

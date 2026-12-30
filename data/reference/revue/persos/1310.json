@@ -244,7 +244,7 @@
       "groupe": "Traces",
       "titre": "A6 — Noyau de surcharge du module γ",
       "jeu": "Effet de Rupture +0,8 % par tranche de 10 d'ATQ au-dessus de 1800.",
-      "sim": "Effet de Rupture +0,8 % par tranche entière de 10 d'ATQ au-delà de 1800, relu à chacun de ses coups avec l'ATQ du moment, sans les ATQ converties (Concerto de Robin, Astra Yao, Cérydra, Alter ego de Dan Heng • PT).",
+      "sim": "Effet de Rupture +0,8 % par tranche entière de 10 d'ATQ au-delà de 1800, relu à chacun de ses coups avec l'ATQ du moment, sans les ATQ converties (Concerto de Robin, Astra Yao, Cérydra, Alter ego de Dan Heng • Permansor Terrae).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-24 : valeur figée à la création du combat.",
       "source": "Avatar_Advanced_Sam_00 : MAvatar_Advanced_Sam_00_SkillTree03_BreakDamageAddedRatio (Attack − AttackConvert)"

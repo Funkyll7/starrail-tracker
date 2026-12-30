@@ -1,10 +1,10 @@
 {
  "id": "101401012",
  "nom": "Svarog",
- "groupe": "Mémoire du chaos — Histoire de fantômes de l'académie",
- "sous": "Apparaît dans : Mémoire du chaos « Le grand sommeil » ; Mémoire du chaos « Danse avec les rêves » ; Mémoire du chaos « Souffle de l'autre rive » ; Mémoire du chaos « Grande finale » ; Mémoire du chaos « Histoire de fantômes de l'académie » ….",
+ "groupe": "Mémoire du Chaos — Histoire de fantômes de l'académie",
+ "sous": "Apparaît dans : Mémoire du Chaos « Le grand sommeil » ; Mémoire du Chaos « Danse avec les rêves » ; Mémoire du Chaos « Souffle de l'autre rive » ; Mémoire du Chaos « Grande finale » ; Mémoire du Chaos « Histoire de fantômes de l'académie » ….",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 90, 92, 95) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W1_Svarog_00_AI.json). 11 capacités. Bilan de la fiche : 2 exact, 4 approché, 1 absent, 0 faux.",
+ "resume": "petit boss (niveaux 90, 92, 95) présent dans Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_W1_Svarog_00_AI.json). 11 capacités. Bilan de la fiche : 2 exact, 4 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

@@ -8,7 +8,7 @@ import { rendreRuns } from "./runs.js";
 const PAGES = { runs: ["Combats", rendreRuns], equipes: ["Équipes", rendreEquipes], palier: ["Améliorer", rendrePalier], top3: ["Trouver", rendreTop3] };
 export function rendreOmbre(ctx, vue) {
   const k = PAGES[ctx.sous] ? ctx.sous : "runs", corps = h("div", { class: "corps-mode" });
-  vue.append(h("div", { class: "tete-outils" }, h("button", { type: "button", class: "retour-outils", "aria-label": "Retour", onclick: () => ctx.aller("mode-ombre") }, "‹"), h("h2", {}, "Outils de l'Ombre")),
+  vue.append(h("div", { class: "tete-outils" }, h("button", { type: "button", class: "retour-outils", "aria-label": "Retour", onclick: () => ctx.aller("mode-ombre") }, "‹"), h("h2", {}, "Outils des Fantômes")),
     h("div", { class: "segment", role: "tablist" }, Object.entries(PAGES).map(([id, [nom]]) => h("button", { type: "button", role: "tab", "aria-selected": String(id === k), onclick: () => ctx.aller("mode-ombre", { sous: id }) }, nom))), corps);
   PAGES[k][1](ctx, corps);
 }

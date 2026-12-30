@@ -1,10 +1,10 @@
 {
  "id": "501403002",
  "nom": "Murata Graphia, Architecte de l'œuvre",
- "groupe": "Arbitrage d'anomalie — Dans le monde des mortels",
- "sous": "Apparaît dans : Arbitrage d'anomalie « Dans le monde des mortels ».",
+ "groupe": "Arbitre de l'instable — Dans le monde des mortels",
+ "sous": "Apparaît dans : Arbitre de l'instable « Dans le monde des mortels ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 100, 120) présent dans Arbitrage d'anomalie. Modélisé à la main dans boss.json. 6 capacités. Bilan de la fiche : 1 exact, 7 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveaux 100, 120) présent dans Arbitre de l'instable. Modélisé à la main dans boss.json. 6 capacités. Bilan de la fiche : 1 exact, 7 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

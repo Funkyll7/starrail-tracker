@@ -1,10 +1,10 @@
 {
  "id": "4012030",
  "nom": "Chasseresse de la fureur divine",
- "groupe": "Fiction pure — Quand le mensonge devient vérité",
- "sous": "Apparaît dans : Fiction pure « Roman sans texte » ; Mémoire du chaos « Cybermystère » ; Fiction pure « Concepts illusoires » ; Mémoire du chaos « Le devoir d'agir » ; Fiction pure « Quand le mensonge devient vérité » ….",
+ "groupe": "Pure fiction — Quand le mensonge devient vérité",
+ "sous": "Apparaît dans : Pure fiction « Roman sans texte » ; Mémoire du Chaos « Cybermystère » ; Pure fiction « Concepts illusoires » ; Mémoire du Chaos « Le devoir d'agir » ; Pure fiction « Quand le mensonge devient vérité » ….",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 55, 65, 70, 75, 80, 82, 85, 88, 95) présent dans Arbitrage d'anomalie, Donjons (échos, boss de monde), Fiction pure, Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 2 capacités. Bilan de la fiche : 1 exact, 2 approché, 1 absent, 0 faux.",
+ "resume": "sbire (niveaux 55, 65, 70, 75, 80, 82, 85, 88, 95) présent dans Arbitre de l'instable, Donjons (échos, boss de monde), Pure fiction, Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 2 capacités. Bilan de la fiche : 1 exact, 2 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

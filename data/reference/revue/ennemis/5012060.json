@@ -1,10 +1,10 @@
 {
  "id": "5012060",
  "nom": "Assistant graffitiste : Inquisiteur",
- "groupe": "Fiction pure — Quand le mensonge devient vérité",
- "sous": "Apparaît dans : Fiction pure « Concepts illusoires » ; Fiction pure « Quand le mensonge devient vérité ».",
+ "groupe": "Pure fiction — Quand le mensonge devient vérité",
+ "sous": "Apparaît dans : Pure fiction « Concepts illusoires » ; Pure fiction « Quand le mensonge devient vérité ».",
  "maj": "2026-12-24",
- "resume": "sbire (niveau 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 2 capacités. Bilan de la fiche : 1 exact, 2 approché, 1 absent, 0 faux.",
+ "resume": "sbire (niveau 85) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 2 capacités. Bilan de la fiche : 1 exact, 2 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

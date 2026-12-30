@@ -1,10 +1,10 @@
 {
  "id": "800104001",
  "nom": "Engeance du tonnerre",
- "groupe": "Mémoire du chaos — Le voyage du Navis Astriger",
- "sous": "Apparaît dans : Mémoire du chaos « Le voyage du Navis Astriger ».",
+ "groupe": "Mémoire du Chaos — Le voyage du Navis Astriger",
+ "sous": "Apparaît dans : Mémoire du Chaos « Le voyage du Navis Astriger ».",
  "maj": "2026-12-24",
- "resume": "sbire (niveau 80) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 1 capacité. Bilan de la fiche : 1 exact, 2 approché, 0 absent, 0 faux.",
+ "resume": "sbire (niveau 80) présent dans Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 1 capacité. Bilan de la fiche : 1 exact, 2 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

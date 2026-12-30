@@ -1,10 +1,10 @@
 {
  "id": "5012100",
  "nom": "Brigade des magical girls",
- "groupe": "Fiction pure — Mots imaginaires",
- "sous": "Apparaît dans : Fiction pure « Concepts illusoires » ; Fiction pure « Quand le mensonge devient vérité » ; Fiction pure « Affaire fictive » ; Fiction pure « Genèse des zones » ; Fiction pure « Mots imaginaires » ….",
+ "groupe": "Pure fiction — Mots imaginaires",
+ "sous": "Apparaît dans : Pure fiction « Concepts illusoires » ; Pure fiction « Quand le mensonge devient vérité » ; Pure fiction « Affaire fictive » ; Pure fiction « Genèse des zones » ; Pure fiction « Mots imaginaires » ….",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 55, 65, 75, 80, 85, 100, 120) présent dans Arbitrage d'anomalie, Donjons (échos, boss de monde), Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 4 capacités. Bilan de la fiche : 2 exact, 2 approché, 2 absent, 0 faux.",
+ "resume": "sbire (niveaux 55, 65, 75, 80, 85, 100, 120) présent dans Arbitre de l'instable, Donjons (échos, boss de monde), Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 4 capacités. Bilan de la fiche : 2 exact, 2 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

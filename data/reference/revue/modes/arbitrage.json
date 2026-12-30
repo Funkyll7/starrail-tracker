@@ -1,8 +1,8 @@
 {
  "id": "arbitrage",
- "nom": "Arbitrage d'anomalie",
+ "nom": "Arbitre de l'instable",
  "maj": "2026-12-23",
- "resume": "Arbitrage d'anomalie (saison 11 « Niveau caché », 10 « Retour aux sources »). Règles vérifiées sur les tables et les capacités du jeu 4.7 (dépôt Config/ConfigAbility/BattleEventAbility_ChallengePeakBattle.json) : 6 cycles écoulés permis (2 en Désespérance), soit 900 AV, 1er cycle de 300 AV, Chaos en milieu de partie, PV / VIT / ATQ des ennemis, particularités, Corrosion niv. 4, comptage des cycles. 2026-12-17 : la limite de combat du simulateur était de 650 AV au lieu de 800 (victoires du Cavalier II comptées perdues), Bain de sang ignorait les boucliers, Interférence était appliquée par coup : le facteur passe de 2,5 à 1,5 (à F = 1 : Cav I 3 cycles pour ≤ 2, Cav II 5 pour 5, Cav III perdu pour 5, Échec et mat 4 pour 2).",
+ "resume": "Arbitre de l'instable (saison 11 « Niveau caché », 10 « Retour aux sources »). Règles vérifiées sur les tables et les capacités du jeu 4.7 (dépôt Config/ConfigAbility/BattleEventAbility_ChallengePeakBattle.json) : 6 cycles écoulés permis (2 en Désespérance), soit 900 AV, 1er cycle de 300 AV, Chaos en milieu de partie, PV / VIT / ATQ des ennemis, particularités, Corrosion niv. 4, comptage des cycles. 2026-12-17 : la limite de combat du simulateur était de 650 AV au lieu de 800 (victoires du Cavalier II comptées perdues), Bain de sang ignorait les boucliers, Interférence était appliquée par coup : le facteur passe de 2,5 à 1,5 (à F = 1 : Cav I 3 cycles pour ≤ 2, Cav II 5 pour 5, Cav III perdu pour 5, Échec et mat 4 pour 2).",
  "capacites": [
   {
    "cle": "aide-aha",
@@ -35,7 +35,7 @@
    "cle": "premier-cycle",
    "groupe": "Règles du mode",
    "titre": "Premier cycle de 300 AV",
-   "jeu": "Le 1er cycle dure 300 AV (150 en Mémoire du chaos), puis 100 AV par cycle. Les AV ne sont pas remises à zéro quand une nouvelle vague arrive : ce qui reste du premier cycle est gardé pour la vague suivante.",
+   "jeu": "Le 1er cycle dure 300 AV (150 en Mémoire du Chaos), puis 100 AV par cycle. Les AV ne sont pas remises à zéro quand une nouvelle vague arrive : ce qui reste du premier cycle est gardé pour la vague suivante.",
    "sim": "battle.js Rencontre : finCycle = 300 en mode arbitrage, cycle suivant +100 ; nouvelleVague() ne touche pas au compteur pour l'arbitrage (seul le chaos remet 150).",
    "statut": "exact",
    "source": "wiki fandom Anomaly Arbitration ; icy-veins Anomaly Arbitration (4.6)"

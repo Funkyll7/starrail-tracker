@@ -1,10 +1,10 @@
 {
  "id": "200401006",
  "nom": "Kafka, la Chasseuse de Stellaron",
- "groupe": "Fiction pure — Mensonges et supercheries",
- "sous": "Apparaît dans : Fiction pure « Néologisme nébuleux » ; Fiction pure « Mensonges et supercheries ».",
+ "groupe": "Pure fiction — Mensonges et supercheries",
+ "sous": "Apparaît dans : Pure fiction « Néologisme nébuleux » ; Pure fiction « Mensonges et supercheries ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 6 capacités. Bilan de la fiche : 1 exact, 5 approché, 2 absent, 0 faux.",
+ "resume": "petit boss (niveaux 85) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 6 capacités. Bilan de la fiche : 1 exact, 5 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

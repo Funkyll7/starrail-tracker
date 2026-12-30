@@ -1,10 +1,10 @@
 {
  "id": "301301008",
  "nom": "Créature mémorielle « Carapace de colère réprimée »",
- "groupe": "Fiction pure — saison actuelle",
- "sous": "Fiction pure « Fiction devenue réalité » : étage 2 (65) moitié 1 vague 3 (1 dans la liste de renforts)",
+ "groupe": "Pure fiction — saison actuelle",
+ "sous": "Pure fiction « Fiction devenue réalité » : étage 2 (65) moitié 1 vague 3 (1 dans la liste de renforts)",
  "maj": "2026-12-24",
- "resume": "Élite (niveau 65) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Vengeance mûrie » → « Vague de rancunes » → « Douleur lancinante ». Bilan de la fiche : 1 exact, 5 approché, 2 absent, 0 faux.",
+ "resume": "Élite (niveau 65) présent dans : Pure fiction « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Vengeance mûrie » → « Vague de rancunes » → « Douleur lancinante ». Bilan de la fiche : 1 exact, 5 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -78,7 +78,7 @@
    "cle": "apparition",
    "groupe": "Particularités",
    "titre": "Où il apparaît (saisons actuelles)",
-   "jeu": "Fiction pure « Fiction devenue réalité » : étage 2 (65) moitié 1 vague 3 (1 dans la liste de renforts).",
+   "jeu": "Pure fiction « Fiction devenue réalité » : étage 2 (65) moitié 1 vague 3 (1 dans la liste de renforts).",
    "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
    "statut": "info",
    "source": "data/modes/*.json"
@@ -86,7 +86,7 @@
   {
    "cle": "fiction-lie",
    "groupe": "Particularités",
-   "titre": "Rôle en Fiction pure (élite « liée » des vagues 2 et 3)",
+   "titre": "Rôle en Pure fiction (élite « liée » des vagues 2 et 3)",
    "jeu": "Cible liée : seuls ses PV donnent des points ; sa mort (rang >= 3) fait ForceKill sur toute l'équipe sombre et termine la vague.",
    "sim": "Rencontre.mort : purge des unités restantes.",
    "statut": "exact",

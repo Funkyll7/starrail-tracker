@@ -1,10 +1,10 @@
 {
  "id": "4062020",
  "nom": "Mnémesprit d'ichor : Canis lupus",
- "groupe": "Fiction pure — Genèse des zones",
- "sous": "Apparaît dans : Donjons (échos, boss de monde) « Caverne de la corrosion : Voie du Salut caché » ; Fiction pure « Concepts illusoires » ; Fiction pure « Quand le mensonge devient vérité » ; Fiction pure « Affaire fictive » ; Fiction pure « Genèse des zones » ….",
+ "groupe": "Pure fiction — Genèse des zones",
+ "sous": "Apparaît dans : Donjons (échos, boss de monde) « Caverne de la corrosion : Voie du Salut caché » ; Pure fiction « Concepts illusoires » ; Pure fiction « Quand le mensonge devient vérité » ; Pure fiction « Affaire fictive » ; Pure fiction « Genèse des zones » ….",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 55, 75, 80, 82, 85) présent dans Donjons (échos, boss de monde), Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 1 approché, 2 absent, 0 faux.",
+ "resume": "sbire (niveaux 55, 75, 80, 82, 85) présent dans Donjons (échos, boss de monde), Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 1 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

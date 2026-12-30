@@ -1,10 +1,10 @@
 {
  "id": "2022080",
  "nom": "Rameau de la Feuille d'automne",
- "groupe": "Fiction pure — Affaire fictive",
- "sous": "Apparaît dans : Fiction pure « Expression d'éloquence » ; Fiction pure « Sans fondement » ; Fiction pure « Diffamation » ; Fiction pure « Affaire fictive ».",
+ "groupe": "Pure fiction — Affaire fictive",
+ "sous": "Apparaît dans : Pure fiction « Expression d'éloquence » ; Pure fiction « Sans fondement » ; Pure fiction « Diffamation » ; Pure fiction « Affaire fictive ».",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 70, 78, 80, 82, 85, 88, 90, 92, 95) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W2_Xuanlu_02_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 1 approché, 2 absent, 0 faux.",
+ "resume": "sbire (niveaux 70, 78, 80, 82, 85, 88, 90, 92, 95) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_W2_Xuanlu_02_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 1 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

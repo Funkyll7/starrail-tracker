@@ -1,10 +1,10 @@
 {
  "id": "803401202",
  "nom": "Parieur décadent",
- "groupe": "Ombre apocalyptique — Primate parieur",
- "sous": "Apparaît dans : Ombre apocalyptique « Incitation au jeu » ; Ombre apocalyptique « Primate parieur ».",
+ "groupe": "Fantômes de l'apocalypse — Primate parieur",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Incitation au jeu » ; Fantômes de l'apocalypse « Primate parieur ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 70) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W3_Aventurine_00_AI_IF.json). 22 capacités. Bilan de la fiche : 3 exact, 9 approché, 5 absent, 0 faux.",
+ "resume": "petit boss (niveaux 70) présent dans Fantômes de l'apocalypse. Joue ses capacités selon son fichier d'IA (Monster_W3_Aventurine_00_AI_IF.json). 22 capacités. Bilan de la fiche : 3 exact, 9 approché, 5 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

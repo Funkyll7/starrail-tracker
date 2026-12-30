@@ -1,10 +1,10 @@
 {
  "id": "100403004",
  "nom": "Bronya",
- "groupe": "Fiction pure — Prose fictive",
- "sous": "Apparaît dans : Fiction pure « Prose fictive ».",
+ "groupe": "Pure fiction — Prose fictive",
+ "sous": "Apparaît dans : Pure fiction « Prose fictive ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W1_Bronya_00_AI_IF_03.json). 4 capacités. Bilan de la fiche : 3 exact, 2 approché, 1 absent, 0 faux.",
+ "resume": "petit boss (niveau 85) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_W1_Bronya_00_AI_IF_03.json). 4 capacités. Bilan de la fiche : 3 exact, 2 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

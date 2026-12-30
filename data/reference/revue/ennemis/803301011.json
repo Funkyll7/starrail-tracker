@@ -1,10 +1,10 @@
 {
  "id": "803301011",
  "nom": "Chef d'équipe",
- "groupe": "Fiction pure — Mots imaginaires",
- "sous": "Apparaît dans : Fiction pure « Récit d'un monde virtuel » ; Fiction pure « Concepts illusoires » ; Fiction pure « Quand le mensonge devient vérité » ; Fiction pure « Affaire fictive » ; Fiction pure « Mots imaginaires » ….",
+ "groupe": "Pure fiction — Mots imaginaires",
+ "sous": "Apparaît dans : Pure fiction « Récit d'un monde virtuel » ; Pure fiction « Concepts illusoires » ; Pure fiction « Quand le mensonge devient vérité » ; Pure fiction « Affaire fictive » ; Pure fiction « Mots imaginaires » ….",
  "maj": "2026-12-24",
- "resume": "élite (niveaux 55, 65, 75, 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W1_Mecha03_02_AI_Pingshu.json). 7 capacités. Bilan de la fiche : 4 exact, 2 approché, 2 absent, 0 faux.",
+ "resume": "élite (niveaux 55, 65, 75, 85) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_W1_Mecha03_02_AI_Pingshu.json). 7 capacités. Bilan de la fiche : 4 exact, 2 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

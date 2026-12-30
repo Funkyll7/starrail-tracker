@@ -1,10 +1,10 @@
 {
  "id": "8001050",
  "nom": "Engeance du vent",
- "groupe": "Fiction pure — Expression d'éloquence",
- "sous": "Apparaît dans : Mémoire du chaos « Les Catastrophes de la vie et des flammes » ; Mémoire du chaos « L'arrivée de l'Arbre d'ambroisie » ; Mémoire du chaos « La suppression des racines divines » ; Fiction pure « Facéties de Youci » ; Fiction pure « Expression d'éloquence » ….",
+ "groupe": "Pure fiction — Expression d'éloquence",
+ "sous": "Apparaît dans : Mémoire du Chaos « Les Catastrophes de la vie et des flammes » ; Mémoire du Chaos « L'arrivée de l'Arbre d'ambroisie » ; Mémoire du Chaos « La suppression des racines divines » ; Pure fiction « Facéties de Youci » ; Pure fiction « Expression d'éloquence » ….",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 50, 55, 65, 70, 75, 80, 85, 90) présent dans Mémoire du chaos, Donjons (échos, boss de monde), Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 1 capacité. Bilan de la fiche : 1 exact, 2 approché, 0 absent, 0 faux.",
+ "resume": "sbire (niveaux 50, 55, 65, 70, 75, 80, 85, 90) présent dans Mémoire du Chaos, Donjons (échos, boss de monde), Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 1 capacité. Bilan de la fiche : 1 exact, 2 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

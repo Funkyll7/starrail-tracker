@@ -1,10 +1,10 @@
 {
  "id": "302501302",
  "nom": "Chef d'orchestre cacophonique",
- "groupe": "Ombre apocalyptique — Contrôle souverain",
- "sous": "Apparaît dans : Ombre apocalyptique « Contrôle souverain ».",
+ "groupe": "Fantômes de l'apocalypse — Contrôle souverain",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Contrôle souverain ».",
  "maj": "2026-12-24",
- "resume": "boss (niveau 70) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W3_Sunday_00_IF_AI.json). 20 capacités. Bilan de la fiche : 3 exact, 4 approché, 8 absent, 0 faux.",
+ "resume": "boss (niveau 70) présent dans Fantômes de l'apocalypse. Joue ses capacités selon son fichier d'IA (Monster_W3_Sunday_00_IF_AI.json). 20 capacités. Bilan de la fiche : 3 exact, 4 approché, 8 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

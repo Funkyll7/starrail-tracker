@@ -3899,7 +3899,7 @@ function castoriceInvoque(s, a, pv) {
 function castoriceUlt(s, a, free = false) {
   if (s.nw === null && (s.g.newbud >= NW_MAX || free)) {
     castoriceInvoque(s, a, free ? NW_MAX : s.g.newbud);
-    s.say("Castorice ultime : Netherwing");
+    s.say("Castorice ultime : Aile du néant");
     tribbieFua(s, a);
     mom(s, a);
   }
@@ -3976,7 +3976,7 @@ function ailesRuines(s, w, k = 0, regler = null) {
   else s.hit(w, 0, "quantum", AOE(0), { kind: "mem", ignore_weak: e6 });
   if (s.enc) s.enc.verrou = false;
   for (const x of s.equipe()) s.heal(x, c.max * PJ(c, "memo-talent-ailes.soin", nv(c, 0.06, "MemospriteSkill")) + PJ(c, "memo-talent-ailes.soin-plat", nv(c, 800, "MemospriteSkill")), c);
-  s.say(k || regler ? `Netherwing : ${k} Souffles + explosion` : "Netherwing : PV à 0, explosion");
+  s.say(k || regler ? `Aile du néant : ${k} Souffles + explosion` : "Aile du néant : PV à 0, explosion");
   w.alive = false;
   s.extra.splice(s.extra.indexOf(w), 1);
   s.nw = null;
@@ -3997,7 +3997,7 @@ KITS.netherwing = {
     // (désormais générique dans tourAllie pour tout mnémesprit allié hors Mem)
     if (!burst && w.turns < 3) {
       s.hit(w, c.max * PJ(c, "memo-comp-griffe.mult", nv(c, 0.4, "MemospriteSkill")), "quantum", AOE(10), { kind: "mem", extra_mult: e1, parPV: casE1PV(c), ignore_weak: e6 });
-      s.say("Netherwing : Griffe");
+      s.say("Aile du néant : Griffe");
       return;
     }
     if (w.vitDouble) { w.vitDouble = false; w.spd /= 2; }
@@ -4049,7 +4049,7 @@ KITS.netherwing = {
         regler();
         s.g.luoAttente = false;
         luoAuto(s); // les PV perdus par les Souffles peuvent déclencher le soin automatique de Luocha, une fois la série finie
-        s.say(`Netherwing : ${k} Souffles, plus d'ennemi, tour terminé`);
+        s.say(`Aile du néant : ${k} Souffles, plus d'ennemi, tour terminé`);
         return;
       }
     }
@@ -5101,7 +5101,7 @@ function achUlt(s, a, free = false) {
     delete a.buffs.ult; // texte du jeu : RÉS −20 % seulement jusqu'à la fin de l'ultime (E6 : normale/compétence via commeUlt)
     if (a.chemin) { a.stacks = Math.min(9, a.stacks + a.chemin); a.chemin = 0; } // Chemin de la réalisation : autant de Rêves flétris que de cumuls, puis l'effet disparaît
     if (a.reveApres) { gagneReve(a, a.reveApres); a.reveApres = 0; }
-    s.say("Acheron ultime");
+    s.say("Achéron ultime");
   }
 }
 /**

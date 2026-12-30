@@ -1,10 +1,10 @@
 {
  "id": "801501201",
  "nom": "Destructeur d'étoiles",
- "groupe": "Ombre apocalyptique — Bête d'ichor",
- "sous": "Apparaît dans : Ombre apocalyptique « Domination du mal » ; Ombre apocalyptique « Bête d'ichor ».",
+ "groupe": "Fantômes de l'apocalypse — Bête d'ichor",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Domination du mal » ; Fantômes de l'apocalypse « Bête d'ichor ».",
  "maj": "2026-12-24",
- "resume": "boss (niveaux 60) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 6 capacités. Bilan de la fiche : 1 exact, 1 approché, 1 absent, 0 faux.",
+ "resume": "boss (niveaux 60) présent dans Fantômes de l'apocalypse. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 6 capacités. Bilan de la fiche : 1 exact, 1 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

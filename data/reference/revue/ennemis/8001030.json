@@ -1,10 +1,10 @@
 {
  "id": "8001030",
  "nom": "Masque de l'absence de pensée",
- "groupe": "Mémoire du chaos — Épreuves de l'Hiver éternel",
- "sous": "Apparaît dans : Mémoire du chaos « Lutte de la pluie de larmes » ; Mémoire du chaos « Traces du Sanctus Medicus » ; Fiction pure « Expression d'éloquence » ; Mémoire du chaos « Chroniques des nuits blanches » ; Mémoire du chaos « Marées de l'abysse écailleux » ….",
+ "groupe": "Mémoire du Chaos — Épreuves de l'Hiver éternel",
+ "sous": "Apparaît dans : Mémoire du Chaos « Lutte de la pluie de larmes » ; Mémoire du Chaos « Traces du Sanctus Medicus » ; Pure fiction « Expression d'éloquence » ; Mémoire du Chaos « Chroniques des nuits blanches » ; Mémoire du Chaos « Marées de l'abysse écailleux » ….",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 65, 68, 70, 73, 80, 82, 88, 90) présent dans Donjons (échos, boss de monde), Mémoire du chaos, Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_XP_Minion03_00_AI.json). 3 capacités. Bilan de la fiche : 3 exact, 0 approché, 2 absent, 0 faux.",
+ "resume": "sbire (niveaux 65, 68, 70, 73, 80, 82, 88, 90) présent dans Donjons (échos, boss de monde), Mémoire du Chaos, Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_XP_Minion03_00_AI.json). 3 capacités. Bilan de la fiche : 3 exact, 0 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

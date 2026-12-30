@@ -1,10 +1,10 @@
 {
  "id": "202401604",
  "nom": "Immortel crépusculaire",
- "groupe": "Ombre apocalyptique — Loup céleste",
- "sous": "Apparaît dans : Ombre apocalyptique « Loup céleste ».",
+ "groupe": "Fantômes de l'apocalypse — Loup céleste",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Loup céleste ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 90) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W2_Xuanlu_00_AI_IF.json). 19 capacités. Bilan de la fiche : 4 exact, 5 approché, 7 absent, 0 faux.",
+ "resume": "petit boss (niveau 90) présent dans Fantômes de l'apocalypse. Joue ses capacités selon son fichier d'IA (Monster_W2_Xuanlu_00_AI_IF.json). 19 capacités. Bilan de la fiche : 4 exact, 5 approché, 7 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

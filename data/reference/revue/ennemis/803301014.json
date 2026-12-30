@@ -1,10 +1,10 @@
 {
  "id": "803301014",
  "nom": "Chef d'équipe",
- "groupe": "Mémoire du chaos — Cybermystère",
- "sous": "Apparaît dans : Mémoire du chaos « Conflit de la Création » ; Mémoire du chaos « Dilemme du parieur » ; Mémoire du chaos « Erreur de catégorie » ; Mémoire du chaos « Singeries » ; Mémoire du chaos « Cybermystère » ….",
+ "groupe": "Mémoire du Chaos — Cybermystère",
+ "sous": "Apparaît dans : Mémoire du Chaos « Conflit de la Création » ; Mémoire du Chaos « Dilemme du parieur » ; Mémoire du Chaos « Erreur de catégorie » ; Mémoire du Chaos « Singeries » ; Mémoire du Chaos « Cybermystère » ….",
  "maj": "2026-12-24",
- "resume": "élite (niveaux 90, 92, 95) présent dans Arbitrage d'anomalie, Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 7 capacités. Bilan de la fiche : 3 exact, 3 approché, 2 absent, 0 faux.",
+ "resume": "élite (niveaux 90, 92, 95) présent dans Arbitre de l'instable, Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 7 capacités. Bilan de la fiche : 3 exact, 3 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

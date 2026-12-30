@@ -1,10 +1,10 @@
 {
  "id": "302401012",
  "nom": "Argenti",
- "groupe": "Mémoire du chaos — Histoire de fantômes de l'académie",
- "sous": "Apparaît dans : Mémoire du chaos « Traversée de l'au-delà » ; Mémoire du chaos « Pilier de la genèse » ; Mémoire du chaos « Singeries » ; Mémoire du chaos « Grande finale » ; Mémoire du chaos « Histoire de fantômes de l'académie » ….",
+ "groupe": "Mémoire du Chaos — Histoire de fantômes de l'académie",
+ "sous": "Apparaît dans : Mémoire du Chaos « Traversée de l'au-delà » ; Mémoire du Chaos « Pilier de la genèse » ; Mémoire du Chaos « Singeries » ; Mémoire du Chaos « Grande finale » ; Mémoire du Chaos « Histoire de fantômes de l'académie » ….",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 78, 90, 95) présent dans Arbitrage d'anomalie, Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Argenti_00_AI.json). 6 capacités. Bilan de la fiche : 5 exact, 2 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveaux 78, 90, 95) présent dans Arbitre de l'instable, Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Argenti_00_AI.json). 6 capacités. Bilan de la fiche : 5 exact, 2 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

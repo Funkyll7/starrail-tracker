@@ -1,10 +1,10 @@
 {
  "id": "3012010",
  "nom": "Créature mémorielle « Projection dans le miroir »",
- "groupe": "Mémoire du chaos — Marées de l'abysse écailleux",
- "sous": "Apparaît dans : Mémoire du chaos « Inception » ; Donjons (échos, boss de monde) « Caverne de la corrosion : Voie du Cavalier » ; Mémoire du chaos « L'air d'une chanson » ; Mémoire du chaos « Dispersion des rêves » ; Mémoire du chaos « Marées de l'abysse écailleux ».",
+ "groupe": "Mémoire du Chaos — Marées de l'abysse écailleux",
+ "sous": "Apparaît dans : Mémoire du Chaos « Inception » ; Donjons (échos, boss de monde) « Caverne de la corrosion : Voie du Cavalier » ; Mémoire du Chaos « L'air d'une chanson » ; Mémoire du Chaos « Dispersion des rêves » ; Mémoire du Chaos « Marées de l'abysse écailleux ».",
  "maj": "2026-12-15",
- "resume": "sbire (niveaux 70, 73, 75, 82, 85, 88) présent dans Mémoire du chaos, Donjons (échos, boss de monde). Joue ses capacités selon son fichier d'IA (Monster_W3_TV_01_AI.json). 2 capacités. Bilan de la fiche : 2 exact, 0 approché, 0 absent, 0 faux.",
+ "resume": "sbire (niveaux 70, 73, 75, 82, 85, 88) présent dans Mémoire du Chaos, Donjons (échos, boss de monde). Joue ses capacités selon son fichier d'IA (Monster_W3_TV_01_AI.json). 2 capacités. Bilan de la fiche : 2 exact, 0 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

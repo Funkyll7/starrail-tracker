@@ -1,10 +1,10 @@
 {
  "id": "4033030",
  "nom": "Griffon de l'étoile noire",
- "groupe": "Mémoire du chaos — saison actuelle",
- "sous": "Mémoire du chaos « Écho des ténèbres » : étage 12 (95) moitié 1 vague 1",
+ "groupe": "Mémoire du Chaos — saison actuelle",
+ "sous": "Mémoire du Chaos « Écho des ténèbres » : étage 12 (95) moitié 1 vague 1",
  "maj": "2026-12-24",
- "resume": "Élite (niveau 95) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Lumière noire » → « Requiem ardent ». Bilan de la fiche : 1 exact, 4 approché, 3 absent, 0 faux.",
+ "resume": "Élite (niveau 95) présent dans : Mémoire du Chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Lumière noire » → « Requiem ardent ». Bilan de la fiche : 1 exact, 4 approché, 3 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -69,7 +69,7 @@
    "cle": "apparition",
    "groupe": "Particularités",
    "titre": "Où il apparaît (saisons actuelles)",
-   "jeu": "Mémoire du chaos « Écho des ténèbres » : étage 12 (95) moitié 1 vague 1.",
+   "jeu": "Mémoire du Chaos « Écho des ténèbres » : étage 12 (95) moitié 1 vague 1.",
    "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
    "statut": "info",
    "source": "data/modes/*.json"

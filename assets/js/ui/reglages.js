@@ -19,7 +19,7 @@ export async function importerEtoilesJeu(nuage, compte) {
   const lire = (f) => fetch(f).then((x) => x.json());
   const [chaos, fiction, ombre, arbitrage] = await Promise.all(["chaos", "fiction", "ombre", "arbitrage"].map((m) => lire(`data/modes/${m}.json`).catch(() => [])));
   const saisons = { chaos, fiction, ombre, arbitrage };
-  const noms = { chaos: "Mémoire du chaos", fiction: "Fiction pure", ombre: "Fantômes", arbitrage: "Arbitrage" };
+  const noms = { chaos: "Mémoire du Chaos", fiction: "Pure fiction", ombre: "Fantômes", arbitrage: "Arbitre de l'instable" };
   const bilan = [], erreurs = [];
   let total = 0;
   const voies = {};

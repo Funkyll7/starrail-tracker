@@ -1,10 +1,10 @@
 {
  "id": "2011010",
  "nom": "Dracolion obéissant",
- "groupe": "Mémoire du chaos — Singeries",
- "sous": "Apparaît dans : Fiction pure « Facéties de Youci » ; Mémoire du chaos « Veillée pantagruélique » ; Fiction pure « Moulin aux rumeurs » ; Mémoire du chaos « Loup dévoreur de lune » ; Mémoire du chaos « Singeries » ….",
+ "groupe": "Mémoire du Chaos — Singeries",
+ "sous": "Apparaît dans : Pure fiction « Facéties de Youci » ; Mémoire du Chaos « Veillée pantagruélique » ; Pure fiction « Moulin aux rumeurs » ; Mémoire du Chaos « Loup dévoreur de lune » ; Mémoire du Chaos « Singeries » ….",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 55, 70, 73, 75, 80, 82, 83, 85, 88, 90) présent dans Donjons (échos, boss de monde), Mémoire du chaos, Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 1 capacité. Bilan de la fiche : 2 exact, 1 approché, 0 absent, 0 faux.",
+ "resume": "sbire (niveaux 55, 70, 73, 75, 80, 82, 83, 85, 88, 90) présent dans Donjons (échos, boss de monde), Mémoire du Chaos, Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 1 capacité. Bilan de la fiche : 2 exact, 1 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

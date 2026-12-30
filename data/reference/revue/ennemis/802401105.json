@@ -1,10 +1,10 @@
 {
  "id": "802401105",
  "nom": "Aiguillon cinglant de l'Essaim",
- "groupe": "Mémoire du chaos — Danse avec les rêves",
- "sous": "Apparaît dans : Mémoire du chaos « Danse avec les rêves ».",
+ "groupe": "Mémoire du Chaos — Danse avec les rêves",
+ "sous": "Apparaît dans : Mémoire du Chaos « Danse avec les rêves ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 92) présent dans Mémoire du chaos. Modélisé à la main dans boss.json. 11 capacités. Bilan de la fiche : 1 exact, 12 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveau 92) présent dans Mémoire du Chaos. Modélisé à la main dans boss.json. 11 capacités. Bilan de la fiche : 1 exact, 12 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

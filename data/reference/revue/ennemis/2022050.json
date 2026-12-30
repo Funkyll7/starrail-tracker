@@ -1,10 +1,10 @@
 {
  "id": "2022050",
  "nom": "Loup sylvestre de l'Abondance",
- "groupe": "Fiction pure — Genèse des zones",
- "sous": "Apparaît dans : Mémoire du chaos « Le grand sommeil » ; Mémoire du chaos « Souffle de l'autre rive » ; Fiction pure « Quand le mensonge devient vérité » ; Fiction pure « Affaire fictive » ; Fiction pure « Genèse des zones » ….",
+ "groupe": "Pure fiction — Genèse des zones",
+ "sous": "Apparaît dans : Mémoire du Chaos « Le grand sommeil » ; Mémoire du Chaos « Souffle de l'autre rive » ; Pure fiction « Quand le mensonge devient vérité » ; Pure fiction « Affaire fictive » ; Pure fiction « Genèse des zones » ….",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 50, 65, 68, 70, 73, 75, 78, 80, 82, 83, 85, 88, 90) présent dans Mémoire du chaos, Donjons (échos, boss de monde), Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W2_Beast01_01_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 2 approché, 0 absent, 0 faux.",
+ "resume": "sbire (niveaux 50, 65, 68, 70, 73, 75, 78, 80, 82, 83, 85, 88, 90) présent dans Mémoire du Chaos, Donjons (échos, boss de monde), Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_W2_Beast01_01_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 2 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

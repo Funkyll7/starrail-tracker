@@ -1,10 +1,10 @@
 {
  "id": "202202003",
  "nom": "Alchimiste interne des Disciples du Sanctus Medicus",
- "groupe": "Mémoire du chaos — Le voyage du Navis Astriger",
- "sous": "Apparaît dans : Mémoire du chaos « Le voyage du Navis Astriger ».",
+ "groupe": "Mémoire du Chaos — Le voyage du Navis Astriger",
+ "sous": "Apparaît dans : Mémoire du Chaos « Le voyage du Navis Astriger ».",
  "maj": "2026-12-24",
- "resume": "sbire (niveau 70) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Abomi02_00_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 1 approché, 1 absent, 0 faux.",
+ "resume": "sbire (niveau 70) présent dans Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Abomi02_00_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 1 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

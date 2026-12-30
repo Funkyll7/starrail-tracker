@@ -1,8 +1,8 @@
 {
  "id": "chaos",
- "nom": "Mémoire du chaos",
+ "nom": "Mémoire du Chaos",
  "maj": "2026-12-14",
- "resume": "Mémoire du chaos : 12 étages de 30 cycles (cycle 0 = 150 AV puis 100 AV, remise à 150 AV à chaque nouvelle vague), 3 étoiles par étage (10 et 20 cycles restants, aucun perso à terre), nœud stellaire de 45 cycles pour les trois combats. Saison 1036 (jusqu'au 14/12) : Panache à l'ultime et tour d'Aha à chaque cycle. Saison 1037 (depuis le 14/12) : +50 % de DGT d'ATQ normale et frappes de DGT réels à chaque cycle. Vérifié sur les tables du jeu : cycles, vagues, niveaux, PV, buffs. Écarts trouvés et corrigés : Corrosion de la Voracité mal ciblée (étage 11 et saison 1037 absents, tous les ennemis du nœud 99 corrompus au lieu de trois), réserve de cycles des étoiles comptée par moitié. Reste : à F = 1 le simulateur donne 4 / 3 / 12 cycles pour 2 / 3 / 7 réels.",
+ "resume": "Mémoire du Chaos : 12 étages de 30 cycles (cycle 0 = 150 AV puis 100 AV, remise à 150 AV à chaque nouvelle vague), 3 étoiles par étage (10 et 20 cycles restants, aucun perso à terre), nœud stellaire de 45 cycles pour les trois combats. Saison 1036 (jusqu'au 14/12) : Panache à l'ultime et tour d'Aha à chaque cycle. Saison 1037 (depuis le 14/12) : +50 % de DGT d'ATQ normale et frappes de DGT réels à chaque cycle. Vérifié sur les tables du jeu : cycles, vagues, niveaux, PV, buffs. Écarts trouvés et corrigés : Corrosion de la Voracité mal ciblée (étage 11 et saison 1037 absents, tous les ennemis du nœud 99 corrompus au lieu de trois), réserve de cycles des étoiles comptée par moitié. Reste : à F = 1 le simulateur donne 4 / 3 / 12 cycles pour 2 / 3 / 7 réels.",
  "capacites": [
   {
    "cle": "cycle-av",
@@ -26,7 +26,7 @@
    "cle": "vague-reset",
    "groupe": "Règles du mode",
    "titre": "Nouvelle vague : le cycle repart à 150 AV",
-   "jeu": "Passer à la vague suivante remet l'AV du cycle en cours à 150 (sans changer son numéro). Pas en Fiction pure. Les AV des personnages sont remises à leur valeur de départ.",
+   "jeu": "Passer à la vague suivante remet l'AV du cycle en cours à 150 (sans changer son numéro). Pas en Pure fiction. Les AV des personnages sont remises à leur valeur de départ.",
    "sim": "Rencontre.nouvelleVague (mode chaos) : avancerCycles puis finCycle = t + 150 ; chaque allié vivant sauf Aha et Khaslana repart à 10000 / VIT.",
    "statut": "exact",
    "note": "Règle et exceptions (Moment d'Aha, compte à rebours de Khaslana) : wiki fandom, pages Forgotten Hall et Aha Instant.",
@@ -128,7 +128,7 @@
    "cle": "choix",
    "groupe": "Bonus à choisir",
    "titre": "Bonus à choisir avant le combat",
-   "jeu": "Aucun : la Mémoire du chaos n'a ni bénédiction à choisir ni carte (contrairement à la Fiction pure, l'Ombre et l'Arbitrage).",
+   "jeu": "Aucun : la Mémoire du Chaos n'a ni bénédiction à choisir ni carte (contrairement à la Pure fiction, l'Ombre et l'Arbitrage).",
    "sim": "Aucun choix simulé.",
    "statut": "info"
   },

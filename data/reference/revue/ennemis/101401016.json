@@ -1,10 +1,10 @@
 {
  "id": "101401016",
  "nom": "Svarog",
- "groupe": "Mémoire du chaos — Dilemme du parieur",
- "sous": "Apparaît dans : Arbitrage d'anomalie « Dans le monde des mortels » ; Mémoire du chaos « Chaos à bord » ; Mémoire du chaos « Dilemme du parieur ».",
+ "groupe": "Mémoire du Chaos — Dilemme du parieur",
+ "sous": "Apparaît dans : Arbitre de l'instable « Dans le monde des mortels » ; Mémoire du Chaos « Chaos à bord » ; Mémoire du Chaos « Dilemme du parieur ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 95) présent dans Arbitrage d'anomalie, Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W1_Svarog_00_AI.json). 11 capacités. Bilan de la fiche : 2 exact, 4 approché, 1 absent, 0 faux.",
+ "resume": "petit boss (niveaux 95) présent dans Arbitre de l'instable, Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_W1_Svarog_00_AI.json). 11 capacités. Bilan de la fiche : 2 exact, 4 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

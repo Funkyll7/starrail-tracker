@@ -1,10 +1,10 @@
 {
  "id": "100401014",
  "nom": "Cocolia",
- "groupe": "Mémoire du chaos — Brèche dans la digue",
- "sous": "Apparaît dans : Arbitrage d'anomalie « Le retour de la légion » ; Mémoire du chaos « Brèche dans la digue ».",
+ "groupe": "Mémoire du Chaos — Brèche dans la digue",
+ "sous": "Apparaît dans : Arbitre de l'instable « Le retour de la légion » ; Mémoire du Chaos « Brèche dans la digue ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 95) présent dans Arbitrage d'anomalie, Mémoire du chaos. Modélisé à la main dans boss.json. 6 capacités. Bilan de la fiche : 1 exact, 7 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveaux 95) présent dans Arbitre de l'instable, Mémoire du Chaos. Modélisé à la main dans boss.json. 6 capacités. Bilan de la fiche : 1 exact, 7 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

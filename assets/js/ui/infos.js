@@ -12,6 +12,7 @@ import { blocRevue, chargerFicheEnnemi, chargerFicheMode, chargerFichePerso, cha
 import { chargerEx } from "./arbre-traces.js";
 import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
 import { CONES } from "../domain/sim/catalogue-cones.js";
+import { repondA } from "../domain/sim/profils.js";
 
 let ctx = null, J = null;
 const V = { s: null, q: "", voie: "", type: "", don: "", vu: "", fiche: null, o: "kit", sup: 1, n: 60 };
@@ -19,7 +20,7 @@ const SECT = [["ennemis", "Ennemis", "PV, faiblesses, capacités"], ["persos", "
 /** Anciennes adresses de « Savoir ». */
 const ANCIENS = { mecaniques: "regles", modes: "regles", bestiaire: "ennemis", kits: "persos", sets: "reliques" };
 const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const va = (x) => !V.q || norm(x.nom).includes(norm(V.q)) || norm(t(x.nom)).includes(norm(V.q));
+const va = (x) => !V.q || norm(x.nom).includes(norm(V.q)) || norm(t(x.nom)).includes(norm(V.q)) || (V.s === "persos" && repondA(x, V.q));
 const tri = (l) => l.sort((a, b) => (b.r || 0) - (a.r || 0) || t(a.nom).localeCompare(t(b.nom)));
 
 async function charge() {
@@ -122,10 +123,10 @@ export function capacitesJoueur(f) {
   return l;
 }
 const capacites = (f) => { const l = capacitesJoueur(f); return l.length ? `<h4>${t("Capacités")}</h4>${l.map((c) => `<section class="cpt"><h4>${te(c.nom)}</h4>${c.el || c.atq ? `<div class="inf1">${c.el ? `<span>${img(urlElement(elemSite(c.el)))}${te(ELEMENTS[elemSite(c.el)].nom)}</span>` : ""}${c.atq ? `<span>${pct(c.atq)} ${t("de son ATQ")}</span>` : ""}</div>` : ""}${par(c.texte)}</section>`).join("")}` : ""; };
-/** Où l'on rencontre une variante, avec ses PV : « Ombre apocalyptique, saison actuelle : 1 374 858 PV ». */
+/** Où l'on rencontre une variante, avec ses PV : « Fantômes de l'apocalypse, saison actuelle : 1 374 858 PV ». */
 function ou(y) {
   const [m, n = ""] = y.groupe.split(" — "), s = y.stats.slice().sort((a, b) => b.niveau - a.niveau)[0];
-  const lieu = /mondes/.test(m) ? t("Hors des modes") : [t(m === "Apocalypse" ? "Ombre apocalyptique" : m), /^saison actuelle/.test(n) ? t("saison actuelle") : n && t(n)].filter(Boolean).join(", ");
+  const lieu = /mondes/.test(m) ? t("Hors des modes") : [t(m === "Apocalypse" ? "Fantômes de l'apocalypse" : m), /^saison actuelle/.test(n) ? t("saison actuelle") : n && t(n)].filter(Boolean).join(", ");
   return esc(`${lieu}${EN ? ":" : " :"} ${t(`${nb(s.pv)} PV`)}`);
 }
 function fiche(garde = false) {

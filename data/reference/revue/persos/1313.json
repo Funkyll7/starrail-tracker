@@ -179,7 +179,7 @@
       "jeu": "À la compétence : la cible ignore 16 % de la DÉF ennemie (ses invocations 40 %) pendant 2 tours.",
       "sim": "g.sunIgn = 2 à la compétence ; décompté dans tourAllie à la fin du tour de la cible ; hit() : ign += 0,16 (0,4 pour un mnémesprit).",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : sunIgn n'était jamais décompté avec E1 ; désormais 2 tours de la cible. Le 2026-12-25 : les 40 % valent aussi pour les DGT d'invocation sans mnémesprit (Numby, Seigneur-foudre, Fuyuan, Requinbou, Dragon de Dan Heng • PT).",
+      "note": "Corrigé le 2026-12-14 : sunIgn n'était jamais décompté avec E1 ; désormais 2 tours de la cible. Le 2026-12-25 : les 40 % valent aussi pour les DGT d'invocation sans mnémesprit (Compti, Seigneur de la foudre, Fuyuan, Requinbou, Dragon de Dan Heng • Permansor Terrae).",
       "source": "texte du jeu"
     },
     {
@@ -243,7 +243,7 @@
       "jeu": "Ultime 130. ATQ +20, compétence +30, ultime +5.",
       "sim": "Départ à 50 % du maximum. ATQ normale +20, compétence +30, ultime +5 après avoir vidé la jauge ; énergie de chaque attaque ennemie reçue selon l'attaque ; +10 par ennemi éliminé.",
       "statut": "exact",
-      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Fiction pure) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
+      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Pure fiction) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
       "maj": "2026-12-25"
     },
     {
@@ -259,10 +259,10 @@
       "cle": "cible",
       "groupe": "Particularités",
       "titre": "Auto-combat : allié visé",
-      "jeu": "En manuel, le joueur choisit. En auto, Dimanche tire l'allié au hasard : poids = (puissance de combat)^1,1 × (étiquette DamageCarry du perso et de son mnémesprit) au carré × 0,1 si le perso n'a pas l'étiquette HadServant. Pour la compétence, l'allié Béatifié passe toujours en premier (Add_Sunday_DamageCarryScore, Add_Sunday_CheckBuff).",
-      "sim": "battle.js TIRAGE_DIMANCHE et cibleCompDimanche : la même règle. À la main : l'allié placé sous le curseur. L'étiquette HadServant est donnée à Aglaé, Castorice, Ellen, Évernuit, Jing Yuan et Topaz, et à l'Alter ego de Dan Heng • Permansor Terrae ; Hyacine et Lingsha ne l'ont pas. Des joueurs voient pourtant Dimanche aider parfois Hyacine : la valeur de son étiquette d'attaquant n'est pas dans les fichiers. Reste approché : l'étiquette de Netherwing, le dragon de Castorice, supposée à 100.",
+      "jeu": "En manuel, le joueur choisit. En auto, Sunday tire l'allié au hasard : poids = (puissance de combat)^1,1 × (étiquette DamageCarry du perso et de son mnémesprit) au carré × 0,1 si le perso n'a pas l'étiquette HadServant. Pour la compétence, l'allié Béatifié passe toujours en premier (Add_Sunday_DamageCarryScore, Add_Sunday_CheckBuff).",
+      "sim": "battle.js TIRAGE_DIMANCHE et cibleCompDimanche : la même règle. À la main : l'allié placé sous le curseur. L'étiquette HadServant est donnée à Aglaé, Castorice, Ellen, Évernuit, Jing Yuan et Topaz, et à l'Alter ego de Dan Heng • Permansor Terrae ; Hyacine et Lingsha ne l'ont pas. Des joueurs voient pourtant Sunday aider parfois Hyacine : la valeur de son étiquette d'attaquant n'est pas dans les fichiers. Reste approché : l'étiquette d'Aile du néant, le dragon de Castorice, supposée à 100.",
       "statut": "approche",
-      "source": "Avatar_Sunday_10_ComplexSkillAI, AITagList des fichiers ConfigCharacter, Avatar_DanHengPT_00_Ability (MAvatar_DanHengPT_00_LongLing) ; formule de puissance : honkai-star-rail.fandom.com/wiki/Auto-Battle ; Tests de joueurs en auto-combat : bbs.animanch.com/board/5272941 (Dimanche, Mydei et Phaénon), forum.gamer.com.tw sn=137437 (Dimanche, Herta et La Herta), z.wikiwiki.jp/starrail_wiki/topic/12/174 (Dimanche, Hook et Hyacine)",
+      "source": "Avatar_Sunday_10_ComplexSkillAI, AITagList des fichiers ConfigCharacter, Avatar_DanHengPT_00_Ability (MAvatar_DanHengPT_00_LongLing) ; formule de puissance : honkai-star-rail.fandom.com/wiki/Auto-Battle ; Tests de joueurs en auto-combat : bbs.animanch.com/board/5272941 (Sunday, Mydei et Phaénon), forum.gamer.com.tw sn=137437 (Sunday, Herta et La Grande Herta), z.wikiwiki.jp/starrail_wiki/topic/12/174 (Sunday, Hook et Hyacine)",
       "maj": "2026-12-30"
     },
     {
@@ -278,7 +278,7 @@
       "cle": "dernier-pc",
       "groupe": "Particularités",
       "titre": "Auto-combat : dernier PC",
-      "jeu": "En auto, la compétence de Dimanche part avec 2 PC, ou avec 1 PC si le Béatifié est actif ou si aucun allié n'a besoin de beaucoup de PC. Le jeu calcule ce besoin lui-même, il n'est pas dans les fichiers.",
+      "jeu": "En auto, la compétence de Sunday part avec 2 PC, ou avec 1 PC si le Béatifié est actif ou si aucun allié n'a besoin de beaucoup de PC. Le jeu calcule ce besoin lui-même, il n'est pas dans les fichiers.",
       "sim": "battle.js sundayCompetence : la même règle ; Archer et Dan Heng • Imbibitor Lunae sont les seuls à avoir besoin de beaucoup de PC. Reste approché : Dan Heng • Imbibitor Lunae, d'après un seul joueur et sans combat filmé en auto.",
       "statut": "approche",
       "source": "Avatar_Sunday_10_ComplexSkillAI (Mul_Sunday_10_CheckBPSkill) ; vidéo du joueur du 2026-12-27 (Ombre 3022) ; miyoushe.com/ys/article/76973037",

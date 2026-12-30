@@ -1,10 +1,10 @@
 {
  "id": "300402104",
  "nom": "Singe bananenflammé",
- "groupe": "Ombre apocalyptique — Cavalier d'avant-garde",
- "sous": "Apparaît dans : Ombre apocalyptique « Primate de Hurlevent » ; Ombre apocalyptique « Primate parieur » ; Ombre apocalyptique « Cavalier primate » ; Ombre apocalyptique « Cavalier d'avant-garde ».",
+ "groupe": "Fantômes de l'apocalypse — Cavalier d'avant-garde",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Primate de Hurlevent » ; Fantômes de l'apocalypse « Primate parieur » ; Fantômes de l'apocalypse « Cavalier primate » ; Fantômes de l'apocalypse « Cavalier d'avant-garde ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 90) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W3_FigureBoss_00_AI.json). 10 capacités. Bilan de la fiche : 2 exact, 0 approché, 3 absent, 0 faux.",
+ "resume": "petit boss (niveaux 90) présent dans Fantômes de l'apocalypse. Joue ses capacités selon son fichier d'IA (Monster_W3_FigureBoss_00_AI.json). 10 capacités. Bilan de la fiche : 2 exact, 0 approché, 3 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

@@ -1,10 +1,10 @@
 {
  "id": "4032010",
  "nom": "Lame érodée par la Marée",
- "groupe": "Fiction pure — Mots imaginaires",
- "sous": "Apparaît dans : Fiction pure « Quand le mensonge devient vérité » ; Mémoire du chaos « Histoire de fantômes de l'académie » ; Fiction pure « Affaire fictive » ; Fiction pure « Genèse des zones » ; Fiction pure « Mots imaginaires » ….",
+ "groupe": "Pure fiction — Mots imaginaires",
+ "sous": "Apparaît dans : Pure fiction « Quand le mensonge devient vérité » ; Mémoire du Chaos « Histoire de fantômes de l'académie » ; Pure fiction « Affaire fictive » ; Pure fiction « Genèse des zones » ; Pure fiction « Mots imaginaires » ….",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 55, 65, 75, 78, 80, 85, 88, 90, 92, 95) présent dans Arbitrage d'anomalie, Donjons (échos, boss de monde), Fiction pure, Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 2 capacités. Bilan de la fiche : 2 exact, 1 approché, 1 absent, 0 faux.",
+ "resume": "sbire (niveaux 55, 65, 75, 78, 80, 85, 88, 90, 92, 95) présent dans Arbitre de l'instable, Donjons (échos, boss de monde), Pure fiction, Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 2 capacités. Bilan de la fiche : 2 exact, 1 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

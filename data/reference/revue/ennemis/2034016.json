@@ -1,10 +1,10 @@
 {
  "id": "2034016",
  "nom": "Mukhtar guerrier borissien Hoolay",
- "groupe": "Fiction pure — Genèse des zones",
- "sous": "Apparaît dans : Fiction pure « Structure en trois actes » ; Fiction pure « Collection épique » ; Fiction pure « Genèse des zones ».",
+ "groupe": "Pure fiction — Genèse des zones",
+ "sous": "Apparaît dans : Pure fiction « Structure en trois actes » ; Pure fiction « Collection épique » ; Pure fiction « Genèse des zones ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 85) présent dans Fiction pure. Modélisé à la main dans boss.json. 8 capacités. Bilan de la fiche : 1 exact, 9 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveau 85) présent dans Pure fiction. Modélisé à la main dans boss.json. 8 capacités. Bilan de la fiche : 1 exact, 9 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

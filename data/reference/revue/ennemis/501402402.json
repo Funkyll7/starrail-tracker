@@ -1,10 +1,10 @@
 {
  "id": "501402402",
  "nom": "Le conducteur martyr",
- "groupe": "Ombre apocalyptique — Brouillard du néant du navigateur",
- "sous": "Apparaît dans : Ombre apocalyptique « Brouillard du néant du navigateur ».",
+ "groupe": "Fantômes de l'apocalypse — Brouillard du néant du navigateur",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Brouillard du néant du navigateur ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 70) présent dans Ombre apocalyptique. Modélisé à la main dans boss.json. 11 capacités. Bilan de la fiche : 1 exact, 12 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveau 70) présent dans Fantômes de l'apocalypse. Modélisé à la main dans boss.json. 11 capacités. Bilan de la fiche : 1 exact, 12 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

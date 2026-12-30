@@ -1,10 +1,10 @@
 {
  "id": "200402009",
  "nom": "Lieutenant des Chevaliers des nuages : Yanqing",
- "groupe": "Mémoire du chaos — Le devoir d'agir",
- "sous": "Apparaît dans : Mémoire du chaos « Danse avec les rêves » ; Mémoire du chaos « Cybermystère » ; Mémoire du chaos « Le devoir d'agir ».",
+ "groupe": "Mémoire du Chaos — Le devoir d'agir",
+ "sous": "Apparaît dans : Mémoire du Chaos « Danse avec les rêves » ; Mémoire du Chaos « Cybermystère » ; Mémoire du Chaos « Le devoir d'agir ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 73, 78, 85, 90) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Yanqing_00_AI.json). 7 capacités. Bilan de la fiche : 5 exact, 2 approché, 1 absent, 0 faux.",
+ "resume": "petit boss (niveaux 73, 78, 85, 90) présent dans Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Yanqing_00_AI.json). 7 capacités. Bilan de la fiche : 5 exact, 2 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

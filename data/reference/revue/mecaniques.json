@@ -97,8 +97,8 @@
    "cle": "cycle-av",
    "groupe": "Cycles et modes",
    "titre": "Cycles : 150 AV puis 100 AV",
-   "jeu": "Dans la Mémoire du chaos et la Fiction pure, le premier cycle (cycle 0) dure 150 AV, les suivants 100 AV.",
-   "sim": "nCycle = 1, finCycle = 150 ; chaque cycle suivant +100 (Rencontre.cycle / avancerCycles). Arbitrage d'anomalie : premier cycle de 300 AV.",
+   "jeu": "Dans la Mémoire du Chaos et la Pure fiction, le premier cycle (cycle 0) dure 150 AV, les suivants 100 AV.",
+   "sim": "nCycle = 1, finCycle = 150 ; chaque cycle suivant +100 (Rencontre.cycle / avancerCycles). Arbitre de l'instable : premier cycle de 300 AV.",
    "statut": "exact",
    "source": "https://hsrquartz.pages.dev/02.-Essential-Guides/Turn-based-Combat",
    "note": "Le 300 AV d'Arbitrage vient des parties réelles du joueur, pas d'une source externe trouvée."
@@ -115,7 +115,7 @@
   {
    "cle": "vague-chaos",
    "groupe": "Cycles et modes",
-   "titre": "Mémoire du chaos : nouvelle vague",
+   "titre": "Mémoire du Chaos : nouvelle vague",
    "jeu": "Changer de vague remet le cycle en cours à 150 AV (sans changer son numéro). Les AV des persos sont remises à leur valeur de départ.",
    "sim": "Rencontre.nouvelleVague (mode chaos) : finCycle = t + 150 ; chaque allié vivant (sauf Aha et Khaslana) repart à av = 10000 / VIT.",
    "statut": "exact",
@@ -125,16 +125,16 @@
   {
    "cle": "vague-fiction",
    "groupe": "Cycles et modes",
-   "titre": "Fiction pure : nouvelle vague",
+   "titre": "Pure fiction : nouvelle vague",
    "jeu": "Pas de remise à zéro du cycle ni des AV au changement de vague. 4 cycles par moitié.",
-   "sim": "Aucune remise à zéro en Fiction pure (seul le mode chaos le fait). Cycles de la moitié lus dans les données (CYCLES_PAR_MODE.fiction = 4 par défaut).",
+   "sim": "Aucune remise à zéro en Pure fiction (seul le mode chaos le fait). Cycles de la moitié lus dans les données (CYCLES_PAR_MODE.fiction = 4 par défaut).",
    "statut": "exact",
    "source": "https://hsrquartz.pages.dev/02.-Essential-Guides/Turn-based-Combat ; https://www.icy-veins.com/honkai-star-rail/pure-fiction"
   },
   {
    "cle": "fiction-score",
    "groupe": "Cycles et modes",
-   "titre": "Fiction pure : score",
+   "titre": "Pure fiction : score",
    "jeu": "40 000 points par combat : l'élite liée donne 8 000 points en vague 1 et 16 000 dans chacune des vagues 2 et 3, selon les PV perdus. Chaque ennemi vaincu retire 5 % (vague 1) ou 3 % (vagues suivantes) des PV max de l'élite.",
    "sim": "Identique (pointsLie, plafond de 40 000).",
    "statut": "exact",
@@ -143,7 +143,7 @@
   {
    "cle": "ombre",
    "groupe": "Cycles et modes",
-   "titre": "Ombre apocalyptique : score et jauge",
+   "titre": "Fantômes de l'apocalypse : score et jauge",
    "jeu": "Par combat : 2 000 points pour les PV retirés au boss, 2 000 pour l'AV restante. Jauge de 2 000 AV.",
    "sim": "Identique : 2 000 × part des PV retirés, plus 2 000 − AV écoulée si le boss est vaincu. Tous les boss jouent dans le moteur commun.",
    "statut": "exact",
@@ -152,7 +152,7 @@
   {
    "cle": "arbitrage",
    "groupe": "Cycles et modes",
-   "titre": "Arbitrage d'anomalie",
+   "titre": "Arbitre de l'instable",
    "jeu": "6 cycles pour les Cavaliers et Échec et mat, 2 en Désespérance. Premier cycle de 300 AV, puis 100. À partir du cycle 3, Chaos en milieu de partie : DGT des alliés +50 %, cumulable. Une bénédiction du Roi au choix.",
    "sim": "Identique ; toutes les bénédictions du Roi des saisons 1 à 12 sont simulées.",
    "statut": "exact",
@@ -172,7 +172,7 @@
    "groupe": "Cycles et modes",
    "titre": "Bénédictions de mode",
    "jeu": "Chaque étage donne une bénédiction (ex. Turbulence mémorielle : DGT d'un élément +50 %, DGT d'un type d'attaque, DGT CRIT d'ultime). Elle s'ajoute aux bonus de DGT.",
-   "sim": "Bénédictions du Chaos, de la Fiction pure (saisons 2027 et 2028), de l'Ombre et du Roi : chacune agit dans la catégorie que donne sa capacité (bonus de DGT, DGT CRIT, PÉN, DGT subis…).",
+   "sim": "Bénédictions du Chaos, de la Pure fiction (saisons 2027 et 2028), de l'Ombre et du Roi : chacune agit dans la catégorie que donne sa capacité (bonus de DGT, DGT CRIT, PÉN, DGT subis…).",
    "statut": "exact",
    "source": "BattleEventAbility_2.json, FantasticStoryHard_Ability_6 / 7.json, StrongChallengeEX_Environment_Ability.json, BattleEventAbility_ChallengePeakBattle.json"
   },
@@ -510,7 +510,7 @@
    "groupe": "Dégâts",
    "titre": "DGT de super Rupture",
    "jeu": "Sur un ennemi déjà cassé, la robustesse retirée devient des DGT : base niveau × (robustesse retirée / 10) × (1 + effet de Rupture) × coefficient de super Rupture × DÉF × RÉS × vulnérabilité.",
-   "sim": "encCoup (ennemi cassé) : 3767,55 × (tg × brkEff / 10) × (1 + brk) × sb × defm × resm × vuln, sb = superRupture + Fugue 1 + Rappa 0,6 + Dahlia 0,6 + soutien de scène 1.",
+   "sim": "encCoup (ennemi cassé) : 3767,55 × (tg × brkEff / 10) × (1 + brk) × sb × defm × resm × vuln, sb = superRupture + Pérégrine 1 + Rappa 0,6 + Dahlia 0,6 + soutien de scène 1.",
    "statut": "exact",
    "source": "https://cal1.lr.ggtyler.dev/r/HonkaiStarRail/comments/1co5sqr/calculating_understanding_super_break/l3fauib/?context=3"
   },

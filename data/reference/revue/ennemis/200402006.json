@@ -1,10 +1,10 @@
 {
  "id": "200402006",
  "nom": "Lieutenant des Chevaliers des nuages : Yanqing",
- "groupe": "Mémoire du chaos — L'air d'une chanson",
- "sous": "Apparaît dans : Mémoire du chaos « Veillée pantagruélique » ; Mémoire du chaos « Chroniques des nuits blanches » ; Mémoire du chaos « L'air d'une chanson ».",
+ "groupe": "Mémoire du Chaos — L'air d'une chanson",
+ "sous": "Apparaît dans : Mémoire du Chaos « Veillée pantagruélique » ; Mémoire du Chaos « Chroniques des nuits blanches » ; Mémoire du Chaos « L'air d'une chanson ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 73, 85, 92, 95) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Yanqing_00_AI.json). 7 capacités. Bilan de la fiche : 5 exact, 2 approché, 1 absent, 0 faux.",
+ "resume": "petit boss (niveaux 73, 85, 92, 95) présent dans Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Yanqing_00_AI.json). 7 capacités. Bilan de la fiche : 5 exact, 2 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

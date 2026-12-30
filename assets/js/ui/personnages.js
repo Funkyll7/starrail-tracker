@@ -17,7 +17,7 @@ import { panneauReglages } from "./reglages-joueur.js";
 import { formulaireBuild } from "./form-build.js";
 import { chargerArbres, chargerFormes, chargerEx, chargerImgsEidolons } from "./arbre-traces.js";
 import { chargerPersosJeu, aCompleter, corrigerAnciensAjouts, possede } from "../domain/groupes.js";
-import { NOM_KIT, aDesStats, progression, panneauCourant, ajusterMineures, elevationsPossibles, elevationPour } from "../domain/sim/profils.js";
+import { NOM_KIT, repondA, aDesStats, progression, panneauCourant, ajusterMineures, elevationsPossibles, elevationPour } from "../domain/sim/profils.js";
 import { trouverCone, CONES, coneParId } from "../domain/sim/catalogue-cones.js";
 import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
 import { doublons, NOM_STAT, STAT_EN_PCT } from "../domain/mihomo.js";
@@ -88,7 +88,8 @@ const TRI = {
 };
 const trie = (l, k) => l.sort((a, b) => TRI[k][1](a, b) || TRI.nom[1](a, b));
 const triePersos = (l, k) => l.sort((a, b) => TRI[k][1](a, b) || ordreJeu(a, b));
-const garde = (x) => (!V.voie || x.voie === V.voie) && (!V.q || norm(t(x.nom)).includes(norm(V.q)) || norm(x.nom).includes(norm(V.q)));
+const trouve = (x, q) => !q || norm(t(x.nom)).includes(norm(q)) || norm(x.nom).includes(norm(q));
+const garde = (x) => (!V.voie || x.voie === V.voie) && (trouve(x, V.q) || (!V.cones && repondA(x, V.q)));
 const vus = () => triePersos(persos().filter((p) => (!V.el || p.element === V.el) && garde(p)), V.tri);
 const vignette = (p) => img(urlPerso(p, "icon") || "", "", `im r${p.rarete === 4 ? 4 : 5}`, true);
 
@@ -110,7 +111,7 @@ const filtres = (doux) => ouvre(`<h3>${t("Filtrer et trier")}</h3><p>${t("Voie")
 /** Ajouter : personnages du jeu absents du compte, ou cônes pas encore cochés. */
 function ajouter(quoi, doux) {
   V.aj = quoi;
-  const f = (x) => !V.qa || norm(t(x.nom)).includes(norm(V.qa)) || norm(x.nom).includes(norm(V.qa));
+  const f = (x) => trouve(x, V.qa) || (quoi === "p" && repondA(x, V.qa));
   const liste = () => {
     if (quoi === "p") return triePersos(J.tous.filter((x) => !possede(ctx.compte.personnages, x) && f(x)), "jeu").map((x) => `<button data-ap="${x.gameId}">${vignette(x)}<span class="no">${te(x.nom)}</span></button>`).join("");
     const a = new Set(mesCones().map((c) => c.id));

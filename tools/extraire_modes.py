@@ -7,10 +7,10 @@ données brutes du jeu (DimbreathBot/TurnBasedGameData, ExcelOutput + TextMap FR
 
 Écrit dans data/modes/ :
   index.json      la liste des modes et des saisons (dates, nom, buff de saison)
-  chaos.json      Mémoire du chaos : étages, cycles, objectifs, moitiés, vagues d'ennemis
-  fiction.json    Fiction pure : buff de saison et buffs au choix, vagues, limite de tours, score
-  ombre.json      Ombre apocalyptique : buffs au choix, nœuds, boss
-  arbitrage.json  Arbitrage d'anomalie : niveaux, boss, objectifs, malus de difficulté
+  chaos.json      Mémoire du Chaos : étages, cycles, objectifs, moitiés, vagues d'ennemis
+  fiction.json    Pure fiction : buff de saison et buffs au choix, vagues, limite de tours, score
+  ombre.json      Fantômes de l'apocalypse : buffs au choix, nœuds, boss
+  arbitrage.json  Arbitre de l'instable : niveaux, boss, objectifs, malus de difficulté
   donjons.json    Calices, Ombres stagnantes, Cavernes de la corrosion, Échos de la guerre
   ennemis.json    stats de chaque ennemi au niveau et au groupe d'élite de la rencontre
 
@@ -165,7 +165,7 @@ def base_icone(p):
     return os.path.splitext(os.path.basename(p))[0] if p else None
 MC = {m["MonsterID"]: m for m in charger("MonsterConfig")}
 EG = {e["EliteGroup"]: e for e in charger("EliteGroup")}
-# Groupes d'élite des rencontres « infinies » (Arbitrage, Fiction pure…) : table à part dans le jeu
+# Groupes d'élite des rencontres « infinies » (Arbitrage, Pure fiction…) : table à part dans le jeu
 # (InfiniteEliteGroup), sans recouvrement d'identifiants avec EliteGroup. Sans elle, ces ennemis
 # gardaient PV et ATQ ×1 (Cavaliers de l'Arbitrage : PV ×8,6 à ×13 et ATQ ×1,1 en réalité).
 for e in charger("InfiniteEliteGroup"):
@@ -254,7 +254,7 @@ def vagues(stage_id):
     inf = param_stage(st, "_StageInfiniteGroup")
     out = []
     if inf and int(inf) in IG:
-        # Fiction pure / Arbitrage : vagues « infinies » (groupes d'ennemis qui arrivent en continu).
+        # Pure fiction / Arbitrage : vagues « infinies » (groupes d'ennemis qui arrivent en continu).
         for w in IG[int(inf)]["WaveIDList"]:
             vague = []
             for g in IW.get(w, {}).get("MonsterGroupIDList", []):
@@ -297,7 +297,7 @@ def objectifs(table, ids):
 
 
 def infos_vagues(stage_id):
-    """Fiction pure : pour chaque vague « infinie », les chiffres de StageInfiniteWaveConfig.
+    """Pure fiction : pour chaque vague « infinie », les chiffres de StageInfiniteWaveConfig.
     MaxTeammateCount = ennemis simultanés sur le terrain, MaxMonsterCount = ennemis qui peuvent apparaître
     dans la vague ; si Ability = FantasticStory_Wave_Ability_0001, ParamList = [bonus d'ATQ, bonus de PV] :
     le modificateur MFantasticStory_Wave_Ability_0001_Enemy (FantasticStoryHard_Ability_*.json / FantasticStory_Wave_Ability.json)
@@ -365,7 +365,7 @@ def tierce(fichier, pre_ids, table, cycles=False, score=False, infos=False):
 
 INDEX = {"version": "4.7", "source": "DimbreathBot/TurnBasedGameData (OSPRODWin4.7.0)", "modes": []}
 
-# --- Mémoire du chaos ---
+# --- Mémoire du Chaos ---
 S_MAZE = {s["ID"]: s for s in charger("ScheduleDataChallengeMaze")}
 TGT = {t["ID"]: t for t in charger("ChallengeTargetConfig")}
 TOUS_OBJ = {}
@@ -385,7 +385,7 @@ for g in GRP:
     etages += tierce("ChallengeMazeTierce", {e["id"] for e in etages}, TGT, cycles=True)
     chaos.append({"id": g["GroupID"], "nom": txt(g.get("GroupName")), "dates": dates(S_MAZE, g.get("ScheduleDataID")), "etages": etages})
 
-# --- Fiction pure ---
+# --- Pure fiction ---
 S_STORY = {s["ID"]: s for s in charger("ScheduleDataChallengeStory")}
 TGT_S = {t["ID"]: t for t in charger("ChallengeStoryTargetConfig")}
 SGX = {g["GroupID"]: g for g in charger("ChallengeStoryGroupExtra")}
@@ -407,7 +407,7 @@ for g in charger("ChallengeStoryGroupConfig"):
         "buffsSecondaires": [b for b in (buff(i) for i in x.get("SubMazeBuffList", [])) if b], "etages": etages,
     })
 
-# --- Ombre apocalyptique ---
+# --- Fantômes de l'apocalypse ---
 S_BOSS = {s["ID"]: s for s in charger("ScheduleDataChallengeBoss")}
 TGT_B = {t["ID"]: t for t in charger("ChallengeBossTargetConfig")}
 for _t in (TGT, TGT_S, TGT_B):
@@ -429,14 +429,14 @@ for g in charger("ChallengeBossGroupConfig"):
         "etages": etages,
     })
 
-# --- Arbitrage d'anomalie ---
+# --- Arbitre de l'instable ---
 PKC = {p["ID"]: p for p in charger("ChallengePeakConfig")}
 BTG = {b["ID"]: b for b in charger("BattleTargetConfig")}
 CONST_PK = {c["ConstValueName"]: c["Value"].get("IntValue") for c in charger("ChallengePeakCommonConst")}
 
 
 def objectifs_pk(ids):
-    """Objectifs de l'Arbitrage d'anomalie (table BattleTargetConfig)."""
+    """Objectifs de l'Arbitre de l'instable (table BattleTargetConfig)."""
     return [remplir(txt(BTG[i]["TargetName"]), [BTG[i].get("TargetParam", 0)]) for i in ids if i in BTG]
 
 PKB = {p["ID"]: p for p in charger("ChallengePeakBossConfig")}
@@ -514,10 +514,10 @@ def ecrire(nom, obj):
 
 resume = lambda l: [{"id": s["id"], "nom": s["nom"], "dates": s.get("dates")} for s in l]
 INDEX["modes"] = [
-    {"id": "chaos", "nom": "Mémoire du chaos", "fichier": "chaos.json", "saisons": resume(chaos)},
-    {"id": "fiction", "nom": "Fiction pure", "fichier": "fiction.json", "saisons": resume(fiction)},
-    {"id": "ombre", "nom": "Ombre apocalyptique", "fichier": "ombre.json", "saisons": resume(ombre)},
-    {"id": "arbitrage", "nom": "Arbitrage d'anomalie", "fichier": "arbitrage.json", "saisons": resume(arbitrage)},
+    {"id": "chaos", "nom": "Mémoire du Chaos", "fichier": "chaos.json", "saisons": resume(chaos)},
+    {"id": "fiction", "nom": "Pure fiction", "fichier": "fiction.json", "saisons": resume(fiction)},
+    {"id": "ombre", "nom": "Fantômes de l'apocalypse", "fichier": "ombre.json", "saisons": resume(ombre)},
+    {"id": "arbitrage", "nom": "Arbitre de l'instable", "fichier": "arbitrage.json", "saisons": resume(arbitrage)},
     {"id": "donjons", "nom": "Donjons (Calices, Ombres, Cavernes, Échos)", "fichier": "donjons.json", "nombre": len(donjons)},
 ]
 ecrire("chaos.json", chaos)

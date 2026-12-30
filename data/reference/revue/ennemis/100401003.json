@@ -1,10 +1,10 @@
 {
  "id": "100401003",
  "nom": "Cocolia",
- "groupe": "Fiction pure — Mensonges et supercheries",
- "sous": "Apparaît dans : Fiction pure « Mensonges et supercheries ».",
+ "groupe": "Pure fiction — Mensonges et supercheries",
+ "sous": "Apparaît dans : Pure fiction « Mensonges et supercheries ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 85) présent dans Fiction pure. Modélisé à la main dans boss.json. 6 capacités. Bilan de la fiche : 1 exact, 7 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveau 85) présent dans Pure fiction. Modélisé à la main dans boss.json. 6 capacités. Bilan de la fiche : 1 exact, 7 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

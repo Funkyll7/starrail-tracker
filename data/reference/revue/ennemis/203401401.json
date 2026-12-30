@@ -1,10 +1,10 @@
 {
  "id": "203401401",
  "nom": "Seigneur loup de la tempête",
- "groupe": "Ombre apocalyptique — Mukhtar guerrier lupin",
- "sous": "Apparaît dans : Ombre apocalyptique « Seigneur de guerre des sauterelles » ; Ombre apocalyptique « Mukhtar guerrier lupin ».",
+ "groupe": "Fantômes de l'apocalypse — Mukhtar guerrier lupin",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Seigneur de guerre des sauterelles » ; Fantômes de l'apocalypse « Mukhtar guerrier lupin ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 60) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W2_LycanKing_00_AI_IF.json). 14 capacités. Bilan de la fiche : 6 exact, 2 approché, 3 absent, 0 faux.",
+ "resume": "petit boss (niveau 60) présent dans Fantômes de l'apocalypse. Joue ses capacités selon son fichier d'IA (Monster_W2_LycanKing_00_AI_IF.json). 14 capacités. Bilan de la fiche : 6 exact, 2 approché, 3 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

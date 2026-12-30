@@ -1,10 +1,10 @@
 {
  "id": "203501202",
  "nom": "Sombre générale du karma",
- "groupe": "Ombre apocalyptique — Loup céleste",
- "sous": "Apparaît dans : Ombre apocalyptique « Mukhtar guerrier lupin » ; Ombre apocalyptique « Loup guerrier » ; Ombre apocalyptique « Loup céleste ».",
+ "groupe": "Fantômes de l'apocalypse — Loup céleste",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Mukhtar guerrier lupin » ; Fantômes de l'apocalypse « Loup guerrier » ; Fantômes de l'apocalypse « Loup céleste ».",
  "maj": "2026-12-24",
- "resume": "boss (niveau 70) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W2_Feixiao_00_AI_IF.json). 16 capacités. Bilan de la fiche : 2 exact, 4 approché, 2 absent, 0 faux.",
+ "resume": "boss (niveau 70) présent dans Fantômes de l'apocalypse. Joue ses capacités selon son fichier d'IA (Monster_W2_Feixiao_00_AI_IF.json). 16 capacités. Bilan de la fiche : 2 exact, 4 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

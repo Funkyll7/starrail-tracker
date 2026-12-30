@@ -1,10 +1,10 @@
 {
  "id": "8012010",
  "nom": "Reaver des Rangers du néant",
- "groupe": "Mémoire du chaos — Épreuves de l'Hiver éternel",
- "sous": "Apparaît dans : Fiction pure « Récit d'un monde virtuel » ; Fiction pure « Affaire fictive » ; Fiction pure « Genèse des zones » ; Fiction pure « Mots imaginaires » ; Mémoire du chaos « Loi du plus fort » ….",
+ "groupe": "Mémoire du Chaos — Épreuves de l'Hiver éternel",
+ "sous": "Apparaît dans : Pure fiction « Récit d'un monde virtuel » ; Pure fiction « Affaire fictive » ; Pure fiction « Genèse des zones » ; Pure fiction « Mots imaginaires » ; Mémoire du Chaos « Loi du plus fort » ….",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 32, 55, 65, 68, 70, 73, 75, 80, 82, 85, 90) présent dans Mémoire du chaos, Donjons (échos, boss de monde), Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_AML_Minion02_00_AI.json). 3 capacités. Bilan de la fiche : 4 exact, 0 approché, 1 absent, 0 faux.",
+ "resume": "sbire (niveaux 32, 55, 65, 68, 70, 73, 75, 80, 82, 85, 90) présent dans Mémoire du Chaos, Donjons (échos, boss de monde), Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_AML_Minion02_00_AI.json). 3 capacités. Bilan de la fiche : 4 exact, 0 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

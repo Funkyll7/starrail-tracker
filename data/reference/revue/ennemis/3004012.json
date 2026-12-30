@@ -1,10 +1,10 @@
 {
  "id": "3004012",
  "nom": "Représentation du passé, présent et de l'éternel",
- "groupe": "Mémoire du chaos — Brèche dans la digue",
- "sous": "Apparaît dans : Arbitrage d'anomalie « Phase finale omnitronique » ; Mémoire du chaos « Brèche dans la digue ».",
+ "groupe": "Mémoire du Chaos — Brèche dans la digue",
+ "sous": "Apparaît dans : Arbitre de l'instable « Phase finale omnitronique » ; Mémoire du Chaos « Brèche dans la digue ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 92, 95) présent dans Arbitrage d'anomalie, Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W3_FigureBoss_00_AI.json). 5 capacités. Bilan de la fiche : 2 exact, 0 approché, 4 absent, 0 faux.",
+ "resume": "petit boss (niveaux 92, 95) présent dans Arbitre de l'instable, Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_W3_FigureBoss_00_AI.json). 5 capacités. Bilan de la fiche : 2 exact, 0 approché, 4 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

@@ -1,10 +1,10 @@
 {
  "id": "300205006",
  "nom": "Poubelle vénérable",
- "groupe": "Fiction pure — Collection épique",
- "sous": "Apparaît dans : Fiction pure « Structure en trois actes » ; Fiction pure « Récit subjectif » ; Fiction pure « Pentamètre iambique » ; Fiction pure « Règle de syntaxe » ; Fiction pure « Collection épique » ….",
+ "groupe": "Pure fiction — Collection épique",
+ "sous": "Apparaît dans : Pure fiction « Structure en trois actes » ; Pure fiction « Récit subjectif » ; Pure fiction « Pentamètre iambique » ; Pure fiction « Règle de syntaxe » ; Pure fiction « Collection épique » ….",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 55, 65, 75, 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 1 approché, 2 absent, 0 faux.",
+ "resume": "sbire (niveaux 55, 65, 75, 85) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 1 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

@@ -1,10 +1,10 @@
 {
  "id": "801502201",
  "nom": "Provocatrice rusée",
- "groupe": "Ombre apocalyptique — Nuée de locustes",
- "sous": "Apparaît dans : Ombre apocalyptique « Incitation au jeu » ; Ombre apocalyptique « Nuée de locustes ».",
+ "groupe": "Fantômes de l'apocalypse — Nuée de locustes",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Incitation au jeu » ; Fantômes de l'apocalypse « Nuée de locustes ».",
  "maj": "2026-12-24",
- "resume": "boss (niveaux 60) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W2_Huanlong_00_AI_IF.json). 23 capacités. Bilan de la fiche : 8 exact, 7 approché, 1 absent, 0 faux.",
+ "resume": "boss (niveaux 60) présent dans Fantômes de l'apocalypse. Joue ses capacités selon son fichier d'IA (Monster_W2_Huanlong_00_AI_IF.json). 23 capacités. Bilan de la fiche : 8 exact, 7 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

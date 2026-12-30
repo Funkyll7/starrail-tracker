@@ -1,10 +1,10 @@
 {
  "id": "3024010",
  "nom": "Argenti",
- "groupe": "Mémoire du chaos — Loup dévoreur de lune",
- "sous": "Apparaît dans : Mémoire du chaos « Dispersion des rêves » ; Mémoire du chaos « Conflit de la Création » ; Mémoire du chaos « Loin de chez soi » ; Mémoire du chaos « Souffle de l'autre rive » ; Mémoire du chaos « Loup dévoreur de lune » ….",
+ "groupe": "Mémoire du Chaos — Loup dévoreur de lune",
+ "sous": "Apparaît dans : Mémoire du Chaos « Dispersion des rêves » ; Mémoire du Chaos « Conflit de la Création » ; Mémoire du Chaos « Loin de chez soi » ; Mémoire du Chaos « Souffle de l'autre rive » ; Mémoire du Chaos « Loup dévoreur de lune » ….",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 73, 78, 85, 90, 95) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Argenti_00_AI.json). 6 capacités. Bilan de la fiche : 5 exact, 2 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveaux 73, 78, 85, 90, 95) présent dans Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Argenti_00_AI.json). 6 capacités. Bilan de la fiche : 5 exact, 2 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

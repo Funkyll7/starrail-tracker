@@ -332,7 +332,7 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   cy.remi = 0; s.g.newbud = 34000; KITS.castorice.ult(s, c);
   const w = s.nw; cy.remi = 0; let dits = []; const say = s.say.bind(s); s.say = (m) => { dits.push(m); say(m); };
   s.tourAllie(w);
-  const k = Number((/Netherwing : (\d+) Souffles/.exec(dits.join("|")) || [])[1]);
+  const k = Number((/Aile du néant : (\d+) Souffles/.exec(dits.join("|")) || [])[1]);
   verif(k > 1 && cy.remi === 1, `Cyrène : tour de Netherwing de ${k} Souffles et l'explosion = ${cy.remi} Réminiscence`);
   // Messager du hackerspace (MRelic_114_Main) : seulement un ultime dont la cible comprend des alliés ; deux porteurs ne s'ajoutent pas
   s = combat({ ruanmei: { effets: [{ t: "messager", v: 0.12 }] }, sunday: { effets: [{ t: "messager", v: 0.12 }] }, tribbie: { effets: [{ t: "messager", v: 0.12 }] }, castorice: {} });

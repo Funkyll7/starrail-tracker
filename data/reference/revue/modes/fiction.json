@@ -1,15 +1,15 @@
 {
  "id": "fiction",
- "nom": "Fiction pure",
+ "nom": "Pure fiction",
  "maj": "2026-12-17",
- "resume": "Fiction pure « Fiction devenue réalité » (2028, type Fever, nœud 4 stellaire = 3 nœuds de 40 000 points au plus, 4 cycles chacun). Revue du 2026-12-17 contre les tables 4.7 : vagues, renforts (PV / ATQ de vague), valeur de Panache, Trêve (15 x 3,5, cible aléatoire à chaque instance), seuil et durée de la Ferveur (100 ; BattleEvent de 100 VA) lus dans les configs et passés à exact. Reste un écart global de DGT (F = 2,3 pour retrouver 91 640 points) non expliqué par une règle du mode. Mesure du 2026-12-18 (F = 1, 12 graines, script de calage Fiction pure) : sans PV de vague les trois équipes plafonnent à 40 000 ; avec +4 / +9 / +42 appliqués en ×(1 + PV) : 6 400 / 20 510 / 31 752 = 58 662 ; en ×(1 + 0,3 × PV) : 95 958 (24 000 / 31 958 / 40 000) pour 91 640 réels. Le déficit de ×2,3 se comporte donc comme une surestimation des PV de vague (×0,3 sur le bonus) plutôt que comme un déficit de DGT, mais la lecture de MFantasticStory_Wave_Ability_0001 (fichier absent du disque, non vérifiable hors ligne) doit confirmer le calcul de HPAddedRatio avant de changer le modèle.",
+ "resume": "Pure fiction « Fiction devenue réalité » (2028, type Fever, nœud 4 stellaire = 3 nœuds de 40 000 points au plus, 4 cycles chacun). Revue du 2026-12-17 contre les tables 4.7 : vagues, renforts (PV / ATQ de vague), valeur de Panache, Trêve (15 x 3,5, cible aléatoire à chaque instance), seuil et durée de la Ferveur (100 ; BattleEvent de 100 VA) lus dans les configs et passés à exact. Reste un écart global de DGT (F = 2,3 pour retrouver 91 640 points) non expliqué par une règle du mode. Mesure du 2026-12-18 (F = 1, 12 graines, script de calage Pure fiction) : sans PV de vague les trois équipes plafonnent à 40 000 ; avec +4 / +9 / +42 appliqués en ×(1 + PV) : 6 400 / 20 510 / 31 752 = 58 662 ; en ×(1 + 0,3 × PV) : 95 958 (24 000 / 31 958 / 40 000) pour 91 640 réels. Le déficit de ×2,3 se comporte donc comme une surestimation des PV de vague (×0,3 sur le bonus) plutôt que comme un déficit de DGT, mais la lecture de MFantasticStory_Wave_Ability_0001 (fichier absent du disque, non vérifiable hors ligne) doit confirmer le calcul de HPAddedRatio avant de changer le modèle.",
  "capacites": [
   {
    "cle": "cycles",
    "groupe": "Règles du mode",
    "titre": "Cycles et valeur d'action (AV)",
    "jeu": "Étages 1 et 2 : 5 cycles ; étages 3 et 4 et nœud supplémentaire : 4 cycles (TurnLimit de ChallengeStoryMazeExtra : 20281-20282 = 5, 20283-20284 = 4 ; le nœud 20285 n'a pas de ligne propre, 4 cycles selon allthings.how). 1er cycle de 150 AV, puis 100 AV par cycle : 450 AV au maximum pour 4 cycles. L'AV ne se remet pas à zéro au changement de vague.",
-   "sim": "modes.js simulerMoitie : limite = 150 + 100 × (cycles − 1) ; nœud supplémentaire : cycles = ceux de l'étage 4 (4). Rencontre : pas de remise à zéro entre vagues en Fiction pure (seulement en Mémoire du chaos).",
+   "sim": "modes.js simulerMoitie : limite = 150 + 100 × (cycles − 1) ; nœud supplémentaire : cycles = ceux de l'étage 4 (4). Rencontre : pas de remise à zéro entre vagues en Pure fiction (seulement en Mémoire du Chaos).",
    "statut": "exact",
    "source": "ChallengeStoryMazeExtra ; allthings.how (Domain Genesis IV)"
   },
@@ -38,7 +38,7 @@
    "groupe": "Règles du mode",
    "titre": "Niveau et PV des ennemis",
    "jeu": "Niveau 85 pour les 3 nœuds du nœud 4 stellaire (allthings : tous les ennemis stellaires niv. 85). PV = base du monstre × HPModifyRatio × HardLevelGroup 1 niv. 85 (PV ×188,26 ; ATQ ×33,75 ; DÉF ×5 ; VIT ×1,2) × groupe d'élite 57 (PV ×1, ATQ ×0,7). Exemples : Lectueuse 43 771, Hoplite 45 522, Pandarooporter 105 051, Agrégat fictif 87 543, élites et boss 1 444 452.",
-   "sim": "Lu tel quel dans data/modes/ennemis.json (extraire_modes.py). Pas de multiplicateur propre à la Fiction pure.",
+   "sim": "Lu tel quel dans data/modes/ennemis.json (extraire_modes.py). Pas de multiplicateur propre à la Pure fiction.",
    "statut": "exact",
    "source": "HardLevelGroup, EliteGroup 57, StageConfig"
   },

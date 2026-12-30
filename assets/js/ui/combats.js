@@ -15,11 +15,11 @@ import { cleNiveau } from "../domain/performances.js";
 import { moitiesDe, objectifsDe, objectifsEtage } from "../domain/sim/modes.js";
 import { guideDe, guideUtile, ecartsGuide } from "../domain/sim/builds.js";
 import { coneParIdJeu, coneParId } from "../domain/sim/catalogue-cones.js";
-import { niveauSim } from "../domain/sim/profils.js";
+import { niveauSim, repondA } from "../domain/sim/profils.js";
 import { personneDe } from "../domain/groupes.js";
 import { importer, lier } from "./liaison.js";
 
-const NOMS = { chaos: "Salle de l'oubli", fiction: "Fiction pure", ombre: "Fantômes de l'apocalypse", arbitrage: "Arbitrage d'anomalie" };
+const NOMS = { chaos: "Salle oubliée", fiction: "Pure fiction", ombre: "Fantômes de l'apocalypse", arbitrage: "Arbitre de l'instable" };
 const FICHIERS = { chaos: "chaos.json", fiction: "fiction.json", ombre: "ombre.json", arbitrage: "arbitrage.json" };
 /** Dessin des étages : colonnes sur téléphone / grand écran, hauteur, filtre. */
 const FORMES = {
@@ -615,7 +615,7 @@ ${plein ? `<button class="go" data-te>${t("Jouer 100 combats")}</button>` : ""}`
 const plat = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 function filtrerRoster() {
   const q = plat(V.rq || "");
-  for (const b of el("dlg").querySelectorAll(".ros button")) b.hidden = !plat(b.textContent).includes(q);
+  for (const b of el("dlg").querySelectorAll(".ros button")) b.hidden = !plat(b.textContent).includes(q) && !repondA(ctx.compte.personnages[b.dataset.ch], q);
 }
 document.addEventListener("input", (ev) => { if (ev.target.id === "roq") { V.rq = ev.target.value; filtrerRoster(); } });
 /** Étoiles obtenues en jeu, corrigées à la main (mémoires permanentes, ou import absent). */

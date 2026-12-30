@@ -1,10 +1,10 @@
 {
  "id": "4014010",
  "nom": "Dieu impétueux, Roi fou, incarnation du Conflit",
- "groupe": "Mémoire du chaos — Conflit de la Création",
- "sous": "Apparaît dans : Mémoire du chaos « Conflit de la Création ».",
+ "groupe": "Mémoire du Chaos — Conflit de la Création",
+ "sous": "Apparaît dans : Mémoire du Chaos « Conflit de la Création ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 90) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W4_Nikadory_00_AI.json). 12 capacités. Bilan de la fiche : 8 exact, 2 approché, 2 absent, 0 faux.",
+ "resume": "petit boss (niveau 90) présent dans Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_W4_Nikadory_00_AI.json). 12 capacités. Bilan de la fiche : 8 exact, 2 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

@@ -1,10 +1,10 @@
 {
  "id": "503501202",
  "nom": "Crâne divin de l'indulgence",
- "groupe": "Arbitrage d'anomalie — Rires et larmes",
- "sous": "Apparaît dans : Arbitrage d'anomalie « Rires et larmes ».",
+ "groupe": "Arbitre de l'instable — Rires et larmes",
+ "sous": "Apparaît dans : Arbitre de l'instable « Rires et larmes ».",
  "maj": "2026-12-24",
- "resume": "boss (niveaux 100, 120) présent dans Arbitrage d'anomalie. Joue ses capacités selon son fichier d'IA (Monster_W5_Gluttony_00_AI.json). 15 capacités. Bilan de la fiche : 5 exact, 5 approché, 6 absent, 0 faux.",
+ "resume": "boss (niveaux 100, 120) présent dans Arbitre de l'instable. Joue ses capacités selon son fichier d'IA (Monster_W5_Gluttony_00_AI.json). 15 capacités. Bilan de la fiche : 5 exact, 5 approché, 6 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

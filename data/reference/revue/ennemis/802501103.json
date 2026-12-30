@@ -1,10 +1,10 @@
 {
  "id": "802501103",
  "nom": "Essaim de dévoreurs d'étoiles couvre-cieux",
- "groupe": "Ombre apocalyptique — Idole des locustes",
- "sous": "Apparaît dans : Ombre apocalyptique « Nuée de locustes » ; Ombre apocalyptique « Seigneur de guerre des sauterelles » ; Ombre apocalyptique « Idole des locustes ».",
+ "groupe": "Fantômes de l'apocalypse — Idole des locustes",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Nuée de locustes » ; Fantômes de l'apocalypse « Seigneur de guerre des sauterelles » ; Fantômes de l'apocalypse « Idole des locustes ».",
  "maj": "2026-12-24",
- "resume": "boss (niveaux 80) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_SW_Boss_01_AI_IF.json). 16 capacités. Bilan de la fiche : 4 exact, 3 approché, 2 absent, 0 faux.",
+ "resume": "boss (niveaux 80) présent dans Fantômes de l'apocalypse. Joue ses capacités selon son fichier d'IA (Monster_SW_Boss_01_AI_IF.json). 16 capacités. Bilan de la fiche : 4 exact, 3 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

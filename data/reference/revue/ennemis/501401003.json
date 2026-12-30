@@ -1,10 +1,10 @@
 {
  "id": "501401003",
  "nom": "@SparxmaniaOfficiel",
- "groupe": "Arbitrage d'anomalie — Crise cyber",
- "sous": "Apparaît dans : Arbitrage d'anomalie « Crise cyber ».",
+ "groupe": "Arbitre de l'instable — Crise cyber",
+ "sous": "Apparaît dans : Arbitre de l'instable « Crise cyber ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 120) présent dans Arbitrage d'anomalie. Joue ses capacités selon son fichier d'IA (Monster_W5_Vtuber_00_AI.json). 9 capacités. Bilan de la fiche : 3 exact, 3 approché, 5 absent, 0 faux.",
+ "resume": "petit boss (niveau 120) présent dans Arbitre de l'instable. Joue ses capacités selon son fichier d'IA (Monster_W5_Vtuber_00_AI.json). 9 capacités. Bilan de la fiche : 3 exact, 3 approché, 5 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

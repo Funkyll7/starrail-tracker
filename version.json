@@ -1,11 +1,17 @@
 {
-  "version": "1.232.0",
+  "version": "1.233.0",
   "date": "2026-12-30",
   "notes": [
-    "Tier list : la page explique le calcul étape par étape, avec un exemple chiffré, et ce que veut dire chaque rang",
-    "Sur téléphone, la barre du bas revient à quatre onglets : la tier list s'ouvre en haut d'Infos du jeu"
+    "Noms français officiels du jeu partout : Sunday, Huohuo, Achéron, Phaénon, Le Fossoyeur… Les modes aussi : Mémoire du Chaos, Pure fiction, Fantômes de l'apocalypse, Arbitre de l'instable, Salle oubliée. La recherche trouve toujours les anciens noms et les noms anglais."
   ],
   "historique": [
+    {
+      "version": "1.233.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Noms français officiels du jeu partout : Sunday, Huohuo, Achéron, Phaénon, Le Fossoyeur… Les modes aussi : Mémoire du Chaos, Pure fiction, Fantômes de l'apocalypse, Arbitre de l'instable, Salle oubliée. La recherche trouve toujours les anciens noms et les noms anglais."
+      ]
+    },
     {
       "version": "1.232.0",
       "date": "2026-12-30",
@@ -40,7 +46,7 @@
       "version": "1.228.0",
       "date": "2026-12-30",
       "notes": [
-        "Auto-combat : l'allié visé par Tingyun, Sparkle et Dimanche suit mieux les fichiers du jeu, et Archer, Rin et Anaxa changent de rang selon l'équipe"
+        "Auto-combat : l'allié visé par Tingyun, Sparkle et Sunday suit mieux les fichiers du jeu, et Archer, Rin et Anaxa changent de rang selon l'équipe"
       ]
     },
     {
@@ -54,7 +60,7 @@
       "version": "1.226.0",
       "date": "2026-12-30",
       "notes": [
-        "En auto-combat, Dimanche, Bronya, Sparkle, Tingyun, Hanya, Dan Heng • Permansor Terrae et Aha choisissent maintenant leur allié comme dans le jeu : un tirage au hasard qui favorise l'attaquant principal. March 7th • la Chasse prend l'attaquant le plus rapide. Kafka passe avant Hysilens et Cygne noir."
+        "En auto-combat, Sunday, Bronya, Sparkle, Tingyun, Hanya, Dan Heng • Permansor Terrae et Aha choisissent maintenant leur allié comme dans le jeu : un tirage au hasard qui favorise l'attaquant principal. March 7th • la Chasse prend l'attaquant le plus rapide. Kafka passe avant Hysilens et Cygne noir."
       ]
     },
     {
@@ -265,18 +271,18 @@
       "version": "1.200.0",
       "date": "2026-12-29",
       "notes": [
-        "Pages des modes animées comme dans le jeu : éclats au Chaos, plumes en Fiction pure, braises et pluie chez les Fantômes de l'apocalypse, rayons à l'Arbitrage, et un éclair quand tu passes en Stellaire."
+        "Pages des modes animées comme dans le jeu : éclats au Chaos, plumes en Pure fiction, braises et pluie chez les Fantômes de l'apocalypse, rayons à l'Arbitrage, et un éclair quand tu passes en Stellaire."
       ]
     },
     {
       "version": "1.199.0",
       "date": "2026-12-29",
       "notes": [
-        "Ombre apocalyptique, L'Invincible dévasté : chaque allié commence le combat avec 1 Gloire et subit le cri d'entrée du boss, comme dans le jeu. Son Armure de guerre tombe donc aussi vite que sur la vidéo du 28 décembre.",
-        "Ombre apocalyptique, nœud supplémentaire : certains combats de Louve d'argent Niv. 999 ne finissaient jamais et pouvaient bloquer la recherche d'équipe. C'est corrigé.",
+        "Fantômes de l'apocalypse, L'Invincible dévasté : chaque allié commence le combat avec 1 Gloire et subit le cri d'entrée du boss, comme dans le jeu. Son Armure de guerre tombe donc aussi vite que sur la vidéo du 28 décembre.",
+        "Fantômes de l'apocalypse, nœud supplémentaire : certains combats de Louve d'argent Niv. 999 ne finissaient jamais et pouvaient bloquer la recherche d'équipe. C'est corrigé.",
         "Import HoYoLAB : le bilan annonçait à tort la Voie active du Pionnier comme « pas lue ». Il ne le fait plus, et il cite maintenant le personnage en entier, par exemple « March 7th (Préservation) ».",
         "Louve d'argent Niv. 999 : quand le boss change de phase en pleine série de tirs, la série s'arrête puis reprend sur les ennemis qui arrivent, comme dans le jeu. Avant, les tirs restants étaient perdus. Ses Butins suivent aussi le tirage du jeu, qui dépend des PC et du Score.",
-        "Ombre apocalyptique, Conducteur martyr : Pommy frappe au bon moment, avant l'ultime suivant. Le simulateur retrouve maintenant pas à pas la vidéo du record à 3 849 points.",
+        "Fantômes de l'apocalypse, Conducteur martyr : Pommy frappe au bon moment, avant l'ultime suivant. Le simulateur retrouve maintenant pas à pas la vidéo du record à 3 849 points.",
         "Compte : « Importer mon sac » ajoute tous tes cônes d'un coup, à partir du fichier de HSR-Scanner, un logiciel tiers gratuit pour Windows. Aucun cône n'est retiré."
       ]
     },
@@ -309,7 +315,7 @@
         "Simulateur corrigé d'après neuf nouvelles vidéos et trois comptes : l'équipe d'Aglaé, celle de Castorice et Cyrène et l'équipe de Luciole retombent sur les résultats filmés.",
         "Louve d'argent Niv. 999 : son ATQ normale renforcée reprend quand de nouveaux ennemis arrivent, et son ultime dépense bien 60 de Score.",
         "Louve d'argent Niv. 999, Phaénon et Serval : leurs DGT répartis entre tous les ennemis touchent maintenant les cinq ennemis possibles, et l'E2 de Louve d'argent compte tout le Score gagné depuis le début du combat.",
-        "Cyrène, Hyacine, Nocterna, Dimanche, le Pionnier Harmonie et Aha : durées, énergie et DGT corrigés.",
+        "Cyrène, Hyacine, Nocterna, Sunday, le Pionnier Harmonie et Aha : durées, énergie et DGT corrigés.",
         "DGT de Rupture relus au chiffre près sur les vidéos, y compris quand la Rupture tombe au milieu d'une attaque.",
         "Cible choisie par l'auto-combat : 96 personnages suivent maintenant les fichiers du jeu, attaques renforcées comprises."
       ]
@@ -320,7 +326,7 @@
       "notes": [
         "Simulateur comparé coup par coup à cinq combats filmés, avec les écarts trouvés corrigés dans le moteur.",
         "Castorice : son dragon s'arrête quand le boss change de phase et reprend ensuite ; avec Cyrène, chaque Souffle remplit sa jauge.",
-        "Corrigés aussi : Anaxa, Fuofuo, Dimanche, Luocha, Hanya, Aglaé, Rappa, Aha sans équipe Allégresse, et les ensembles Messager du hackerspace et Héros de la chanson triomphale.",
+        "Corrigés aussi : Anaxa, Huohuo, Sunday, Luocha, Hanya, Aglaé, Rappa, Aha sans équipe Allégresse, et les ensembles Messager du hackerspace et Héros de la chanson triomphale.",
         "Malus de VIT, d'ATQ et de DÉF des ennemis : ils durent maintenant tous leurs tours, et la stat perdue est toujours rendue à la fin.",
         "Import HoYoLAB : les niveaux d'aptitude sont enfin lus. Réimportez votre compte pour en profiter."
       ]
@@ -331,7 +337,7 @@
       "notes": [
         "Les cinq Voies du Pionnier ont maintenant un guide complet (équipement et objectifs de stats) et peuvent être simulées sans import, avec le réglage « Guide si meilleur ».",
         "La recherche ne met plus deux Voies du Pionnier, ni les deux March 7th, dans le même étage : le jeu l'interdit.",
-        "Avances d'action gagnées pendant son propre tour : le simulateur les perdait, elles comptent maintenant comme en jeu (Jingliu, Sushang, Saber, March 7th de la Chasse, Mydei, Protection inébranlable de l'Ombre apocalyptique).",
+        "Avances d'action gagnées pendant son propre tour : le simulateur les perdait, elles comptent maintenant comme en jeu (Jingliu, Sushang, Saber, March 7th de la Chasse, Mydei, Protection inébranlable des Fantômes de l'apocalypse).",
         "Robin • Estivaria gagne des points d'entrain à chaque tour où un allié la soigne ou la protège, et non plus une seule fois par combat.",
         "Blade, Jingliu, Kafka, Seele, Welt, Louve d'argent, Huohuo, Sparkle, Cygne noir et Luciole : les eidolons 3 et 5 augmentent bien les compétences de leur version renforcée.",
         "Luciole (E2), Rappa (ultime et trace « Feuille flétrie ») et Pionnier Préservation (E4) : effets qui manquaient ou étaient mal appliqués."
@@ -349,8 +355,8 @@
       "date": "2026-12-27",
       "notes": [
         "Recherche d'équipes plus stable : avant de répondre, elle rejoue tes équipes déjà enregistrées sur l'étage (record en jeu, meilleure simulation) contre ses meilleures trouvailles, sur les mêmes combats. Ton équipe n'est remplacée que par une équipe nettement meilleure.",
-        "Fiction pure, Délire : les attaques à rebonds (Anaxa, Phaénon, Welt…) remplissent la jauge pour chaque ennemi touché, et non plus pour le premier seulement.",
-        "Changement de vague : Moze sort du Retrait et son action est avancée de 30 % ; Robin • Summeretto n'agit plus pendant la Liesse."
+        "Pure fiction, Délire : les attaques à rebonds (Anaxa, Phaénon, Welt…) remplissent la jauge pour chaque ennemi touché, et non plus pour le premier seulement.",
+        "Changement de vague : Moze sort du Retrait et son action est avancée de 30 % ; Robin • Estivaria n'agit plus pendant la Liesse."
       ]
     },
     {
@@ -364,10 +370,10 @@
       "version": "1.191.0",
       "date": "2026-12-26",
       "notes": [
-        "Corrigé grâce à votre vidéo de l'Ombre apocalyptique : votre record de 3 511 avec Phaénon est maintenant atteint par le simulateur (3 119 à 3 644 selon le combat).",
+        "Corrigé grâce à votre vidéo des Fantômes de l'apocalypse : votre record de 3 511 avec Phaénon est maintenant atteint par le simulateur (3 119 à 3 644 selon le combat).",
         "Phaénon : la Fondation rejouée par Cérydra frappe à pleine puissance sans rien consommer, et les Fléaux restants sont gardés pour la transformation suivante.",
         "Phaénon : la Calamité ne fait plus agir un boss en charge qu'on ne peut pas cibler.",
-        "Robin : son ultime garde l'ordre d'action des alliés. Jouée à la main, elle n'attend plus Dimanche quand il peut lancer sa compétence.",
+        "Robin : son ultime garde l'ordre d'action des alliés. Jouée à la main, elle n'attend plus Sunday quand il peut lancer sa compétence.",
         "Un allié sauvé d'un coup fatal ne perd plus 90 % de ses dégâts pour le reste du combat."
       ]
     },
@@ -397,9 +403,9 @@
       "version": "1.188.0",
       "date": "2026-12-26",
       "notes": [
-        "Deux vidéos du joueur (Mémoire du chaos, étage 12 stellaire) comparées coup par coup : les dégâts de Phaénon et de Robin tombent maintenant à moins de 0,1 % du jeu.",
+        "Deux vidéos du joueur (Mémoire du Chaos, étage 12 stellaire) comparées coup par coup : les dégâts de Phaénon et de Robin tombent maintenant à moins de 0,1 % du jeu.",
         "Nikador : son Donateur agit un tour sur deux, comme en jeu. L'équipe Hysilens / Kafka / Achéron / Gallagher passe de 0 % à 70 % de victoires.",
-        "Robin : ses dégâts additionnels profitent de son propre Concerto et des bonus de l'équipe. Dimanche, Bronya, Hanabi et Nocterna : leurs bonus de DGT CRIT comptent ceux reçus de l'équipe. Hymne du cône de Dimanche : gagné cumul par cumul.",
+        "Robin : ses dégâts additionnels profitent de son propre Concerto et des bonus de l'équipe. Sunday, Bronya, Sparkle et Nocterna : leurs bonus de DGT CRIT comptent ceux reçus de l'équipe. Hymne du cône de Sunday : gagné cumul par cumul.",
         "Phaénon : ses bonus restent figés pendant la transformation, son contre compte comme une attaque de suivi, et l'auto-combat choisit au hasard entre Calamité et ATQ normale renforcée face à un ou deux ennemis."
       ]
     },
@@ -459,11 +465,11 @@
         "Robustesse : les rebonds de Phaénon et d'Aventurine retirent 3,33 au lieu de 3, la comicompétence de Sparxie 6,67 au lieu de 6.",
         "Qingque ne gagne plus 30 d'énergie à chaque pioche ; Robin • Estivaria gagne bien 30 d'énergie avec sa compétence. Les deux valeurs étaient inversées.",
         "Fantômes de l'apocalypse du 28 décembre : les renforts de l'Immortel crépusculaire arrivent avec les délais de la version 4.8 ; ils n'agissent plus dès leur apparition.",
-        "Arbitrage d'anomalie : toutes les règles de saison ont été relues dans les fichiers du jeu et corrigées. « Oubli » et « Sous bonne garde » n'étaient jamais appliquées ; Inversion, Absorption d'énergie, Ténacité, Diminution, Affûtage, Provocation, Blocage, Fracture et Armure tenace l'étaient mal.",
+        "Arbitre de l'instable : toutes les règles de saison ont été relues dans les fichiers du jeu et corrigées. « Oubli » et « Sous bonne garde » n'étaient jamais appliquées ; Inversion, Absorption d'énergie, Ténacité, Diminution, Affûtage, Provocation, Blocage, Fracture et Armure tenace l'étaient mal.",
         "Auto-combat : les ennemis que le jeu met en dernier choix (Cauchemar de l'Essaim pendant la Réplication, Avatar du ciel protégé…) ne sont plus visés en premier.",
         "Cygne noir renforcée : ses éclats sur les ennemis voisins ignorent toujours 20 % de DÉF, comme dans la version 4.8.",
-        "Dimanche E1 : les attaques de Numby, du Seigneur-foudre, de Fuyuan, de Requinbou et du Dragon de Dan Heng • PT ignorent 40 % de DÉF, comme les mnémesprits, au lieu de 16 %.",
-        "Cônes : 15 conditions sont maintenant suivies pendant le combat au lieu d'être comptées en permanence. Welt : ATQ pendant la compétence seulement. Jiaoqiu : Sans défense puis Cerné, posés après chaque attaque. Dan Heng • PT : DGT des alliés sous bouclier seulement.",
+        "Sunday E1 : les attaques de Compti, du Seigneur de la foudre, de Fuyuan, de Requinbou et du Dragon de Dan Heng • Permansor Terrae ignorent 40 % de DÉF, comme les mnémesprits, au lieu de 16 %.",
+        "Cônes : 15 conditions sont maintenant suivies pendant le combat au lieu d'être comptées en permanence. Welt : ATQ pendant la compétence seulement. Jiaoqiu : Sans défense puis Cerné, posés après chaque attaque. Dan Heng • Permansor Terrae : DGT des alliés sous bouclier seulement.",
         "Nombre de malus d'un ennemi : ceux de Louve d'argent, du Dahlia, d'Evanescia, de Gallagher, d'Aventurine, d'Anaxa, de Cipher et des zones de Tribbie et de Hysilens étaient oubliés (Dr Ratio, Pela, cônes et sets).",
         "Pionnier Souvenir : son cône double les DGT de l'attaque « Ensemble, traçons demain ! », ce qui manquait.",
         "Cônes : une soixantaine de plus sont suivis pendant le combat (déclencheur, durée, cumuls, cible) au lieu d'être comptés en permanence. Il n'en reste que deux signalés comme approchés.",
@@ -471,12 +477,12 @@
         "Ornements planaires : les seuils (VIT 120, effet de Rupture, RÉS aux effets…) sont relus pendant le combat, plus seulement au départ.",
         "Accueil : personnages détourés proprement (mèches de Bronya comprises), image en pleine résolution jusqu'au bord droit des grands écrans, portraits d'ennemis deux fois plus nets, et la carte de l'Arbitrage grossit au survol comme les autres.",
         "Envoûtement (cône de Hysilens) : le bonus se compte maintenant sur chaque ennemi touché. En vrai combat, il restait à +10 % au lieu de +30 % sur presque tous les dégâts sur la durée.",
-        "Auto-combat : Kafka, Cygne noir, Topaz, Dr Ratio, Moze, Louve d'argent et Boothill choisissent leur cible avec leurs propres critères, et une vingtaine d'ultimes visent leur propre cible au lieu de celle de l'action précédente.",
+        "Auto-combat : Kafka, Cygne noir, Topaz, Dr Ratio, Moze, Louve d'argent et Le Fossoyeur choisissent leur cible avec leurs propres critères, et une vingtaine d'ultimes visent leur propre cible au lieu de celle de l'action précédente.",
         "Hook et Gepard : le choix entre attaque normale et compétence suit les conditions du jeu.",
-        "Soins reçus : les hausses et les baisses de soins (Sam, Anéantissement, Mydéimos, Blade…) s'additionnent au bonus de soins du soigneur au lieu de multiplier tout le soin. Contre Sam, les équipes survivent comme en jeu.",
+        "Soins reçus : les hausses et les baisses de soins (Sam, Anéantissement, Mydeimos, Blade…) s'additionnent au bonus de soins du soigneur au lieu de multiplier tout le soin. Contre Sam, les équipes survivent comme en jeu.",
         "Recherche d'équipes refaite : tous les nœuds sont cherchés ensemble, avec les synergies apprises d'avance, et tous les remplaçants et échanges autour de la meilleure répartition sont essayés. Sur 24 essais, la meilleure répartition connue est retrouvée 24 fois, en 30 s à 1 min 35 selon le mode sur 4 cœurs, 100 combats compris.",
         "Phaénon : chacune des 4 frappes uniques du contre de Calamité retire 10 de robustesse, comme en jeu, au lieu de 5. Avec Phaénon et Robin joués à la main, ton record de l'Ombre 3022 (difficulté 3, nœud 1) est retrouvé : 3 811 points pour 3 816.",
-        "Phaénon en auto-combat ne lance plus Calamité quand un boss de l'Ombre apocalyptique est en Rupture : c'est une règle de l'auto-combat du jeu que le simulateur ignorait. Ton nœud 3 de l'Ombre 3022 stellaire passe de 1 998 à 3 135 points (3 511 en vrai). La Poubelle vénérable et le Pandarooporter sont visés en premier, comme en jeu.",
+        "Phaénon en auto-combat ne lance plus Calamité quand un boss des Fantômes de l'apocalypse est en Rupture : c'est une règle de l'auto-combat du jeu que le simulateur ignorait. Ton nœud 3 de l'Ombre 3022 stellaire passe de 1 998 à 3 135 points (3 511 en vrai). La Poubelle vénérable et le Pandarooporter sont visés en premier, comme en jeu.",
         "Phaénon et Robin joués à la main : Phaénon attend maintenant le Concerto de Robin quand il est prêt, au lieu de se transformer avant et de lui faire perdre son ultime. Ton nœud 3 de l'Ombre 3022 stellaire passe de 1 177 à 2 974 points dans ce mode (3 511 en vrai)."
       ]
     },
@@ -504,7 +510,7 @@
       "date": "2026-12-24",
       "notes": [
         "Simulateur : boss de l'Ombre relus dans les fichiers du jeu et rejoués (Chevalier d'argent, Juge de l'Oubli, Juge du gouffre, Guide de la putréfaction, Maîtresse de la domination, Yabuli)",
-        "Simulateur : élites et ennemis du Chaos, de la Fiction pure et de l'Arbitrage rejoués avec leurs propres règles (Serpentes volans, Roi Pom-Pom, Météores, Démon corrodé, Pégase sélène, Griffon du zénith, Ombre en décomposition, Rejeton du théophage, Limogorille)"
+        "Simulateur : élites et ennemis du Chaos, de la Pure fiction et de l'Arbitrage rejoués avec leurs propres règles (Serpentes volans, Roi Pom-Pom, Météores, Démon corrodé, Pégase sélène, Griffon du zénith, Ombre en décomposition, Rejeton du théophage, Limogorille)"
       ]
     },
     {
@@ -557,7 +563,7 @@
       "version": "1.174.0",
       "date": "2026-12-24",
       "notes": [
-        "Étoile prismatique (mode stellaire) : l'import HoYoLAB garde maintenant celle du Chaos, de la Fiction pure et de l'Ombre, et tu peux aussi l'allumer d'un clic dans la fiche de l'étage.",
+        "Étoile prismatique (mode stellaire) : l'import HoYoLAB garde maintenant celle du Chaos, de la Pure fiction et de l'Ombre, et tu peux aussi l'allumer d'un clic dans la fiche de l'étage.",
         "Le Gel posé par Gepard, March 7th, Yanqing, Micha et Jingliu fait vraiment perdre son tour à l'ennemi, selon sa résistance.",
         "Les ennemis insensibles à la Brûlure, au Choc ou à la Faille du vent ne les subissent plus."
       ]
@@ -567,7 +573,7 @@
       "date": "2026-12-24",
       "notes": [
         "Le site est maintenant disponible en anglais, en entier. L'anglais est la langue par défaut, le français se choisit en un clic, et ce choix est lié à ton compte : il te suit d'un appareil à l'autre.",
-        "Ombre apocalyptique, saison du 28 décembre : la Super idole du nœud supplémentaire est simulée d'après les fichiers du jeu (Battle Boost, Ports de sortie, terrain secondaire où un allié se bat seul).",
+        "Fantômes de l'apocalypse, saison du 28 décembre : la Super idole du nœud supplémentaire est simulée d'après les fichiers du jeu (Battle Boost, Ports de sortie, terrain secondaire où un allié se bat seul).",
         "Énergie : les 5 points rendus par l'ultime sont maintenant multipliés par la régénération d'énergie, comme dans le jeu, pour tous les personnages.",
         "Aventurine : ses chances de coup critique suivent sa DÉF pendant le combat, « Bingo ! » peut lancer sa riposte, et le second bouclier va au bon allié.",
         "Hysilens E6 : le DoT de sa zone passe à 100 % au lieu de 96 %. Bailu E1, Cérydra E1 et La Grande Herta : leurs gains d'énergie fixes ne sont plus gonflés.",
@@ -672,7 +678,7 @@
       "version": "1.159.0",
       "date": "2026-12-23",
       "notes": [
-        "Deuxième relecture de Dimanche et de Castorice dans les fichiers du jeu : cumuls de la relique et du cône de Dimanche, dernier point de compétence gardé, VIT de Castorice, talent et soins d'Aile du néant."
+        "Deuxième relecture de Sunday et de Castorice dans les fichiers du jeu : cumuls de la relique et du cône de Sunday, dernier point de compétence gardé, VIT de Castorice, talent et soins d'Aile du néant."
       ]
     },
     {
@@ -700,7 +706,7 @@
       "version": "1.155.0",
       "date": "2026-12-23",
       "notes": [
-        "Mem, Dimanche, Tribbie et Castorice revus dans les fichiers du jeu : bonus, durées, énergie et zone de Tribbie"
+        "Mem, Sunday, Tribbie et Castorice revus dans les fichiers du jeu : bonus, durées, énergie et zone de Tribbie"
       ]
     },
     {
@@ -728,14 +734,14 @@
       "version": "1.151.0",
       "date": "2026-12-23",
       "notes": [
-        "Castorice, Mydei, Nocterna et Arlan : compétence gratuite ; Fiction pure sans multiplicateur"
+        "Castorice, Mydei, Nocterna et Arlan : compétence gratuite ; Pure fiction sans multiplicateur"
       ]
     },
     {
       "version": "1.150.0",
       "date": "2026-12-23",
       "notes": [
-        "Mémoire du chaos et Arbitrage : plus aucun multiplicateur de dégâts"
+        "Mémoire du Chaos et Arbitrage : plus aucun multiplicateur de dégâts"
       ]
     },
     {
@@ -749,21 +755,21 @@
       "version": "1.148.0",
       "date": "2026-12-23",
       "notes": [
-        "Ombre apocalyptique : la Rupture du boss remplit les jauges d'ultime au lieu d'offrir un ultime"
+        "Fantômes de l'apocalypse : la Rupture du boss remplit les jauges d'ultime au lieu d'offrir un ultime"
       ]
     },
     {
       "version": "1.147.0",
       "date": "2026-12-23",
       "notes": [
-        "Ombre apocalyptique : Frénésie et délai de Rupture appliqués à tous les boss"
+        "Fantômes de l'apocalypse : Frénésie et délai de Rupture appliqués à tous les boss"
       ]
     },
     {
       "version": "1.146.0",
       "date": "2026-12-23",
       "notes": [
-        "Ombre apocalyptique : le Guide de la putréfaction suit les règles du jeu, sans réglage à la main"
+        "Fantômes de l'apocalypse : le Guide de la putréfaction suit les règles du jeu, sans réglage à la main"
       ]
     },
     {
@@ -777,7 +783,7 @@
       "version": "1.144.0",
       "date": "2026-12-23",
       "notes": [
-        "Pollux (Arbitrage, Mémoire du chaos) suit enfin les règles du jeu : ses attaques ne tuent plus l'équipe d'un coup"
+        "Pollux (Arbitrage, Mémoire du Chaos) suit enfin les règles du jeu : ses attaques ne tuent plus l'équipe d'un coup"
       ]
     },
     {
@@ -819,7 +825,7 @@
       "version": "1.138.1",
       "date": "2026-12-23",
       "notes": [
-        "Fiction pure : une Hache corrodée qui vient d'arriver ne riposte plus à une mort qui la précède"
+        "Pure fiction : une Hache corrodée qui vient d'arriver ne riposte plus à une mort qui la précède"
       ]
     },
     {
@@ -833,7 +839,7 @@
       "version": "1.137.0",
       "date": "2026-12-23",
       "notes": [
-        "Fiction pure : les renforts arrivent après l'attaque en cours"
+        "Pure fiction : les renforts arrivent après l'attaque en cours"
       ]
     },
     {
@@ -868,7 +874,7 @@
       "version": "1.132.0",
       "date": "2026-12-23",
       "notes": [
-        "Effets de mort des ennemis, Armure de guerre, Fiction pure recalée à 1,15"
+        "Effets de mort des ennemis, Armure de guerre, Pure fiction recalée à 1,15"
       ]
     },
     {
@@ -903,7 +909,7 @@
       "version": "1.127.0",
       "date": "2026-12-23",
       "notes": [
-        "Fiction pure : la première vague se termine bien au 20e ennemi vaincu"
+        "Pure fiction : la première vague se termine bien au 20e ennemi vaincu"
       ]
     },
     {
@@ -931,7 +937,7 @@
       "version": "1.123.0",
       "date": "2026-12-23",
       "notes": [
-        "Haches corrodées : une seule se venge, avec la bonne attaque, et plus à l'entrée d'une nouvelle vague ; Panache des compétences sans attaque en Fiction pure"
+        "Haches corrodées : une seule se venge, avec la bonne attaque, et plus à l'entrée d'une nouvelle vague ; Panache des compétences sans attaque en Pure fiction"
       ]
     },
     {
@@ -945,7 +951,7 @@
       "version": "1.121.0",
       "date": "2026-12-23",
       "notes": [
-        "Avances de départ rétablies (Robin, Pionnier Souvenir, Dan Heng • PT) et cônes de Sunday et de Robin exacts : Phaénon en 7 cycles au Chaos, comme en jeu"
+        "Avances de départ rétablies (Robin, Pionnier Souvenir, Dan Heng • Permansor Terrae) et cônes de Sunday et de Robin exacts : Phaénon en 7 cycles au Chaos, comme en jeu"
       ]
     },
     {
@@ -994,14 +1000,14 @@
       "version": "1.116.0",
       "date": "2026-12-23",
       "notes": [
-        "Auto-combat : points de compétence dépensés comme dans le jeu (Aventurine, Dan Heng • PT, Hysilens, Lingsha, Pionnier Souvenir, sans réserve pour les DPS) ; dragon de Castorice : nombre de Souffles corrigé"
+        "Auto-combat : points de compétence dépensés comme dans le jeu (Aventurine, Dan Heng • Permansor Terrae, Hysilens, Lingsha, Pionnier Souvenir, sans réserve pour les DPS) ; dragon de Castorice : nombre de Souffles corrigé"
       ]
     },
     {
       "version": "1.115.0",
       "date": "2026-12-23",
       "notes": [
-        "Castorice : la valeur entière des soins (excédent compris) donne de la Nouvelle pousse, et les soigneurs la soignent en auto dès 2 points de compétence, comme dans le jeu ; Fiction pure : multiplicateur 1,8 → 1,5"
+        "Castorice : la valeur entière des soins (excédent compris) donne de la Nouvelle pousse, et les soigneurs la soignent en auto dès 2 points de compétence, comme dans le jeu ; Pure fiction : multiplicateur 1,8 → 1,5"
       ]
     },
     {
@@ -1015,7 +1021,7 @@
       "version": "1.114.0",
       "date": "2026-12-22",
       "notes": [
-        "Fiction pure : 5 vrais ennemis en plus de l'Agrégat, coups qui ne se perdent plus sur lui ; zones et cibles aléatoires sur tous les ennemis dans tous les modes ; cible choisie comme l'auto-combat du jeu"
+        "Pure fiction : 5 vrais ennemis en plus de l'Agrégat, coups qui ne se perdent plus sur lui ; zones et cibles aléatoires sur tous les ennemis dans tous les modes ; cible choisie comme l'auto-combat du jeu"
       ]
     },
     {
@@ -1043,7 +1049,7 @@
       "version": "1.113.0",
       "date": "2026-12-22",
       "notes": [
-        "Ennemis à deux actions par tour, énergie de la Fiction pure, Murata et Khaslana corrigés d'après les fichiers du jeu"
+        "Ennemis à deux actions par tour, énergie de la Pure fiction, Murata et Khaslana corrigés d'après les fichiers du jeu"
       ]
     },
     {
@@ -1051,7 +1057,7 @@
       "date": "2026-12-22",
       "notes": [
         "Import HoYoLAB corrigé : taux CRIT, bonus de DGT élémentaire et régénération d'énergie. Réimporte ton compte.",
-        "Fiction pure : le bonus de PV des vagues s'applique de nouveau à tous les ennemis, et les renforts agissent plus tôt.",
+        "Pure fiction : le bonus de PV des vagues s'applique de nouveau à tous les ennemis, et les renforts agissent plus tôt.",
         "Robustesse corrigée pour 58 ennemis (Chevalier d'argent, Cocolia, Gepard…)."
       ]
     },
@@ -1080,7 +1086,7 @@
       "version": "1.111.3",
       "date": "2026-12-22",
       "notes": [
-        "Notes : hashs Phainon/Hoolay résolus (BE_Index, SkillParam P3-P6)"
+        "Notes : hashs Phaénon/Hoolay résolus (BE_Index, SkillParam P3-P6)"
       ]
     },
     {
@@ -1094,21 +1100,21 @@
       "version": "1.111.1",
       "date": "2026-12-22",
       "notes": [
-        "Fiction pure : tirage de bonus de vague après chaque ultime; sources Hoolay confirmées"
+        "Pure fiction : tirage de bonus de vague après chaque ultime; sources Hoolay confirmées"
       ]
     },
     {
       "version": "1.111.0",
       "date": "2026-12-22",
       "notes": [
-        "Fiction pure : le bonus de vague ne touche qu'un ennemi au hasard (fichier du jeu), calage 2,3 → 1"
+        "Pure fiction : le bonus de vague ne touche qu'un ennemi au hasard (fichier du jeu), calage 2,3 → 1"
       ]
     },
     {
       "version": "1.110.6",
       "date": "2026-12-22",
       "notes": [
-        "Fiction pure : constat du bonus de PV de vague (déficit), crochet de test"
+        "Pure fiction : constat du bonus de PV de vague (déficit), crochet de test"
       ]
     },
     {
@@ -1164,7 +1170,7 @@
       "version": "1.108.0",
       "date": "2026-12-17",
       "notes": [
-        "Fiction pure : règles du mode vérifiées sur les données du jeu"
+        "Pure fiction : règles du mode vérifiées sur les données du jeu"
       ]
     },
     {
@@ -1192,7 +1198,7 @@
       "version": "1.105.0",
       "date": "2026-12-16",
       "notes": [
-        "Compare la simulation à tes vraies runs ; Fiction pure moins optimiste"
+        "Compare la simulation à tes vraies runs ; Pure fiction moins optimiste"
       ]
     },
     {
@@ -1528,7 +1534,7 @@
       "version": "1.83.1",
       "date": "2026-12-16",
       "notes": [
-        "Phaénon : barre d'action gelée pendant Khaslana (jeu) ; relecture complète de l'équipe et du nœud 3 de la Mémoire du chaos 1036"
+        "Phaénon : barre d'action gelée pendant Khaslana (jeu) ; relecture complète de l'équipe et du nœud 3 de la Mémoire du Chaos 1036"
       ]
     },
     {
@@ -1570,7 +1576,7 @@
       "version": "1.80.0",
       "date": "2026-12-15",
       "notes": [
-        "Valeurs introuvables tranchées dans les fichiers du jeu : Welt Jugement, robustesses (Anaxa, Misha, Nocterna), Rin E6, Pionnier Allégresse A6, Nocterna E1, Qingque main pleine, Zandar (formes), Trêve, Voracité / Allégresse"
+        "Valeurs introuvables tranchées dans les fichiers du jeu : Welt Jugement, robustesses (Anaxa, Micha, Nocterna), Rin E6, Pionnier Allégresse A6, Nocterna E1, Qingque main pleine, Zandar (formes), Trêve, Voracité / Allégresse"
       ]
     },
     {
@@ -1608,7 +1614,7 @@
       "date": "2026-12-15",
       "notes": [
         "Approfondie : chaque perso essayé à chaque place, tous les équipements croisés, sans limite de temps",
-        "Coupure en AV réparée en Mémoire du chaos (elle n'agissait pas) et ajoutée à l'Ombre (Guide), à la Fiction (une fois plafonnée) et entre bénédictions",
+        "Coupure en AV réparée en Mémoire du Chaos (elle n'agissait pas) et ajoutée à l'Ombre (Guide), à la Fiction (une fois plafonnée) et entre bénédictions",
         "Abandon progressif : un essai à moins du tiers de l'avancée de la meilleure équipe au même instant s'arrête",
         "Durée par phase affichée sous le résultat"
       ]
@@ -1632,7 +1638,7 @@
       "version": "1.72.0",
       "date": "2026-12-15",
       "notes": [
-        "Persos hors compte : 33 de plus relus, corrigés et modifiables (91 fiches sur 99) ; Ex de Jing Yuan et de Dan Heng • IL simulés"
+        "Persos hors compte : 33 de plus relus, corrigés et modifiables (91 fiches sur 99) ; Ex de Jing Yuan et de Dan Heng • Imbibitor Lunae simulés"
       ]
     },
     {
@@ -1671,9 +1677,9 @@
       "version": "1.67.0",
       "date": "2026-12-14",
       "notes": [
-        "Savoir : onglet Modes de jeu (règles vérifiées de la Mémoire du chaos, Fiction pure, Ombre, Arbitrage)",
+        "Savoir : onglet Modes de jeu (règles vérifiées de la Mémoire du Chaos, Pure fiction, Ombre, Arbitrage)",
         "Ombre : vrais PV du boss du nœud 2 et Bulle K 10-14 (plus de calage propre), Braises destructrices en mode rencontre ; facteur 2,5 → 1,1",
-        "Fiction pure : +3 jauge par ennemi touché (Délire / Fan), Aha et Trêve des combats pour toutes les équipes Fever ; facteur 1,25 → 1",
+        "Pure fiction : +3 jauge par ennemi touché (Délire / Fan), Aha et Trêve des combats pour toutes les équipes Fever ; facteur 1,25 → 1",
         "Chaos : Corrosion ciblée selon la table du jeu, étoiles « cycles restants » sur une réserve commune",
         "IA des ennemis : 2 506 entrées pilotées, valeurs initiales réelles ; écarts lourds des kits corrigés (Cygne noir E1/E4, Tribbie, Luocha, Castorice…)"
       ]
@@ -1700,7 +1706,7 @@
         "Ennemis : ils jouent leurs coups selon les fichiers d'IA du jeu (2 153 entrées sur 4 073), balayages sur 3 cibles",
         "Corrosion de la Voracité : valeurs du jeu (StageMonsterInvasionParam)",
         "Allégresse : comicompétences au niveau max (×2, elles étaient au niveau 1)",
-        "Calage Mémoire du chaos 1,5 → 1,25"
+        "Calage Mémoire du Chaos 1,5 → 1,25"
       ]
     },
     {
@@ -1719,7 +1725,7 @@
       "date": "2026-12-13",
       "notes": [
         "Eidolons : les vrais éclats du jeu (illustration propre à chaque eidolon) pour 92 persos ; portrait recentré sur le visage sinon",
-        "Eidolon d'affinité (Ex) : 7e éclat pour Achéron, Jing Yuan, Dan Heng • IL ; ATQ de suivi d'Achéron simulée (DGT d'ultime)",
+        "Eidolon d'affinité (Ex) : 7e éclat pour Achéron, Jing Yuan, Dan Heng • Imbibitor Lunae ; ATQ de suivi d'Achéron simulée (DGT d'ultime)",
         "Fiche perso : bouton Retirer pour enlever un perso du compte"
       ]
     },
@@ -1735,7 +1741,7 @@
       "version": "1.62.0",
       "date": "2026-12-03",
       "notes": [
-        "Mémoire du chaos (Loi du plus fort) : sans perso de l'Allégresse, Aha joue quand même à chaque cycle (« Que le rire soit », 5 coups).",
+        "Mémoire du Chaos (Loi du plus fort) : sans perso de l'Allégresse, Aha joue quand même à chaque cycle (« Que le rire soit », 5 coups).",
         "Hoolay : +5 % de VIT par loup présent (fuite 2.5, à confirmer en jeu)."
       ]
     },
@@ -1752,7 +1758,7 @@
       "version": "1.61.4",
       "date": "2026-12-03",
       "notes": [
-        "Salle de l'oubli : au début d'une nouvelle vague, chaque allié repart d'un tour complet (AV remise à zéro, règle du jeu)."
+        "Salle oubliée : au début d'une nouvelle vague, chaque allié repart d'un tour complet (AV remise à zéro, règle du jeu)."
       ]
     },
     {
@@ -1788,15 +1794,15 @@
       "version": "1.60.2",
       "date": "2026-12-03",
       "notes": [
-        "Black Swan : les cumuls d'Arcanes au-delà de 50 comptent dans les dégâts (version renforcée).",
-        "Fiction pure : calage ×1,5 → ×1,25."
+        "Cygne noir : les cumuls d'Arcanes au-delà de 50 comptent dans les dégâts (version renforcée).",
+        "Pure fiction : calage ×1,5 → ×1,25."
       ]
     },
     {
       "version": "1.60.1",
       "date": "2026-12-03",
       "notes": [
-        "Calage réduit : Mémoire du chaos et Fiction pure passent de ×2 à ×1,5 grâce au correctif des ultimes.",
+        "Calage réduit : Mémoire du Chaos et Pure fiction passent de ×2 à ×1,5 grâce au correctif des ultimes.",
         "Yabuli (Arbitrage) : la barrière encaisse les dégâts normalement."
       ]
     },
@@ -1822,10 +1828,10 @@
       "version": "1.58.0",
       "date": "2026-12-03",
       "notes": [
-        "Bénédictions de la Mémoire du chaos lues (Turbulence mémorielle, DGT par type d'attaque, Tempête purificatrice, Tourbillon euphorique).",
-        "Fantômes : 4 bénédictions ajoutées ; Arbitrage : bénédiction du Roi et Fiction pure : bénédiction Fever choisies par simulation.",
-        "RÉS aux effets réelle de chaque ennemi ; arcanes de Black Swan en chance de base ; énergie non fixe multipliée par la régénération d'énergie.",
-        "Fiction pure : à 40 000 points, l'équipe la plus rapide l'emporte."
+        "Bénédictions de la Mémoire du Chaos lues (Turbulence mémorielle, DGT par type d'attaque, Tempête purificatrice, Tourbillon euphorique).",
+        "Fantômes : 4 bénédictions ajoutées ; Arbitrage : bénédiction du Roi et Pure fiction : bénédiction Fever choisies par simulation.",
+        "RÉS aux effets réelle de chaque ennemi ; arcanes de Cygne noir en chance de base ; énergie non fixe multipliée par la régénération d'énergie.",
+        "Pure fiction : à 40 000 points, l'équipe la plus rapide l'emporte."
       ]
     },
     {
@@ -1860,7 +1866,7 @@
       "version": "1.56.0",
       "date": "2026-12-02",
       "notes": [
-        "Nœud stellaire : ce n'est plus une section à part, mais un curseur dans la fiche du dernier étage (Salle de l'oubli, Fiction pure, Fantômes de l'apocalypse)."
+        "Nœud stellaire : ce n'est plus une section à part, mais un curseur dans la fiche du dernier étage (Salle oubliée, Pure fiction, Fantômes de l'apocalypse)."
       ]
     },
     {
@@ -1896,14 +1902,14 @@
       "version": "1.54.0",
       "date": "2026-12-02",
       "notes": [
-        "Écrans des modes avec les vrais décors du jeu : fond de la saison de la Mémoire du chaos (et ceux de Xianzhou et Belobog), affiche de la Fiction pure, échiquier rouge de l'Arbitrage, icônes officielles des mémoires et des modes."
+        "Écrans des modes avec les vrais décors du jeu : fond de la saison de la Mémoire du Chaos (et ceux de Xianzhou et Belobog), affiche de la Pure fiction, échiquier rouge de l'Arbitrage, icônes officielles des mémoires et des modes."
       ]
     },
     {
       "version": "1.53.0",
       "date": "2026-12-02",
       "notes": [
-        "Graphismes reconnaissables pour chaque mode, sur ordinateur et téléphone : Salle de l'oubli avec le tunnel bleu tourbillonnant et des cristaux taillés à facettes ; Fiction pure avec la planète sombre, le couchant doré, la cage à oiseau et de vrais oiseaux de papier plié ; Arbitrage avec des pièces d'échecs cornues aux yeux rouges et Échec et mat éclairé."
+        "Graphismes reconnaissables pour chaque mode, sur ordinateur et téléphone : Salle oubliée avec le tunnel bleu tourbillonnant et des cristaux taillés à facettes ; Pure fiction avec la planète sombre, le couchant doré, la cage à oiseau et de vrais oiseaux de papier plié ; Arbitrage avec des pièces d'échecs cornues aux yeux rouges et Échec et mat éclairé."
       ]
     },
     {
@@ -1918,7 +1924,7 @@
       "version": "1.51.0",
       "date": "2026-12-02",
       "notes": [
-        "Arbitrage d'anomalie façon jeu : échiquier avec le boss d'Échec et mat en fond, les trois Cavaliers en pièces d'échecs et Échec et mat au centre, étoiles de chacun, menu des saisons ; clic sur une pièce = même fiche avec tes persos à placer et les particularités du niveau."
+        "Arbitre de l'instable façon jeu : échiquier avec le boss d'Échec et mat en fond, les trois Cavaliers en pièces d'échecs et Échec et mat au centre, étoiles de chacun, menu des saisons ; clic sur une pièce = même fiche avec tes persos à placer et les particularités du niveau."
       ]
     },
     {
@@ -1932,14 +1938,14 @@
       "version": "1.49.0",
       "date": "2026-12-02",
       "notes": [
-        "Fiction pure façon jeu : oiseaux de papier à la place des cristaux (numéro, étoiles, score de ta dernière simulation), menu des anciennes saisons, à gauche la Fiction pure de la saison et le nœud stellaire à refaire chaque semaine ; même fiche d'étage avec tes persos à placer."
+        "Pure fiction façon jeu : oiseaux de papier à la place des cristaux (numéro, étoiles, score de ta dernière simulation), menu des anciennes saisons, à gauche la Pure fiction de la saison et le nœud stellaire à refaire chaque semaine ; même fiche d'étage avec tes persos à placer."
       ]
     },
     {
       "version": "1.48.0",
       "date": "2026-12-02",
       "notes": [
-        "Salle de l'oubli façon jeu : Mémoire du chaos, Mémoire de Xianzhou et Mémoire de Belobog à gauche, menu déroulant des anciennes saisons, cristaux numérotés avec leurs étoiles.",
+        "Salle oubliée façon jeu : Mémoire du Chaos, Mémoire de Xianzhou et Mémoire de Belobog à gauche, menu déroulant des anciennes saisons, cristaux numérotés avec leurs étoiles.",
         "Clic sur un cristal : fiche de l'étage comme en jeu (effet, objectifs, tête de l'élite ou du boss de chaque moitié, types recommandés), tes persos à placer, choix des stats et simulation de tes équipes ou des meilleures du compte."
       ]
     },
@@ -1983,7 +1989,7 @@
       "version": "1.44.0",
       "date": "2026-12-02",
       "notes": [
-        "Multiplicateurs de calage divisés par 2 à 3 : Mémoire du chaos ×6 → ×2, Fiction pure ×4 → ×2.",
+        "Multiplicateurs de calage divisés par 2 à 3 : Mémoire du Chaos ×6 → ×2, Pure fiction ×4 → ×2.",
         "DoT en mode rencontre : Arcanes du Cygne noir sur chaque ennemi, zone de Hysilens (8 DGT par ennemi), E1 de Hysilens (2e instance), détonations de Kafka par cible (75 % / 50 %), E2 de Kafka +33 %, Érosion de Juste de la patience, DoT subis comptés en vulnérabilité.",
         "Arbitrage : vrais PV et ATQ des ennemis (table du jeu manquante : PV ×4 à ×13).",
         "Soigneurs : soin en urgence sous 50 % de PV, même quand les DPS manquent de points de compétence."
@@ -2033,7 +2039,7 @@
       "version": "1.38.3",
       "date": "2026-12-02",
       "notes": [
-        "Vitrine du profil importée : Aha (E1, L'Odyssée de Champi S5), Feixiao, Ruan Mei, Kafka, Dan Heng • PT, Hook, Natasha, March 7th à jour."
+        "Vitrine du profil importée : Aha (E1, L'Odyssée de Champi S5), Feixiao, Ruan Mei, Kafka, Dan Heng • Permansor Terrae, Hook, Natasha, March 7th à jour."
       ]
     },
     {
@@ -2055,8 +2061,8 @@
       "version": "1.38.0",
       "date": "2026-12-02",
       "notes": [
-        "Durée des cycles selon le mode : nouvelle vague = cycle remis à 150 VA en Mémoire du chaos, 1er cycle de 300 VA en Arbitrage.",
-        "Multiplicateurs de calage réduits : Mémoire du chaos ×6, Arbitrage ×3, Fiction pure ×4."
+        "Durée des cycles selon le mode : nouvelle vague = cycle remis à 150 VA en Mémoire du Chaos, 1er cycle de 300 VA en Arbitrage.",
+        "Multiplicateurs de calage réduits : Mémoire du Chaos ×6, Arbitrage ×3, Pure fiction ×4."
       ]
     },
     {
@@ -2071,14 +2077,14 @@
       "version": "1.36.1",
       "date": "2026-12-02",
       "notes": [
-        "Le dragon de Dan Heng • PT agit de nouveau pendant l'ultime de Phaénon (confirmé en jeu)."
+        "Le dragon de Dan Heng • Permansor Terrae agit de nouveau pendant l'ultime de Phaénon (confirmé en jeu)."
       ]
     },
     {
       "version": "1.36.0",
       "date": "2026-12-02",
       "notes": [
-        "Kits vérifiés (Phaénon, Dan Heng • PT, Robin, Sunday, Achéron, Kafka, Gallagher, Cygne noir) : Draco immobile pendant Khaslana, Calamité avec les vrais ennemis, Rêve flétri d'Achéron chargé par les malus des alliés, Lames de pluie sur tous les ennemis.",
+        "Kits vérifiés (Phaénon, Dan Heng • Permansor Terrae, Robin, Sunday, Achéron, Kafka, Gallagher, Cygne noir) : Draco immobile pendant Khaslana, Calamité avec les vrais ennemis, Rêve flétri d'Achéron chargé par les malus des alliés, Lames de pluie sur tous les ennemis.",
         "DGT additionnels de Robin et de Tribbie calculés sur les vrais ennemis."
       ]
     },
@@ -2096,7 +2102,7 @@
       "date": "2026-12-02",
       "notes": [
         "Cycles comptés comme en jeu : cycles écoulés (finir dans le 1er cycle = 0)",
-        "Recalage de la Mémoire du chaos et de l'Arbitrage"
+        "Recalage de la Mémoire du Chaos et de l'Arbitrage"
       ]
     },
     {
@@ -2152,7 +2158,7 @@
       "date": "2026-12-02",
       "notes": [
         "Niveaux de corruption (Corrosion de la Voracité) simulés : résurrections, PV max réduits par les DGT, seuils par niveau",
-        "Recalage : Mémoire du chaos ×16, Arbitrage ×15"
+        "Recalage : Mémoire du Chaos ×16, Arbitrage ×15"
       ]
     },
     {
@@ -2167,23 +2173,23 @@
       "version": "1.25.2",
       "date": "2026-12-02",
       "notes": [
-        "Mémoire du chaos calée sur tes équipes réelles (×12 : 2 / 3 / 7 cycles, comme en jeu)"
+        "Mémoire du Chaos calée sur tes équipes réelles (×12 : 2 / 3 / 7 cycles, comme en jeu)"
       ]
     },
     {
       "version": "1.25.1",
       "date": "2026-12-02",
       "notes": [
-        "Fiction pure : Ferveur combative et bénédictions (Fan de devinettes, Délire, Euphorie), calage sur tes équipes réelles (×6)"
+        "Pure fiction : Ferveur combative et bénédictions (Fan de devinettes, Délire, Euphorie), calage sur tes équipes réelles (×6)"
       ]
     },
     {
       "version": "1.25.0",
       "date": "2026-12-02",
       "notes": [
-        "Simulation des modes calée sur tes résultats réels (MdC ×25, Fiction pure ×12, Ombre ×42)",
+        "Simulation des modes calée sur tes résultats réels (MdC ×25, Pure fiction ×12, Ombre ×42)",
         "Invocations des boss, actions supplémentaires, contre-coups « agit immédiatement », réduction hors Rupture",
-        "Fiction pure : Agrégat fictif intouchable en vague 1 ; mode stellaire fidèle au jeu"
+        "Pure fiction : Agrégat fictif intouchable en vague 1 ; mode stellaire fidèle au jeu"
       ]
     },
     {
@@ -2216,7 +2222,7 @@
       "version": "1.22.0",
       "date": "2026-12-01",
       "notes": [
-        "Modes : choix du niveau (Salle de l'oubli Belobog / Xianzhou, Mémoire du chaos, Fiction pure, Ombre, Arbitrage), Normale ou Stellaire, bouton Simuler : meilleures équipes par moitié avec p10 / médiane / p90",
+        "Modes : choix du niveau (Salle oubliée Belobog / Xianzhou, Mémoire du Chaos, Pure fiction, Ombre, Arbitrage), Normale ou Stellaire, bouton Simuler : meilleures équipes par moitié avec p10 / médiane / p90",
         "Simulation : vrais ennemis du jeu (PV, DÉF par niveau, RÉS, robustesse, Faiblesses, capacités et séquence d'IA), vagues, renforts, effets de Rupture par élément",
         "Techniques hors combat : points de technique, non-cumul des attaques d'entrée / dimensions / états, case par perso"
       ]
@@ -2225,7 +2231,7 @@
       "version": "1.21.0",
       "date": "2026-12-01",
       "notes": [
-        "Nouvel accueil : les 4 modes de jeu, avec l'Arbitrage d'anomalie en boss final",
+        "Nouvel accueil : les 4 modes de jeu, avec l'Arbitre de l'instable en boss final",
         "Onglet Personnages façon jeu : fiche avec niveau, élévation, cône (niveau, superposition), reliques, traces et eidolons",
         "Le niveau, l'élévation et le cône changés dans la fiche recalculent les stats de la simulation"
       ]
@@ -2294,7 +2300,7 @@
       "notes": [
         "Système de mise à jour : le site prévient quand une nouvelle version est en ligne et se met à jour en un clic.",
         "Réglages : version installée, vérification manuelle et historique des nouveautés.",
-        "Traces désactivables dans la simulation pour 10 persos de plus : Robin, Achéron, Aventurine, Feixiao, Gallagher, Ruan Mei (A6), Bronya, Archer, Seele, Dan Heng • PT."
+        "Traces désactivables dans la simulation pour 10 persos de plus : Robin, Achéron, Aventurine, Feixiao, Gallagher, Ruan Mei (A6), Bronya, Archer, Seele, Dan Heng • Permansor Terrae."
       ]
     },
     {

@@ -1,10 +1,10 @@
 {
  "id": "406401203",
  "nom": "Juge du gouffre des égarés",
- "groupe": "Ombre apocalyptique — Domination de l'oubli",
- "sous": "Apparaît dans : Ombre apocalyptique « Tempête de l'oubli » ; Ombre apocalyptique « Domination de l'oubli ».",
+ "groupe": "Fantômes de l'apocalypse — Domination de l'oubli",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Tempête de l'oubli » ; Fantômes de l'apocalypse « Domination de l'oubli ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 80) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W4_Serpent_01_AI.json). 16 capacités. Bilan de la fiche : 1 exact, 6 approché, 6 absent, 0 faux.",
+ "resume": "petit boss (niveau 80) présent dans Fantômes de l'apocalypse. Joue ses capacités selon son fichier d'IA (Monster_W4_Serpent_01_AI.json). 16 capacités. Bilan de la fiche : 1 exact, 6 approché, 6 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

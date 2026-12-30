@@ -1,10 +1,10 @@
 {
  "id": "200402005",
  "nom": "Lieutenant des Chevaliers des nuages : Yanqing",
- "groupe": "Fiction pure — Moulin aux rumeurs",
- "sous": "Apparaît dans : Fiction pure « Contes de l'oiseau captif » ; Fiction pure « Moulin aux rumeurs ».",
+ "groupe": "Pure fiction — Moulin aux rumeurs",
+ "sous": "Apparaît dans : Pure fiction « Contes de l'oiseau captif » ; Pure fiction « Moulin aux rumeurs ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W2_Yanqing_00_AI_Pingshu.json). 7 capacités. Bilan de la fiche : 5 exact, 2 approché, 1 absent, 0 faux.",
+ "resume": "petit boss (niveau 85) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_W2_Yanqing_00_AI_Pingshu.json). 7 capacités. Bilan de la fiche : 5 exact, 2 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

@@ -1,10 +1,10 @@
 {
  "id": "501401401",
  "nom": "Super idole : Sous les projecteurs",
- "groupe": "Ombre apocalyptique — Idole des locustes",
- "sous": "Apparaît dans : Ombre apocalyptique « Idole des locustes ».",
+ "groupe": "Fantômes de l'apocalypse — Idole des locustes",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Idole des locustes ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 60) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W5_Vtuber_00_AI.json). 16 capacités. Bilan de la fiche : 3 exact, 3 approché, 7 absent, 0 faux.",
+ "resume": "petit boss (niveau 60) présent dans Fantômes de l'apocalypse. Joue ses capacités selon son fichier d'IA (Monster_W5_Vtuber_00_AI.json). 16 capacités. Bilan de la fiche : 3 exact, 3 approché, 7 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

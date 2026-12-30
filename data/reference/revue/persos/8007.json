@@ -323,7 +323,7 @@
       "groupe": "Eidolons",
       "titre": "E4 — Danse des Muses",
       "jeu": "Quand un allié à 0 d'énergie max utilise activement une capacité, Mem gagne 3 % de charge. Les DGT réels de Soutien de Mem sur cette cible augmentent de 6 % supplémentaires.",
-      "sim": "hit() : tru += 0,06 seulement si la cible soutenue a 0 d'énergie max (!owner.ecost). tourAllie : memCharge(0,03) pour tout allié à 0 énergie max (Castorice, Feixiao, Acheron, Phainon…) qui agit.",
+      "sim": "hit() : tru += 0,06 seulement si la cible soutenue a 0 d'énergie max (!owner.ecost). tourAllie : memCharge(0,03) pour tout allié à 0 énergie max (Castorice, Feixiao, Achéron, Phaénon…) qui agit.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : +6 % limité aux cibles sans énergie ; charge +3 % généralisée.",
       "source": "texte du jeu"
@@ -362,7 +362,7 @@
       "jeu": "Ultime 160. ATQ +20, compétence +30, ATQ renforcée +30, ultime +5. Gain quand le Pionnier est touché : non trouvé.",
       "sim": "Départ à 50 % du maximum. ATQ normale +20, compétence +30, ultime +5 après avoir vidé la jauge ; énergie de chaque attaque ennemie reçue selon l'attaque ; +10 par ennemi éliminé. ATQ normale renforcée +30.",
       "statut": "exact",
-      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Fiction pure) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
+      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Pure fiction) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
       "maj": "2026-12-25"
     },
     {

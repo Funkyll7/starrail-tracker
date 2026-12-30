@@ -1,10 +1,10 @@
 {
  "id": "4044010",
  "nom": "Premier génie, Entéléchie, Zandar",
- "groupe": "Mémoire du chaos — Écho des ténèbres",
- "sous": "Apparaît dans : Mémoire du chaos « Erreur de catégorie » ; Mémoire du chaos « Singeries » ; Mémoire du chaos « Cybermystère » ; Mémoire du chaos « Le devoir d'agir » ; Mémoire du chaos « Écho des ténèbres » ….",
+ "groupe": "Mémoire du Chaos — Écho des ténèbres",
+ "sous": "Apparaît dans : Mémoire du Chaos « Erreur de catégorie » ; Mémoire du Chaos « Singeries » ; Mémoire du Chaos « Cybermystère » ; Mémoire du Chaos « Le devoir d'agir » ; Mémoire du Chaos « Écho des ténèbres » ….",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 90, 92, 95, 100, 120) présent dans Arbitrage d'anomalie, Mémoire du chaos. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 13 capacités. Bilan de la fiche : 5 exact, 4 approché, 4 absent, 0 faux.",
+ "resume": "petit boss (niveaux 90, 92, 95, 100, 120) présent dans Arbitre de l'instable, Mémoire du Chaos. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 13 capacités. Bilan de la fiche : 5 exact, 4 approché, 4 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

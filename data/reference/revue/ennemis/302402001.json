@@ -1,10 +1,10 @@
 {
  "id": "302402001",
  "nom": "Sam, le Chasseur de Stellaron",
- "groupe": "Fiction pure — Prose fictive",
- "sous": "Apparaît dans : Fiction pure « Prose fictive ».",
+ "groupe": "Pure fiction — Prose fictive",
+ "sous": "Apparaît dans : Pure fiction « Prose fictive ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W3_Sam_00_AI.json). 7 capacités. Bilan de la fiche : 4 exact, 2 approché, 3 absent, 0 faux.",
+ "resume": "petit boss (niveau 85) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_W3_Sam_00_AI.json). 7 capacités. Bilan de la fiche : 4 exact, 2 approché, 3 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

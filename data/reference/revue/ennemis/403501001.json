@@ -1,10 +1,10 @@
 {
  "id": "403501001",
  "nom": "Anti-créateur, Incarnation de la haine",
- "groupe": "Arbitrage d'anomalie — Le retour de la légion",
- "sous": "Apparaît dans : Arbitrage d'anomalie « Le retour de la légion ».",
+ "groupe": "Arbitre de l'instable — Le retour de la légion",
+ "sous": "Apparaît dans : Arbitre de l'instable « Le retour de la légion ».",
  "maj": "2026-12-24",
- "resume": "boss (niveaux 100, 120) présent dans Arbitrage d'anomalie. Joue ses capacités selon son fichier d'IA (Monster_W4_IronTombCore_00_AI.json). 12 capacités. Bilan de la fiche : 3 exact, 6 approché, 4 absent, 0 faux.",
+ "resume": "boss (niveaux 100, 120) présent dans Arbitre de l'instable. Joue ses capacités selon son fichier d'IA (Monster_W4_IronTombCore_00_AI.json). 12 capacités. Bilan de la fiche : 3 exact, 6 approché, 4 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

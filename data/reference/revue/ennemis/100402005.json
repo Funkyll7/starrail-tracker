@@ -1,10 +1,10 @@
 {
  "id": "100402005",
  "nom": "Gepard",
- "groupe": "Mémoire du chaos — Veillée pantagruélique",
- "sous": "Apparaît dans : Mémoire du chaos « Nostalgie des rêves » ; Mémoire du chaos « Veillée pantagruélique ».",
+ "groupe": "Mémoire du Chaos — Veillée pantagruélique",
+ "sous": "Apparaît dans : Mémoire du Chaos « Nostalgie des rêves » ; Mémoire du Chaos « Veillée pantagruélique ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 90, 95) présent dans Mémoire du chaos. Modélisé à la main dans boss.json. 5 capacités. Bilan de la fiche : 1 exact, 6 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveaux 90, 95) présent dans Mémoire du Chaos. Modélisé à la main dans boss.json. 5 capacités. Bilan de la fiche : 1 exact, 6 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

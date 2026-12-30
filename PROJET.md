@@ -3052,6 +3052,12 @@ Essai du joueur avec son vrai compte dans Firefox pour Android : 59 personnages,
 ### 1.232.0 : tier list expliquée, barre du bas à quatre onglets (2026-12-30)
 Demandes du joueur, sur son téléphone. « Comment c'est calculé » est ouvert sur la page : quatre étapes, un exemple avec les vrais temps du mode, et chaque rang dit ce qu'il veut dire ; la fiche montre la division. Cinq onglets se touchaient à 360 px (la zone jaune passait sur le voisin) : sur téléphone, la tier list s'ouvre depuis une grande tuile en haut d'Infos du jeu ; sur ordinateur, l'onglet reste.
 
+### 1.233.0 : noms français officiels (2026-12-30)
+Demande du joueur (« Sunday s'appelle aussi Sunday en français »). Source : textes français du jeu (`TextMapFR.json` / `TextMapMainFR.json`, version 4.8.0 du 2026-12-24), par l'identifiant de nom de `AvatarConfig.json`. Les 91 noms (hors Pionnier) de `persos.json` étaient déjà justes ; les erreurs venaient de `NOM_KIT`, des noms enregistrés dans les comptes, et de noms écrits à la main dans les fiches et les notes.
+- `nomOfficiel` corrige le nom d'une fiche à l'affichage, sans changer le compte ; `repondA` garde la recherche par ancien nom et par nom anglais (`KIT_PAR_NOM`).
+- Modes : Mémoire du Chaos, Pure fiction, Fantômes de l'apocalypse, Arbitre de l'instable, Salle oubliée. Les 174 cônes, 64 ensembles et 230 ennemis étaient justes.
+- Test : `test_domaine.mjs` refuse un nom de kit différent du nom du jeu et les anciens noms dans les notes. Les anciennes entrées de ce fichier, les commentaires du code et `calage.json` gardent les anciens noms.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

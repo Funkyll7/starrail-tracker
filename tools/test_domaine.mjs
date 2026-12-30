@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { lireReponse, fusionImport, tracesImportees } from "../assets/js/domain/mihomo.js";
 import { convertirHoyolab, importerDansCompte, voiesDesRecords, completerVoies, voiesNouvelles, fichesDesVoies, memeCompte, voiesNonLues, voiesIntactes } from "../assets/js/domain/hoyolab.js";
 import { fusionner, Compte, VIDE } from "../assets/js/domain/compte.js";
-import { statsPourSim, kitPour } from "../assets/js/domain/sim/profils.js";
+import { statsPourSim, kitPour, NOM_KIT, nomOfficiel, repondA } from "../assets/js/domain/sim/profils.js";
 import { ordreJeu } from "../assets/js/ui/images.js";
 import { deltaDepuisRolls } from "../assets/js/domain/sim/palier.js";
 
@@ -73,9 +73,30 @@ ok("réponse vide refusée", () => {
 
 ok("Robin n'est pas Robin • Summeretto", () => {
   assert.equal(kitPour({ nom: "Robin" }), "robin");
-  assert.equal(kitPour({ nom: "Robin • Summeretto" }), null);
+  assert.equal(kitPour({ nom: "Robin • Summeretto" }), "robinest");
   assert.equal(kitPour({ nom: "Cygne noir" }), "blackswan");
   assert.equal(kitPour({ nom: "Achéron" }), "acheron");
+});
+
+ok("noms français officiels : fiches, recherche et textes du site", () => {
+  const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  for (const x of Object.values(JSON.parse(lire("data/reference/persos.json")).persos)) {
+    if (/NICKNAME/.test(x.nom)) continue;
+    const nom = x.nom.replace(/\u00a0/g, " "), kit = kitPour({ gameId: x.id });
+    assert.equal(NOM_KIT[kit].replace(/^(March 7th) \(.*/, "$1"), nom);
+    assert.ok(repondA({ nom, gameId: x.id }, x.nomEn), `${nom} introuvable en anglais`);
+  }
+  assert.equal(nomOfficiel({ nom: "Silver Wolf LV.999" }), "Louve d'argent Niv. 999");
+  assert.equal(nomOfficiel({ nom: "March 7th", gameId: 1224 }), "March 7th (Chasse)");
+  assert.equal(nomOfficiel({ nom: "Ma Kafka", gameId: 1005 }), "Ma Kafka");
+  assert.ok(repondA({ nom: "Sunday" }, "dimanche") && repondA({ nom: "Huohuo" }, "Fuofuo") && !repondA({ nom: "Robin" }, "dimanche"));
+  const c = new Compte();
+  c.data.personnages = { phainon: { id: "phainon", nom: "Phainon", voie: "Destruction" } };
+  assert.equal(c.personnages.phainon.nom, "Phaénon");
+  assert.equal(c.data.personnages.phainon.nom, "Phainon", "le compte enregistré ne change pas");
+  const faux = /Dimanche|Fuofuo|Hanabi|Boothill|Mémoire du chaos|Fiction pure|Ombre apocalyptique|Arbitrage d.anomalie|Salle de l.oubli/;
+  const { historique, notes } = JSON.parse(lire("version.json"));
+  assert.ok(!faux.test(JSON.stringify([notes, historique])) && !faux.test(lire("data/modes/index.json")) && !faux.test(Object.keys(JSON.parse(lire("data/en/ui.json"))).join()));
 });
 
 ok("import : notes gardées, stats remplacées", () => {

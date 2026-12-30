@@ -1,10 +1,10 @@
 {
  "id": "5034014",
  "nom": "Yabuli, sang de la déchéance divine",
- "groupe": "Fiction pure — Royaume des mortels en peinture",
- "sous": "Apparaît dans : Fiction pure « Royaume des mortels en peinture ».",
+ "groupe": "Pure fiction — Royaume des mortels en peinture",
+ "sous": "Apparaît dans : Pure fiction « Royaume des mortels en peinture ».",
  "maj": "2026-12-15",
- "resume": "Version Fiction pure de Yabuli (Monster_W5_Fallen_00_Config_FS) : une seule phase, qui suit les règles de sa phase 2 sans cérémonie ni Lysisgénèse ; il se sert des Germes de la vague.",
+ "resume": "Version Pure fiction de Yabuli (Monster_W5_Fallen_00_Config_FS) : une seule phase, qui suit les règles de sa phase 2 sans cérémonie ni Lysisgénèse ; il se sert des Germes de la vague.",
  "capacites": [
   {
    "cle": "stats",
@@ -65,7 +65,7 @@
    "groupe": "Passifs et phases",
    "titre": "Réponse collective au stress",
    "jeu": "« Réponse collective au stress » (PassiveSkill01, recharge 1, délai initial 1) — Lorsque cette unité est attaquée pendant la cérémonie, avance l'action des Germes de la bête déchaînée, et Sang de la déchéance divine n'est pas affecté par les effets d'avance d'action. Paramètres du jeu : [0, 0, 0, 0, 0, 1, 0, 0.1, 0.05, 66].",
-   "sim": "Sans effet en Fiction pure : le fichier met ces paramètres à 0 (pas de cérémonie, pas d'avance des Germes). L'attaquant reste désigné aux Germes.",
+   "sim": "Sans effet en Pure fiction : le fichier met ces paramètres à 0 (pas de cérémonie, pas d'avance des Germes). L'attaquant reste désigné aux Germes.",
    "statut": "exact",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)"
   },

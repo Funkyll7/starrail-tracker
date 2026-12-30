@@ -1,10 +1,10 @@
 {
  "id": "800205013",
  "nom": "Magoret séquenceur",
- "groupe": "Fiction pure — Contes de l'oiseau captif",
- "sous": "Apparaît dans : Fiction pure « Contes de l'oiseau captif ».",
+ "groupe": "Pure fiction — Contes de l'oiseau captif",
+ "sous": "Apparaît dans : Pure fiction « Contes de l'oiseau captif ».",
  "maj": "2026-12-24",
- "resume": "sbire (niveau 55) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_XP_Minion04_01_AI.json). 3 capacités. Bilan de la fiche : 1 exact, 1 approché, 0 absent, 0 faux.",
+ "resume": "sbire (niveau 55) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_XP_Minion04_01_AI.json). 3 capacités. Bilan de la fiche : 1 exact, 1 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

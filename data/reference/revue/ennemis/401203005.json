@@ -1,10 +1,10 @@
 {
  "id": "401203005",
  "nom": "Chasseresse de la fureur divine",
- "groupe": "Mémoire du chaos — Le devoir d'agir",
- "sous": "Apparaît dans : Mémoire du chaos « Loin de chez soi » ; Mémoire du chaos « Souffle de l'autre rive » ; Mémoire du chaos « Le devoir d'agir ».",
+ "groupe": "Mémoire du Chaos — Le devoir d'agir",
+ "sous": "Apparaît dans : Mémoire du Chaos « Loin de chez soi » ; Mémoire du Chaos « Souffle de l'autre rive » ; Mémoire du Chaos « Le devoir d'agir ».",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 75, 88) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 2 capacités. Bilan de la fiche : 1 exact, 2 approché, 1 absent, 0 faux.",
+ "resume": "sbire (niveaux 75, 88) présent dans Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 2 capacités. Bilan de la fiche : 1 exact, 2 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

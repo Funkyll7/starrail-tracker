@@ -1,10 +1,10 @@
 {
  "id": "8011010",
  "nom": "Baryon",
- "groupe": "Mémoire du chaos — Épreuves de l'Hiver éternel",
- "sous": "Apparaît dans : Mémoire du chaos « Accalmie » ; Mémoire du chaos « La route des rêves » ; Mémoire du chaos « Un tir venu du ciel » ; Mémoire du chaos « Le mara et le néant » ; Fiction pure « Facéties de Youci » ….",
+ "groupe": "Mémoire du Chaos — Épreuves de l'Hiver éternel",
+ "sous": "Apparaît dans : Mémoire du Chaos « Accalmie » ; Mémoire du Chaos « La route des rêves » ; Mémoire du Chaos « Un tir venu du ciel » ; Mémoire du Chaos « Le mara et le néant » ; Pure fiction « Facéties de Youci » ….",
  "maj": "2026-12-15",
- "resume": "sbire (niveaux 32, 75, 80, 85, 90) présent dans Mémoire du chaos, Donjons (échos, boss de monde), Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_AML_Minion01_00_AI.json). 1 capacité. Bilan de la fiche : 3 exact, 0 approché, 0 absent, 0 faux.",
+ "resume": "sbire (niveaux 32, 75, 80, 85, 90) présent dans Mémoire du Chaos, Donjons (échos, boss de monde), Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_AML_Minion01_00_AI.json). 1 capacité. Bilan de la fiche : 3 exact, 0 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

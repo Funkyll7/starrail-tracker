@@ -1,10 +1,10 @@
 {
  "id": "100401005",
  "nom": "Cocolia",
- "groupe": "Fiction pure — Volubilité",
- "sous": "Apparaît dans : Fiction pure « Chaos perfide » ; Fiction pure « Volubilité ».",
+ "groupe": "Pure fiction — Volubilité",
+ "sous": "Apparaît dans : Pure fiction « Chaos perfide » ; Pure fiction « Volubilité ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 85) présent dans Fiction pure. Modélisé à la main dans boss.json. 6 capacités. Bilan de la fiche : 1 exact, 7 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveaux 85) présent dans Pure fiction. Modélisé à la main dans boss.json. 6 capacités. Bilan de la fiche : 1 exact, 7 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

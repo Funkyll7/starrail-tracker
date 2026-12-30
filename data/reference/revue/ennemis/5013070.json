@@ -1,10 +1,10 @@
 {
  "id": "5013070",
  "nom": "Escadron Aurora : Anthracendre",
- "groupe": "Mémoire du chaos — Loi du plus fort",
- "sous": "Apparaît dans : Arbitrage d'anomalie « Retour aux sources » ; Mémoire du chaos « Tempête purificatrice » ; Mémoire du chaos « Loi du plus fort ».",
+ "groupe": "Mémoire du Chaos — Loi du plus fort",
+ "sous": "Apparaît dans : Arbitre de l'instable « Retour aux sources » ; Mémoire du Chaos « Tempête purificatrice » ; Mémoire du Chaos « Loi du plus fort ».",
  "maj": "2026-12-24",
- "resume": "élite (niveaux 68, 80, 95) présent dans Arbitrage d'anomalie, Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W5_Ranger_00_AI.json). 5 capacités. Bilan de la fiche : 5 exact, 0 approché, 2 absent, 0 faux.",
+ "resume": "élite (niveaux 68, 80, 95) présent dans Arbitre de l'instable, Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_W5_Ranger_00_AI.json). 5 capacités. Bilan de la fiche : 5 exact, 0 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

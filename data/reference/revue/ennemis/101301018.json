@@ -1,10 +1,10 @@
 {
  "id": "101301018",
  "nom": "Automate grizzly",
- "groupe": "Fiction pure — Facéties de Youci",
- "sous": "Apparaît dans : Fiction pure « Facéties de Youci ».",
+ "groupe": "Pure fiction — Facéties de Youci",
+ "sous": "Apparaît dans : Pure fiction « Facéties de Youci ».",
  "maj": "2026-12-24",
- "resume": "élite (niveau 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W1_Mecha03_00_AI_Pingshu.json). 6 capacités. Bilan de la fiche : 4 exact, 1 approché, 1 absent, 0 faux.",
+ "resume": "élite (niveau 85) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_W1_Mecha03_00_AI_Pingshu.json). 6 capacités. Bilan de la fiche : 4 exact, 1 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

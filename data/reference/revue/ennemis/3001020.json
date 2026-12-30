@@ -1,10 +1,10 @@
 {
  "id": "3001020",
  "nom": "Masque ailé de la Troupe Chocmar",
- "groupe": "Fiction pure — Prose fictive",
- "sous": "Apparaît dans : Donjons (échos, boss de monde) « Calice doré : Bourgeon des Mémoires » ; Donjons (échos, boss de monde) « Calice doré : Bourgeon d'Éther » ; Fiction pure « Expression d'éloquence » ; Fiction pure « Prose fictive ».",
+ "groupe": "Pure fiction — Prose fictive",
+ "sous": "Apparaît dans : Donjons (échos, boss de monde) « Calice doré : Bourgeon des Mémoires » ; Donjons (échos, boss de monde) « Calice doré : Bourgeon d'Éther » ; Pure fiction « Expression d'éloquence » ; Pure fiction « Prose fictive ».",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 55, 80, 85) présent dans Donjons (échos, boss de monde), Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 1 capacité. Bilan de la fiche : 1 exact, 2 approché, 0 absent, 0 faux.",
+ "resume": "sbire (niveaux 55, 80, 85) présent dans Donjons (échos, boss de monde), Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 1 capacité. Bilan de la fiche : 1 exact, 2 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
