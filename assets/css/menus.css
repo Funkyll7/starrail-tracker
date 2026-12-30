@@ -622,7 +622,7 @@ html, body { height: 100%; overflow: hidden; }
 .n .cte, .n .inf { display:grid;gap:12px;width:100%;margin:0 auto }
 .n .cte h2, .n .inf h2 { font-size:26px;line-height:1.15 }
 .n .cte h3, .n .inf h3 { font-size:15px;font-weight:600;color:var(--dim);margin-top:8px }
-/* Page Compte. Bandeau du joueur : ses personnages de bannière en lames inclinées. Guide : le voyage de l'écran de chargement (Pom-Pom, ciel, train). */
+/* Page Compte. Bandeau du joueur : ses personnages de bannière en lames inclinées. Guide : Pom-Pom, ciel étoilé, et trois étapes en lames comme le menu du haut. */
 .lay #ec>:is(.hro,.gui) { margin:0 calc(-1*var(--px)) 6px } .lay.pc #ec>.gui { margin-bottom:12px } .lay #ec>.hro+.gui { margin-top:-16px } .lay.pc #ec>.hro { margin-bottom:12px } .lay.pc #ec>.hro+.gui { margin-top:-22px }
 .lay #ec>.gui:first-child { padding-top:calc(var(--ht) + 14px) }
 .n .hro { position:relative;overflow:hidden;background:linear-gradient(180deg,var(--cie),var(--bg)) }
@@ -644,9 +644,12 @@ html, body { height: 100%; overflow: hidden; }
 .n .gui::before { content:"";position:absolute;inset:0;background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,#0000) 0 0/210px 190px,radial-gradient(1.5px 1.5px at 70% 65%,#cfe0ff,#0000) 0 0/210px 190px,radial-gradient(2px 2px at 45% 85%,#ffe2b0,#0000) 0 0/210px 190px;-webkit-mask:linear-gradient(90deg,#000,#0000 calc(50% - 390px),#0000 calc(50% + 390px),#000);mask:linear-gradient(90deg,#000,#0000 calc(50% - 390px),#0000 calc(50% + 390px),#000) } .lay:not(.pc) .n .gui::before, .lay:not(.pc) .n.gui::before { display:none }
 .n .gui-l { position:relative;max-width:760px;margin:0 auto;padding:20px 16px 22px;display:grid;gap:18px }
 .n .gui header { display:flex;align-items:center;gap:14px } .n .gui header img { width:84px;height:84px;flex:none } .n .gui h2 { font-size:28px;font-weight:800;line-height:1.08;letter-spacing:-.01em } .n .gui header p { color:var(--dim);margin-top:4px;line-height:1.35 }
-.n .voy { list-style:none;margin:0;padding:46px 0 0;display:grid;grid-template-columns:repeat(3,1fr);position:relative } .n .voy::before { content:"";position:absolute;left:0;right:0;top:61px;height:7px;border-top:3px solid var(--or);background:repeating-linear-gradient(90deg,#8d9cc0 0 7px,#0000 7px 18px) 0 0/auto 5px no-repeat }
-.n .voy li { position:relative;display:grid;justify-items:center;gap:5px;font-size:15px;color:var(--dim) } .n .voy li>i { width:32px;height:32px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;font:700 15px Figtree;background:var(--rond,#182440);border:3px solid var(--or);color:#f2f4f8 } .n .voy .ok i { background:var(--or);color:var(--sor) } .n .voy .now { color:#fff;font-weight:700 } .n .voy .now i { background:#fff;color:var(--sor) }
-.n .voy img { position:absolute;top:-32px;width:112px;left:calc(50% - 60px);animation:chroule .22s ease-in-out infinite alternate } @media (prefers-reduced-motion:reduce) { .n .voy img { animation:none } }
+.n .voy { list-style:none;margin:0;padding:0 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px }
+.n .voy li { min-height:58px;transform:skewX(-9deg);display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 7%,transparent);border-bottom:3px solid color-mix(in srgb,var(--ink) 18%,transparent);color:var(--dim) }
+.n .voy li>span { transform:skewX(9deg);display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;line-height:1.1 } .n .voy b { font-size:24px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums }
+.n .voy .ok { border-color:var(--or);color:var(--ink) } .n .voy .ok b { color:var(--or);font-size:18px }
+.n .voy .now { background:linear-gradient(color-mix(in srgb,var(--or) 10%,transparent),color-mix(in srgb,var(--or) 38%,transparent));border-color:var(--or);color:var(--ink) } .n .voy .now b { color:var(--or) }
+.lay:not(.pc) .n .voy { gap:5px;padding:0 6px } .lay:not(.pc) .n .voy li>span { gap:clamp(5px,2cqw,8px);font-size:clamp(11.5px,3.7cqw,15px) } .lay:not(.pc) .n .voy b { font-size:21px } .lay:not(.pc) .n .voy .ok b { font-size:16px }
 .n .gue { display:grid;gap:8px } .n .gue>h3 { font-size:22px;font-weight:700;margin:0 } .n .gue>p { color:var(--dim);line-height:1.4 } .n .gue>.gun { font-size:14px }
 .n :is(.gue,.wiz) .bts { align-items:center;gap:10px 14px;margin-top:8px } .n :is(.gui,.wiz) :is(.go,.sec), #dlg .n a.go { width:auto;min-height:52px;padding:0 24px;font-size:17px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none } .n .gui .sec { color:#f2f4f8;border-color:var(--trait,#7f8fb3) } .n .gui .go { background:var(--or);color:var(--sor) } .n .gui .er { color:#ffd2cf }
 .n .gui footer { display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;border-top:1px solid #ffffff26;padding-top:14px;color:var(--dim);font-size:15px } .n .gui footer p { flex:1 1 300px;line-height:1.35 } .n .gui footer b { color:#f2f4f8 } .n .gui footer .sec { min-height:44px;padding:0 16px;font-size:15px }
@@ -809,7 +812,7 @@ dialog.arr[open] { display:grid;grid-template-rows:auto minmax(0,1fr) auto;justi
 .arr-voies .arr-c:not(.la) { opacity:1;background:#ffffff14;outline:2px dashed #ffffff59;outline-offset:-2px } .arr-voies .arr-c:not(.la)>img { filter:brightness(0) invert(1);opacity:.3;animation:arrattend 1.4s ease-in-out infinite alternate } .arr-voies .non>img { animation:none;opacity:.12 } @keyframes arrattend { to { opacity:.08 } }
 .arr-passe { position:relative;grid-row:3;min-height:44px;padding:0 22px;border-radius:12px;border:1px solid #ffffff66;background:#0a0f1899;color:#f2f4f8;font:600 16px Figtree;cursor:pointer }
 /* Décors dessinés en marine pour le thème Layrical (valeurs de repli des var) : les autres thèmes les reprennent dans leur propre teinte */
-:root:not([data-palette="ivoire"]) { --trait:var(--bor);--rond:var(--hau);--voile:color-mix(in srgb,var(--nui) 74%,transparent) }
+:root:not([data-palette="ivoire"]) { --trait:var(--bor);--voile:color-mix(in srgb,var(--nui) 74%,transparent) }
 :root:not([data-palette="ivoire"]) .n .gui { background:radial-gradient(120% 90% at 50% 112%,var(--lig),var(--hau) 55%,var(--nui));--dim:var(--muted) }
 :root:not([data-palette="ivoire"]) .arr-dos { background:radial-gradient(circle,var(--titre) 0 6%,#0000 7%),repeating-conic-gradient(from 0deg at 50% 50%,color-mix(in srgb,var(--vif) 20%,transparent) 0 10deg,#0000 10deg 20deg),linear-gradient(var(--cie),var(--nui));border-color:var(--vif) }
 :root:not([data-palette="ivoire"]) dialog.arr { background:radial-gradient(120% 60% at 50% 0,var(--lig),var(--hau) 55%,var(--nui)) }

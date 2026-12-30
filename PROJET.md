@@ -2979,6 +2979,9 @@ Demande du joueur : « Couleurs » devient « Thèmes », de meilleures combinai
 - Les décors dessinés en marine (guide d'import, voile des feuilles, dos des cartes) suivent le thème, sauf dans Layrical (valeurs de repli dans `menus.css`).
 - Corrigé au passage : le style plein écran de l'arrivée des personnages (`.arr`) s'appliquait aussi aux panneaux d'un étage, qui portent la classe d'animation `arr`. Avec les animations réduites, il couvrait la page et bloquait les boutons. Il est limité à `dialog.arr`.
 
+### Étapes d'« Importe ton compte » en lames (2026-12-30, à publier)
+Demande du joueur : le train et les rails n'étaient pas beaux, le reste convient. Les trois étapes sont des lames inclinées comme le menu du haut et les personnages du bandeau (`.voy`), à la couleur du thème ; étape faite cochée. `train.webp`, qui ne servait que là, est retiré.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
