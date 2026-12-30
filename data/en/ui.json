@@ -2578,7 +2578,13 @@
  "Tes autres Voies sont arrivées.": "Your other Paths have arrived.",
  "Tes autres Voies sont arrivées. Relance ta recherche pour en tenir compte.": "Your other Paths have arrived. Run your search again to include them.",
  "Les autres Voies du Pionnier et l'autre March 7th ne se lisent pas ici.": "The other Trailblazer Paths and the other March 7th can't be read here.",
- "Il faut un ordinateur avec l'extension Layrical. Une fois lues là-bas, elles arrivent ici avec ton compte.": "You need a computer with the Layrical extension. Once read there, they arrive here with your account.",
+ "Il faut un ordinateur avec l'extension Layrical.": "You need a computer with the Layrical extension.",
+ "Il faut Firefox pour Android ou un ordinateur, avec l'extension Layrical.": "You need Firefox for Android or a computer, with the Layrical extension.",
+ "Une fois lues là-bas, elles arrivent ici avec ton compte.": "Once read there, they arrive here with your account.",
+ "Extension pour Firefox": "Extension for Firefox",
+ "Passe une fois par Firefox": "Use Firefox once",
+ "Installe Firefox pour Android, puis l'extension Layrical :": "Install Firefox for Android, then the Layrical extension:",
+ "Un ordinateur marche aussi.": "A computer works too.",
  "Installe la dernière extension Layrical dans ce navigateur, puis réimporte.": "Install the latest Layrical extension in this browser, then import again.",
  "Pas encore lues :": "Not read yet:"
 }

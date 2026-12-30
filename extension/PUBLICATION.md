@@ -1,7 +1,7 @@
 # Publication de l'extension (addons.mozilla.org)
 
 Fichier à envoyer : `dist/layrical-extension-firefox.zip` (construit par `sh tools/extension.sh`, copié dans `assets/extension/`).
-Contrôle : `npx addons-linter dist/layrical-extension-firefox.zip` (1.2.0 : 0 erreur, 0 avertissement ; essayée dans Firefox 162 et Chromium avec de faux serveurs ; pas encore sur Android. 1.3.0 et 1.3.1 : 0 erreur, 0 avertissement le 29/12/2026 ; ouverture du calculateur par la 1.3.1 essayée dans Chromium avec de faux serveurs, pas encore avec un vrai compte).
+Contrôle : `npx addons-linter dist/layrical-extension-firefox.zip` (1.2.0 : 0 erreur, 0 avertissement ; essayée dans Firefox 162 et Chromium avec de faux serveurs. 1.3.0 et 1.3.1 : 0 erreur, 0 avertissement le 29/12/2026 ; ouverture du calculateur par la 1.3.1 essayée dans Chromium avec de faux serveurs, puis dans Firefox pour Android avec le vrai compte du joueur le 30/12/2026 : 5 Voies lues sur 5).
 Règles : https://extensionworkshop.com/documentation/publish/add-on-policies/ (données déclarées dans `data_collection_permissions`, Firefox 140 / Android 142 au minimum).
 Publiée le 29/12/2026 (1.2.0) : https://addons.mozilla.org/firefox/addon/layrical/ ; sur Firefox, le bouton du site ouvre cette page. Nouvelle version : la même fiche, « Envoyer une nouvelle version ».
 Microsoft Edge (Partner Center), publiée le 29/12/2026 : https://microsoftedge.microsoft.com/addons/detail/ogogghbglpnohoogbmdgfpbikgekbcgf ; `dist/layrical-extension-chrome.zip`, mêmes textes. Une version encore en examen se remplace par « Cancel submission », puis nouveau paquet et « Publish » : l'examen repart de zéro (https://learn.microsoft.com/microsoft-edge/extensions/update/update-extension).

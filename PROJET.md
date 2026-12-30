@@ -3029,6 +3029,9 @@ Demande du joueur (sur téléphone, sans extension). Aucune attente ni échec n'
 - Énergie de départ : 50 % vus à l'écran avant le combat en Chaos, Ombre et Arbitrage (vidéos de joueurs), comme en Fiction : règle exacte.
 - Vu par des joueurs en auto : Sparkle aide Achéron et parfois Welt (même rang).
 
+### 1.229.0 : Firefox pour Android en premier (2026-12-30)
+Essai du joueur avec son vrai compte dans Firefox pour Android : 59 personnages, puis 5 Voies lues sur 5 en arrière-plan. Sur Android, le guide d'import et `sansLecture()` proposent donc Firefox et la fiche de l'extension, puis l'ordinateur ; sur iPhone, l'ordinateur seul.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

@@ -1,10 +1,17 @@
 {
-  "version": "1.228.0",
+  "version": "1.229.0",
   "date": "2026-12-30",
   "notes": [
-    "Auto-combat : l'allié visé par Tingyun, Sparkle et Dimanche suit mieux les fichiers du jeu, et Archer, Rin et Anaxa changent de rang selon l'équipe"
+    "Import sur Android : le site indique maintenant Firefox pour Android en premier, avec le lien de l'extension. Plus besoin d'un ordinateur pour lier ton compte et lire toutes tes Voies."
   ],
   "historique": [
+    {
+      "version": "1.229.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Import sur Android : le site indique maintenant Firefox pour Android en premier, avec le lien de l'extension. Plus besoin d'un ordinateur pour lier ton compte et lire toutes tes Voies."
+      ]
+    },
     {
       "version": "1.228.0",
       "date": "2026-12-30",
