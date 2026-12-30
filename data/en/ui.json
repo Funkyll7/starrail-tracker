@@ -2124,12 +2124,8 @@
  "Avec ton historique des vœux": "With your Warp history",
  "Layrical": "Layrical",
  "Se connecter": "Sign in",
- "Pour retrouver ton compte sur tous tes appareils": "To find your account on all your devices",
  "Couleurs": "Colours",
- "Langue": "Language",
- "Télécharger ou reprendre une copie": "Download or restore a copy",
  "Site non officiel, sans lien avec HoYoverse. Images et données : © HoYoverse.": "Unofficial site, not affiliated with HoYoverse. Images and data: © HoYoverse.",
- "Tout est enregistré.": "Everything is saved.",
  "Plusieurs comptes de jeu ? Un compte Discord ou Google par compte de jeu : leurs données ne se mélangent pas.": "Several game accounts? Use one Discord or Google account for each: their data never mixes.",
  "Tes personnages, équipes et étoiles te suivent sur tous tes appareils. Ce qui est déjà ici est gardé.": "Your characters, teams and stars follow you on all your devices. What is already here is kept.",
  "Télécharger une copie": "Download a copy",
@@ -2568,6 +2564,12 @@
  "Utiliser mon UID": "Use my UID",
  "Compléter mon compte": "Complete my account",
  "Pour aller plus loin": "Going further",
- "Change la langue du site": "Change the site language",
- "C'est rechargé": "It's reloaded"
+ "C'est rechargé": "It's reloaded",
+ "Mon profil": "My profile",
+ "Connexion et sauvegardes": "Sign-in and backups",
+ "Tu n'es pas connecté.": "You are not signed in.",
+ "Connecté, tout est enregistré.": "Signed in, everything is saved.",
+ "Compte de jeu lié": "Game account linked",
+ "Lier mon compte de jeu": "Link my game account",
+ "Tes personnages arrivent tout seuls": "Your characters arrive on their own"
 }

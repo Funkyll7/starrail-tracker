@@ -1,12 +1,17 @@
 {
-  "version": "1.211.0",
+  "version": "1.213.0",
   "date": "2026-12-30",
   "notes": [
-    "Sur un téléphone lent, la première visite affiche l'accueil plus tôt, sans attendre les données du jeu.",
-    "Import HoYoLAB : les étoiles des quatre modes sont lues en même temps.",
-    "Le changement de langue est immédiat, même connecté."
+    "Page Compte : « Mon profil » réunit la connexion, HoYoLAB et les sauvegardes, avec des réglages plus lisibles. La langue se change dans la barre du haut."
   ],
   "historique": [
+    {
+      "version": "1.213.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Page Compte : « Mon profil » réunit la connexion, HoYoLAB et les sauvegardes, avec des réglages plus lisibles. La langue se change dans la barre du haut."
+      ]
+    },
     {
       "version": "1.211.0",
       "date": "2026-12-30",
