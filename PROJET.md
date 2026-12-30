@@ -3092,6 +3092,9 @@ Suite des règles « approche ». Toutes les ComplexSkillAI des persos et des mn
 - L'allié visé en auto est signalé « approche » chez tous les soutiens qui dépendent de l'étiquette d'attaquant (avant : trois sur treize). Une seule donnée manque : la valeur de départ de cette étiquette.
 - Records des deux comptes (200 combats) : aucun recul. À refaire : tier list des équipes avec ces soutiens.
 
+### 1.239.0 : tier list, méthode annoncée (2026-12-30)
+Demande du joueur : pas d'équipes imposées à tous (Luciole hors Rupture n'a pas de sens), mais des équipes faites pour chaque personnage et de plus en plus F2P. La page l'annonce ; nouveau calcul à venir.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

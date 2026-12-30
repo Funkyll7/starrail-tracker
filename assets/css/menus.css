@@ -838,6 +838,7 @@ dialog.arr[open] { display:grid;grid-template-rows:auto minmax(0,1fr) auto;justi
 .n .tlr .gri .im img { width:100%;height:100%;object-fit:cover;object-position:50% 12% } .n .tlr .gri .im { overflow:hidden }
 .n .tlr .gri b { display:block;padding:0 0 7px;font-size:15px;font-variant-numeric:tabular-nums }
 .n .tlr .gri button { position:relative } .n .tlr .gri button>i { position:absolute;left:0;top:30px;padding:1px 6px;border-radius:0 4px 4px 0;background:#6b46b8;color:#fff;font-size:11.5px;font-weight:600;font-style:normal;line-height:1.5 }
+.n .tln { padding:10px 14px;border-left:4px solid var(--or);border-radius:0 8px 8px 0;background:var(--pan) }
 .n .tli { font-size:15px;line-height:1.45;max-width:75ch }
 .n .tlx { background:var(--pan);border-radius:10px;padding:0 16px;font-size:15px;line-height:1.5 } .n .tlx summary { padding:12px 0;font-size:16px;font-weight:700;cursor:pointer } .n .tlx ol { display:grid;gap:8px;margin:0 0 12px;padding-left:22px;max-width:75ch } .n .tlx p { max-width:75ch } .n .tlx .lien { padding:10px 0 14px;font-weight:600 }
 .n .tlr>p { font-size:14px;color:var(--dim) } .n .tlr>p::first-letter { text-transform:uppercase }

@@ -1,10 +1,17 @@
 {
-  "version": "1.238.0",
+  "version": "1.239.0",
   "date": "2026-12-30",
   "notes": [
-    "Auto-combat : les soutiens choisissent leur allié comme dans le jeu (Robin • Estivaria, Tingyun, Dan Heng • Permansor Terrae, Pérégrine, Jade, Mem, Pionnier de l'Allégresse)"
+    "Tier list : la méthode va changer, avec seulement des équipes faites pour chaque personnage, de la plus chère à la plus F2P"
   ],
   "historique": [
+    {
+      "version": "1.239.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Tier list : la méthode va changer, avec seulement des équipes faites pour chaque personnage, de la plus chère à la plus F2P"
+      ]
+    },
     {
       "version": "1.238.0",
       "date": "2026-12-30",
