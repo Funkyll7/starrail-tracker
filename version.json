@@ -1,15 +1,23 @@
 {
-  "version": "1.229.0",
+  "version": "1.230.0",
   "date": "2026-12-30",
   "notes": [
     "Import sur Android : le site indique maintenant Firefox pour Android en premier, avec le lien de l'extension. Plus besoin d'un ordinateur pour lier ton compte et lire toutes tes Voies."
   ],
   "historique": [
     {
-      "version": "1.229.0",
+      "version": "1.230.0",
       "date": "2026-12-30",
       "notes": [
         "Import sur Android : le site indique maintenant Firefox pour Android en premier, avec le lien de l'extension. Plus besoin d'un ordinateur pour lier ton compte et lire toutes tes Voies."
+      ]
+    },
+    {
+      "version": "1.229.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Nouvel onglet « Tier list » : les personnages classés par le simulateur pour chaque mode, avec l'équipe et les chiffres derrière chaque rang",
+        "Deux arrêts brutaux du simulateur corrigés, dans de rares combats"
       ]
     },
     {

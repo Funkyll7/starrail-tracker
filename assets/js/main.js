@@ -13,6 +13,7 @@ import { A, el, esc, ferme, montrerVue, pilules, surClic, tait } from "./ui/coqu
 import { rendreCombats, bande } from "./ui/combats.js";
 import { rendrePersonnages, ouvrirPerso } from "./ui/personnages.js";
 import { rendreInfos } from "./ui/infos.js";
+import { rendreTierlist } from "./ui/tierlist.js";
 import { rendreCompte, quitterCompte, connexion, photo } from "./ui/moncompte.js";
 import { reprendreLien, releverVoie, voiesEnCours, motVoies } from "./ui/liaison.js";
 import { rendreOmbre } from "./ui/ombre.js";
@@ -25,11 +26,11 @@ import { calculEnCours } from "./domain/calcul.js";
 import { installerBandeau, accueillirNouvelleVersion } from "./ui/maj.js";
 import { t as trad, EN, changerLangue, langueChargee, dictionnaire } from "./core/langue.js";
 
-/** Les quatre entrées du menu du bas, et la première adresse de chacune. */
-const MENU = [["accueil", "Combats", "accueil"], ["personnages", "Personnages", "personnages"], ["base", "Infos du jeu", "base"], ["reglages", "Compte", "reglages"]];
+/** Les cinq entrées du menu du bas, et la première adresse de chacune. */
+const MENU = [["accueil", "Combats", "accueil"], ["personnages", "Personnages", "personnages"], ["tierlist", "Tier list", "tierlist"], ["base", "Infos du jeu", "base"], ["reglages", "Compte", "reglages"]];
 const MODES = { "mode-chaos": "chaos", "mode-fiction": "fiction", "mode-ombre": "ombre", "mode-arbitrage": "arbitrage" };
 /** Adresse → page de la coque. */
-const PAGE = { accueil: "combats", personnages: "personnages", base: "infos", savoir: "infos", reglages: "compte", hoyolab: "compte" };
+const PAGE = { accueil: "combats", personnages: "personnages", tierlist: "tierlist", base: "infos", savoir: "infos", reglages: "compte", hoyolab: "compte" };
 const SUIVI = ["equipes", "palier", "top3", "runs"];
 /** Anciennes adresses (?onglet=equipes…) → nouvelles pages. */
 const ANCIENS = { compte: ["personnages"], equipes: ["mode-ombre", "equipes"], runs: ["mode-ombre", "runs"], palier: ["mode-ombre", "palier"], top3: ["mode-ombre", "top3"] };
@@ -92,6 +93,7 @@ const ctx = {
     else if (A.page === "personnages") rendrePersonnages(ctx, !neuf);
     else if (A.page === "compte") rendreCompte(ctx, !neuf);
     else if (A.page === "infos") rendreInfos(ctx, !neuf);
+    else if (A.page === "tierlist") rendreTierlist(!neuf);
     else {
       const vue = el("vue"), y = vue.scrollTop;
       montrerVue();

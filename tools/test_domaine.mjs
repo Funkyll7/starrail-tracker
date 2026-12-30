@@ -704,3 +704,28 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     p(1301, "fire", 4), p(1211, "lightning", 5, 70, 6), p(1104, "ice", 5, 70, 5), p(1215, "phys", 4, 70, 5)];
   assert.deepEqual([...attendu].reverse().sort(ordreJeu), attendu);
 });
+
+{
+  const { rang, coupes, SEUILS } = await import("./tierlist/publier.mjs");
+  const { compteReference, ROLLS_REF } = await import("./tierlist/reference.mjs");
+  const T = JSON.parse(readFileSync(new URL("../data/tierlist.json", import.meta.url), "utf8")), P = Object.values(compteReference()), ids = new Set(P.map((p) => p.gameId));
+  ok("tier list : même budget de sous-stats pour tous les persos de référence", () => {
+    for (const p of P) assert.ok(Object.values(p.rolls).reduce((a, b) => a + b, 0) <= ROLLS_REF && p.stats.hp > 0, p.id);
+  });
+  ok("tier list : deux persos trop proches gardent le même rang", () => {
+    const v = [2.6, 2.02, 1.99, 1.7, 1.3, 1, 0.7, 0.4], c = coupes(v.map((x) => [x, 0.01]), "attaquant");
+    assert.equal(rang(2.02, c, "attaquant"), rang(1.99, c, "attaquant"));
+    assert.deepEqual(c, [...c].sort((a, b) => b - a));
+    assert.deepEqual([rang(2.6, c, "attaquant"), rang(1.3, c, "attaquant"), rang(0.4, c, "attaquant")], ["S", "B", "E"]);
+  });
+  ok("tier list : chaque rang vient de son chiffre, et tous les persos y sont", () => {
+    assert.deepEqual(T.seuils, SEUILS);
+    assert.deepEqual(Object.keys(T.modes), ["chaos", "fiction", "ombre", "arbitrage"]);
+    for (const [m, x] of Object.entries(T.modes)) {
+      for (const a of x.attaquants) { assert.equal(a.rang, rang(a.v, x.coupes.attaquant, "attaquant"), `${m} ${a.id}`); assert.equal(a.eq[0], a.id); assert.ok(a.eq.every((y) => ids.has(y)) && a.n.length === x.combats.length); }
+      for (const a of x.allies) { assert.equal(a.rang, rang(a.g, x.coupes.allie, "allie"), `${m} ${a.id}`); assert.ok(a.avec.every((l) => l[2].includes(a.id))); }
+      const vus = new Set([...[...x.attaquants, ...x.allies].map((a) => a.id), ...(x.sansRang || [])]);
+      assert.deepEqual([...ids].filter((y) => !vus.has(y)), [], `${m} : persos absents`);
+    }
+  });
+}
