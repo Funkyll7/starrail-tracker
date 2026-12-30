@@ -667,4 +667,20 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const e = await lancer((m) => ({ p: m.includes("y") && m.includes("x") ? 4000 : 100, v: 1, c: 5 }), points, [vu(["a1", "a2", "x", "y"]), vu(["a1", "x", "y", "b1"])]);
   verif(e.r[0] && e.r[0].membres.join() === "a1,a2,x,y" && e.r[0].choix === "V" && !e.joues.some((d) => d.k === 0 && d.membres.includes("b1")), "équipes risquées : équipes de l'exploration reprises, sans perso de l'autre nœud");
 }
+// Équipement final : un cône pris à une autre équipe pour un gain de bruit est rendu (Chaos 12 stellaire : un cône retiré à Robin pour un point de mieux chez Ruan Mei)
+{
+  const { finirMode } = await import("../assets/js/domain/sim/modes.js");
+  const s = D("chaos").find((x) => String(x.id) === "1037"), niv = s.etages.find((e) => String(e.id) === "5612");
+  const persos = compte.personnages, inventaire = [{ id: "j23026", s: 1, n: 1 }, { id: "j23044", s: 1, n: 1 }, { id: "j23019", s: 1, n: 1 }];
+  const P = (kit, cone) => ({ ...(persos[kit] || {}), kit, st: (persos[kit] || {}).st || {}, cone });
+  const equipes = [["robin", "phainon"], ["ruanmei", "kafka"]].map((membres) => ({ membres }));
+  const personnages = { robin: P("robin", { id: "j23026", s: 1 }), phainon: P("phainon", { id: "j23044", s: 1 }), ruanmei: P("ruanmei", null), kafka: P("kafka", null) };
+  const choix = [
+    { k: 1, id: "ruanmei", base: 100, combos: [{ hypo: { cone: { id: "j23044", s: 1 } }, note: 101 }] },
+    { k: 0, id: "phainon", base: 100, combos: [{ hypo: null, note: 100 }] },
+  ];
+  const r = finirMode({ mode: "chaos", saison: s, niv, personnages, inventaire, DATA, nFinal: 2 }, { equipes }, choix);
+  const gain = r.equipes.reduce((t, e) => t + e.gain.note, 0), portes = r.equipes.flatMap((e) => Object.values(e.cones)).filter((c) => c && c.id === "j23044").length;
+  verif(gain >= 0 && portes <= 1, `équipement final : jamais moins bon que celui porté sur l'étage entier (${Math.round(gain)}, ${portes} exemplaire)`);
+}
 if (ko) process.exit(1);
