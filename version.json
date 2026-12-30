@@ -1,10 +1,21 @@
 {
-  "version": "1.236.0",
+  "version": "1.237.0",
   "date": "2026-12-30",
   "notes": [
-    "Un seul nom par mode de jeu sur tout le site, y compris dans les anciennes notes et les fiches. Sur téléphone, les noms des modes tiennent mieux dans la tier list."
+    "Tier list : nouvel onglet Global, où le premier est celui qui reste le plus fort partout, quels que soient l'équipe, le mode et les ennemis",
+    "Tier list : chaque personnage est testé dans des équipes très différentes, et les résultats par mode se lisent en cycles",
+    "Tier list : la fiche de chaque personnage montre où il est fort, où il est faible, et sa meilleure équipe à part"
   ],
   "historique": [
+    {
+      "version": "1.237.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Tier list : nouvel onglet Global, où le premier est celui qui reste le plus fort partout, quels que soient l'équipe, le mode et les ennemis",
+        "Tier list : chaque personnage est testé dans des équipes très différentes, et les résultats par mode se lisent en cycles",
+        "Tier list : la fiche de chaque personnage montre où il est fort, où il est faible, et sa meilleure équipe à part"
+      ]
+    },
     {
       "version": "1.236.0",
       "date": "2026-12-30",

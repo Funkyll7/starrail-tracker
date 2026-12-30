@@ -100,7 +100,7 @@ ok("aucun ancien nom de personnage ou de mode dans un texte affiché en françai
   const racine = new URL("../", import.meta.url), lire = (f) => readFileSync(new URL(f, racine), "utf8");
   const dossier = (d) => readdirSync(new URL(d, racine)).filter((f) => /\.(js|json)$/.test(f)).map((f) => d + f);
   const faux = /(?<![\wÀ-ÿ])(Dimanche|Fuofuo|Hanabi|Acheron|Phainon|Aglaea|Boothill|Misha|Black Swan|Numby|Netherwing(?! consumes)|Mydéimos|Robin • Summeretto|Seigneur-foudre|Dan Heng • (PT|IL)|DHPT|Mémoire du chaos|Fiction pure|Ombre apocalyptique|Arbitrage|Ombre(?! stagnante| gardienne| en décomposition| de Feixiao| dans la nuit| du croissant| n'est ni)|Salle de l['’]oubli)(?![\wÀ-ÿ])/g;
-  const textes = ["index.html", "version.json", "data/modes/index.json", "data/tierlist.json", ...["persos/", "ennemis/", "modes/", ""].flatMap((g) => dossier(`data/reference/revue/${g}`)), ...dossier("assets/js/ui/")].map((f) => [f, lire(f)]);
+  const textes = ["index.html", "version.json", "data/modes/index.json", ...dossier("data/tierlist/"), ...["persos/", "ennemis/", "modes/", ""].flatMap((g) => dossier(`data/reference/revue/${g}`)), ...dossier("assets/js/ui/")].map((f) => [f, lire(f)]);
   textes.push(["data/en/ui.json (français)", Object.keys(JSON.parse(lire("data/en/ui.json"))).join("\n")]);
   textes.push(["battle.js (journal)", lire("assets/js/domain/sim/battle.js").split("\n").filter((l) => l.includes("s.say(")).join("\n")]);
   assert.deepEqual(textes.flatMap(([f, t]) => [...new Set(t.match(faux) || [])].map((x) => `${f} : ${x}`)), [], "noms officiels : NOM_KIT (profils.js) et data/modes/index.json");
@@ -734,26 +734,31 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
 });
 
 {
-  const { rang, coupes, SEUILS } = await import("./tierlist/publier.mjs");
+  const { rang, SEUILS } = await import("./tierlist/publier.mjs");
   const { compteReference, ROLLS_REF } = await import("./tierlist/reference.mjs");
-  const T = JSON.parse(readFileSync(new URL("../data/tierlist.json", import.meta.url), "utf8")), P = Object.values(compteReference()), ids = new Set(P.map((p) => p.gameId));
+  const { roster } = await import("./tierlist/combats.mjs");
+  const lireTl = (f) => JSON.parse(readFileSync(new URL(`../data/tierlist/${f}.json`, import.meta.url), "utf8")), I = lireTl("index"), P = Object.values(compteReference()), ids = new Set(P.map((p) => p.gameId));
   ok("tier list : même budget de sous-stats pour tous les persos de référence", () => {
     for (const p of P) assert.ok(Object.values(p.rolls).reduce((a, b) => a + b, 0) <= ROLLS_REF && p.stats.hp > 0, p.id);
   });
-  ok("tier list : deux persos trop proches gardent le même rang", () => {
-    const v = [2.6, 2.02, 1.99, 1.7, 1.3, 1, 0.7, 0.4], c = coupes(v.map((x) => [x, 0.01]), "attaquant");
-    assert.equal(rang(2.02, c, "attaquant"), rang(1.99, c, "attaquant"));
-    assert.deepEqual(c, [...c].sort((a, b) => b - a));
-    assert.deepEqual([rang(2.6, c, "attaquant"), rang(1.3, c, "attaquant"), rang(0.4, c, "attaquant")], ["S", "B", "E"]);
-  });
-  ok("tier list : chaque rang vient de son chiffre, et tous les persos y sont", () => {
-    assert.deepEqual(T.seuils, SEUILS);
-    assert.deepEqual(Object.keys(T.modes), ["chaos", "fiction", "ombre", "arbitrage"]);
-    for (const [m, x] of Object.entries(T.modes)) {
-      for (const a of x.attaquants) { assert.equal(a.rang, rang(a.v, x.coupes.attaquant, "attaquant"), `${m} ${a.id}`); assert.equal(a.eq[0], a.id); assert.ok(a.eq.every((y) => ids.has(y)) && a.n.length === x.combats.length); }
-      for (const a of x.allies) { assert.equal(a.rang, rang(a.g, x.coupes.allie, "allie"), `${m} ${a.id}`); assert.ok(a.avec.every((l) => l[2].includes(a.id))); }
-      const vus = new Set([...[...x.attaquants, ...x.allies].map((a) => a.id), ...(x.sansRang || [])]);
-      assert.deepEqual([...ids].filter((y) => !vus.has(y)), [], `${m} : persos absents`);
+  ok("tier list : chaque rang vient de son chiffre, dans l'ordre, et tous les persos y sont", () => {
+    for (const { id } of I.versions) {
+      const T = lireTl(id);
+      assert.deepEqual(T.seuils, SEUILS);
+      assert.deepEqual(Object.keys(T.modes), ["chaos", "fiction", "ombre", "arbitrage"]);
+      for (const [r, g] of Object.entries(T.global)) {
+        const k = r === "attaquant" ? r : "allie";
+        for (const a of g.liste) assert.equal(a.rang, rang(a.v, "global"), `${id} ${r} ${a.id}`);
+        assert.deepEqual(g.liste.map((a) => a.v), g.liste.map((a) => a.v).sort((a, b) => b - a));
+        Object.values(T.modes).forEach((m, i) => {
+          for (const a of m[r].liste) {
+            assert.equal(a.rang, rang(a.v, k), `${id} ${r} ${a.id}`);
+            assert.equal(a.rang, g.liste.find((x) => x.id === a.id && !x.ex === !a.ex).rangs[i]);
+            assert.ok(a.types.every((t) => t[1].includes(a.id) && t[1].every((y) => ids.has(y))) && a.mieux.m.includes(a.id));
+          }
+        });
+      }
+      if (id === I.versions[0].id) assert.deepEqual(Object.values(roster()).map((p) => p.gameId).filter((y) => !Object.values(T.global).some((g) => g.liste.some((a) => a.id === y))), [], "persos absents");
     }
   });
 }

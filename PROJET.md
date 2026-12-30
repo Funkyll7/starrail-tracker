@@ -3073,6 +3073,13 @@ Demande du joueur (« Sunday s'appelle aussi Sunday en français »). Source : t
 
 ### 1.236.0 : un seul nom par mode (2026-12-30)
 Les raccourcis des modes sont remplacés par le nom officiel dans les notes, les fiches et l'interface, et le test des anciens noms les refuse aussi (exceptions : les ennemis et capacités « Ombre … » du jeu). Téléphone contrôlé à 360 et 412 px : onglets de la tier list sans espace entre eux, pour que « Fantômes de l'apocalypse » tienne sur deux lignes. Gardés sur les petites cartes : « Dan Heng PT », « Dan Heng IL », « Louve 999 ».
+### 1.237.0 : tier list, la valeur du personnage et non de son équipe (2026-12-30)
+Demandes du joueur : des chiffres parlants, une tier list globale et par version du jeu, chaque personnage testé dans des équipes différentes, et un premier « performant dans toutes les conditions possibles ».
+- Attaquants : 7 types d'équipes (`tools/tierlist/equipes.mjs`), 12 équipes par type sans autre attaquant, 20 combats des 4 modes sur deux saisons. Alliés : 10 attaquants différents. `usage.mjs` mesure, `attaquant.mjs` cherche en plus la meilleure équipe (montrée à part).
+- Global : dans chaque situation (type d'équipe × combat), part des autres du même rôle battus ; moyenne par mode, puis des 4 modes. Rangs fixes : 85, 70, 55, 40, 25 %. Par mode : temps habituel (4 meilleurs types sur 7 ; 5 attaquants sur 10 pour un allié), affiché en cycles.
+- « ? » : retirer un type d'équipe peut suffire à changer le rang ; ou jeu en auto connu pour être différent (Phaénon, Robin) ou mal joué par le moteur 1.235.0 avec Robin • Estivaria (Castorice, Achéron, Feixiao, Phaénon, Louve d'argent LV.999 ; à recalculer) ; Pérégrine (un seul attaquant de Rupture dans `PANEL`) ; Sunday, Luocha et Rin (loin des autres tier lists, cause cherchée).
+- Stabilité (essai 1.233.0) : sans un type d'équipe ou sans un mode, l'ordre des attaquants garde une corrélation de 0,977 à 0,998 ; les deux premiers ne bougent pas.
+- Versions : `VERSIONS` dans `combats.mjs`, un fichier `data/tierlist/<version>.json` chacune et `index.json`. Nouvelle version : l'ajouter à `VERSIONS`, lancer « Calculer la tier list » (Actions) sur une branche, relire, publier.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
