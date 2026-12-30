@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser, noteMoitie, seJoueALaMain } from "../assets/js/domain/sim/modes.js";
-import { tirePorteur, siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phCalcinContre, phRetientCalamite, phAttendRobin, phBossRompu, phFondation, ennemisCalamite, KITS_SIMULES, robinAttend } from "../assets/js/domain/sim/battle.js";
+import { tirePorteur, TIRAGE_DIMANCHE, maitreMarch, siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phCalcinContre, phRetientCalamite, phAttendRobin, phBossRompu, phFondation, ennemisCalamite, KITS_SIMULES, robinAttend } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 import { creerEtat, preparer, suivre } from "../assets/js/domain/sim/ia-ennemi.js";
 const R = new URL("..", import.meta.url).pathname;
@@ -420,6 +420,13 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const elus = (noms) => { let i = 0; const q = noms.map((name) => ({ name, spd: 100, atk: 1000, cr: 0, cd: 0 })), g = { rand: () => (i++ + 0.5) / 200, has: () => false }, c = noms.map(() => 0); while (i < 200) c[q.indexOf(tirePorteur(g, q))]++; return c; };
   verif(elus(["bladem", "ashveil", "hyacine"])[0] >= 190 && elus(["luciole", "dahlia"])[0] >= 190 && elus(["sw999", "sparxie", "perle"])[0] >= 190, "Tirage de l'attaquant principal : Ashveil, Hyacine, Dahlia, Sparxie et Perle rares face à un porteur principal");
   verif(elus(["sw999", "evanescia"]).every((x) => x >= 90), "Tirage de l'attaquant principal : Louve LV.999 et Evanescia élues toutes les deux");
+  verif(elus(["kafka", "hysilens", "blackswan"])[0] >= 190, "Tirage d'un soutien : Kafka passe avant Hysilens et Cygne noir");
+  const [ph, hy] = ["phainon", "hyacine"].map((name) => ({ name, spd: 100, atk: 1000, cr: 0, cd: 0 })), sd = { has: () => false, extra: [], g: {} };
+  let i = 0, vHy = 0;
+  while (i < 200) if (tirePorteur({ ...sd, rand: () => (i++ + 0.5) / 200 }, [ph, hy], TIRAGE_DIMANCHE) === hy) vHy++;
+  verif(vHy > 10 && vHy < 30, `Dimanche : Hyacine (invocation) parfois choisie à la place d'un attaquant sans invocation (${vHy} sur 200)`);
+  const vite = (name, spd, voie) => ({ name, spd, voie, alive: true });
+  verif(maitreMarch({ has: () => false, allies: [vite("feixiao", 130, "Rogue"), vite("robin", 170, "Shaman"), vite("topaz", 120, "Rogue")] }, null).name === "feixiao", "March 7th • la Chasse : l'attaquant le plus rapide comme maître");
 }
 {
   // L'Immortel crépusculaire (Ombre 3023) : invocations continues, Pouvoir de subsistance, phase 2.

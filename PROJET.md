@@ -3008,6 +3008,16 @@ Demande du joueur : ne plus être bloqué sur l'écran d'import pendant que HoYo
 - Signe discret : « Voies 2/5 » dans l'en-tête, ligne « Pionnier et March 7th » dans Compte (qui garde aussi le détail d'un échec), message à la fin.
 - Limite : après une recherche déjà finie, les équipes trouvées restent affichées et le message propose de la relancer.
 
+### 1.226.0 (2026-12-30)
+Choix de l’allié par les soutiens en auto-combat.
+- Avant : l'allié au plus grand (puissance × étiquette), toujours le même (`AutoLockType` = le curseur du joueur). Maintenant : `cibleSoutien`, le tirage pondéré
+  des ComplexSkillAI (`SourceIsCombatPowerWeightedRandomTarget`), déjà utilisé pour les duels. Preuves que l'auto suit la ComplexSkillAI et non le curseur : March • Chasse
+  prend le plus rapide (wiki japonais, testé), Dimanche alterne entre Mydei et Phaénon, entre Herta et La Herta.
+- Dimanche : exposant 1,1, étiquettes du perso et du mnémesprit, × 0,1 sans invocation, Béatifié prioritaire pour la compétence. March • Chasse : `maitreMarch`.
+- Hysilens et Cygne noir : étiquette 10 (Kafka toujours choisie avant elles, 4 sources). Contre-exemple noté : en 2.7, Dimanche allait à Cygne noir plutôt qu'à Achéron
+  (hoyolab 35401709) ; l'étiquette d'Achéron n'est donc pas prouvée à 100.
+- Joué à la main (`main`) : le curseur, comme avant. Tingyun, Sparkle : leurs étiquettes DamageNeedAttack / DamageNeedNoCrit ne sont pas dans les fichiers, remplacées par DamageCarry.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

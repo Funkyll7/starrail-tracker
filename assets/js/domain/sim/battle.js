@@ -3675,8 +3675,8 @@ export const puissanceIA = (x) => ((x.spd || 0) / 100) * (x.atk || 0) * (1 + Mat
  * Allié choisi par l'auto-combat pour un événement à cibler (20018, 20029, 20040 : ComplexSkillAI, Base_Common_CompareDPTWithDamageCarry =
  * IsCombatPowerWeightedRandomTarget) : tirage au hasard, poids = puissance de combat × étiquette DamageCarry ^ PowerOfDamageCarry (2).
  */
-export function tirePorteur(s, l) {
-  let w = l.map((a) => puissanceIA(a) * etiquetteDPS(s, a) ** 2);
+export function tirePorteur(s, l, { exposant = 1, etiquette = etiquetteDPS, facteur = () => 1 } = {}) {
+  let w = l.map((a) => puissanceIA(a) ** exposant * etiquette(s, a) ** 2 * facteur(s, a));
   if (!w.some((x) => x > 0)) w = l.map((a) => puissanceIA(a) || 1);
   let q = s.rand() * w.reduce((x, y) => x + y, 0);
   for (let i = 0; i < l.length; i++) if ((q -= w[i]) < 0) return l[i];
@@ -4391,6 +4391,8 @@ function etiquetteDPS(s, x) {
     // Porteurs secondaires, 10 (plus haute valeur du jeu sous 100). Combats filmés en auto (duels de Hoolay et de la Super idole, sources dans leurs fiches) :
     // jamais élus face à un porteur principal, alors qu'à 100 ils auraient dû l'être.
     case "aion": case "ashveil": case "dahlia": case "hyacine": case "perle": case "sparxie": return 10;
+    // Kafka passe toujours avant elles en auto, quel que soit l'équipement (wiki japonais, arca.live 153155183, HoYoLAB 43807055, playing-games.com 963354).
+    case "blackswan": case "hysilens": return 10;
     default: return PORTEURS.has(x.name) ? 100 : 0;
   }
 }
@@ -4400,6 +4402,31 @@ function sundayTarget(s, soi = null, filtre = null) {
   const note = (x) => etiquetteDPS(s, x) * puissanceIA(x);
   l.sort((x, y) => note(y) - note(x) || puissanceIA(y) - puissanceIA(x));
   return l[0] || s.allies.find((x) => x !== soi) || s.allies[0];
+}
+/**
+ * Allié choisi par un soutien en auto-combat : le même tirage au hasard que pour les duels (SourceIsCombatPowerWeightedRandomTarget dans les
+ * ComplexSkillAI), et non AutoLockType, qui place le curseur du joueur. Joueurs, en auto : Dimanche va au hasard entre Mydei et Phaénon
+ * (bbs.animanch.com/board/5272941) et tour à tour entre Herta et La Herta (forum.gamer.com.tw, sn=137437) ; March 7th • la Chasse prend le plus
+ * rapide, comme dans sa ComplexSkillAI (z.wikiwiki.jp/starrail_wiki/topic/78/402). À la main : le curseur (sundayTarget).
+ */
+function cibleSoutien(s, a, o) {
+  const l = s.allies.filter((x) => x.alive && !x.parti && x !== a && x.name !== "sunday");
+  return !s.enc || !l.length || s.allies.some((x) => x.main) ? sundayTarget(s, a) : tirePorteur(s, l, o);
+}
+/** Dimanche (Add_Sunday_DamageCarryScore) : puissance ^ 1,1 × (étiquettes du perso et de son mnémesprit)² × 0,1 s'il n'a pas d'invocation. */
+const TIRAGE_DIMANCHE = {
+  exposant: 1.1,
+  etiquette: (s, x) => etiquetteDPS(s, x) + (x.name === "aglaea" && !x.posture && mnemespritDe(s, x) ? 100 : 0), // Garde-robe : 100, 0 pendant la posture
+  facteur: (s, x) => (estInvocateurMem(x) || INVOCATEURS_FUA.has(x.name) || invocationsDe(s, x).length > 0 ? 1 : 0.1),
+};
+/** Maître de March 7th • la Chasse (Base100nP_Mar_7th_10_CompareDPT) : VIT × 0,1 sans étiquette × 0,01 (Harmonie à Abondance) ou 0,0001 (Allégresse) selon la Voie. */
+function maitreMarch(s, a) {
+  const note = (x) => x.spd * (etiquetteDPS(s, x) >= 1 ? 1 : 0.1) * ({ Shaman: 0.01, Warlock: 0.01, Knight: 0.01, Priest: 0.01, Elation: 0.0001 }[x.voie] || 1);
+  return s.allies.filter((x) => x.alive && !x.parti && x !== a).sort((x, y) => note(y) - note(x))[0] || a;
+}
+/** Compétence de Dimanche : le Béatifié d'abord (Add_Sunday_CheckBuff, note 9 999), sinon le tirage. */
+function cibleCompDimanche(s, a) {
+  return (s.g.beat > 0 && s.allies.find((x) => x.name === s.g.sun_t && x.alive && !x.parti)) || cibleSoutien(s, a, TIRAGE_DIMANCHE);
 }
 /** Mnémesprit présent d'un allié (celui qui reçoit les bonus « et à son invocation » au moment du lancer). */
 function mnemespritDe(s, t) {
@@ -4444,7 +4471,7 @@ function sacerdosVise(s, a, t) {
 function sundayUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = energieUlt(a);
-    const t = sundayTarget(s);
+    const t = cibleSoutien(s, a, TIRAGE_DIMANCHE);
     s.cibler(a, [t]);
     if (a.techSun) { a.techSun = false; techTempo(s, t, "dmg", 0.5, 2); } // technique : « une capacité » sur un allié, l'ultime comprise (AvatarSkillConfig 131307 : DGT +50 % 2 tours)
     s.g.beat = PJ(a, "ult.duree", 3);
@@ -4495,7 +4522,7 @@ KITS.sunday = {
   turn(s, a) {
     sundayUlt(s, a);
     if (s.g.beat > 0) s.g.beat -= 1; // Béatifié : un tour de moins au DÉBUT du tour de Sunday (Skill03_Link_ForCaster, ModifierPhase1End ; texte du jeu)
-    const t = sundayTarget(s);
+    const t = cibleCompDimanche(s, a);
     if (!sundayCompetence(s)) {
       s.say(`Sunday attaque normale (PC ${s.sp})`);
       s.hit(a, a.atk * PJ(a, "atq.mult", nv(a, 1, "Normal")), "imag", [[!s.enc && !s.arms.L.br ? "L" : "boss", 1, 10]], { kind: "basic" });
@@ -5869,7 +5896,7 @@ KITS.himeko = {
  * Trace : +10 % DGT à toute l'équipe tant qu'elle est là (cf. hit()).
  */
 function bronyaCible(s, a) {
-  return sundayTarget(s, a); // AutoLockType HighWP_DamageCarry, comme Dimanche
+  return cibleSoutien(s, a); // Skill02 : Base_Common_CompareDPTWithDamageCarry
 }
 function bronyaUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
@@ -6303,7 +6330,7 @@ function dhBouclier(s, dh, x, k, plat, fois = 1) {
   x.buffs.dhBouclier = 3 + (s.acteur === x ? 1 : 0);
 }
 function dhAlter(s, dh) {
-  const ae = sundayTarget(s, dh);
+  const ae = cibleSoutien(s, dh);
   if (s.g.alterEgo !== ae.name) {
     const ancien = s.get(s.g.alterEgo);
     if (ancien && ancien.alterAtk) {
@@ -6795,7 +6822,7 @@ function fardeauPose(s, a, c) {
 function hanyaUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = energieUlt(a, PJ(a, "ult.energie", 5));
-    const t = sundayTarget(s, a);
+    const t = cibleSoutien(s, a);
     if (t.hanyaVit) changerVit(t, -t.hanyaVit);
     t.hanyaVit = PJ(a, "ult.mult", nv(a, 0.2, "Ultra")) * a.spd;
     changerVit(t, t.hanyaVit);
@@ -7418,7 +7445,7 @@ KITS.asta = {
 function tingUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = energieUlt(a);
-    const t = sundayTarget(s, a);
+    const t = cibleSoutien(s, a);
     s.gain(t, PJ(a, "ult.energie", nv(a, 50, "Ultra")) / (1 + (t.err || 0)) + (E(a, 6) ? PJ(a, "e6.energie", 10) / (1 + (t.err || 0)) : 0));
     t.buffs.tingUlt = PJ(a, "ult.duree", 2);
     s.cibler(a, [t]); sacerdosVise(s, a, t);
@@ -7436,7 +7463,7 @@ KITS.tingyun = {
     }
     if (T(a, 3)) s.gain(a, PJ(a, "a6.energie", 5)); // trace « Passage jubilatoire »
     tingUlt(s, a);
-    const t = sundayTarget(s, a);
+    const t = cibleSoutien(s, a);
     if (!(s.g.benedit > 0 && s.g.beni === t.name) && s.peutPC(1)) {
       s.depensePC();
       s.g.beni = t.name;
@@ -8062,7 +8089,7 @@ KITS.march = {
     }
     if (!m && s.peutPC(1)) {
       s.depensePC();
-      m = sundayTarget(s, a);
+      m = maitreMarch(s, a);
       s.g.maitre = m.name;
       changerVit(m, PJ(a, "comp.valeur", nv(a, 0.1, "BPSkill")) * m.vitBase); // niveau de la compétence (E3)
       if (E(a, 1)) changerVit(a, PJ(a, "e1.valeur", 0.1) * a.vitBase);
@@ -9799,7 +9826,7 @@ KITS.sparkle = {
     if (s.g.enigme > 0) s.g.enigme -= 1;
     if (s.g.fantaT > 0 && --s.g.fantaT <= 0) s.g.fanta = 0;
     sparkleUlt(s, a);
-    const t = sundayTarget(s, a);
+    const t = cibleSoutien(s, a);
     if (s.peutPC() || a.gratuit) {
       if (a.gratuit) a.gratuit = false;
       else s.depensePC();
@@ -14158,7 +14185,7 @@ KITS.aion = {
       s.depensePC();
       // Avatar_Nihilux_10_ComplexSkillAI, Skill02 : AutoLockType HighWP_DamageCarry, Base_Common_CompareDPTWithDamageCarry (le porteur de dégâts, sans
       // condition de Voie ; vidéo du 2026-12-27 : Louve d'argent Nv. 999, pas Yao Guang).
-      const t = sundayTarget(s, a);
+      const t = cibleSoutien(s, a);
       if (t) {
         s.g.emanateur = t.name;
         s.cibler(a, [t]);
@@ -20922,7 +20949,7 @@ for (const k of Object.values(KITS)) for (const cle of ["turn", "ult", "elation"
   };
 }
 
-export { poserMalusEnnemi, dgtMalus, dfEff, U, VARS_IA_MOTEUR, reservePC, Ennemi, Rencontre, runRencontre, definirGlobaux, dotPersoDe, PRIO_ULT, ultSoinRetenu };
+export { poserMalusEnnemi, dgtMalus, dfEff, U, VARS_IA_MOTEUR, reservePC, Ennemi, Rencontre, runRencontre, definirGlobaux, dotPersoDe, PRIO_ULT, ultSoinRetenu, TIRAGE_DIMANCHE, maitreMarch };
 
 
 /* ------------------------------------------------------------------------------------------
