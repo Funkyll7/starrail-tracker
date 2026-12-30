@@ -364,6 +364,16 @@
       "sim": "Version renforcée ou d'origine selon le compte.",
       "statut": "exact",
       "source": "persos.json"
+    },
+    {
+      "cle": "choix-cible",
+      "groupe": "Particularités",
+      "titre": "Auto-combat : allié visé",
+      "jeu": "En manuel, le joueur choisit. En auto, le jeu tire l'allié au hasard : le poids de chacun est sa puissance de combat multipliée par le carré d'une étiquette (DamageNeedNoCrit).",
+      "sim": "battle.js cibleSoutien : le même tirage, avec l'étiquette DamageCarry. Reste approché : les valeurs de l'étiquette du jeu sont absentes des fichiers.",
+      "statut": "approche",
+      "source": "Avatar_Sparkle_00_ComplexSkillAI ; formule de puissance : honkai-star-rail.fandom.com/wiki/Auto-Battle",
+      "maj": "2026-12-30"
     }
   ]
 }
