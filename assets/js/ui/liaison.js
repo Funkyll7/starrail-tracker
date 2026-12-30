@@ -110,13 +110,18 @@ export function ligneExtension() {
   return extensionVieille(v, NAV) ? { sous: t(`Version ${v} installée, ${VERSION_EXT} disponible`), fin: `<em>${t("Mettre à jour")}</em>` } : { sous: t(`Version ${v} installée`), fin: "✓", fixe: true };
 }
 
-/** L'Express astral roule jusqu'à l'étape en cours. La page se redessine souvent : le trajet reprend où il en était au lieu de repartir. */
-const TRAJET = 1400;
-let gare = -1, dep = -1, t0 = 0;
-function express(n) {
-  if (n !== gare) { dep = gare; gare = n; t0 = Date.now(); }
-  const passe = Date.now() - t0;
-  return `<div class="exp" aria-hidden="true"><img src="assets/img/express.webp" alt="" style="--n:${n};--de:${dep};${passe < TRAJET ? `animation:exproule ${TRAJET}ms ${-passe}ms cubic-bezier(.2,.75,.25,1)` : ""}"></div>`;
+/** L'Express astral roule de l'étape précédente à celle en cours, retenue pour l'onglet : la connexion et l'ajout de l'extension rechargent la page.
+ *  Rend l'avancée du trajet en ms (la page se redessine souvent : il reprend où il en était), ou rien une fois arrivé. */
+const TRAJET = 2200, GARE = "srt.gare";
+let gare = -1, dep = -1;
+function trajet(n) {
+  const a = document.querySelector(".exp img")?.getAnimations()[0], fait = a ? a.currentTime - a.effect.getTiming().delay : TRAJET;
+  if (n === gare) return fait < TRAJET ? fait : null;
+  let avant = gare;
+  try { if (gare < 0) avant = +(sessionStorage.getItem(GARE) ?? -1); sessionStorage.setItem(GARE, n); } catch { /* rien */ }
+  if (!a || fait > 0) dep = gare < 0 ? Math.min(avant, n - 1) : avant; // pas encore parti : il garde sa gare de départ
+  gare = n;
+  return 0;
 }
 
 /** Guide de la page Compte tant que HoYoLAB n'est pas lié : trois étapes, celle à faire est ouverte. */
@@ -126,6 +131,7 @@ export function guide(c) {
   if (!on) { vue.hoyo = null; lecture = null; if (!vue.google) fournisseursActifs().then((l) => { if (l.includes("google") && !vue.google) { vue.google = true; redessiner(); } }); }
   else if (!lecture) etatDuLien().then(redessiner);
   const n = !on ? 0 : ext ? 2 : 1;
+  const fait = trajet(n);
   const noms = [t("Connexion"), t(tel ? "Ordinateur" : "Extension"), "HoYoLAB"];
   const [titre, texte, corps] = [
     [t("Connecte-toi pour commencer"), t("Un seul bouton à toucher, sans mot de passe à créer. Ton compte te suit ensuite sur tous tes appareils."), `<div class="bts"><button class="go" data-lc="discord">${t("Se connecter avec Discord")}</button>${vue.google ? `<button class="go" data-lc="google">${t("Se connecter avec Google")}</button>` : ""}</div>`],
@@ -133,8 +139,8 @@ export function guide(c) {
       : [t("Ajoute l'extension Layrical"), t(NAV.magasin ? `Elle est gratuite. Touche le bouton, accepte dans ${NAV.nom}, puis reviens ici : la suite s'affiche toute seule.` : "Elle est gratuite et va chercher tes personnages pour toi. Une seule fois à faire."), installation()],
     [t("Lie ton compte HoYoLAB"), t("Déjà connecté à HoYoLAB dans ce navigateur ? Lie-le directement. Sinon, ouvre HoYoLAB, connecte-toi et reviens."), `<p class="gun">${t("En touchant « Lier avec l'extension », tu acceptes que l'extension lise deux cookies de connexion HoYoLAB (ltuid_v2 et ltoken_v2) et les envoie au serveur de Layrical. Ils y sont gardés chiffrés, servent seulement à lire tes données Star Rail, et sont effacés quand tu délies ton compte.")} <a href="privacy.html" target="_blank" rel="noopener">${t("Confidentialité")}</a></p><div class="bts"><button class="go" data-lx>${t("Lier avec l'extension")}</button><a class="sec" href="https://www.hoyolab.com/" target="_blank" rel="noopener">${t("Ouvrir HoYoLAB")}</a></div>`],
   ][n];
-  return `<section class="gui"><div class="gui-l"><header><img src="assets/img/pompom.webp" alt=""><div><h2>${t("Importe ton compte")}</h2><p>${t("Trois petites étapes, et tous tes personnages arrivent avec leur équipement et tes étoiles.")}</p></div></header>
-${express(n)}<ol class="voy">${noms.map((x, i) => `<li class="${i < n ? "ok" : i === n ? "now" : ""}"${i === n ? ' aria-current="step"' : ""}><span><b>${i < n ? "✓" : i + 1}</b>${x}</span></li>`).join("")}</ol>
+  return `<section class="gui${fait === null ? "" : " rou"}" style="--n:${n};--de:${dep};--f:${-(fait || 0)}ms;--dur:${TRAJET}ms"><div class="gui-l"><header><img src="assets/img/pompom.webp" alt=""><div><h2>${t("Importe ton compte")}</h2><p>${t("Trois petites étapes, et tous tes personnages arrivent avec leur équipement et tes étoiles.")}</p></div></header>
+<div class="exp" aria-hidden="true"><img src="assets/img/express.webp" alt=""></div><ol class="voy">${noms.map((x, i) => `<li class="${i < n ? "ok" : i === n ? "now" : ""}"${i === n ? ' aria-current="step"' : ""}><span><b>${i < n ? "✓" : i + 1}</b>${x}</span></li>`).join("")}</ol>
 <div class="gue"><h3>${titre}</h3><p>${texte}</p>${erreur(vue.erreur)}${corps}</div>
 <footer><p><b>${t("Juste envie d'essayer ?")}</b> ${t("Ton UID suffit : rien à installer, mais seulement les personnages de ta vitrine.")}</p><button class="sec" data-lu>${t("Utiliser mon UID")}</button>${on && !NAV.mobile ? `<button class="lien" data-lk>${t("Lier sans extension")}</button>` : ""}</footer></div></section>`;
 }

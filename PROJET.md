@@ -2986,7 +2986,10 @@ Demande du joueur : le train et les rails n'étaient pas beaux, le reste convien
 ### 1.221.0 : l'Express astral sur les étapes (2026-12-30)
 Demande du joueur : « essaye de remanier l'idée du train dans le style du site ». `express()` dans `ui/liaison.js`, `.exp` dans `menus.css`. `assets/img/express.webp` vient de `depart-train.webp` (remis à plat, ombres éclaircies). Le sillage suit le haut des lames, la locomotive s'arrête au bout de l'étape en cours ; sans trajet si les animations sont réduites.
 
-### 1.222.0 : personnages relevés face à Hoolay et à la Super idole (2026-12-30)
+### 1.222.0 : le train d'une étape à l'autre (2026-12-30)
+Demande du joueur : une animation entre les étapes, et le train de la troisième jusqu'au bout à gauche. Cause : la connexion et l'ajout de l'extension rechargent la page, et le trajet se jouait sous l'écran de chargement. `trajet()` (`ui/liaison.js`) retient la dernière étape pour l'onglet (`srt.gare`) ; le CSS attend le départ de `#charge`. La lame se remplit sous le train, puis la suite arrive. `express.webp` : un wagon de voyageurs de plus, copié du même train.
+
+### 1.223.0 : personnages relevés face à Hoolay et à la Super idole (2026-12-30)
 Demande du joueur : continuer les vidéos jusqu'à tout trouver. Combats en auto lus sur Bilibili ; sources dans les fiches.
 - **Hoolay, Super idole** : tirage au hasard confirmé (même équipe, élus différents : Louve LV.999 puis Evanescia, BV1H62pzTE9V p1 et p9). `etiquetteDPS` : Sparxie (0 élection sur environ 8 duels), Ashveil (0 sur 6, alors qu'il est le plus fort de son équipe), Dahlia (0 sur environ 9), Hyacine (0 sur 6) et Perle (0 sur 12) passent de 100 à 10. Confirmés à 100 : Louve LV.999, Evanescia, Luciole, Aventurine • Croisette, Lame • Mortenax, Saber ; Gilgamesh à 10 avec Saber (4 sur 4). Perle et Hyacine : 3 à 4 % de chances que ce soit un hasard.
 - **Marée noire** (401501101) : facteur 1 confirmé (641 PV max bloqués pour 641 d'ATQ), exacte. **Asat Pramad** (801503006) : 12 choix sur 12 au poids le plus haut, exacte. Aucun changement de calcul.
