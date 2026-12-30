@@ -34,7 +34,7 @@ ${vedettes.length ? `<div class="hrb">${vedettes.map((p) => `<button data-kx="${
   const tuile = (cle, src, titre, sous, classe = "") => `<button data-${cle}>${img(src || "", "", classe)}<span><b>${titre}</b>${sous}</span></button>`;
   peindre({ doux, html: `${joueur}${etape}<div class="cte"><h3>${t(liee ? "Compléter mon compte" : "Pour aller plus loin")}</h3>
 <div class="tui">${liee ? tuile("ku", urlJeu("image/character_preview/8001.png"), t("Importer par UID"), t("Les personnages de ta vitrine, sans connexion")) : ""}${tuile("kv", urlCone("23044"), t("Retrouver tous mes cônes"), cones ? t(`${cones} cônes dans ton compte. Facultatif, avec un PC`) : t("Avec ton historique des vœux. Facultatif, avec un PC"), "i2")}${tuile("ki", "assets/img/icones/sac.webp", t("Importer mon sac"), t("Tous tes cônes, lus par HSR-Scanner sur PC"), "i4")}</div>
-<h3>${t("Réglages")}</h3>${on ? `<button class="prf" data-kc>${avatar()}<span><b>${t("Mon profil")}</b>${esc(nuage.nom || "")}${liee ? `, ${t("HoYoLAB lié")}` : ""}</span><i>›</i></button>` : `<button class="prf" data-kc><em>?</em><span><b>${t("Mon profil")}</b>${t("Connexion et sauvegardes")}</span><i>›</i></button>`}
+<h3>${t("Réglages")}</h3>${on ? `<button class="prf" data-kc>${photo(ctx)}<span><b>${t("Mon profil")}</b>${esc(nuage.nom || "")}${liee ? `, ${t("HoYoLAB lié")}` : ""}</span><i>›</i></button>` : `<button class="prf" data-kc><em>?</em><span><b>${t("Mon profil")}</b>${t("Connexion et sauvegardes")}</span><i>›</i></button>`}
 <div class="lgn nu">${ligne("kp", t("Couleurs"), te(pal.nom), `<s class="tons">${pal.couleurs.map((x) => `<u style="background:${x}"></u>`).join("")}</s>`, false, "icones/nav-reglages.webp")}${ext ? ligne("lins", t("Extension Layrical"), ext.sous, ext.fin, ext.fixe, "icones/nav-hoyolab.webp") : ""}${ligne("kn", t("Nouveautés"), t(`Version ${APP_VERSION}`), miseAJour.disponible ? `<em>${t("Mettre à jour")}</em>` : "›", false, "icones/nav-savoir.webp")}${ctx.estAdmin() ? ligne("kb", "Boss simulé", "Admin", "›", false, "icones/nav-accueil.webp") : ""}</div>
 <p class="legn">${t("Site non officiel, sans lien avec HoYoverse. Images et données : © HoYoverse.")} <a href="privacy.html" target="_blank" rel="noopener">${t("Confidentialité")}</a></p></div>` });
   if (vu !== "compte") suite(".hrb button,.hrt,.gui,.tui button,.prf,.lgn", MONTE, 45);
@@ -48,12 +48,21 @@ export function connexion(c = ctx, er = "") {
   fournisseursActifs().then((l) => { const z = el("dlg").querySelector(".cnx"); if (l.includes("google") && z && z.children.length < 2) z.insertAdjacentHTML("beforeend", `<button class="go" data-kf="google">${t("Se connecter avec Google")}</button>`); });
 }
 const palettes = (garde) => ouvre(`<h3>${t("Couleurs")}</h3><div class="pals">${PALETTES.map((p) => `<button data-kq="${p.id}" aria-pressed="${p.id === paletteActuelle()}"><s class="tons">${p.couleurs.map((x) => `<u style="background:${x}"></u>`).join("")}</s>${te(p.nom)}</button>`).join("")}</div>`, { garde });
-const avatar = () => `<em>${ctx.nuage.avatar ? img(ctx.nuage.avatar) : esc((ctx.nuage.nom || "?").slice(0, 1).toUpperCase())}</em>`;
+/** Photo de profil : le personnage choisi, sinon celle de Discord ou de Google, sinon une initiale. */
+export function photo(c, defaut = false) {
+  const { nuage, compte } = c, j = compte.data.joueur || {}, src = (!defaut && /^\d+$/.test(j.photo || "") && urlJeu(`icon/character/${j.photo}.png`)) || nuage.avatar;
+  return `<em>${src ? img(src) : esc((j.pseudo || nuage.nom || "?").slice(0, 1).toUpperCase())}</em>`;
+}
+const photos = (garde) => {
+  const choix = (ctx.compte.data.joueur || {}).photo || "", persos = ctx.compte.listePersos().filter((p) => idPerso(p));
+  const b = (id, image, nom) => `<button data-kw="${id}" aria-pressed="${id === choix}" aria-label="${nom}" title="${nom}">${image}</button>`;
+  ouvre(`<h3>${t("Ma photo")}</h3><p>${t("Choisis un de tes personnages. Le premier rond remet ta photo d'origine.")}</p><div class="pho">${b("", photo(ctx, true), t("Photo d'origine"))}${persos.map((p) => b(esc(idPerso(p)), `<em>${img(urlJeu(`icon/character/${idPerso(p)}.png`) || "")}</em>`, te(p.nom))).join("")}</div><button class="lien" data-kc>${t("Revenir")}</button>`, { garde });
+};
 /** Mon profil : connexion, lien HoYoLAB et sauvegardes au même endroit. */
 function profil() {
   const { nuage, compte } = ctx, on = nuage.configure, uid = (compte.data.joueur || {}).uid;
   const acte = (cle, i, titre, sous) => `<button data-${cle}><i>${i}</i><p><b>${titre}</b><span>${sous}</span></p></button>`;
-  ouvre(`<div class="prh">${on ? avatar() : "<em>?</em>"}<div><h3>${on ? esc(nuage.nom || "") : t("Mon profil")}</h3><p>${!on ? t("Tu n'es pas connecté.") : compte.sale ? t("Des modifications attendent l'envoi.") : t("Connecté, tout est enregistré.")}</p></div></div>
+  ouvre(`<div class="prh">${on ? photo(ctx) : "<em>?</em>"}<div><h3>${on ? esc(nuage.nom || "") : t("Mon profil")}</h3><p>${!on ? t("Tu n'es pas connecté.") : compte.sale ? t("Des modifications attendent l'envoi.") : t("Connecté, tout est enregistré.")}</p>${on ? `<button class="lien" data-ka>${t("Changer la photo")}</button>` : ""}</div></div>
 ${on ? "" : `<button class="go" data-kg>${t("Se connecter")}</button>`}<div class="pas cla">${on ? `<h4>HoYoLAB</h4>${estLie(ctx) ? acte("kh", "✓", t("Compte de jeu lié"), `${uid ? `UID ${esc(uid)}. ` : ""}${t("Voir ou retirer le lien")}`) : acte("kh", "+", t("Lier mon compte de jeu"), t("Tes personnages arrivent tout seuls"))}` : ""}
 <h4>${t("Sauvegardes")}</h4>${acte("kt", "↓", t("Télécharger une copie"), t("Un fichier compte.json avec tout ton compte"))}${acte("kr", "↑", t("Ajouter une copie"), t("Son contenu est fusionné avec ton compte"))}${acte("ko", "✕", t("Oublier ce navigateur"), t("Ton compte en ligne n'est pas touché"))}</div>
 ${on ? `<p class="prn">${t("Plusieurs comptes de jeu ? Un compte Discord ou Google par compte de jeu : leurs données ne se mélangent pas.")}</p><button class="lien" data-kd>${t("Se déconnecter")}</button>` : ""}`);
@@ -97,6 +106,8 @@ surClic((b, d) => {
   else if ("kj" in d) importerSac();
   else if ("kc" in d) profil();
   else if ("kg" in d) connexion();
+  else if ("ka" in d) photos();
+  else if ("kw" in d) { ctx.compte.enregistrerJoueur({ photo: d.kw }); ctx.rafraichir(); photos(true); }
   else if (d.kf) { b.disabled = true; ctx.nuage.connecter(d.kf).catch((e) => connexion(ctx, `Connexion impossible : ${e.message}`)); }
   else if ("kd" in d) ctx.nuage.deconnecter().then(() => { ferme(); ctx.rafraichir(); dit("Déconnecté. Ton compte reste dans ce navigateur."); });
   else if ("kp" in d) palettes();

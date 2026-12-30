@@ -2571,5 +2571,9 @@
  "Connecté, tout est enregistré.": "Signed in, everything is saved.",
  "Compte de jeu lié": "Game account linked",
  "Lier mon compte de jeu": "Link my game account",
- "Tes personnages arrivent tout seuls": "Your characters arrive on their own"
+ "Tes personnages arrivent tout seuls": "Your characters arrive on their own",
+ "Ma photo": "My picture",
+ "Choisis un de tes personnages. Le premier rond remet ta photo d'origine.": "Pick one of your characters. The first circle brings back your original picture.",
+ "Photo d'origine": "Original picture",
+ "Changer la photo": "Change picture"
 }

@@ -13,7 +13,7 @@ import { A, el, esc, ferme, montrerVue, pilules, surClic, tait } from "./ui/coqu
 import { rendreCombats, bande } from "./ui/combats.js";
 import { rendrePersonnages, ouvrirPerso } from "./ui/personnages.js";
 import { rendreInfos } from "./ui/infos.js";
-import { rendreCompte, quitterCompte, connexion } from "./ui/moncompte.js";
+import { rendreCompte, quitterCompte, connexion, photo } from "./ui/moncompte.js";
 import { reprendreLien, releverVoie } from "./ui/liaison.js";
 import { rendreOmbre } from "./ui/ombre.js";
 import { oublierRecherches, enCours as rechercheEnCours, rechercheFaite } from "./ui/recherche.js";
@@ -122,7 +122,7 @@ function entete() {
   const e = nuage.etat.statut, on = nuage.configure;
   const mot = on ? { error: "Pas enregistré", attente: "Hors ligne", busy: "Envoi…" }[e] || "Connecté" : e === "busy" ? "Connexion…" : "Se connecter";
   const nom = compte.joueur?.pseudo || nuage.nom.split("@")[0], ok = mot === "Connecté";
-  const x = `<button data-lo><img src="assets/img/favicon.svg" alt="">Layrical</button><button data-l aria-label="${EN ? "Passer le site en français" : "Switch the site to English"}">${EN ? "<b>EN</b><s>FR</s>" : "<s>EN</s><b>FR</b>"}</button><button data-co ${on ? `aria-label="${trad("Compte")}, ${trad(mot)}"` : `class="cxb"`} data-statut="${esc(e)}" title="${esc(trad(nuage.etat.message || ""))}">${on ? `<span${ok ? ` class="nom"` : ""}>${ok ? esc(nom) : trad(mot)}</span><em>${nuage.avatar ? `<img src="${esc(nuage.avatar)}" alt="">` : esc(nom.slice(0, 1).toUpperCase())}</em>` : trad(mot)}</button>`;
+  const x = `<button data-lo><img src="assets/img/favicon.svg" alt="">Layrical</button><button data-l aria-label="${EN ? "Passer le site en français" : "Switch the site to English"}">${EN ? "<b>EN</b><s>FR</s>" : "<s>EN</s><b>FR</b>"}</button><button data-co ${on ? `aria-label="${trad("Compte")}, ${trad(mot)}"` : `class="cxb"`} data-statut="${esc(e)}" title="${esc(trad(nuage.etat.message || ""))}">${on ? `<span${ok ? ` class="nom"` : ""}>${ok ? esc(nom) : trad(mot)}</span>${photo(ctx)}` : trad(mot)}</button>`;
   if (el("haut").innerHTML !== x) el("haut").innerHTML = x;
 }
 function menu() {
