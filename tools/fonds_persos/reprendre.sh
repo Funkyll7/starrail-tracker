@@ -20,4 +20,4 @@ for k in $P; do case $k in 1101|8001|8003) ;; *) [ -s tout/$k-m.png ] || "$PY" s
 echo "AFFICHES $(ls tout/*.img | wc -l)"
 R=$(for k in $K; do [ -s dep/$k-a.png ] || echo $k; done); echo "$R" | split -n r/3 - reste-; for l in reste-a?; do OMP_NUM_THREADS=1 "$PY" depart.py $(cat $l) & done; wait; rm -f reste-a?; echo "DEPARTS $(ls dep/*-a.png | wc -l)"
 R=$(for k in $K; do [ -s peint/$k.png ] || echo $k; done); [ -z "$R" ] || "$PY" peindre2.py $R; echo "PEINTS $(ls peint/????.png | wc -l)"
-for k in $K; do [ -s peint/$k-g.webp ] || printf "peint/$k.png\tpeint/$k-g.webp\tfidele\t2400\t1080\t95\n"; done > pe.tsv; agrandir pe.tsv; "$PY" finir.py $K; echo "FINI $(ls peint/*-f.png | wc -l)"
+for k in $K; do [ -s peint/$k-g.webp ] || { "$PY" grain.py $k peint peint; printf "peint/$k.png\tpeint/$k-g.webp\tfidele\t2400\t1080\t95\n"; }; done > pe.tsv; agrandir pe.tsv; "$PY" finir.py $K; echo "FINI $(ls peint/*-f.png | wc -l)"
