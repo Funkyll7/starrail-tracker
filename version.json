@@ -1,10 +1,19 @@
 {
-  "version": "1.217.0",
+  "version": "1.218.0",
   "date": "2026-12-30",
   "notes": [
-    "Simulateur vérifié sur des combats filmés par d'autres joueurs : la Sombre générale du karma change le bon allié en loup, au bon tour ; face à la Super idole, Louve d'argent LV.999 et Evanescia sont envoyées sur le terrain secondaire avant Aha."
+    "Mon compte → Réglages : « Couleurs » devient « Thèmes », et « Ivoire et marine » s'appelle maintenant « Layrical », sans changer d'aspect.",
+    "Les cinq autres thèmes ont de nouvelles couleurs, chacune tirée d'un lieu du jeu : Penacony en bleu roi et ambre, Penacony de nuit en prune et jaune, Express astral en bordeaux et ivoire, Xianzhou en vert laqué et jade, Amphoréus en pierre et terre cuite. Ton choix est gardé."
   ],
   "historique": [
+    {
+      "version": "1.218.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Mon compte → Réglages : « Couleurs » devient « Thèmes », et « Ivoire et marine » s'appelle maintenant « Layrical », sans changer d'aspect.",
+        "Les cinq autres thèmes ont de nouvelles couleurs, chacune tirée d'un lieu du jeu : Penacony en bleu roi et ambre, Penacony de nuit en prune et jaune, Express astral en bordeaux et ivoire, Xianzhou en vert laqué et jade, Amphoréus en pierre et terre cuite. Ton choix est gardé."
+      ]
+    },
     {
       "version": "1.217.0",
       "date": "2026-12-30",

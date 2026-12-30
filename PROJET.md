@@ -2968,6 +2968,13 @@ Durée de l'écran de chargement (demande du joueur) : moins de 0,4 s en tout si
 - `partir` (`chargement.js`) : 120 ms au moins depuis le premier affichage, puis départ du train en 240 ms ; plus de fondu d'arrivée. Mesuré : 370 à 390 ms sur connexion rapide ; 12,5 s à 1,6 Mbit/s à la première visite (accueil et sa grande image).
 - Secours : script qui ne charge pas (écran retiré aussitôt), erreur au démarrage, et 20 s au plus (animation CSS). Un appui ferme l'écran dès que la page est dessinée.
 
+### 1.218.0 : thèmes refaits (2026-12-30)
+Demande du joueur : « Couleurs » devient « Thèmes », de meilleures combinaisons sans « ia slop », et « Ivoire et marine » renommé « Layrical » sans le modifier.
+- Un thème = une teinte pour tous les fonds et un seul accent (règle 60-30-10, neutres teintés, clartés calculées en OKLCH et alignées sur Layrical). Contraste mesuré : 4,5 au moins pour les textes, 3 pour les bords. Valeurs dans `style.css`, en tête de la refonte.
+- Penacony bleu roi et ambre ; Penacony, minuit prune et jaune (l'indigo avec du rose est retiré) ; Express bordeaux et ivoire ; Xianzhou vert laqué et jade ; Amphoréus pierre et terre cuite.
+- Layrical : captures identiques au pixel près avant et après sur l'accueil, la fiche, le compte et un mode ; seule sa pastille montre maintenant ses vraies couleurs (marine et or). Les identifiants (`ivoire`, `minuit`…) ne changent pas : les choix enregistrés restent valables.
+- Les décors dessinés en marine (guide d'import, voile des feuilles, dos des cartes) suivent le thème, sauf dans Layrical (valeurs de repli dans `menus.css`).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

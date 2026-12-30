@@ -1393,17 +1393,32 @@ label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--m
    Refonte 2026-12 : une vraie couleur, une grande image, un seul bouton par écran.
    Palette au choix (Réglages) : core/palette.js. --champ : grand aplat ; --vif : bouton et chiffres ; --titre : grands titres.
    ========================================================================== */
+/* Un thème = une seule teinte pour tous les fonds (de --nui, le plus sombre, à --lig) et un seul accent, --vif. Clarté des fonds alignée sur celle du thème Layrical.
+   Contraste : au moins 4,5 pour les textes, 3 pour les bords (--bor). « ivoire » (Layrical) est plus bas et dans menus.css. */
+/* Penacony : bleu roi et ambre */
 :root, :root[data-palette="penacony"] {
-  --bg: #0e1650; --champ: #2036d8; --champ-2: #16248f; --vif: #ffd23f; --encre-vif: #171b3d; --titre: #fff7df;
+  --bg: #041647; --champ: #26407b; --champ-2: #10275c; --vif: #fba95b; --encre-vif: #09193f; --titre: #f6f3ec; --text: #e5e1d9; --muted: #c3bdb1;
+  --pan: #0e2459; --lig: #2e4984; --bor: #657eb2; --fil: #284074; --cas: #1c346b; --cie: #1e3976; --dim: #c3bdb1; --nui: #020d32; --hau: #13295f; --ban: #223d7a; --enc: #12234a;
 }
+/* Penacony, minuit : noir prune et jaune des enseignes */
+:root[data-palette="minuit"] {
+  --bg: #190f19; --champ: #413442; --champ-2: #281d29; --vif: #f1cf31; --encre-vif: #170f18; --titre: #faf1f1; --text: #e9dede; --muted: #c9b9b9;
+  --pan: #261b26; --lig: #493c4a; --bor: #7a6f7b; --fil: #3f333f; --cas: #352935; --cie: #3b2e3b; --dim: #c9b9b9; --nui: #0d060e; --hau: #2b1f2b; --ban: #3f313f; --enc: #211821;
+}
+/* Express astral : bordeaux et ivoire */
 :root[data-palette="express"] {
-  --bg: #3b0b17; --champ: #b3202f; --champ-2: #6d1424; --vif: #ffd9a0; --encre-vif: #3b0b17; --titre: #fff3e4;
+  --bg: #2d070d; --champ: #5c2d32; --champ-2: #40161b; --vif: #efdbbd; --encre-vif: #290b0f; --titre: #f8f2ec; --text: #e7e0d9; --muted: #c5bcb2;
+  --pan: #3d1419; --lig: #65353a; --bor: #966b6d; --fil: #582e32; --cas: #4e2327; --cie: #56262b; --dim: #c5bcb2; --nui: #1d0306; --hau: #43191e; --ban: #5a2a2f; --enc: #341518;
 }
+/* Xianzhou : laque verte et jade clair */
 :root[data-palette="xianzhou"] {
-  --bg: #04302f; --champ: #07615a; --champ-2: #06473f; --vif: #ffa873; --encre-vif: #06302e; --titre: #effbea;
+  --bg: #001e18; --champ: #244740; --champ-2: #0b2e28; --vif: #7edab3; --encre-vif: #051d18; --titre: #f5f4ec; --text: #e3e2d9; --muted: #c0beb1;
+  --pan: #082c25; --lig: #2c5048; --bor: #64827a; --fil: #26453e; --cas: #193b34; --cie: #1b4139; --dim: #c0beb1; --nui: #00130e; --hau: #0e312a; --ban: #1f453d; --enc: #0e2722;
 }
+/* Amphoréus : pierre sombre et terre cuite */
 :root[data-palette="amphoreus"] {
-  --bg: #2a1708; --champ: #8a4a12; --champ-2: #55300f; --vif: #ffd66b; --encre-vif: #2a1708; --titre: #fff4e0;
+  --bg: #1b1510; --champ: #433b35; --champ-2: #2b241e; --vif: #e98c67; --encre-vif: #1a1511; --titre: #f6f3ec; --text: #e5e1d9; --muted: #c3bdb1;
+  --pan: #28211c; --lig: #4b433d; --bor: #7d7670; --fil: #413a34; --cas: #37302a; --cie: #3d352e; --dim: #c3bdb1; --nui: #100b08; --hau: #2d2620; --ban: #413932; --enc: #231e1a;
 }
 :root {
   --titres: "Figtree", system-ui, sans-serif;
@@ -1721,7 +1736,7 @@ button, input, select, textarea { font-family: inherit; }
 }
 
 /* =============================================================================
-   Palette « Ivoire et marine » (par défaut) : style de la maquette Figma du 2026-12-24. Pages claires, menu marine,
+   Thème « Layrical » (par défaut, identifiant ivoire) : style de la maquette Figma du 2026-12-24. Pages claires, menu marine,
    bouton rouge, graphiques ardoise ; page d'un mode en nuit et or, avec les résultats sur une feuille claire.
    ========================================================================== */
 :root[data-palette="ivoire"], :root[data-palette="ivoire"] .sim-page {
@@ -1938,24 +1953,6 @@ h1, h2 { letter-spacing: -.02em; }
 .bouton-langue span { padding: 5px 8px; border-radius: 4px; line-height: 1; }
 .bouton-langue .actif { background: #fff; color: #16202e; }
 .bouton-langue:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-
-/* =============================================================================
-   Palette « Penacony, minuit » : mode sombre choisi par le joueur le 2026-12-25 parmi six maquettes. Indigo profond, jaune vif, rose en second.
-   Image d'accueil détourée (accueil-nuit.webp) : le fond crème de l'image d'origine ferait tache.
-   ========================================================================== */
-:root[data-palette="minuit"] {
-  color-scheme: dark;
-  --bg: #121030; --champ: #2b2762; --champ-2: #1e1b48; --vif: #ffd23f; --encre-vif: #171436; --titre: #f5f1ff; --sur-champ: #f5f1ff;
-  --text: #f5f1ff; --muted: #b1acd6; --or: #ffd23f; --or-2: #ffe48a; --lien: #ff8fb8; --barre: #ffd23f; --gold: var(--or); --gold-2: var(--or-2); --accent: var(--lien);
-  --bg-raised: #1e1b48; --bg-sunken: #0c0a22; --bg-inset: rgba(245, 241, 255, .07); --line: rgba(245, 241, 255, .15); --line-fort: rgba(245, 241, 255, .36);
-  --ok: #6fd3a0; --warn: #f0b955; --bad: #ff7f8c;
-}
-[data-palette="minuit"] .entete { background: #0c0a22; }
-[data-palette="minuit"] .heros { background: var(--bg); }
-[data-palette="minuit"] .heros-scene { content: url("../img/accueil-nuit.webp"); }
-[data-palette="minuit"] .mode-carte { background: var(--champ-2); }
-[data-palette="minuit"] :is(.mode-infos, .mode-carte:hover .mode-infos) { background: linear-gradient(transparent, rgba(18, 16, 48, .86) 34%, #121030); }
-[data-palette="minuit"] .mode-infos > span:not(.mode-bilan) { color: var(--muted); }
 
 /* Cartes de l'accueil : logo officiel du mode en haut à gauche, un seul ennemi par carte (demande du joueur, 2026-12-25) */
 .mode-logo { position: absolute; left: 10px; top: 10px; width: 56px; height: 56px; filter: drop-shadow(0 1px 5px rgba(0, 0, 0, .65)); }
