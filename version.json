@@ -1,10 +1,17 @@
 {
-  "version": "1.227.0",
+  "version": "1.228.0",
   "date": "2026-12-30",
   "notes": [
-    "Import sur téléphone : quand le navigateur n'a pas l'extension, le bilan dit clairement que les autres Voies du Pionnier et l'autre March 7th se lisent sur ordinateur, puis arrivent sur le téléphone avec ton compte."
+    "Auto-combat : l'allié visé par Tingyun, Sparkle et Dimanche suit mieux les fichiers du jeu, et Archer, Rin et Anaxa changent de rang selon l'équipe"
   ],
   "historique": [
+    {
+      "version": "1.228.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Auto-combat : l'allié visé par Tingyun, Sparkle et Dimanche suit mieux les fichiers du jeu, et Archer, Rin et Anaxa changent de rang selon l'équipe"
+      ]
+    },
     {
       "version": "1.227.0",
       "date": "2026-12-30",

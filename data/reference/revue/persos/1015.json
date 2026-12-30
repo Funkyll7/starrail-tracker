@@ -332,6 +332,16 @@
       "statut": "exact",
       "note": "",
       "source": "fichiers du jeu, Global_FactorGroups (DefaultBPSkill_PreCheck)"
+    },
+    {
+      "cle": "auto-rang",
+      "groupe": "Particularités",
+      "titre": "Auto-combat : rang d'attaquant",
+      "jeu": "Avec Archer, l'étiquette d'attaquant (DamageCarry) de Rin vaut 10 et celle d'Archer 100. Quand la Puissance des gemmes de Rin atteint un seuil, c'est l'inverse. Sans Archer, celle de Rin vaut 100.",
+      "sim": "battle.js etiquetteDPS : la même règle, avec un seuil de 60. Reste approché : ce seuil n'est pas dans les fichiers ; des joueurs donnent 60 ou 65.",
+      "statut": "approche",
+      "source": "Avatar_TohsakaRin_00_Ability, MAvatar_TohsakaRin_00_GemStoneNumListener ; seuil : miyoushe.com/sr/article/76973037 et taptap.cn/moment/871034573322978556",
+      "maj": "2026-12-30"
     }
   ]
 }

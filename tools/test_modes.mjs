@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser, noteMoitie, seJoueALaMain } from "../assets/js/domain/sim/modes.js";
-import { tirePorteur, TIRAGE_DIMANCHE, maitreMarch, siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phCalcinContre, phRetientCalamite, phAttendRobin, phBossRompu, phFondation, ennemisCalamite, KITS_SIMULES, robinAttend } from "../assets/js/domain/sim/battle.js";
+import { tirePorteur, TIRAGE_DIMANCHE, TIRAGE_TINGYUN, TIRAGE_SPARKLE, maitreMarch, siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phCalcinContre, phRetientCalamite, phAttendRobin, phBossRompu, phFondation, ennemisCalamite, KITS_SIMULES, robinAttend } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 import { creerEtat, preparer, suivre } from "../assets/js/domain/sim/ia-ennemi.js";
 const R = new URL("..", import.meta.url).pathname;
@@ -421,10 +421,19 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(elus(["bladem", "ashveil", "hyacine"])[0] >= 190 && elus(["luciole", "dahlia"])[0] >= 190 && elus(["sw999", "sparxie", "perle"])[0] >= 190, "Tirage de l'attaquant principal : Ashveil, Hyacine, Dahlia, Sparxie et Perle rares face à un porteur principal");
   verif(elus(["sw999", "evanescia"]).every((x) => x >= 90), "Tirage de l'attaquant principal : Louve LV.999 et Evanescia élues toutes les deux");
   verif(elus(["kafka", "hysilens", "blackswan"])[0] >= 190, "Tirage d'un soutien : Kafka passe avant Hysilens et Cygne noir");
-  const [ph, hy] = ["phainon", "hyacine"].map((name) => ({ name, spd: 100, atk: 1000, cr: 0, cd: 0 })), sd = { has: () => false, extra: [], g: {} };
-  let i = 0, vHy = 0;
-  while (i < 200) if (tirePorteur({ ...sd, rand: () => (i++ + 0.5) / 200 }, [ph, hy], TIRAGE_DIMANCHE) === hy) vHy++;
-  verif(vHy > 10 && vHy < 30, `Dimanche : Hyacine (invocation) parfois choisie à la place d'un attaquant sans invocation (${vHy} sur 200)`);
+  // Tirages des soutiens : étiquettes AITagList et valeurs posées par les capacités (Rin, Anaxa).
+  const tirs = (noms, o, plus = {}) => {
+    const q = noms.map((name) => ({ name, spd: 100, atk: 1000, cr: 0, cd: 0, alive: true, pm: plus.pm, voie: ["anaxa", "theherta"].includes(name) ? "Mage" : "" }));
+    const g = { rand: () => (n++ + 0.5) / 200, has: (k) => noms.includes(k), get: (k) => q.find((x) => x.name === k), allies: q, extra: [], g: {} };
+    let n = 0, v = 0;
+    while (n < 200) if (tirePorteur(g, q, o) === q[0]) v++;
+    return v;
+  };
+  verif(tirs(["hyacine", "phainon"], TIRAGE_DIMANCHE) <= 3 && tirs(["topaz", "phainon"], TIRAGE_DIMANCHE) > 170, "Dimanche : l'étiquette « avec invocation » compte pour Topaz, pas pour Hyacine");
+  verif(tirs(["anaxa", "phainon"]) === 100 && tirs(["anaxa", "theherta"]) <= 1, "Anaxa : attaquant secondaire dès qu'un autre perso de l'Érudition est là");
+  verif(tirs(["archer", "rin"], undefined, { pm: 20 }) >= 197 && tirs(["archer", "rin"], undefined, { pm: 60 }) <= 3, "Archer et Rin : Archer d'abord, Rin quand elle a assez de gemmes");
+  verif(tirs(["blade", "jingliu"], TIRAGE_TINGYUN) < 25 && tirs(["kafka", "acheron"], TIRAGE_SPARKLE) === 0, "Tingyun évite les attaquants sans besoin d'ATQ, Sparkle ceux sans besoin de CRIT");
+  verif(tirs(["acheron", "welt"], TIRAGE_SPARKLE) === 100, "Sparkle : Achéron et Welt tous les deux servis");
   const vite = (name, spd, voie) => ({ name, spd, voie, alive: true });
   verif(maitreMarch({ has: () => false, allies: [vite("feixiao", 130, "Rogue"), vite("robin", 170, "Shaman"), vite("topaz", 120, "Rogue")] }, null).name === "feixiao", "March 7th • la Chasse : l'attaquant le plus rapide comme maître");
 }

@@ -3021,6 +3021,14 @@ Choix de l’allié par les soutiens en auto-combat.
 ### 1.227.0 : autres Voies sur téléphone (2026-12-30)
 Demande du joueur (sur téléphone, sans extension). Aucune attente ni échec n'y était affiché, mais l'explication était repliée et disait « pas lues » même pour des Voies déjà lues sur ordinateur. `sansLecture()` (`ui/liaison.js`) le dit en clair et ne nomme que les fiches jamais lues. Essai à deux appareils : lues sur ordinateur, reçues sur le téléphone par le compte Layrical, gardées quand le téléphone réimporte.
 
+### 1.228.0 : rang des attaquants en auto-combat (2026-12-30)
+- Étiquettes posées par les capacités (`SetDynamicValue`, `AITag`, `DamageCarry`) : Anaxa 100, ou 1 avec un autre Érudit avant E4 ; Archer 100 et Rin 10, l'inverse quand Rin a assez de gemmes ; Louve d'argent 1 à E6. Seuil de Rin absent des fichiers : 60 (joueurs : 60 ou 65).
+- Tingyun : puissance × DamageCarry² × DamageNeedAttack (0,1 sans l'étiquette). Sparkle : puissance × DamageCarry² × (1 − DamageNeedNoCrit). La présence des étiquettes est dans `AITagList` (ConfigCharacter), pas leur valeur.
+- Dimanche : `HadServant` seulement pour Aglaé, Castorice, Ellen, Évernuit, Jing Yuan, Topaz et l'Alter ego de Dan Heng PT (avant : Hyacine, Lingsha et d'autres à tort). Netherwing compte comme attaquant (étiquette présente, valeur supposée à 100).
+- Suppositions du code passées en « approche » : première réinvocation de l'Immortel crépusculaire (phase 1), côté des invocations de Pam, dernier PC de Dimanche avec Dan Heng IL, étiquette de Netherwing, bénédictions des saisons 2011 à 2026 et 2029 de Fiction. Énergie volée : les 10 % supposés ne servaient à aucune attaque (vraies valeurs dans `ennemis-propres.js`), retirés.
+- Énergie de départ : 50 % vus à l'écran avant le combat en Chaos, Ombre et Arbitrage (vidéos de joueurs), comme en Fiction : règle exacte.
+- Vu par des joueurs en auto : Sparkle aide Achéron et parfois Welt (même rang).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

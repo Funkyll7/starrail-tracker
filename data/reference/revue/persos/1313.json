@@ -259,10 +259,10 @@
       "cle": "cible",
       "groupe": "Particularités",
       "titre": "Auto-combat : allié visé",
-      "jeu": "En manuel, le joueur choisit. En auto, Dimanche tire l'allié au hasard : poids = (puissance de combat)^1,1 × (étiquette DamageCarry du perso et de son mnémesprit) au carré × 0,1 si le perso n'a pas d'invocation. Pour la compétence, l'allié Béatifié passe toujours en premier (Add_Sunday_DamageCarryScore, Add_Sunday_CheckBuff).",
-      "sim": "battle.js TIRAGE_DIMANCHE et cibleCompDimanche : la même règle. À la main : l'allié placé sous le curseur. Un perso à invocation comme Hyacine peut donc recevoir la compétence à la place d'un attaquant qui n'en a pas.",
-      "statut": "info",
-      "source": "Avatar_Sunday_10_ComplexSkillAI ; formule de puissance : honkai-star-rail.fandom.com/wiki/Auto-Battle ; Tests de joueurs en auto-combat : bbs.animanch.com/board/5272941 (Dimanche, Mydei et Phaénon), forum.gamer.com.tw sn=137437 (Dimanche, Herta et La Herta), z.wikiwiki.jp/starrail_wiki/topic/12/174 (Dimanche, Hook et Hyacine)",
+      "jeu": "En manuel, le joueur choisit. En auto, Dimanche tire l'allié au hasard : poids = (puissance de combat)^1,1 × (étiquette DamageCarry du perso et de son mnémesprit) au carré × 0,1 si le perso n'a pas l'étiquette HadServant. Pour la compétence, l'allié Béatifié passe toujours en premier (Add_Sunday_DamageCarryScore, Add_Sunday_CheckBuff).",
+      "sim": "battle.js TIRAGE_DIMANCHE et cibleCompDimanche : la même règle. À la main : l'allié placé sous le curseur. L'étiquette HadServant est donnée à Aglaé, Castorice, Ellen, Évernuit, Jing Yuan et Topaz, et à l'Alter ego de Dan Heng • Permansor Terrae ; Hyacine et Lingsha ne l'ont pas. Des joueurs voient pourtant Dimanche aider parfois Hyacine : la valeur de son étiquette d'attaquant n'est pas dans les fichiers. Reste approché : l'étiquette de Netherwing, le dragon de Castorice, supposée à 100.",
+      "statut": "approche",
+      "source": "Avatar_Sunday_10_ComplexSkillAI, AITagList des fichiers ConfigCharacter, Avatar_DanHengPT_00_Ability (MAvatar_DanHengPT_00_LongLing) ; formule de puissance : honkai-star-rail.fandom.com/wiki/Auto-Battle ; Tests de joueurs en auto-combat : bbs.animanch.com/board/5272941 (Dimanche, Mydei et Phaénon), forum.gamer.com.tw sn=137437 (Dimanche, Herta et La Herta), z.wikiwiki.jp/starrail_wiki/topic/12/174 (Dimanche, Hook et Hyacine)",
       "maj": "2026-12-30"
     },
     {
@@ -273,6 +273,16 @@
       "sim": "cumulsDimanche() à chaque compétence ou ultime ; décompte à la fin des tours de la cible ; cumuls propres à l'invocation.",
       "statut": "info",
       "source": "MRelic_121_Main, MEquip_23034_Main"
+    },
+    {
+      "cle": "dernier-pc",
+      "groupe": "Particularités",
+      "titre": "Auto-combat : dernier PC",
+      "jeu": "En auto, la compétence de Dimanche part avec 2 PC, ou avec 1 PC si le Béatifié est actif ou si aucun allié n'a besoin de beaucoup de PC. Le jeu calcule ce besoin lui-même, il n'est pas dans les fichiers.",
+      "sim": "battle.js sundayCompetence : la même règle ; Archer et Dan Heng • Imbibitor Lunae sont les seuls à avoir besoin de beaucoup de PC. Reste approché : Dan Heng • Imbibitor Lunae, d'après un seul joueur et sans combat filmé en auto.",
+      "statut": "approche",
+      "source": "Avatar_Sunday_10_ComplexSkillAI (Mul_Sunday_10_CheckBPSkill) ; vidéo du joueur du 2026-12-27 (Ombre 3022) ; miyoushe.com/ys/article/76973037",
+      "maj": "2026-12-30"
     }
   ]
 }

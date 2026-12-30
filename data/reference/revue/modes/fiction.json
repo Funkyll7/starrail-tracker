@@ -195,7 +195,7 @@
    "titre": "Saisons 2011 à 2026 et saison 2029",
    "jeu": "Chaque saison « Fever » a ses propres règles de valeur de combat, de Trêve et de Ferveur. Les saisons 2011 à 2026 ne se jouent plus. Pour la 2029, qui débute le 11 janvier 2027, les fichiers 4.8 renvoient encore aux anciennes bénédictions 3031210 à 3031214.",
    "sim": "Seul le tronc commun est joué : jauge de 100, +5 par ennemi éliminé, Ferveur de 100 VA avec DGT subis +50 %. Les bénédictions de ces saisons ne sont pas simulées.",
-   "statut": "info",
+   "statut": "approche",
    "source": "MazeBuff ; ChallengeStoryGroupConfig"
   },
   {

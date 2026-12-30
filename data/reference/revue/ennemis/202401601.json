@@ -110,8 +110,8 @@
    "groupe": "Passifs et phases",
    "titre": "Aux cieux nous demeurons",
    "jeu": "« Aux cieux nous demeurons » (SkillP01, phase 1, recharge 1, délai initial 1) — Au début du combat, invoque des Abominations de l'Abondance et une Branche de l'Arbre d'ambroisie.\\nLorsqu'une invocation est éliminée, inflige des DGT réels mineurs à cette unité, réduit légèrement sa robustesse, puis invoque immédiatement de nouvelles Abominations de l'Abondance ou une nouvelle Branche de l'Arbre d'ambroisie. Paramètres du jeu : [0, 0.5, 0.75, 0.25, 0.25, 0.5, 0, 0.75, 60, 0.008, 480, 0.08, 0.5].",
-   "sim": "Invocations du début [Vent hivernal, Balistaire, boss, Balistaire, Soldat mara], délais 0,25 / 0 / 0,5 / 0,75 ; chaque mort : DGT réels de 0,8 % des PV max et 60 de robustesse (Bras droit : 8 % et 480), même si la robustesse est protégée, puis réinvocation en fin d'action jusqu'à 4 invocations (3 Abominations puis 1 Branche ; la suite des Branches est écrite dans les fichiers). Ordre des réinvocations relu sur un combat filmé : Balistaire, Soldat mara, Balistaire, Branche, comme ici.",
-   "statut": "exact",
+   "sim": "Invocations du début [Vent hivernal, Balistaire, boss, Balistaire, Soldat mara], délais 0,25 / 0 / 0,5 / 0,75 ; chaque mort : DGT réels de 0,8 % des PV max et 60 de robustesse (Bras droit : 8 % et 480), même si la robustesse est protégée, puis réinvocation en fin d'action jusqu'à 4 invocations (3 Abominations puis 1 Branche ; la suite des Branches est écrite dans les fichiers). Ordre des réinvocations relu sur un combat filmé : Balistaire, Soldat mara, Balistaire, Branche, comme ici. Reste approché : le rang de la première réinvocation en phase 1. Le fichier fait tourner les rangs 1, 2 et 3 sans donner celui du départ, pris à 1.",
+   "statut": "approche",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu ; vidéo https://www.bilibili.com/video/BV1H62pzTE9V (p6)",
    "maj": "2026-12-30"
   },

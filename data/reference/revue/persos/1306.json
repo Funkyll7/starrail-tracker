@@ -369,10 +369,10 @@
       "cle": "choix-cible",
       "groupe": "Particularités",
       "titre": "Auto-combat : allié visé",
-      "jeu": "En manuel, le joueur choisit. En auto, le jeu tire l'allié au hasard : le poids de chacun est sa puissance de combat multipliée par le carré d'une étiquette (DamageNeedNoCrit).",
-      "sim": "battle.js cibleSoutien : le même tirage, avec l'étiquette DamageCarry. Reste approché : les valeurs de l'étiquette du jeu sont absentes des fichiers.",
+      "jeu": "En manuel, le joueur choisit. En auto, le jeu tire l'allié au hasard : poids = puissance de combat × (étiquette DamageCarry) au carré × (1 − étiquette DamageNeedNoCrit).",
+      "sim": "battle.js TIRAGE_SPARKLE et cibleSoutien : la même règle. Kafka, Cygne noir, Sampo, Luka, Guinaifen, Dahlia et Lingsha portent l'étiquette DamageNeedNoCrit et ne reçoivent pas sa compétence tant qu'un autre attaquant est là. Des joueurs l'ont vue aider surtout Achéron et parfois Welt : les deux ont le même rang. Reste approché : la valeur des étiquettes, absente des fichiers.",
       "statut": "approche",
-      "source": "Avatar_Sparkle_00_ComplexSkillAI ; formule de puissance : honkai-star-rail.fandom.com/wiki/Auto-Battle",
+      "source": "Avatar_Sparkle_00_ComplexSkillAI (Base_Sparkle_CompareDPT), AITagList des fichiers ConfigCharacter ; Achéron et Welt en auto-combat : forum.gamer.com.tw/C.php?bsn=72822&snA=6994 ; formule de puissance : honkai-star-rail.fandom.com/wiki/Auto-Battle",
       "maj": "2026-12-30"
     }
   ]

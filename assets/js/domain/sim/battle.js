@@ -4380,6 +4380,7 @@ function estDps(x) {
  * Valeurs de l'étiquette posées par les capacités du jeu ; les autres porteurs déclarés valent 100 (leur valeur de départ n'est pas dans l'export),
  * un perso sans étiquette vaut 0. À égalité : la plus grande puissance de combat (puissanceIA).
  */
+const RIN_GEMMES_IA = 60; // valeur absente des fichiers : des joueurs donnent 60 (miyoushe 76973037) ou 65 (taptap 871034573322978556)
 function etiquetteDPS(s, x) {
   switch (x.name) {
     case "castorice": return s.nw && s.nw.alive ? 10 : 100;
@@ -4388,6 +4389,11 @@ function etiquetteDPS(s, x) {
     case "cyrene": return E(x, 6) ? 10 : 0;
     case "cerydra": return E(x, 6) ? 0.001 : 0;
     case "danhengpt": return E(x, 2) ? 0.001 : 0;
+    case "silverwolf": return E(x, 6) ? 1 : 0; // Avatar_Advanced_Silwolf_00_PassiveSkill01, Rank06
+    case "anaxa": return E(x, 4) || s.allies.filter((y) => y.voie === "Mage").length < 2 ? 100 : 1; // MAvatar_Anaxa_00_SkillTree02
+    // MAvatar_TohsakaRin_00_GemStoneNumListener : Rin 10 et Archer 100 sous le seuil de gemmes, l'inverse au-dessus ; sans Archer, Rin 100.
+    case "rin": return s.has("archer") && x.pm < RIN_GEMMES_IA ? 10 : 100;
+    case "archer": { const ri = s.get("rin"); return ri && ri.pm >= RIN_GEMMES_IA ? 10 : 100; }
     // Porteurs secondaires, 10 (plus haute valeur du jeu sous 100). Combats filmés en auto (duels de Hoolay et de la Super idole, sources dans leurs fiches) :
     // jamais élus face à un porteur principal, alors qu'à 100 ils auraient dû l'être.
     case "aion": case "ashveil": case "dahlia": case "hyacine": case "perle": case "sparxie": return 10;
@@ -4416,9 +4422,17 @@ function cibleSoutien(s, a, o) {
 /** Dimanche (Add_Sunday_DamageCarryScore) : puissance ^ 1,1 × (étiquettes du perso et de son mnémesprit)² × 0,1 s'il n'a pas d'invocation. */
 const TIRAGE_DIMANCHE = {
   exposant: 1.1,
-  etiquette: (s, x) => etiquetteDPS(s, x) + (x.name === "aglaea" && !x.posture && mnemespritDe(s, x) ? 100 : 0), // Garde-robe : 100, 0 pendant la posture
-  facteur: (s, x) => (estInvocateurMem(x) || INVOCATEURS_FUA.has(x.name) || invocationsDe(s, x).length > 0 ? 1 : 0.1),
+  etiquette: (s, x) => etiquetteDPS(s, x) + ((x.name === "aglaea" && !x.posture && mnemespritDe(s, x)) || (x.name === "castorice" && s.nw && s.nw.alive) ? 100 : 0), // Garde-robe : 100, 0 pendant la posture ; Netherwing : étiquette présente, valeur supposée à 100
+  facteur: (s, x) => (AVEC_INVOCATION.has(x.name) || (s.draco && s.g.alterEgo === x.name) ? 1 : 0.1), // DefaultAITagValue 0,1 ; MAvatar_DanHengPT_00_LongLing : 1 à l'Alter ego
 };
+/** AITagList des fichiers ConfigCharacter : invocateurs (HadServant), DGT sans besoin d'ATQ (pas de DamageNeedAttack), sans CRIT (DamageNeedNoCrit). */
+const AVEC_INVOCATION = new Set(["aglaea", "castorice", "ellen", "nocterna", "jingyuan", "topaz"]);
+const SANS_BESOIN_ATQ = new Set(["aventurine", "avw", "blade", "bladem", "castorice", "cyrene", "dahlia", "hyacine", "hysilens", "lingsha", "mydei", "nocterna", "perle", "sw999", "silverwolf"]);
+const SANS_BESOIN_CRIT = new Set(["blackswan", "dahlia", "guinaifen", "kafka", "lingsha", "luka", "sampo"]);
+/** Compétence de Tingyun (Base_Tingyun_CompareDPT) : × 0,1 sans l'étiquette DamageNeedAttack (DefaultAITagValue). */
+const TIRAGE_TINGYUN = { facteur: (s, x) => (SANS_BESOIN_ATQ.has(x.name) ? 0.1 : 1) };
+/** Compétence de Sparkle (Base_Sparkle_CompareDPT) : × (1 - DamageNeedNoCrit), 0,1 sans l'étiquette. */
+const TIRAGE_SPARKLE = { facteur: (s, x) => (SANS_BESOIN_CRIT.has(x.name) ? 0 : 0.9) };
 /** Maître de March 7th • la Chasse (Base100nP_Mar_7th_10_CompareDPT) : VIT × 0,1 sans étiquette × 0,01 (Harmonie à Abondance) ou 0,0001 (Allégresse) selon la Voie. */
 function maitreMarch(s, a) {
   const note = (x) => x.spd * (etiquetteDPS(s, x) >= 1 ? 1 : 0.1) * ({ Shaman: 0.01, Warlock: 0.01, Knight: 0.01, Priest: 0.01, Elation: 0.0001 }[x.voie] || 1);
@@ -4444,7 +4458,6 @@ function invocationsDe(s, t) {
 /** Invocateurs de mnémesprit : le bonus « a une invocation » n'existe que si le mnémesprit est là ; les autres invocations (Seigneur de la foudre, Numby…) sont permanentes. */
 /** Attaques de suivi portant l'étiquette « DGT d'invocation » : Numby, Seigneur-foudre, Fuyuan, Requinbou, Dragon de Dan Heng PT. */
 const INVOCATEURS_FUA = new Set(["topaz", "jingyuan", "lingsha", "ellen", "danhengpt"]);
-const estInvocateurMem = (u) => ["castorice", "rmc", "aglaea", "hyacine", "nocterna", "cyrene"].includes(u.name);
 /** Cumuls posés par chaque compétence ou ultime de Sunday sur sa cible et sur l'invocation présente : « Supplice du prêtre » (relique) et Hymne (cône 23034). */
 function cumulsDimanche(s, a, t) {
   const g = s.g, inv = mnemespritDe(s, t);
@@ -7463,7 +7476,7 @@ KITS.tingyun = {
     }
     if (T(a, 3)) s.gain(a, PJ(a, "a6.energie", 5)); // trace « Passage jubilatoire »
     tingUlt(s, a);
-    const t = cibleSoutien(s, a);
+    const t = cibleSoutien(s, a, TIRAGE_TINGYUN);
     if (!(s.g.benedit > 0 && s.g.beni === t.name) && s.peutPC(1)) {
       s.depensePC();
       s.g.beni = t.name;
@@ -9826,7 +9839,7 @@ KITS.sparkle = {
     if (s.g.enigme > 0) s.g.enigme -= 1;
     if (s.g.fantaT > 0 && --s.g.fantaT <= 0) s.g.fanta = 0;
     sparkleUlt(s, a);
-    const t = cibleSoutien(s, a);
+    const t = cibleSoutien(s, a, TIRAGE_SPARKLE);
     if (s.peutPC() || a.gratuit) {
       if (a.gratuit) a.gratuit = false;
       else s.depensePC();
@@ -20131,10 +20144,10 @@ function attaqueEnnemie0(s, e, c) {
   if (malus && malus.some((x) => x.choix)) { const l = malus.filter((x) => x.choix), un = l[Math.floor(s.rand() * l.length)]; malus = malus.filter((x) => !x.choix || x === un); } // RandomConfig : un seul, à parts égales
   const nbFusion = Number((/Fusion \S+ à (\d) cibles/.exec(texte) || [])[1]) || 0;
   let cibles = [];
-  // « réduit leur énergie » : le paramètre entier (ex. 15) est un montant fixe ; sinon, hypothèse
-  // 10 % de l'énergie d'ultime. « points de compétence » : −1 PC (le texte ne chiffre pas).
+  // « réduit leur énergie » : le paramètre entier (ex. 15) est un montant fixe. Sans lui (Rapport bananacadémique, Incandescence des cieux), la valeur
+  // vient de l'effet du fichier, dans ennemis-propres.js.
   const vol = !(c.effets && c.effets.some((x) => (x.op === "energie" || x.op === "pc") && effetApplique(x))) && /réduit (leur|son|l')énergie|Réduit les points d'énergie/i.test(texte)
-    ? { fixe: (c.params || []).slice(1).find((v) => Number.isInteger(v) && v >= 5 && v <= 60) || 0, part: 0.1, pc: /points de compétence|points d'énergie et de compétence/i.test(texte) ? 1 : 0 }
+    ? { fixe: (c.params || []).slice(1).find((v) => Number.isInteger(v) && v >= 5 && v <= 60) || 0, pc: /points de compétence|points d'énergie et de compétence/i.test(texte) ? 1 : 0 }
     : null;
   // ATQ de l'ennemi : Rapport bananacadémique (+20 %, 1 tour), Royaume supra-humain (DGT +10 % par cumul).
   const pe = e.invocateur && e.invocateur.bossData && e.invocateur.bossData.peinture;
@@ -20192,7 +20205,7 @@ function attaqueEnnemie0(s, e, c) {
     }
     if (c.plusPv && a.alive) s.lose(a, (mult === c.adj ? c.plusAdj : c.plusPv) * a.max * fP * s.reducSubie(a, "ennemi")); // Guide : DGT d'atrophie en plus
     s.gain(a, enCoup ?? (m0 > 0 ? 5 : 0)); // MonsterSkillConfig.SPHitBase ; absent des tables = 0 (19 attaques), 5 seulement pour une capacité sans fiche
-    if (vol && a.energy !== null && a.energy !== undefined && !a.mem) a.energy = Math.max(0, a.energy - (vol.fixe || (a.ecost || 100) * vol.part));
+    if (vol && a.energy !== null && a.energy !== undefined && !a.mem) a.energy = Math.max(0, a.energy - vol.fixe);
     if (s.enc.pa) paAllieTouche(s, e, a);
   };
   if (vol && vol.pc) s.sp = Math.max(0, s.sp - vol.pc);
@@ -20949,7 +20962,7 @@ for (const k of Object.values(KITS)) for (const cle of ["turn", "ult", "elation"
   };
 }
 
-export { poserMalusEnnemi, dgtMalus, dfEff, U, VARS_IA_MOTEUR, reservePC, Ennemi, Rencontre, runRencontre, definirGlobaux, dotPersoDe, PRIO_ULT, ultSoinRetenu, TIRAGE_DIMANCHE, maitreMarch };
+export { poserMalusEnnemi, dgtMalus, dfEff, U, VARS_IA_MOTEUR, reservePC, Ennemi, Rencontre, runRencontre, definirGlobaux, dotPersoDe, PRIO_ULT, ultSoinRetenu, TIRAGE_DIMANCHE, TIRAGE_TINGYUN, TIRAGE_SPARKLE, maitreMarch };
 
 
 /* ------------------------------------------------------------------------------------------

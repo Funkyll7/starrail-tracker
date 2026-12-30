@@ -358,6 +358,16 @@
       "sim": "battle.js VIT_ATQ.anaxa = 97.",
       "statut": "exact",
       "source": "AvatarConfig 1405"
+    },
+    {
+      "cle": "auto-rang",
+      "groupe": "Particularités",
+      "titre": "Auto-combat : rang d'attaquant",
+      "jeu": "En auto-combat, les soutiens traitent Anaxa comme un attaquant principal (étiquette DamageCarry à 100) s'il est le seul perso de l'Érudition ou à partir de E4, et comme un attaquant secondaire (1) s'il y en a un autre.",
+      "sim": "battle.js etiquetteDPS : la même règle.",
+      "statut": "exact",
+      "source": "Avatar_Anaxa_00_Ability, MAvatar_Anaxa_00_SkillTree02 (Rank04)",
+      "maj": "2026-12-30"
     }
   ]
 }

@@ -218,10 +218,10 @@
    "cle": "energie-depart",
    "titre": "Énergie : début du combat",
    "jeu": "« Avant chaque combat, les PV, les PC et l'énergie sont ramenés à une valeur fixée » (texte du jeu). Le serveur fixe la valeur : elle n'est dans aucun fichier.",
-   "sim": "50 % de l'énergie maximale dans les quatre modes, plus les traces et cônes. Observé sur la vidéo du joueur en Fiction pure ; supposé identique en Mémoire du chaos, en Ombre et en Arbitrage : une image prise avant un combat suffirait à le confirmer.",
-   "statut": "info",
-   "source": "Texte du jeu ; vidéo du joueur du 2026-12-23",
-   "maj": "2026-12-25"
+   "sim": "50 % de l'énergie maximale dans les quatre modes, plus les traces et cônes. Vu à l'écran avant l'entrée en combat dans les quatre modes : chaque jauge d'ultime ordinaire est remplie à moitié.",
+   "statut": "exact",
+   "source": "Texte du jeu ; vidéo du joueur du 2026-12-23 (Fiction) ; vidéos Bilibili de joueurs, image avant le combat (Chaos, Ombre, Arbitrage), relevées le 2026-12-30",
+   "maj": "2026-12-30"
   },
   {
    "cle": "energie-atq",
