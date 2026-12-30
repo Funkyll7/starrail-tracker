@@ -35,10 +35,8 @@ D.update({'1105':(.50,[]),'8001':(.5,[]),'8002':(.62,[]),'8003':(.5,[]),'8004':(
 L2=[(0,1,320,6),(0,174,320,179)]
 # cadre fin ou logo passant devant le dessin : effacé même sur le personnage
 TRAIT={'8008':[(88,132,99,142)],'1111':L2,'1202':L2,'1307':L2,'1314':L2+[(262,2,320,32)],'1401':L2}
-CIT={'1003':(224,106,300,122),'1004':(210,106,276,122),'1006':(224,98,316,114),'1104':(194,112,310,128),'1107':(198,108,314,124),'1005':(206,96,296,114),'1111':(190,112,318,152),'1203':(202,108,320,144),'1204':(186,106,320,140),'1207':(180,96,314,138)}
-# zones entièrement redessinées, sauf le personnage : citations ci-dessus, nom posé sur le décor, papier blanc
-RED={k:[b] for k,b in CIT.items() if k not in ('1107','1102')} # la citation est sur Svarog, sur le manche de la faux : l'effacement suffit
-RED['1006'].append((230,138,294,180)); RED['1102']=[(98,150,126,180)]; RED['1104']=[(296,100,320,180)]; RED.update({'1112':[(154, 0, 320, 42), (271, 40, 320, 64)],'1009':[(46,0,90,44)],'1208':[(4,120,134,168)],'1211':[(222,0,320,180)],'1217':[(0,128,100,180)]})
+# zones entièrement redessinées, sauf le personnage : nom posé sur le décor, papier blanc
+RED={'1006':[(230,138,294,180)],'1102':[(98,150,126,180)],'1104':[(296,100,320,180)],'1112':[(154, 0, 320, 42), (271, 40, 320, 64)],'1009':[(46,0,90,44)],'1208':[(4,120,134,168)],'1211':[(222,0,320,180)],'1217':[(0,128,100,180)]}
 # décor flou tiré de l'affiche entière (personnage trop grand pour être retiré proprement)
 ENTIER={'1504','1505','1507','1509'}
 # décor net plus grand que l'ellipse commune (x autour du personnage, y)
@@ -54,7 +52,17 @@ def fusil(net):
     d.arc([*t([(610,680)])[0],*t([(985,1070)])[0]],250,300,fill=(170,138,108),width=11*n//2)
     for i in range(3): d.line(t([(882+18*i,340),(908+16*i,440),(903+16*i,520)]),fill=(200,164,132),width=14)
     im=im.resize((400,500),Image.LANCZOS); m=Image.new('L',(400*n,500*n)); ImageDraw.Draw(m).polygon(t(FUT),fill=255); net.paste(im,(606,0),m.resize((400,500),Image.LANCZOS).filter(F.GaussianBlur(1))); return net
-BARRE={'1102':[(1276,653,1761,677),(1275,696,1881,720),(1274,744,1450,768)]} # bandes violettes transparentes de la citation, en 1920 × 1080
+BARRE={'1102':[(1276,653,1761,677),(1275,696,1881,720),(1274,744,1450,768)],
+'1005':[(1285,629,1732,650)],
+'1004':[(1272,652,1647,676),(1273,696,1648,721)],
+'1003':[(1345,667,1659,687),(1347,706,1784,727)],
+'1107':[(1191,675,1507,694),(1192,712,1881,734)],
+'1006':[(1354,613,1652,634),(1357,653,1880,674)],
+'1104':[(1166,700,1858,721),(1168,740,1859,762)],
+'1111':[(1264,779,1844,802),(1256,823,1751,846),(1252,862,1625,889)],
+'1203':[(1291,740,1861,765),(1283,784,1581,812)],
+'1204':[(1160,722,1896,746),(1156,766,1609,791)],
+'1207':[(1156,656,1679,679),(1151,696,1718,719),(1149,735,1863,762)]} # bandes violettes transparentes de la citation, en 1920 × 1080
 def debande(im,B):
     # retire la teinte des bandes (droite ajustée entre l'intérieur et l'extérieur), puis les lettres, par fenêtres de 360 px
     o=np.asarray(im).astype('f4'); a=o.copy(); X=[]; Y=[]; m=np.zeros(o.shape[:2],bool)
@@ -66,7 +74,7 @@ def debande(im,B):
         for _ in range(40): M=np.stack([x,np.ones_like(x)],1); v=np.linalg.lstsq(M*w[:,None],y*w,rcond=None)[0]; w=1/np.sqrt(np.maximum(np.abs(y-M@v),2))
         C.append(v)
     for x0,y0,x1,y1 in B:
-        z=o[y0-13:y1+2,x0-2:x1+2]; h=np.where(np.arange(y0-13,y1+2)<y0,247,212)[:,None]; m[y0-13:y1+2,x0-2:x1+2]|=nd.binary_dilation(z.min(2)>h,iterations=8)[:,:m.shape[1]-x0+2]
+        z=o[y0-26:y1+12,x0-2:x1+2]; r=np.arange(y0-26,y1+12); h=np.where((r<y0-14)|(r>y1+3),999,np.where(r<y0,236,205))[:,None]; m[y0-26:y1+12,x0-2:x1+2]|=nd.binary_dilation(z.min(2)>h,iterations=10)
         for c in range(3): a[y0:y1,x0:x1,c]=(o[y0:y1,x0:x1,c]-C[c][1])/C[c][0]
         m[y0-4:y0+4,x0-2:x1+2]=m[y1-4:y1+4,x0-2:x1+2]=True; m[y0:y1,x0-4:x0+4]=m[y0:y1,x1-4:x1+4]=True
     n=Image.fromarray(a.clip(0,255).astype('u1')); m=Image.fromarray((m*255).astype('u1')); x=min(b[0] for b in B)-60; X1=max(b[2] for b in B); y=max(0,min((B[0][1]+B[-1][3])//2-180,720))
@@ -96,9 +104,6 @@ def faire(k):
     if k in OTE: ImageDraw.Draw(tr).polygon(OTE[k],fill=255); ImageDraw.Draw(tr).line(OTE[k]+OTE[k][:1],fill=255,width=24); pers=K.subtract(pers,tr)
     if k in ('8007','8008'): # étoiles dorées posées sur la jambe
         b=(480,774,612,864); z=np.asarray(im.crop(b)).astype(int); l=nd.binary_dilation((z[...,0]>190)&(z[...,1]>130)&(z[...,0]-z[...,2]>60),iterations=9); tr.paste(255,b[:2],Image.fromarray((l*255).astype('u1')))
-    if k in CIT:
-        b=[v*6 for v in CIT[k]]; z=np.asarray(im.crop(b).convert('L')).astype('f4'); med=nd.median_filter(z,size=31)
-        l=nd.binary_dilation(np.abs(z-med)>{'1005':22,'1107':6,'1102':6,'1104':6}.get(k,16),iterations=7 if k in ('1107','1102','1104') else 4); tr.paste(Image.fromarray((l*255).astype('u1')),b[:2])
     net=lama(im,tr)
     if k=='1104': net=fusil(net); d=ImageDraw.Draw(pers); d.polygon([(606+x/2-200,y/2) for x,y in FUT],fill=255); d.polygon([(606+x/2-200,y/2) for x,y in ((700,790),(684,880),(692,950),(780,1010),(812,790))],fill=255); d.polygon([(x*2.138,y*2.138) for x,y in ((345,180),(340,243),(316,300),(312,366),(245,398),(210,360),(230,300),(318,170))],fill=0)
     gros=pers.resize((480,270)).filter(F.MaxFilter(13)).resize(im.size)
