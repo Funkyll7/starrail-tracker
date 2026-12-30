@@ -12,7 +12,7 @@ COTE={'1312':(None,350),'1506':(None,350),'1108':(100,None),'1109':(77,None),'12
 # affiche montrée sur toute sa hauteur : sinon la tête, une main ou les pieds seraient coupés
 PLEIN=set('1512 1513 1003 1004 1013 1015 1103 1104 1111 1112 1202 1203 1204 1205 1209 1210 1212 1214 1220 1224 1225 1302 1303 1304 1306 1307 1310 1313 1314 1315 1317 1401 1507 1508 1510 1006 1207 1208 1213 1312 1506 1107 1109 1222 1223 1301 1502 1503 1504 8009 8010 1102'.split())
 DEBUT={'1512':820,'1513':800,'1203':470,'1205':490} # distance au personnage où l'affiche commence, côté titre (600 sinon) : l'arc du cadre reste dehors
-TRAME={'1003','1004','1005','1006','1102','1104','1107','1111','1203','1204','1207'} # affiche tramée (petit quadrillage gris) : trame ôtée du fond, jamais du personnage
+TRAME={'1001','1101','1314','1003','1004','1005','1006','1102','1104','1107','1111','1203','1204','1207'} # affiche tramée (petit quadrillage gris) : trame ôtée du fond, jamais du personnage
 def lisse(a,p):
     # filtre bilatéral : les traits (écart > 25) restent, la trame légère s'efface
     b=a
