@@ -845,11 +845,11 @@ export function finirMode(args, equipesTrouvees, choix = []) {
         sets: (hypos[k][id] && hypos[k][id].sets) || (personnages[id] && personnages[id].sets) || [],
       }];
     }));
-    // Bénédiction choisie (Fantômes : 1 parmi 3 par nœud ; Fiction pure Fever : 1 parmi 3), avec son texte du jeu.
+    // Bénédiction choisie (Fantômes : 1 parmi 3 par nœud ; Fiction pure Fever et Roi de l'Arbitrage : 1 parmi 3), avec son texte du jeu.
     const nivK = parties[k].niv;
-    const bonus = mode === "ombre" && f.r && f.r.buffOmbre && nivK.buffsNoeud ? nivK.buffsNoeud.find((b) => BUFFS_OMBRE[b.nom] === f.r.buffOmbre)
-      : fever && nivK.fever ? (nivK.fever.buffs || []).find((b) => FEVER_CLES[b.nom] === fever) : null;
     const roi = (f.r && f.r.buffRoi) || (parties[k].niv.buffsRoi ? buffRoi(equipePourSim(c.membres, personnages).team, parties[k].niv.buffsRoi) : "");
+    const bonus = mode === "ombre" && f.r && f.r.buffOmbre && nivK.buffsNoeud ? nivK.buffsNoeud.find((b) => BUFFS_OMBRE[b.nom] === f.r.buffOmbre)
+      : fever && nivK.fever ? (nivK.fever.buffs || []).find((b) => FEVER_CLES[b.nom] === fever) : (nivK.buffsRoi || []).find((b) => b.nom === roi);
     return {
       membres: c.membres, moitie: k + 1, supplementaire: !!parties[k].supplementaire, resultat: f.r, buffPF: fever, buffRoi: roi, buffOmbre: (f.r && f.r.buffOmbre) || null,
       bonus: bonus ? { nom: bonus.nom, texte: bonus.texte || "" } : null,

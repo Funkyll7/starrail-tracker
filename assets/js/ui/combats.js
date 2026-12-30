@@ -216,7 +216,7 @@ function equipes() {
     const e = l[k] ? teteDe(l[k].moitie) : null, b = voirRecord ? q.bonus : q.bonus && q.bonus.nom;
     const v = voirRecord ? (Number.isFinite(q.valeur) ? total(q.valeur) : "") : x && x.noeuds[k] ? (!points() && x.noeuds[k].victoire < 0.5 ? t("perdu") : total(x.noeuds[k].med))
       : q.resultat ? (points() ? total(q.resultat.points.med) : q.resultat.victoire < 0.5 ? t("perdu") : total(q.resultat.cycles.med)) : "";
-    return `<section class="eq"><h3><div>${seul ? t("Ton équipe") : t(`Équipe ${k + 1}`)} ${t("contre")} ${te(e ? e.nom : "?")}${b ? `<small>${t("Bénédiction :")} ${te(b)}</small>` : ""}</div>${v ? `<span>${v}</span>` : ""}</h3><div class="per">${(voirRecord ? q.ids : q.membres).map((id) => {
+    return `<section class="eq"><h3><div>${seul ? t("Ton équipe") : t(`Équipe ${k + 1}`)} ${t("contre")} ${te(e ? e.nom : "?")}${b ? `<small>${t(voirRecord ? "Bénédiction :" : "Bénédiction à choisir :")} ${te(b)}</small>` : ""}</div>${v ? `<span>${v}</span>` : ""}</h3><div class="per">${(voirRecord ? q.ids : q.membres).map((id) => {
       const m = membre(id, voirRecord);
       const g = !voirRecord && r && (prevu(id) || (moinsBien(id) && { id: "guide" }));
       const deux = !voirRecord && deuxFacons(id), eti = (quoi, c, nom) => `<button data-eti="${quoi}" data-ei="${k},${esc(id)}" aria-label="${esc(m.nom)}, ${t(nom)}"><u class="${c}">${t(nom)}</u></button>`;

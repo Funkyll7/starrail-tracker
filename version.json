@@ -1,10 +1,17 @@
 {
-  "version": "1.239.0",
+  "version": "1.239.1",
   "date": "2026-12-30",
   "notes": [
-    "Tier list : la méthode va changer, avec seulement des équipes faites pour chaque personnage, de la plus chère à la plus F2P"
+    "La bénédiction à choisir pour le Roi est maintenant écrite sous l'équipe trouvée."
   ],
   "historique": [
+    {
+      "version": "1.239.1",
+      "date": "2026-12-30",
+      "notes": [
+        "La bénédiction à choisir pour le Roi est maintenant écrite sous l'équipe trouvée."
+      ]
+    },
     {
       "version": "1.239.0",
       "date": "2026-12-30",
