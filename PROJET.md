@@ -2947,6 +2947,10 @@ Demande du joueur : retirer « Langue » (déjà dans la barre du haut) et réun
 - `profil()` dans `moncompte.js` : en-tête avec l'image et l'état de l'envoi, lien HoYoLAB, sauvegardes, déconnexion. Sans connexion : bouton « Se connecter » et sauvegardes. Carte `.prf` en tête des Réglages ; les autres lignes ont une icône du jeu.
 - Le numéro 1.212.0 est laissé à un travail en cours sur une autre branche.
 
+### 1.215.0 : photo de profil au choix (2026-12-30)
+Le joueur demandait s'il était possible de mettre la photo de profil ; ajout décidé par le coordinateur, à confirmer par le joueur.
+- « Changer la photo » dans « Mon profil » : un personnage du compte, gardé dans `joueur.photo` (id du jeu), donc retrouvé sur tous les appareils. Vide : photo de Discord ou de Google, sinon l'initiale (`photo()` dans `moncompte.js`, aussi dans la barre du haut).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

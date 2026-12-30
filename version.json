@@ -1,10 +1,17 @@
 {
-  "version": "1.213.0",
+  "version": "1.214.0",
   "date": "2026-12-30",
   "notes": [
-    "Page Compte : « Mon profil » réunit la connexion, HoYoLAB et les sauvegardes, avec des réglages plus lisibles. La langue se change dans la barre du haut."
+    "« Mon profil » : tu peux choisir un de tes personnages comme photo."
   ],
   "historique": [
+    {
+      "version": "1.214.0",
+      "date": "2026-12-30",
+      "notes": [
+        "« Mon profil » : tu peux choisir un de tes personnages comme photo."
+      ]
+    },
     {
       "version": "1.213.0",
       "date": "2026-12-30",
