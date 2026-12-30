@@ -2927,6 +2927,12 @@ Demande du joueur : refonte visuelle et utile de la page Compte, avec un tutorie
 - Une fois lié : « Mettre à jour mon compte » lance l'import directement ; ligne « Extension » avec sa version et sa mise à jour si elle a été chargée à la main.
 - Barre du haut refaite (demande du joueur) : posée sur la page (`--ht` dans `menus.css`), les grandes images passent dessous ; voile flou dès que la page défile (classe `dfl`, `coque.js`). Menu avec les icônes du jeu, onglet actif en lame inclinée comme les personnages de la page Compte (aussi en bas sur téléphone et dans les onglets d'une fiche). Profil (nom, image de connexion ou initiale) à la place de « Connecté » ; « Hors ligne », « Pas enregistré » et « Envoi… » restent écrits.
 
+### 1.210.0 : personnages rangés comme dans le jeu (2026-12-30)
+Demande du joueur : l'ordre du jeu à la place de l'ordre alphabétique, qui reste en option.
+- `ordreJeu` (`ui/images.js`) : niveau, élévation, rareté, élément (Physique, Feu, Glace, Foudre, Vent, Quantique, Imaginaire), puis identifiant décroissant. C'est le tri « Niveau », celui par défaut du jeu, lu dans ses scripts d'interface (`AvatarUtils._default_compare`, dépôt Hiro420/StarRail_Lua, avril 2024, favoris de la 2.2 déjà présents) ; ordre des éléments : `ExcelOutput/DamageType.json`.
+- Approché : depuis la 3.4, le jeu met aussi en tête les personnages tout juste obtenus et l'objectif de développement (notes officielles 3.4), et depuis la 2.2 les favoris. Les imports ne les donnent pas. À confirmer avec une capture du joueur.
+- Utilisé dans Personnages, « Ajouter un personnage », le choix des équipes, « Eidolons simulées » et Infos du jeu. « Jeu » remplace le tri « Niveau », qui donnait le même ordre ; il départage aussi « Rareté » et « Eidolons ». `listePersos()` n'a pas changé : la recherche d'équipes n'est pas touchée.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
