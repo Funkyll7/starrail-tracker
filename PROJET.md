@@ -2968,6 +2968,9 @@ Durée de l'écran de chargement (demande du joueur) : moins de 0,4 s en tout si
 - `partir` (`chargement.js`) : 120 ms au moins depuis le premier affichage, puis départ du train en 240 ms ; plus de fondu d'arrivée. Mesuré : 370 à 390 ms sur connexion rapide ; 12,5 s à 1,6 Mbit/s à la première visite (accueil et sa grande image).
 - Secours : script qui ne charge pas (écran retiré aussitôt), erreur au démarrage, et 20 s au plus (animation CSS). Un appui ferme l'écran dès que la page est dessinée.
 
+### 1.218.0 : noms entiers dans le bandeau de la page Compte (2026-12-30)
+Signalé par le joueur (« Aiôn ★ Aha » coupé à gauche sur téléphone). L'inclinaison cachait 35 px de la première lame : première et dernière lames élargies, contenu recentré sur la partie visible. Vérifié de 320 à 768 px, noms longs, anglais, un et deux personnages.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
