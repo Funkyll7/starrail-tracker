@@ -1,10 +1,17 @@
 {
-  "version": "1.221.0",
+  "version": "1.222.0",
   "date": "2026-12-30",
   "notes": [
-    "Importe ton compte : l'Express astral roule sur les trois étapes et s'arrête sur celle en cours."
+    "Importe ton compte : le train roule vraiment d'une étape à l'autre, même quand la page se recharge, et ses wagons couvrent toute la ligne à la dernière étape."
   ],
   "historique": [
+    {
+      "version": "1.222.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Importe ton compte : le train roule vraiment d'une étape à l'autre, même quand la page se recharge, et ses wagons couvrent toute la ligne à la dernière étape."
+      ]
+    },
     {
       "version": "1.221.0",
       "date": "2026-12-30",

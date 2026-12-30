@@ -2986,6 +2986,9 @@ Demande du joueur : le train et les rails n'étaient pas beaux, le reste convien
 ### 1.221.0 : l'Express astral sur les étapes (2026-12-30)
 Demande du joueur : « essaye de remanier l'idée du train dans le style du site ». `express()` dans `ui/liaison.js`, `.exp` dans `menus.css`. `assets/img/express.webp` vient de `depart-train.webp` (remis à plat, ombres éclaircies). Le sillage suit le haut des lames, la locomotive s'arrête au bout de l'étape en cours ; sans trajet si les animations sont réduites.
 
+### 1.222.0 : le train d'une étape à l'autre (2026-12-30)
+Demande du joueur : une animation entre les étapes, et le train de la troisième jusqu'au bout à gauche. Cause : la connexion et l'ajout de l'extension rechargent la page, et le trajet se jouait sous l'écran de chargement. `trajet()` (`ui/liaison.js`) retient la dernière étape pour l'onglet (`srt.gare`) ; le CSS attend le départ de `#charge`. La lame se remplit sous le train, puis la suite arrive. `express.webp` : un wagon de voyageurs de plus, copié du même train.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
