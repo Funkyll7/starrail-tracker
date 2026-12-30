@@ -52,7 +52,7 @@ def couche(k):
                 l,r=max(l,CW//2-(DEBUT.get(k,600) if gauche else 800)*large),min(r,CW//2+(800 if gauche else DEBUT.get(k,600))*large) # au-delà, l'affiche ne montre que le titre : redessiné
             rg,rd=(420,420) if k=='1101' else (280,150) if gauche else (150,280); a=np.where(l>0,doux(X-l,rg),1)*np.where(r<CW-1,doux(r-X,RAMPE.get(k,rd)),1)*((X>=l)&(X<=r)); 
             r=np.where(g.any(1))[0]; Y=np.arange(CH); a=a[None]*(np.where(r[0]>0,doux(Y-r[0],45),1)*np.where(r[-1]<CH-1,doux(r[-1]-Y,45),1)*((Y>=r[0])&(Y<=r[-1])))[:,None]; g0,d1=COTE.get(k,(None,None)); e0,e1=x+(b[0] if g0 is None else g0*6)*s,x+(b[2] if d1 is None else d1*6)*s # une silhouette qui touche le bord de l'affiche s'y fond aussi
-            p=p*(np.where(e0>5,doux(X-e0,80),1)*np.where(e1<CW-5,doux(e1-X,80),1))[None]; m=np.maximum(a,p) if k!='1205' else p # 1205 : derrière lui, l'affiche n'a que son cadre et un aplat bleu
+            p=p*(np.where(e0>5,doux(X-e0,80),1)*np.where(e1<CW-5,doux(e1-X,80),1))[None]; m=np.maximum(a,p) if k not in ('1205','1312') else p # derrière eux, l'affiche n'a que son cadre et un aplat
         if k in ('1201','1202'): m=m*q # nom posé sur le dessin : tout l'endroit est redessiné
         if k in RED: m=np.maximum(m*trou(RED[k]),p)
         lim=arr(toile(Image.new('L',net.size,255).crop((0,0,W,H))))/255
