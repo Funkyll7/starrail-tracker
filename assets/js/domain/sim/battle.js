@@ -4558,7 +4558,7 @@ function sundayTalent(s, a) {
  * vidéo du 2026-12-27 (Ombre 3022, Anaxa / Dimanche / Robin / Fuofuo) : un seul PC, pas de Béatifié, et Dimanche lance sa compétence.
  * Une équipe à 1 PC par compétence n'est donc pas retenue. Avec Archer elle l'est : un joueur a mesuré en auto que Sparkle garde 6 PC
  * (miyoushe.com/ys/article/76973037), soit la réserve de 6,5 du jeu (reservePC), qui exige ce même MaxTeamBPCost > 0,5.
- * Dan Heng • IL (3 PC, plus qu'Archer) : deux joueurs voient Dimanche rester à l'attaque normale à côté de lui (miyoushe 76973037 et 72165355).
+ * Dan Heng • IL (2 ou 3 PC pour son ATQ normale, pas une compétence) : approche ; deux joueurs voient Dimanche attaquer normalement à côté de lui (miyoushe 76973037, 72165355).
  */
 const GROS_PC = new Set(["dhil", "archer"]); // BPNeed 2 et 3 (AvatarSkillConfig 121310 / 121312 ; Archer : 2 PC par compétence)
 const dernierPcLibre = (s) => !s.allies.some((x) => x.alive !== false && GROS_PC.has(x.name));

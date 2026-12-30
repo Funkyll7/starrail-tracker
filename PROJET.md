@@ -3088,7 +3088,8 @@ Suite des règles « approche ». Toutes les ComplexSkillAI des persos et des mn
 - **Dan Heng • Permansor Terrae** : même tirage que la compétence de Tingyun. **Mem** (`cibleMem`) : tirage pondéré, Castorice d'abord avec l'E1. **Pérégrine** (`ciblePriere`) : plus grand effet de Rupture parmi les attaquants. **Pionnier Allégresse** : notes 400 / 300 / 50, +200 pour l'Allégresse, Aha d'abord en Ascension.
 - **Jade** (`cibleAgent`) : attaquant avec une capacité de zone, au hasard. Nouvelle « approche » honnête (la note de chaque type est dans le moteur du jeu) ; la fiche était seulement « info ».
 - **Qingque** : `x.main` contient ses tuiles, donc toute son équipe était jouée « à la main » pour le choix de l'allié. Test `=== true`.
-- **Sunday, dernier PC** avec Dan Heng • Imbibitor Lunae : exact (coût 3 > 2 d'Archer, déjà mesuré ; second joueur, miyoushe 72165355).
+- **Sunday, dernier PC** avec Dan Heng • Imbibitor Lunae : reste approche. Ses 2 et 3 PC paient une ATQ normale (AvatarSkillConfig 121310, 121312), pas une compétence comme chez Archer : la mesure d'Archer ne suffit pas. Second joueur du même avis (miyoushe 72165355).
+- L'allié visé en auto est signalé « approche » chez tous les soutiens qui dépendent de l'étiquette d'attaquant (avant : trois sur treize). Une seule donnée manque : la valeur de départ de cette étiquette.
 - Records des deux comptes (200 combats) : aucun recul. À refaire : tier list des équipes avec ces soutiens.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)

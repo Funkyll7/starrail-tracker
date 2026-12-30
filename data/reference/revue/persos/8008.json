@@ -383,6 +383,16 @@
       "sim": "memCharge() cumulé dans g.memc (max 1). À 100 % : memPret et Mem agit tout de suite ; remise à 0 après Soutien.",
       "statut": "exact",
       "source": "texte du jeu"
+    },
+    {
+      "cle": "auto-allie",
+      "groupe": "Particularités",
+      "titre": "Auto-combat : allié visé",
+      "jeu": "En auto, le jeu tire l'allié au hasard, selon sa puissance de combat et le carré de son étiquette d'attaquant. Avec l'E1, Castorice passe d'abord.",
+      "sim": "battle.js cibleMem : la même règle. Reste approché : la valeur de l'étiquette d'attaquant, absente des fichiers et supposée à 100 pour les persos jamais vus en auto.",
+      "statut": "approche",
+      "source": "Config/ConfigAI/ComplexSkillAIGlobalGroup/Servant/Servant_PlayerBoyServant_30_ComplexSkillAI.json",
+      "maj": "2026-12-30"
     }
   ]
 }
