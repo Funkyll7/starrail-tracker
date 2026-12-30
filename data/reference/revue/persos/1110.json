@@ -160,8 +160,8 @@
       "groupe": "Traces",
       "titre": "A4 — Techniques d'exploration",
       "jeu": "RÉS aux malus de contrôle +35%.",
-      "sim": "Sans effet : le boss n'applique pas de contrôle (TRACES_SANS_EFFET).",
-      "statut": "info",
+      "sim": "RC.lynx = [2, 0,35] : chance réelle × (1 − 35 %) pour les malus de contrôle posés par un ennemi (malusAllie).",
+      "statut": "exact",
       "source": "texte du jeu"
     },
     {
@@ -258,7 +258,7 @@
       "groupe": "Eidolons",
       "titre": "E6 — Aube des explorateurs",
       "jeu": "Bonus de PV max d'Instinct de survie +6% des PV max de Lynx. RÉS aux effets +30%.",
-      "sim": "instinct = PV max de Lynx x (0,075 + 0,06) + 200. RÉS aux effets : sans effet.",
+      "sim": "instinct = PV max de Lynx x (0,075 + 0,06) + 200 ; RÉS aux effets +30 % tant que l'Instinct dure.",
       "statut": "exact",
       "source": "texte du jeu",
       "params": [

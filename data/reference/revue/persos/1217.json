@@ -197,7 +197,7 @@
    "groupe": "Traces",
    "titre": "Trace A4 — Maudite",
    "jeu": "RÉS aux contrôles +35 %. À l'ultime, ATQ +24 % en plus pour un allié d'énergie max ≥ 160.",
-   "sim": "RC 35 % ; ATQ +24 % en plus si énergie max ≥ 160.",
+   "sim": "RC 35 % ; ATQ +24 % en plus si énergie max ≥ 160. La résistance aux contrôles n'était pas branchée : corrigé le 2026-12-30.",
    "statut": "exact",
    "source": "texte du jeu",
    "params": [

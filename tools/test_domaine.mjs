@@ -94,9 +94,16 @@ ok("noms français officiels : fiches, recherche et textes du site", () => {
   c.data.personnages = { phainon: { id: "phainon", nom: "Phainon", voie: "Destruction" } };
   assert.equal(c.personnages.phainon.nom, "Phaénon");
   assert.equal(c.data.personnages.phainon.nom, "Phainon", "le compte enregistré ne change pas");
-  const faux = /Dimanche|Fuofuo|Hanabi|Boothill|Mémoire du chaos|Fiction pure|Ombre apocalyptique|Arbitrage d.anomalie|Salle de l.oubli/;
-  const { historique, notes } = JSON.parse(lire("version.json"));
-  assert.ok(!faux.test(JSON.stringify([notes, historique])) && !faux.test(lire("data/modes/index.json")) && !faux.test(Object.keys(JSON.parse(lire("data/en/ui.json"))).join()));
+});
+
+ok("aucun ancien nom de personnage ou de mode dans un texte affiché en français", () => {
+  const racine = new URL("../", import.meta.url), lire = (f) => readFileSync(new URL(f, racine), "utf8");
+  const dossier = (d) => readdirSync(new URL(d, racine)).filter((f) => /\.(js|json)$/.test(f)).map((f) => d + f);
+  const faux = /(?<![\wÀ-ÿ])(Dimanche|Fuofuo|Hanabi|Acheron|Phainon|Aglaea|Boothill|Misha|Black Swan|Numby|Netherwing(?! consumes)|Mydéimos|Robin • Summeretto|Seigneur-foudre|Dan Heng • (PT|IL)|DHPT|Mémoire du chaos|Fiction pure|Ombre apocalyptique|Arbitrage d['’]anomalie|Salle de l['’]oubli)(?![\wÀ-ÿ])/g;
+  const textes = ["index.html", "version.json", "data/modes/index.json", "data/tierlist.json", ...["persos/", "ennemis/", "modes/", ""].flatMap((g) => dossier(`data/reference/revue/${g}`)), ...dossier("assets/js/ui/")].map((f) => [f, lire(f)]);
+  textes.push(["data/en/ui.json (français)", Object.keys(JSON.parse(lire("data/en/ui.json"))).join("\n")]);
+  textes.push(["battle.js (journal)", lire("assets/js/domain/sim/battle.js").split("\n").filter((l) => l.includes("s.say(")).join("\n")]);
+  assert.deepEqual(textes.flatMap(([f, t]) => [...new Set(t.match(faux) || [])].map((x) => `${f} : ${x}`)), [], "noms officiels : NOM_KIT (profils.js) et data/modes/index.json");
 });
 
 ok("import : notes gardées, stats remplacées", () => {
@@ -175,7 +182,7 @@ ok("rolls → stats (base exacte)", () => {
 console.log(`${n} tests passés`);
 
 /* ----------------------- équipement hypothétique ----------------------- */
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { equipementHypothetique, statsPourSim as sps } from "../assets/js/domain/sim/profils.js";
 import { lireConfig, configVersSets } from "../assets/js/domain/sim/sets.js";
 import { trouverCone } from "../assets/js/domain/sim/catalogue-cones.js";

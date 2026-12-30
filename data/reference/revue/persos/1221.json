@@ -190,7 +190,7 @@
       "groupe": "Traces",
       "titre": "Trace A4 — Répression du mal",
       "jeu": "En Parade : RÉS aux contrôles et DGT subis −20 %.",
-      "sim": "f × 0,8 en Parade (T(a,2)).",
+      "sim": "f × 0,8 en Parade (T(a,2)). En Parade, Yunli est immunisée aux contrôles (ajouté le 2026-12-30).",
       "statut": "exact",
       "source": "texte du jeu"
     },
@@ -274,8 +274,8 @@
       "groupe": "Eidolons",
       "titre": "E4 — Chant de l'acier",
       "jeu": "RÉS aux effets +50 % pendant 1 tour après Sens de l'entaille / de l'éradication.",
-      "sim": "Sans effet simulé (RÉS aux effets).",
-      "statut": "info",
+      "sim": "yunliContre : RÉS aux effets +50 % pendant 1 tour après chaque contre. Ajouté le 2026-12-30.",
+      "statut": "exact",
       "source": "texte du jeu"
     },
     {

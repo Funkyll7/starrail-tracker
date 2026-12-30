@@ -173,8 +173,8 @@
       "groupe": "Traces",
       "titre": "A4 — Marionnette",
       "jeu": "Résistance aux malus de contrôle +35 %.",
-      "sim": "Aucun effet dans le simulateur (le boss ne contrôle pas les alliés).",
-      "statut": "info",
+      "sim": "RC.herta = [2, 0,35] : chance réelle × (1 − 35 %) pour les malus de contrôle posés par un ennemi (malusAllie).",
+      "statut": "exact",
       "source": "texte du jeu"
     },
     {

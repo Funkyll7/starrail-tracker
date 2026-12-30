@@ -3,7 +3,7 @@
  * la recherche rend des équipes sans perso en double, la difficulté Stellaire ajoute le nœud.
  */
 import { readFileSync } from "node:fs";
-import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser, noteMoitie, seJoueALaMain } from "../assets/js/domain/sim/modes.js";
+import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser, noteMoitie, seJoueALaMain, FEVER_CLES } from "../assets/js/domain/sim/modes.js";
 import { tirePorteur, TIRAGE_DIMANCHE, TIRAGE_TINGYUN, TIRAGE_SPARKLE, maitreMarch, siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phCalcinContre, phRetientCalamite, phAttendRobin, phBossRompu, phFondation, ennemisCalamite, KITS_SIMULES, robinAttend } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 import { creerEtat, preparer, suivre } from "../assets/js/domain/sim/ia-ennemi.js";
@@ -739,5 +739,26 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   Rencontre.prototype.placer.call(r, u("fin"), boss);
   Rencontre.prototype.placer.call(r, u("debut"), boss, "First");
   verif(vu === "phys jaune boss bleu feu" && r.champ[0].n === "debut" && r.champ.at(-1).n === "fin", `places des invocations : ${vu}`);
+}
+// Fiction pure : toutes les saisons « Ferveur » ont leur famille de règles, toutes les bénédictions sont jouées sans erreur.
+{
+  const fever = D("fiction").filter((x) => x.type === "Fever"), st = { hp: 60000, atk: 6000, df: 4000, spd: 120, cr: 0.5, cd: 1, dmg: 0.5, brk: 0.5, err: 0, heal: 0.3, ehr: 0.5, elation: 0, batk: 1000, bdef: 500, bhp: 1200, effets: [], eidolon: 0 };
+  const team = () => ["himeko", "kafka", "castorice", "luocha"].map((k) => ({ kit: k, id: k, st: { ...st } })), sans = [], rates = [], vus = new Set();
+  for (const s of fever) {
+    const p = moitiesDe("fiction", s, s.etages.at(-1), "normal")[0], regle = p.niv.fever.regle;
+    if (regle === "commun") sans.push(s.id);
+    for (const b of s.buffsAuChoix) {
+      const buff = FEVER_CLES[b.nom];
+      if (!buff) { sans.push(b.nom); continue; }
+      if (vus.has(regle + buff)) continue;
+      vus.add(regle + buff);
+      const l = [];
+      journaliser(l);
+      const r = simulerMoitie(team(), "fiction", { ...p.niv, fever: { ...p.niv.fever, buff } }, p.moitie, DATA, 1, 1);
+      journaliser(null);
+      if (!(r.points.med > 0) || !l[0].some((x) => /Ferveur combative/.test(x)) || (regle === "cassure" && !l[0].some((x) => /Cassure ×3/.test(x)))) rates.push(`${s.id} ${b.nom}`);
+    }
+  }
+  verif(!sans.length && !rates.length, `Fiction pure : ${fever.length} saisons « Ferveur », ${vus.size} bénédictions jouées ${[...sans, ...rates].join(", ")}`);
 }
 if (ko) process.exit(1);

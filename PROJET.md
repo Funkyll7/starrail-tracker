@@ -3052,11 +3052,18 @@ Essai du joueur avec son vrai compte dans Firefox pour Android : 59 personnages,
 ### 1.232.0 : tier list expliquée, barre du bas à quatre onglets (2026-12-30)
 Demandes du joueur, sur son téléphone. « Comment c'est calculé » est ouvert sur la page : quatre étapes, un exemple avec les vrais temps du mode, et chaque rang dit ce qu'il veut dire ; la fiche montre la division. Cinq onglets se touchaient à 360 px (la zone jaune passait sur le voisin) : sur téléphone, la tier list s'ouvre depuis une grande tuile en haut d'Infos du jeu ; sur ordinateur, l'onglet reste.
 
-### 1.233.0 : noms français officiels (2026-12-30)
+### 1.233.0 : Fiction pure des anciennes saisons, contrôles des alliés, équipement (2026-12-30)
+- Fiction pure : 34 bénédictions des saisons 2011 à 2026 et 2029 (`FantasticStoryHard_Ability_2` à `_7`), blocs `saison*`, `retentit*`, `echo*` de `battle.js`. Essai de toutes les saisons : `tools/mesure/fiction_saisons.mjs` et un bloc de `test_modes.mjs`. Reste approché : le niveau de l'étape (80 supposé) pour l'Écho mystérieux et Ravages.
+- Alliés : liste complète des `DispelStatus`, `StatusResistanceBase`, `StackStatusResistance` et états `Endurance` des fichiers `Avatar_*`, comparée au moteur. Ajoutés : dissipation de la compétence de Bronya, de l'ultime du Pionnier de l'Allégresse, du Moment d'Aha, de Fondation (Khaslana), des réanimations ; E4 de Robin et de Yunli ; RÉS de la Mise renforcée ; immunités du Concerto, du mode MVP, de la Liesse et de la Parade ; trace de Huohuo (jamais branchée) ; Seigneur de la foudre arrêté quand Jing Yuan est contrôlé.
+- Équipement : même méthode sur les cônes et les reliques. `ShieldAddedRatio` d'Ermite des étoiles (+10 % et +12 %) et du cône 21053 ; DGT CRIT d'Ermite réservés aux boucliers du porteur ; `AggroAddedRatio` des cônes 23005 et 23030 ; soins reçus du 23039 ; énergie du 24003 ; DGT subis −8 % du set 106.
+- Fiches des personnages : les traces « sans effet sur ce boss » sont remises à jour (`RAISON_SANS_EFFET` ne garde qu'Arlan et Aglaé).
+- Records (200 combats, deux comptes, auto et à la main) : aucun recul. Phaénon / Robin / Dimanche / Dan Heng • PT en Ombre 3023 : victoires 79 % → 100 %, 2 428 → 2 503 pour 2 603 réel ; le 1037 de l'ami en 10 cycles : 2 % → 5 % des combats.
+
+### 1.234.0 : noms français officiels (2026-12-30)
 Demande du joueur (« Sunday s'appelle aussi Sunday en français »). Source : textes français du jeu (`TextMapFR.json` / `TextMapMainFR.json`, version 4.8.0 du 2026-12-24), par l'identifiant de nom de `AvatarConfig.json`. Les 91 noms (hors Pionnier) de `persos.json` étaient déjà justes ; les erreurs venaient de `NOM_KIT`, des noms enregistrés dans les comptes, et de noms écrits à la main dans les fiches et les notes.
 - `nomOfficiel` corrige le nom d'une fiche à l'affichage, sans changer le compte ; `repondA` garde la recherche par ancien nom et par nom anglais (`KIT_PAR_NOM`).
 - Modes : Mémoire du Chaos, Pure fiction, Fantômes de l'apocalypse, Arbitre de l'instable, Salle oubliée. Les 174 cônes, 64 ensembles et 230 ennemis étaient justes.
-- Test : `test_domaine.mjs` refuse un nom de kit différent du nom du jeu et les anciens noms dans les notes. Les anciennes entrées de ce fichier, les commentaires du code et `calage.json` gardent les anciens noms.
+- Test : `test_domaine.mjs` refuse un nom de kit différent du nom du jeu et tout ancien nom dans un texte affiché (interface, fiches, notes, journal de combat). Les anciennes entrées de ce fichier, les commentaires du code et `calage.json` gardent les anciens noms.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 

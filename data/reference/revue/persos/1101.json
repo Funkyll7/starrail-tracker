@@ -40,7 +40,7 @@
       "groupe": "Compétences",
       "titre": "Compétence — Redéploiement de combat",
       "jeu": "Dissipe un malus d'un allié, il agit immédiatement, DGT +66 % (72,6 % à E5) pendant 1 tour. +30 énergie. Sur elle-même, pas d'action immédiate.",
-      "sim": "turn : dépense 1 PC, cible tirée au hasard, poids = puissance de combat × étiquette DamageCarry au carré (cibleSoutien), av = 0, g.bron = 1 (2 à E6), +66 % de DGT pour cette cible, +30 énergie.",
+      "sim": "turn : dépense 1 PC, cible tirée au hasard, poids = puissance de combat × étiquette DamageCarry au carré (cibleSoutien), av = 0, g.bron = 1 (2 à E6), +66 % de DGT pour cette cible, +30 énergie. 1 malus de la cible est dissipé (ajouté le 2026-12-30).",
       "statut": "exact",
       "note": "Choix de la cible en auto-combat : règle des fichiers du jeu (Base_Common_CompareDPTWithDamageCarry).",
       "source": "texte du jeu 110102",

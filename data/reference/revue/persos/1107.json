@@ -201,9 +201,8 @@
       "groupe": "Traces",
       "titre": "A4 — Sous bonne garde",
       "jeu": "RÉS aux contrôles +35 %.",
-      "sim": "RC.clara = [2, 0,35].",
-      "statut": "info",
-      "note": "Sans effet (aucun contrôle).",
+      "sim": "RC.clara = [2, 0,35] : chance réelle × (1 − 35 %) pour les malus de contrôle posés par un ennemi (malusAllie).",
+      "statut": "exact",
       "source": "RAISON_SANS_EFFET"
     },
     {

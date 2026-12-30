@@ -136,9 +136,8 @@
       "groupe": "Traces",
       "titre": "A2 — Archerion",
       "jeu": "Bloque 1 malus, une fois tous les 2 tours.",
-      "sim": "battle.js ~l.133 : x.blocage = true si T(x, 1).",
-      "statut": "info",
-      "note": "Le boss n'inflige aucun malus à bloquer (R_CTRL / liste de couverture).",
+      "sim": "malusAllie : le premier malus reçu est bloqué, puis 2 tours de recharge.",
+      "statut": "exact",
       "source": "texte du jeu"
     },
     {

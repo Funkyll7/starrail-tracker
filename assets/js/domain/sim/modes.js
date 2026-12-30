@@ -184,7 +184,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
     let best = null;
     // Inutile d'essayer « Fan » sans mnémesprit ni « Euphorie » sans perso de l'Allégresse (comidégâts).
     const ela = team.some((m) => MNEMESPRITS_ELA.has(m.kit));
-    const utile = (k) => (k === "toccata" || k === "fugato" ? true : k === "rythme" ? ela : k === "delire") || (k === "fan" ? team.some((m) => MNEMESPRITS.has(m.kit)) : team.some((m) => MNEMESPRITS_ELA.has(m.kit)));
+    const utile = (k) => (k === "ballade" || k === "cinabre" ? team.some((m) => MNEMESPRITS.has(m.kit)) : !["euphorie", "fan", "rythme"].includes(k)) || (k === "toccata" || k === "fugato" ? true : k === "rythme" ? ela : k === "delire") || (k === "fan" ? team.some((m) => MNEMESPRITS.has(m.kit)) : team.some((m) => MNEMESPRITS_ELA.has(m.kit)));
     const coupure0 = AV_COUPURE;
     try {
       for (const k of cles.filter(utile)) {
@@ -323,8 +323,14 @@ export function noteMoitie(mode, r) {
 }
 
 /** Fiction pure « Fever » : bénédictions au choix simulées, et règles de Ferveur de la saison (les autres saisons gardent le tronc commun). */
-const FEVER_CLES = { "Euphorie": "euphorie", "Délire": "delire", "Fan de devinettes": "fan", "Toccata": "toccata", "Fugato": "fugato", "Rythme enjoué": "rythme" };
-const FEVER_REGLES = { 2027: "malus", 2028: "aha" };
+export const FEVER_CLES = { "Euphorie": "euphorie", "Délire": "delire", "Fan de devinettes": "fan", "Toccata": "toccata", "Fugato": "fugato", "Rythme enjoué": "rythme",
+  "Air vide": "vide", "Fausses promesses": "promesses", "Espoir creux": "espoir", "Révélation sacrée": "revelation", "Ballade": "ballade", "Euphonie": "euphonie", "Symphonie solitaire": "symphonie", "Ravages": "ravages",
+  "Éclat": "eclat", "Universalité": "universalite", "Potentiel": "potentiel", "Partition divine": "partition", "Paradoxe": "paradoxe", "Réminiscence": "reminiscence", "Mémoire": "euphonie", "Épiphanie": "epiphanie",
+  "« Streets Abuzz »": "streets", "Agitation": "agitation", "Manifestation": "manifestation", "Gnosis": "gnosis", "Santé mentale": "sante", "Exposition": "exposition", "Intertextualité": "intertextualite",
+  "Mauvais emplacement": "emplacement", "Tissu déchiré": "tissu", "Inscription au cinabre": "cinabre", "Diatribe": "diatribe", "Improvisation": "improvisation", "Variation": "variation",
+  "Propos hostiles": "hostiles", "Brillante tirade": "brillante", "Grande gueule": "grande" };
+/** Famille de la saison : première bénédiction secondaire (BaseAddOn), MazeBuff. */
+const FEVER_REGLES = { 3031202: "comp", 3031207: "ret", 3031212: "cassure", 3031217: "echo", 3031222: "aha", 3031227: "malus", 3031232: "suivi" };
 /** Niveau de corruption (Corrosion de la Voracité) du niveau, avec ses règles ; null sinon. */
 /**
  * Aide d'Aha contre la Corrosion de la Voracité (événement 4.6, « Puissance des vœux ») : bonus de tous les alliés
@@ -384,7 +390,7 @@ export function moitiesDe(mode, saison, niv, difficulte = "normal") {
     if (difficulte === "stellaire" && niv.difficile) return [{ niv: { ...niv, ...niv.difficile, saisonId: saison.id, objectifs: niv.difficile.objectifs }, moitie: { vagues: niv.difficile.vagues } }];
     return [{ niv, moitie: { vagues: niv.vagues } }];
   }
-  if (mode === "fiction" && saison.type === "Fever") niv = { ...niv, fever: { buffs: saison.buffsAuChoix, regle: FEVER_REGLES[saison.id] || "commun" } };
+  if (mode === "fiction" && saison.type === "Fever") niv = { ...niv, fever: { buffs: saison.buffsAuChoix, regle: FEVER_REGLES[((saison.buffsSecondaires || [])[0] || {}).id] || "commun" } };
   const sup = difficulte === "stellaire" ? (saison.etages || []).find((e) => e.etage === 99) : null;
   // Ombre : une liste de 3 bénédictions au choix par nœud (nœud 1, nœud 2, nœud supplémentaire).
   const bn = (i) => (mode === "ombre" && Array.isArray((saison.buffsAuChoix || [])[i]) ? { buffsNoeud: saison.buffsAuChoix[i] } : {});

@@ -91,7 +91,7 @@
       "groupe": "Compétences",
       "titre": "Talent — Survol des cieux",
       "jeu": "Gazouilleurs : PV max 70 % de ceux de Robin, VIT 180 % de la sienne. +1 entrain quand un allié attaque ou la 1re fois qu'un allié soigne / protège durant un tour (50 max). Avec Bassie : entrain ≥ 6 → Battrie, ≥ 12 → Paddie. Les trois sur scène : Liesse (immunité aux contrôles, zone : DÉF ignorée 15 % + 0,5 % par entrain, Robin ne joue plus).",
-      "sim": "reEntrain / reInvoque / reSoin : entrain (cap 50, 70 à E2), gaz.n 1→3, énergie +20 par invocation, Liesse : av 99999, DÉF ignorée 0,15 + 0,005 × entrain.",
+      "sim": "reEntrain / reInvoque / reSoin : entrain (cap 50, 70 à E2), gaz.n 1→3, énergie +20 par invocation, Liesse : av 99999, DÉF ignorée 0,15 + 0,005 × entrain. Contrôles dissipés à l'entrée en Liesse, puis immunité (ajouté le 2026-12-30).",
       "statut": "exact",
       "source": "AvatarSkillConfig 151204",
       "params": [
