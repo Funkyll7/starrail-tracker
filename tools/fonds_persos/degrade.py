@@ -6,7 +6,7 @@ exec(src)
 arr=lambda x:np.asarray(x).astype('f4')
 def doux(d,n): m=np.clip(d/n,0,1); return m*m*(3-2*m)
 CAD={}
-RAMPE={'1312':300} # fondu du bord droit propre à une affiche (sinon 150 px du côté du dessin, 280 px du côté du titre)
+RAMPE={} # fondu du bord droit propre à une affiche (sinon 150 px du côté du dessin, 280 px du côté du titre)
 # au-delà (en 320 × 180, à gauche ou à droite), même ce qui est détouré est redessiné : titre, silhouette pâle, bloc carré
 COTE={'1312':(None,350),'1506':(None,350),'1108':(100,None),'1109':(77,None),'1201':(80,None),'1202':(45,None),'1307':(90,None),'1314':(100,None),'1401':(None,225),'1502':(110,None),'1504':(108,None),'1505':(None,225),'1507':(118,None),'1509':(None,195)}
 # affiche montrée sur toute sa hauteur : sinon la tête, une main ou les pieds seraient coupés
