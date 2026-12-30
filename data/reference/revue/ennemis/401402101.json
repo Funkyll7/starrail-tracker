@@ -20,7 +20,7 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_Hearse_00_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : UseSkill01 (score 0.5) — AIFlag == 1 : utilise « Soumets-toi ou meurs » || UseSkill01 (score 0.5) — NON (modificateur « OneMore » présent (Caster)) : utilise « Soumets-toi ou meurs » || UseSkill04 (score 0.5) — modificateur « OneMore » présent (Caster) ET (AIFlag == 1 OU AIFlag == 2) : utilise « Puissance des déchus » || UseSkill03 (score 0.5) — modificateur « OneMore » présent (Caster) ET (AIFlag == 3) : utilise « Châtiment céleste du Conflit »",
-   "sim": "Simulé dans l'Ombre (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2.",
+   "sim": "Simulé dans les Fantômes de l'apocalypse (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2.",
    "statut": "exact",
    "source": "Config/ConfigAI/Monster_W4_Hearse_00_AI_IF.json",
    "maj": "2026-12-25"
@@ -30,7 +30,7 @@
    "groupe": "Coups",
    "titre": "Soumets-toi ou meurs",
    "jeu": "« Soumets-toi ou meurs » (Skill01, phases 1/2, recharge 1, délai initial 1) — Invoque 4 Conquis. Élément : imaginaire. Cible : —. Paramètres du jeu : [9, 0, 0.35, 1, 0.5, 0.03, 120, 15, 1, 1, 0.5, 720, 0.02, 0.02, 120] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "Simulé dans l'Ombre (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2. ",
+   "sim": "Simulé dans les Fantômes de l'apocalypse (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2. ",
    "statut": "exact",
    "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)"
@@ -49,7 +49,7 @@
    "groupe": "Passifs et phases",
    "titre": "Puissance des déchus",
    "jeu": "« Puissance des déchus » (Skill04, phase 2, recharge 1, délai initial 1) — Absorbe les Conquis restants et dissipe les malus de contrôle appliqués à l'Invincible dévasté. Paramètres du jeu : [].",
-   "sim": "Simulé dans l'Ombre (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2.",
+   "sim": "Simulé dans les Fantômes de l'apocalypse (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2.",
    "statut": "exact",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)",
    "maj": "2026-12-25"

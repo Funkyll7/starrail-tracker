@@ -227,7 +227,7 @@
    "jeu": "« Marée noire » (SkillP07, phase 3, recharge 1, délai initial 1) — Ajoute la Marée noire à l'ordre d'action. Chaque fois que la Marée noire agit, applique Putréfaction à toutes les cibles. La valeur de Putréfaction est cumulable. Lorsqu'une cible subit un coup fatal, elle entre dans l'état Corrosion des marées. Lorsque toutes les cibles sont dans l'état Corrosion des marées ou à terre, le combat se termine par une défaite. Paramètres du jeu : [300, 1, 30, 0.8, 130, 150].",
    "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   },
   {

@@ -281,7 +281,7 @@
       "jeu": "En auto, la compétence de Sunday part avec 2 PC, ou avec 1 PC si le Béatifié est actif ou si aucun allié n'a besoin de beaucoup de PC. Le jeu calcule ce besoin lui-même, il n'est pas dans les fichiers.",
       "sim": "battle.js sundayCompetence : la même règle ; Archer et Dan Heng • Imbibitor Lunae sont les seuls à avoir besoin de beaucoup de PC. Reste approché : Dan Heng • Imbibitor Lunae, d'après un seul joueur et sans combat filmé en auto.",
       "statut": "approche",
-      "source": "Avatar_Sunday_10_ComplexSkillAI (Mul_Sunday_10_CheckBPSkill) ; vidéo du joueur du 2026-12-27 (Ombre 3022) ; miyoushe.com/ys/article/76973037",
+      "source": "Avatar_Sunday_10_ComplexSkillAI (Mul_Sunday_10_CheckBPSkill) ; vidéo du joueur du 2026-12-27 (Fantômes de l'apocalypse 3022) ; miyoushe.com/ys/article/76973037",
       "maj": "2026-12-30"
     }
   ]

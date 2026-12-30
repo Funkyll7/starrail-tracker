@@ -52,7 +52,7 @@
    "jeu": "« Ravage » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT de foudre à une cible unique, équivalents à un pourcentage de ses PV max. Ces DGT ignorent la DÉF de la cible. Élément : foudre. Cible : une cible. Paramètres du jeu : [0.59] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
    "sim": "Pas joué : cet ennemi n'apparaît dans aucune saison des modes simulés (seulement comme partie ou phase d'un Écho de la guerre). Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   },
   {
@@ -62,7 +62,7 @@
    "jeu": "« Floraison » (PassiveSkill02, phase 1, recharge 1, délai initial 1) — Dans l'état Floraison, utilise Ravage lors de sa prochaine action. Lorsque le Lotus de la Destruction subit une Rupture de faiblesse, est vaincu ou que son état Floraison est dissipé, Phantylie l'Immortelle subit plus de DGT et voit son action retardée. Paramètres du jeu : [0.5, 0.5].",
    "sim": "Pas joué : cet ennemi n'apparaît dans aucune saison des modes simulés (seulement comme partie ou phase d'un Écho de la guerre). Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   },
   {
@@ -72,7 +72,7 @@
    "jeu": "« Repos » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Entre dans l'état Repos après avoir subi un coup fatal. Paramètres du jeu : [].",
    "sim": "Pas joué : cet ennemi n'apparaît dans aucune saison des modes simulés (seulement comme partie ou phase d'un Écho de la guerre). Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   }
  ],

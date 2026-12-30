@@ -50,7 +50,7 @@
    "jeu": "« Sauvegarde » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Entre dans l'état Sauvegarde. Réduit les DGT subis lorsque cette unité ne souffre pas de Rupture de faiblesse. Si l'unité subit une Rupture de faiblesse, son action est retardée et les DGT qu'elle subit augmentent. Paramètres du jeu : [].",
    "sim": "Pas joué : cet ennemi n'apparaît dans aucune saison des modes simulés (seulement comme partie ou phase d'un Écho de la guerre). Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   }
  ],

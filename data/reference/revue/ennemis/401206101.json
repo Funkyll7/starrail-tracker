@@ -20,7 +20,7 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_Common_SequenceThree_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Il joue la liste de capacités de l'ennemi dans l'ordre, en boucle (Triomphe au-dessus d'un océan d'os).",
-   "sim": "Simulé dans l'Ombre (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2.",
+   "sim": "Simulé dans les Fantômes de l'apocalypse (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2.",
    "statut": "exact",
    "source": "Config/ConfigAI/Monster_Common_SequenceThree_AI.json",
    "maj": "2026-12-25"
@@ -40,7 +40,7 @@
    "groupe": "Passifs et phases",
    "titre": "Retour au foyer après mille cicatrices",
    "jeu": "« Retour au foyer après mille cicatrices » (SkillP02, phase 1, recharge 1, délai initial 1) — Lorsque le Conquis subit un coup fatal, si l'Armure de guerre ou l'Armure de guerre surraffinée n'est pas encore détruite, récupère directement les points de compétence correspondants et les récompenses de Gloire. En cas de coup fatal, réduit la robustesse et les PV de l'Invincible dévasté. Paramètres du jeu : [15, 1, 0, 0.05, 0.08, 0.25, 180].",
-   "sim": "Simulé dans l'Ombre (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2.",
+   "sim": "Simulé dans les Fantômes de l'apocalypse (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2.",
    "statut": "exact",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)",
    "maj": "2026-12-25"

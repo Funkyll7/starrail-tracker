@@ -61,7 +61,7 @@
    "jeu": "« Appel de l'annihilateur sans cœur » (Skill02, phase 1, recharge 1, délai initial 1) — Invoque des Lances du Gel éternel. Paramètres du jeu : [0.3, 0.8].",
    "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   },
   {
@@ -71,7 +71,7 @@
    "jeu": "« Accord de genèse » (Skill07, phase 2, recharge 1, délai initial 1) — Inflige des DGT imaginaires à une cible unique, avec de fortes chances de provoquer Emprisonnement. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [3, 1, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
    "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   },
   {
@@ -100,7 +100,7 @@
    "jeu": "« Héraut de l'anéantissement » (Skill10, phase 1, recharge 1, délai initial 1) — Verrouille une cible unique. Utilise « Courant glaçant du déchirement d'âme » lors de l'action suivante. Paramètres du jeu : [].",
    "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   },
   {
@@ -110,7 +110,7 @@
    "jeu": "« Résolution du héraut » (SkillP02, recharge 1, délai initial 1) — Utilise Courant glaçant du déchirement d'âme sur une cible unique, avec une forte chance de lui infliger l'effet Gelé. Élément : glace. Cible : une cible. Paramètres du jeu : [1, 1, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
    "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   },
   {
@@ -120,7 +120,7 @@
    "jeu": "« Détermination du créateur » (SkillP01, phase 1, recharge 1, délai initial 1) — Augmente la VIT et inflige des DGT imaginaires lors des attaques après avoir changé de phase. Paramètres du jeu : [0.75, 0.888, 40].",
    "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   }
  ],

@@ -3071,6 +3071,9 @@ Demande du joueur (« Sunday s'appelle aussi Sunday en français »). Source : t
 - `tools/mesure/reels.mjs` : la règle de la saison était perdue quand la bénédiction du record était connue ; corrigé, toutes les bénédictions sont reconnues.
 - 16 règles « approche » restantes : 10 fiches d'ennemis (étiquettes des duels de Hoolay et de la Super idole), Tingyun, Sparkle, Dimanche (2), Rin et Archer (seuil 60 ou 65). Leurs valeurs manquent dans tous les extraits publics du jeu (`AITagList` y est vide) : il faut des combats en auto filmés.
 
+### 1.236.0 : un seul nom par mode (2026-12-30)
+Les raccourcis des modes sont remplacés par le nom officiel dans les notes, les fiches et l'interface, et le test des anciens noms les refuse aussi (exceptions : les ennemis et capacités « Ombre … » du jeu). Téléphone contrôlé à 360 et 412 px : onglets de la tier list sans espace entre eux, pour que « Fantômes de l'apocalypse » tienne sur deux lignes. Gardés sur les petites cartes : « Dan Heng PT », « Dan Heng IL », « Louve 999 ».
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

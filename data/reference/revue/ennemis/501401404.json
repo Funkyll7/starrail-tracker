@@ -147,7 +147,7 @@
    "groupe": "Passifs et phases",
    "titre": "SkillEX05",
    "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
-   "sim": "Frénésie commune aux boss de l'Ombre : DGT subis +10 % après 400 AV, puis tous les 200 AV, 4 fois au plus, compteur remis à zéro au changement de phase.",
+   "sim": "Frénésie commune aux boss des Fantômes de l'apocalypse : DGT subis +10 % après 400 AV, puis tous les 200 AV, 4 fois au plus, compteur remis à zéro au changement de phase.",
    "statut": "exact",
    "source": "Monster_W5_Vtuber_00_Ability_IF.json, Monster_W5_Vtuber_00_Ability.json, Monster_W5_VtuberPart01/02_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
   },

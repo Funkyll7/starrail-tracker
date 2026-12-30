@@ -49,7 +49,7 @@
    "groupe": "Passifs et phases",
    "titre": "Capacité 302401304 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [3] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Jamais lancée : ni l'IA ni une autre capacité du Chevalier de l'Ombre ne l'appelle.",
+   "sim": "Jamais lancée : ni l'IA ni une autre capacité du Chevalier des Fantômes de l'apocalypse ne l'appelle.",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"
@@ -89,7 +89,7 @@
    "groupe": "Passifs et phases",
    "titre": "Capacité 302401308 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [1.5] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Jamais lancée : ni l'IA ni une autre capacité du Chevalier de l'Ombre ne l'appelle.",
+   "sim": "Jamais lancée : ni l'IA ni une autre capacité du Chevalier des Fantômes de l'apocalypse ne l'appelle.",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"
@@ -99,7 +99,7 @@
    "groupe": "Passifs et phases",
    "titre": "Capacité 302401310 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [0.12] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Paramètre lu par aucune aptitude du Chevalier de l'Ombre : sans effet.",
+   "sim": "Paramètre lu par aucune aptitude du Chevalier des Fantômes de l'apocalypse : sans effet.",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"

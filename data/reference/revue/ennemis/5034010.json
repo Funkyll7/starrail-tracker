@@ -1,7 +1,7 @@
 {
  "id": "5034010",
  "nom": "Yabuli, sang de la déchéance divine",
- "groupe": "Arbitrage — saison actuelle (Niveau caché)",
+ "groupe": "Arbitre de l'instable — saison actuelle (Niveau caché)",
  "sous": "niv. 100/120 : 503401002 ; chaos 1036",
  "maj": "2026-12-24",
  "resume": "Phase 1 = cérémonie avec Germes (invoqués par Lysisgénèse), phase 2 = Yabuli attaque. Le simulateur laisse Yabuli sans action en phase 1 (aucun coup de phase 1) et n'applique pas l'ordre d'IA de la phase 2.",

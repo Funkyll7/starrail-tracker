@@ -99,7 +99,7 @@ ok("noms français officiels : fiches, recherche et textes du site", () => {
 ok("aucun ancien nom de personnage ou de mode dans un texte affiché en français", () => {
   const racine = new URL("../", import.meta.url), lire = (f) => readFileSync(new URL(f, racine), "utf8");
   const dossier = (d) => readdirSync(new URL(d, racine)).filter((f) => /\.(js|json)$/.test(f)).map((f) => d + f);
-  const faux = /(?<![\wÀ-ÿ])(Dimanche|Fuofuo|Hanabi|Acheron|Phainon|Aglaea|Boothill|Misha|Black Swan|Numby|Netherwing(?! consumes)|Mydéimos|Robin • Summeretto|Seigneur-foudre|Dan Heng • (PT|IL)|DHPT|Mémoire du chaos|Fiction pure|Ombre apocalyptique|Arbitrage d['’]anomalie|Salle de l['’]oubli)(?![\wÀ-ÿ])/g;
+  const faux = /(?<![\wÀ-ÿ])(Dimanche|Fuofuo|Hanabi|Acheron|Phainon|Aglaea|Boothill|Misha|Black Swan|Numby|Netherwing(?! consumes)|Mydéimos|Robin • Summeretto|Seigneur-foudre|Dan Heng • (PT|IL)|DHPT|Mémoire du chaos|Fiction pure|Ombre apocalyptique|Arbitrage|Ombre(?! stagnante| gardienne| en décomposition| de Feixiao| dans la nuit| du croissant| n'est ni)|Salle de l['’]oubli)(?![\wÀ-ÿ])/g;
   const textes = ["index.html", "version.json", "data/modes/index.json", "data/tierlist.json", ...["persos/", "ennemis/", "modes/", ""].flatMap((g) => dossier(`data/reference/revue/${g}`)), ...dossier("assets/js/ui/")].map((f) => [f, lire(f)]);
   textes.push(["data/en/ui.json (français)", Object.keys(JSON.parse(lire("data/en/ui.json"))).join("\n")]);
   textes.push(["battle.js (journal)", lire("assets/js/domain/sim/battle.js").split("\n").filter((l) => l.includes("s.say(")).join("\n")]);
