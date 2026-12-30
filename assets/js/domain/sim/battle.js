@@ -4216,6 +4216,10 @@ KITS.rmc = {
     }
   },
 };
+/** « Laisse-moi t'aider ! » en auto (Servant_PlayerBoyServant_30_ComplexSkillAI, Skill11) : le tirage pondéré ; avec l'E1 du Pionnier, Castorice d'abord (CastoricePriority). */
+function cibleMem(s, p) {
+  return (E(p, 1) && s.allies.find((x) => x.name === "castorice" && x.alive && !x.parti)) || cibleSoutien(s, p);
+}
 KITS.mem = {
   make: () => null,
   ult: () => {},
@@ -4226,7 +4230,7 @@ KITS.mem = {
     m.cd = p.cd;
     if (s.g.memPret) {
       // « Laisse-moi t'aider ! » sur le DPS.
-      const t = sundayTarget(s, p);
+      const t = cibleMem(s, p);
       s.g.memPret = false;
       s.g.memc = 0;
       s.g.mem = 3;
@@ -4447,7 +4451,7 @@ function sundayTarget(s, soi = null, filtre = null) {
  */
 function cibleSoutien(s, a, o) {
   const l = s.allies.filter((x) => x.alive && !x.parti && x !== a && x.name !== "sunday");
-  return !s.enc || !l.length || s.allies.some((x) => x.main) ? sundayTarget(s, a) : tirePorteur(s, l, o);
+  return !s.enc || !l.length || s.allies.some((x) => x.main === true) ? sundayTarget(s, a) : tirePorteur(s, l, o);
 }
 /** Dimanche (Add_Sunday_DamageCarryScore) : puissance ^ 1,1 × (étiquettes du perso et de son mnémesprit)² × 0,1 s'il n'a pas d'invocation. */
 const TIRAGE_DIMANCHE = {
@@ -4554,7 +4558,7 @@ function sundayTalent(s, a) {
  * vidéo du 2026-12-27 (Ombre 3022, Anaxa / Dimanche / Robin / Fuofuo) : un seul PC, pas de Béatifié, et Dimanche lance sa compétence.
  * Une équipe à 1 PC par compétence n'est donc pas retenue. Avec Archer elle l'est : un joueur a mesuré en auto que Sparkle garde 6 PC
  * (miyoushe.com/ys/article/76973037), soit la réserve de 6,5 du jeu (reservePC), qui exige ce même MaxTeamBPCost > 0,5.
- * Dan Heng • IL (3 PC) : le même joueur dit que Dimanche attaque normalement à côté de lui ; approche, aucun combat filmé en auto.
+ * Dan Heng • IL (3 PC, plus qu'Archer) : deux joueurs voient Dimanche rester à l'attaque normale à côté de lui (miyoushe 76973037 et 72165355).
  */
 const GROS_PC = new Set(["dhil", "archer"]); // BPNeed 2 et 3 (AvatarSkillConfig 121310 / 121312 ; Archer : 2 PC par compétence)
 const dernierPcLibre = (s) => !s.allies.some((x) => x.alive !== false && GROS_PC.has(x.name));
@@ -6379,7 +6383,7 @@ function dhBouclier(s, dh, x, k, plat, fois = 1) {
   x.buffs.dhBouclier = 3 + (s.acteur === x ? 1 : 0);
 }
 function dhAlter(s, dh) {
-  const ae = cibleSoutien(s, dh);
+  const ae = cibleSoutien(s, dh, TIRAGE_TINGYUN); // Skill02 : Base_Tingyun_CompareDPT
   if (s.g.alterEgo !== ae.name) {
     const ancien = s.get(s.g.alterEgo);
     if (ancien && ancien.alterAtk) {
@@ -7492,10 +7496,20 @@ KITS.asta = {
  * quand Tingyun attaque, le béni inflige 60 % de son ATQ ; ultime : +50 énergie au béni (E6 : +60)
  * et DGT +50 % 2 tours (E1 : VIT +20 % 1 tour). Traces : VIT +20 % 1 tour après la compétence,
  * ATQ normale +40 %, +5 énergie en début de tour. */
+/**
+ * Ultime de Tingyun en auto (Avatar_Tingyun_00_ComplexSkillAI, Skill03) : le tirage pondéré, mais NoNeedCharge × 0,6 écarte toujours Achéron, Castorice et Feixiao
+ * (seuls à porter l'étiquette) tant qu'un autre allié est là ; les autres sont alors à égalité (le plus à droite, comme reCible).
+ */
+const SANS_BESOIN_ENERGIE = new Set(["acheron", "castorice", "feixiao"]);
+function cibleUltTingyun(s, a) {
+  const t = cibleSoutien(s, a);
+  if (!s.enc || !SANS_BESOIN_ENERGIE.has(t.name) || s.allies.some((x) => x.main === true)) return t;
+  return s.allies.filter((x) => x !== a && x.alive && !x.parti && !SANS_BESOIN_ENERGIE.has(x.name)).at(-1) || t;
+}
 function tingUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = energieUlt(a);
-    const t = cibleSoutien(s, a);
+    const t = cibleUltTingyun(s, a);
     s.gain(t, PJ(a, "ult.energie", nv(a, 50, "Ultra")) / (1 + (t.err || 0)) + (E(a, 6) ? PJ(a, "e6.energie", 10) / (1 + (t.err || 0)) : 0));
     t.buffs.tingUlt = PJ(a, "ult.duree", 2);
     s.cibler(a, [t]); sacerdosVise(s, a, t);
@@ -9675,6 +9689,11 @@ function fugueUlt(s, a, free = false) {
     tribbieFua(s, a);
   }
 }
+/** Prière foxienne (BasepP_Fugue_Skill02_BreakDamage) : (1 + 100 × effet de Rupture) × 10 pour un allié étiqueté DamageCarry, × 0,1 sans étiquette. Joueurs : Rappa et Le Dahlia → toujours Le Dahlia (miyoushe 73722223). */
+function ciblePriere(s, a) {
+  const note = (x) => (1 + 100 * effetRupture(s, x)) * (etiquetteDPS(s, x) > 0 ? 10 : 0.1);
+  return s.allies.filter((x) => x.alive && !x.parti && x !== a).sort((x, y) => note(y) - note(x))[0] || a;
+}
 KITS.fugue = {
   make: (s, st) => {
     const u = unit("fugue", "fire", st, { energy: 65, ecost: 130, ardente: 0 });
@@ -9692,7 +9711,7 @@ KITS.fugue = {
         a.pcRendu = true;
         s.gagnePC();
       }
-      const t = sundayTarget(s, a);
+      const t = ciblePriere(s, a);
       s.g.priere = t.name;
       a.ardente = PJ(a, "comp.duree", 3);
       s.cibler(a, [t]); sacerdosVise(s, a, t);
@@ -10020,6 +10039,19 @@ function jadeUlt(s, a, free = false) {
     tribbieFua(s, a);
   }
 }
+/** Porteurs DamageCarry sans aucune capacité de zone (SkillEffect AoEAttack, AvatarSkillConfig). */
+const SANS_ZONE = new Set(["danheng", "arlan", "archer", "seele", "hook", "luka", "topaz", "sushang", "yanqing", "jingliu", "dhil", "xueyi", "feixiao", "yunli", "moze", "ratio", "luciole", "micha", "boothill", "aglaea", "mydei", "cipher", "hyacine", "ashveil", "mcdestru", "aventurine", "silverwolf"]);
+/**
+ * Agent de recouvrement (Add01_Jade_BPSkillSelect) : note de la meilleure étiquette de capacité (MaxSkillTagWeight, 10 à 600) × 0,01 sans DamageCarry ; à égalité, au hasard
+ * (RandomWeight01). La note de chaque étiquette est dans le moteur du jeu ; la zone est supposée la plus haute (Jade gagne une charge par ennemi touché).
+ */
+function cibleAgent(s, a) {
+  if (!s.enc || s.allies.some((x) => x.main === true)) return sundayTarget(s, a);
+  const l = s.allies.filter((x) => x.alive && !x.parti && x !== a);
+  const note = (x) => (etiquetteDPS(s, x) >= 1 ? 2 : 0) + (SANS_ZONE.has(x.name) ? 0 : 1);
+  const m = Math.max(...l.map(note)), c = l.filter((x) => note(x) === m);
+  return c[Math.floor(s.rand() * c.length)] || a;
+}
 KITS.jade = {
   make: (s, st) => {
     const u = unit("jade", "quantum", st, { energy: 70, ecost: 140, charge: 0, bien: 0 });
@@ -10037,7 +10069,7 @@ KITS.jade = {
     jadeUlt(s, a);
     if (!s.g.agent && s.peutPC(1)) {
       s.depensePC();
-      const t = sundayTarget(s, a);
+      const t = cibleAgent(s, a);
       s.g.agent = t.name;
       s.g.agentT = PJ(a, "comp.duree", 3);
       t.agentVit = PJ(a, "comp.valeur", nv(a, 30, "BPSkill"));
@@ -12226,13 +12258,27 @@ function reFin(s, a) {
   a.av = 10000 / a.spd;
   fwd(s, a, PJ(a, "memo-talent3.avance", 0.5));
 }
+/**
+ * Allié de son ultime en auto-combat (Avatar_RobinS_00_ComplexSkillAI, Skill03 ; notes additionnées) : étiquette DamageCarry × 10 (100 au plus), 200 pour l'élu du
+ * tirage pondéré, 100 si son énergie n'est pas pleine, 1 s'il a une action à attendre. BreakSpecialSPWhenNormalTargetExists : un allié sans énergie ordinaire
+ * (Castorice, Achéron, Phaénon…) n'est jamais pris tant qu'il en reste un autre. À égalité : le plus à droite.
+ */
+function reCible(s, a, filtre) {
+  const l = s.allies.filter((x) => x.alive && !x.parti && x !== a);
+  if (!s.enc || !l.length || s.allies.some((x) => x.main === true)) return sundayTarget(s, a, filtre);
+  const elu = tirePorteur(s, l);
+  const libres = filtre && l.some(filtre) ? l.filter(filtre) : l;
+  const normaux = libres.filter((x) => x.energy !== null);
+  const note = (x) => 10 * Math.min(100, etiquetteDPS(s, x)) + (x === elu ? 200 : 0.2) + (x.av > 0 ? 1 : 0) + (x.energy !== null && x.energy >= x.ecost ? 1 : 100);
+  return (normaux.length ? normaux : libres).reduce((m, x) => (note(x) >= note(m) ? x : m));
+}
 function reUlt(s, a, free = false) {
   const double = E(a, 6) && a.liesse; // E6 : énergie max doublée pendant la Liesse, l'ultime se garde 2 fois
   if (double) a.energy = Math.min(a.energy, 2 * a.ecost);
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = energieUlt(a) + (double ? a.energy - a.ecost : 0);
     // E6 (Rank06_Skill03_AITargetLock) : l'auto ne reprend pas la même cible avant la fin de son tour
-    const t = sundayTarget(s, a, E(a, 6) ? (x) => !x.reVerrou : null);
+    const t = reCible(s, a, E(a, 6) ? (x) => !x.reVerrou : null);
     if (E(a, 6)) t.reVerrou = true;
     t.av = 0;
     if (t.energy !== null && t.ecost) t.energy += PJ(a, "ult.energie", nv(a, 0.2, "Ultra")) * t.ecost;
@@ -14113,7 +14159,9 @@ function mcElaUlt(s, a, free = false) {
     if (!free) a.energy = energieUlt(a);
     gainPanache(s, PJ(a, "ult.cumuls", nv(a, 5, "Ultra")));
     const autres = s.allies.filter((x) => x !== a && x.alive);
-    const t = autres.filter((x) => PID_ELATION[x.name]).sort((x, y) => y.atk - x.atk)[0] || sundayTarget(s, a);
+    // Ultra_Player_40_SelectElationAvatar : 50, 300 ou 400 selon l'étiquette DamageCarry, +200 pour l'Allégresse ; Aiôn ★ Aha d'abord pendant son Ascension (Prioritize1511).
+    const note = (x) => { const v = etiquetteDPS(s, x); return (v <= 0.5 ? 50 : v < 50 ? 300 : 400) + (PID_ELATION[x.name] ? 200 : 0) + (x.name === "aion" && innees(s) ? 10000 : 0); };
+    const t = autres.sort((x, y) => note(y) - note(x) || y.atk - x.atk)[0];
     const cdV = PJ(a, "ult.valeur", nv(a, 0.5, "Ultra")) + (innees(s) ? innee(s, "mcelation")[0] : 0);
     for (const x of innees(s) ? s.allies : [t]) if (x) { x.buffs.mcCd = s.tours(x, PJ(a, "ult.duree", 3)); x.mcCdV = cdV; }
     if (t) {

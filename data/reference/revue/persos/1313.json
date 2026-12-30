@@ -278,10 +278,10 @@
       "cle": "dernier-pc",
       "groupe": "Particularités",
       "titre": "Auto-combat : dernier PC",
-      "jeu": "En auto, la compétence de Sunday part avec 2 PC, ou avec 1 PC si le Béatifié est actif ou si aucun allié n'a besoin de beaucoup de PC. Le jeu calcule ce besoin lui-même, il n'est pas dans les fichiers.",
-      "sim": "battle.js sundayCompetence : la même règle ; Archer et Dan Heng • Imbibitor Lunae sont les seuls à avoir besoin de beaucoup de PC. Reste approché : Dan Heng • Imbibitor Lunae, d'après un seul joueur et sans combat filmé en auto.",
-      "statut": "approche",
-      "source": "Avatar_Sunday_10_ComplexSkillAI (Mul_Sunday_10_CheckBPSkill) ; vidéo du joueur du 2026-12-27 (Ombre 3022) ; miyoushe.com/ys/article/76973037",
+      "jeu": "En auto, la compétence de Sunday part avec 2 PC, ou avec 1 PC si le Béatifié est actif ou si aucun allié n'a besoin de beaucoup de PC.",
+      "sim": "battle.js sundayCompetence : la même règle. Archer (2 PC par compétence) et Dan Heng • Imbibitor Lunae (3 PC) sont les seuls à avoir besoin de beaucoup de PC. Mesuré en auto avec Archer ; le jeu retient le coût le plus élevé de l'équipe, donc celui de Dan Heng • Imbibitor Lunae compte aussi, et deux joueurs voient Sunday rester à l'attaque normale à côté de lui.",
+      "statut": "exact",
+      "source": "Avatar_Sunday_10_ComplexSkillAI (Mul_Sunday_10_CheckBPSkill) ; vidéo du joueur du 2026-12-27 (Ombre 3022) ; miyoushe.com/ys/article/76973037 et 72165355",
       "maj": "2026-12-30"
     }
   ]

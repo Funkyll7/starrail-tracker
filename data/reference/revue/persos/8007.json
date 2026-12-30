@@ -174,10 +174,10 @@
       "groupe": "Compétences",
       "titre": "Mem — Laisse-moi t'aider !",
       "jeu": "Avance l'action d'un allié de 100 % (pas Mem) et lui donne Soutien de Mem 3 tours : chaque instance de DGT de la cible ajoute des DGT réels = 28 % des DGT d'origine (niveau 6).",
-      "sim": "Tour de Mem à 100 % de charge : DPS (liste de priorité sundayTarget) av = 0, g.mem = 3 (−1 à chaque tour de la cible), DGT × (1 + 0,28 + E4 + magnétisme) dans hit().",
+      "sim": "Tour de Mem à 100 % de charge : l'allié choisi (cibleMem : tirage au hasard pondéré par la puissance et l'étiquette d'attaquant ; avec l'E1, Castorice d'abord) av = 0, g.mem = 3 (−1 à chaque tour de la cible), DGT × (1 + 0,28 + E4 + magnétisme) dans hit().",
       "statut": "exact",
       "note": "La cible est choisie par la liste de priorité du simulateur.",
-      "source": "AvatarServantSkillConfig 1800707",
+      "source": "AvatarServantSkillConfig 1800707 ; Config/ConfigAI/ComplexSkillAIGlobalGroup/Servant/Servant_PlayerBoyServant_30_ComplexSkillAI.json (Skill11) ; joueur en auto : miyoushe.com 77368714 (Saber plutôt que Gilgamesh)",
       "params": [
         {
           "cle": "memo-soutien.valeur",
@@ -185,7 +185,8 @@
           "defaut": 0.28,
           "unite": "× DGT d'origine"
         }
-      ]
+      ],
+      "maj": "2026-12-30"
     },
     {
       "cle": "memo-talent-amis",

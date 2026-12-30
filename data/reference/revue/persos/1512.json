@@ -68,9 +68,9 @@
       "groupe": "Compétences",
       "titre": "Ultime — Immersion d'une rhapsodie bleue",
       "jeu": "Avance l'action d'un allié de 100 % (sauf Robin), lui rend 20 % de son énergie max et lui donne Invité d'honneur (2 tours, −1 au début de chacun de ses tours) : ses attaques (et celles de son mnémesprit) donnent +2 entrain à Robin, mais il ne peut plus avancer l'action des autres alliés. Utilisable aussi pendant la Liesse.",
-      "sim": "reUlt : cible = allié à la plus forte étiquette DamageCarry, av = 0, énergie + 0,2 × énergie max, inviteT = 2 propre à chaque allié ; +2 entrain par attaque ; ses avances d'action sur les autres alliés sont annulées.",
+      "sim": "reUlt, reCible : en auto, notes de l'IA du jeu additionnées : étiquette d'attaquant × 10, 200 pour l'élu d'un tirage pondéré par la puissance, 100 si l'énergie n'est pas pleine. Un allié sans énergie ordinaire (Castorice, Achéron, Feixiao, Phaénon, Cyrène, Louve d'argent LV.999, Aiôn ★ Aha) n'est jamais choisi tant qu'il en reste un autre. Action immédiate, 20 % de l'énergie max, Invité d'honneur 2 tours ; +2 entrain par attaque ; ses avances d'action sur les autres alliés sont annulées.",
       "statut": "exact",
-      "source": "MAvatar_RobinS_00_Skill03_SpecialGuest ; TAvatar_RobinS_00_ActionDelayWhiteList",
+      "source": "MAvatar_RobinS_00_Skill03_SpecialGuest ; TAvatar_RobinS_00_ActionDelayWhiteList ; Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar/Avatar_RobinS_00_ComplexSkillAI.json (Skill03) ; joueurs en auto : miyoushe.com 78209678, 77964242 et 77954035 (jamais Phaénon ni Cyrène), 79175284 (Évernuit plutôt que Hyacine), 79292578 et 80506588 (Lame • Mortenax plutôt qu'Achéron)",
       "params": [
         {
           "cle": "ult.energie",
@@ -84,7 +84,8 @@
           "defaut": 2,
           "unite": "tours"
         }
-      ]
+      ],
+      "maj": "2026-12-30"
     },
     {
       "cle": "talent",

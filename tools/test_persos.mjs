@@ -91,6 +91,20 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   s2.run(200);
   verif(v.length > 5, `Robin • Summeretto : compteurs rendus à chaque tour (${v.length} fois en 200 AV)`);
 }
+{ // Robin • Summeretto en auto : jamais un allié sans énergie ordinaire (Castorice, Achéron) tant qu'il en reste un autre ; sinon l'attaquant principal
+  const elus = (eq) => { const s = combat(eq), a = s.get("robinest"), t = new Set(); for (let i = 0; i < 20; i++) { for (const x of s.allies) { x.av = 50; x.inviteT = 0; } a.energy = a.ecost; KITS.robinest.ult(s, a); t.add(s.allies.find((x) => x.av === 0)?.name); } return [...t].join(); };
+  const x = elus({ robinest: {}, castorice: {}, acheron: {}, cerydra: {} }), y = elus({ robinest: {}, castorice: {}, hyacine: {}, nocterna: {} });
+  verif(x === "cerydra" && y === "nocterna", `Robin • Summeretto : allié de l'ultime en auto (${x} ; ${y})`);
+}
+{ // Alliés choisis en auto, d'après la ComplexSkillAI de chaque soutien
+  const s = combat({ tingyun: {}, acheron: {}, gallagher: {} }), t = s.get("tingyun"), vus = new Set();
+  for (let i = 0; i < 20; i++) { for (const x of s.allies) x.buffs.tingUlt = 0; t.energy = t.ecost; KITS.tingyun.ult(s, t); vus.add(s.allies.find((x) => x.buffs.tingUlt > 0)?.name); }
+  verif([...vus].join() === "gallagher", `Tingyun : ultime jamais à Achéron s'il y a un autre allié (${[...vus]})`);
+  const f = combat({ fugue: {}, rappa: {}, dahlia: {}, ruanmei: {} }), a = f.get("fugue");
+  f.get("rappa").brk = 1.5; f.get("dahlia").brk = 3.5; f.get("ruanmei").brk = 5;
+  f.sp = 5; f.acteur = a; KITS.fugue.turn(f, a);
+  verif(f.g.priere === "dahlia", `Pérégrine : Prière au plus grand effet de Rupture parmi les attaquants (${f.g.priere})`);
+}
 { // « Supplice du prêtre » 4 pièces : tout porteur dont la compétence vise un seul allié (MRelic_121_Main)
   const joue = (st) => { const s = combat({ bronya: st, castorice: {} }), a = s.get("bronya"), t = s.get("castorice"); s.sp = 5; a.energy = 0; s.acteur = s.tourDe = a; KITS.bronya.turn(s, a); KITS.bronya.turn(s, a); KITS.bronya.turn(s, a); s.tourDe = null; return t.sacs ? t.sacs.get(a) : null; };
   const m = joue({ sacerdos: true });
