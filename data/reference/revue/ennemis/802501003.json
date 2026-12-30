@@ -58,10 +58,10 @@
    "groupe": "Passifs et phases",
    "titre": "Skill07",
    "jeu": "« Skill07 » (Skill07, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-802501005",
@@ -97,10 +97,10 @@
    "groupe": "Passifs et phases",
    "titre": "Skill08",
    "jeu": "« Skill08 » (Skill08, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [1.4].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "sim": "Sans effet en combat : dans les fichiers du jeu, elle ne pose rien, vaut 0 ou n'est jamais lue.",
+   "statut": "exact",
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-802501009",

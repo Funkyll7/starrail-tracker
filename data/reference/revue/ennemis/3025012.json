@@ -118,10 +118,10 @@
    "groupe": "Passifs et phases",
    "titre": "Skill08",
    "jeu": "« Skill08 » (Skill08, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [700].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Cet ennemi n'apparaît dans aucun des quatre modes simulés.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-302501211",

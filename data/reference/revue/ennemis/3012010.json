@@ -29,18 +29,20 @@
    "groupe": "Passifs et phases",
    "titre": "Mimétisme du miroir",
    "jeu": "« Mimétisme du miroir » (Skill01, phase 1, recharge 1, délai initial 1) — Se transforme en une autre unité de son équipe et copie ses capacités. Hérite également des stats de base de l'unité après la transformation. Paramètres du jeu : [0.1].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "À AV 0, elle devient un ennemi du même camp tiré au sort par le jeu (10 % une élite s'il n'y en a pas déjà une, sinon un petit), en gardant ses stats, ses PV et ses malus, puis attend une jauge pleine.",
+   "statut": "exact",
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-301201002",
    "groupe": "Passifs et phases",
    "titre": "Skill02",
    "jeu": "« Skill02 » (Skill02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "À AV 0, elle devient un ennemi du même camp tiré au sort par le jeu (10 % une élite s'il n'y en a pas déjà une, sinon un petit), en gardant ses stats, ses PV et ses malus, puis attend une jauge pleine.",
+   "statut": "exact",
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   }
  ],
  "genere": true

@@ -15121,17 +15121,29 @@ class Rencontre {
     const ac = this.s.acteur; this.s.acteur = this.s.aha; ahaInstant(this.s, 20); this.s.acteur = ac;
   }
 
-  invoquerCle(cle, par) {
+  invoquerCle(cle, par, lieu) {
     const d = this.cfg.ennemis && this.cfg.ennemis[cle];
     if (!d) return null;
     if (this.champ.filter((x) => x.alive).length >= CHAMP_MAX) return null; // terrain plein
     const e = this.creer({ d, cle }, true);
     e.invocateur = par;
     e.av = 10000 / e.spd;
-    this.champ.push(e);
+    this.placer(e, par, lieu);
     for (const p of this.champ) if (p.alive && p.phare > 0) phareMaj(this.s, p); // OnListenCharacterCreate
     this.s.say(`${par.nom} invoque ${e.nom}`);
     return e;
+  }
+
+  /**
+   * Place d'une invocation (LocationType de SummonMonster ; absent : Last). KeepOnEdge : contre l'invocateur, à droite puis à gauche, les précédentes
+   * restent au bord (Roi Pom-Pom, deux combats filmés). « Bord » : First si l'invocateur est dans la moitié gauche, Last sinon (ByIsTeamLocationIndexType).
+   */
+  placer(x, par, lieu) {
+    const l = this.champ, i = l.indexOf(par);
+    if (i < 0 || !lieu) { if (/First/.test(lieu)) l.unshift(x); else l.push(x); return; }
+    const n = (t) => t.filter((y) => y.alive && !y.horsPlace).length, g = n(l.slice(0, i)), d = n(l.slice(i + 1)), droite = d <= g;
+    const k = { First: 0, KeepOnFirst: 0, BeforeCaster: i, AfterCaster: i + 1, KeepOnEdge: droite ? i + 1 : i, AroundCaster: droite ? i + 1 : i, AroundCasterOnEdge: droite ? l.length : 0, Bord: g < d ? 0 : l.length }[lieu];
+    l.splice(k ?? l.length, 0, x);
   }
 
   remplir(debut = false) {
@@ -15252,15 +15264,15 @@ class Rencontre {
 
   /** Meilleure cible et sa note pour des poids donnés (voir cibleAuto). */
   noteCible(u, p) {
-    const v = this.vivants();
+    const v = this.vivants(), prov = provoqueurDe(u);
     let mieux = null, max = -Infinity, egaux = 0;
     v.forEach((e, i) => {
-      if (e.inselectable) return;
+      if (e.inselectable || (prov && e !== prov)) return;
       // STAT_AITargetHigherPriority (Client de Cipher, Appât d'Ashveil, parties du boss) : passe avant toutes les autres notes.
       // Poubelle vénérable (Monster_W3_Junk_00_AttackListener) et Pandarooporter (MMonster_W5_Limao_00_Status) le portent en permanence.
       // Aussi : membre en résonance de la Sombre générale. STAT_AITargetLowerPriority (passe après tous les autres) : Cauchemar de l'Essaim pendant la Réplication, Avatar du ciel protégé par ses Corbeaux, sbires de « Sous bonne garde ».
       const pr = (x) => (this.glut && this.glut.glut.jeu ? (x === this.glut ? -1 : x.priorite || 0) : 0) + (x === this.s.g.client || x === this.s.g.appatE || x.karLien || /^(3002050|5012110)/.test(x.d.id) ? 1 : 0) - (x.essaim || (/HuanlongPart_01/.test(x.d.ia) && hlProtege(x)) || (x.oe && x.oe.bloc) || x.bonneGarde ? 1 : 0);
-      if (v.some((x) => !x.inselectable && pr(x) > pr(e))) return;
+      if (!prov && v.some((x) => !x.inselectable && pr(x) > pr(e))) return;
       const rang = RANG_FORCE[e.d.rang] || 2;
       const f = e.max > 0 ? e.hp / e.max : 1;
       const pv = (f <= 0.2 ? 100 : 100 - (99 * (f - 0.2)) / 0.8) * [1, 1.25, 1.1, 0.9, 0.7, 0.5][rang];
@@ -15749,6 +15761,19 @@ class Rencontre {
     }
     this.champ = this.champ.filter((x) => x.alive);
     if (this.iVague === vague0) this.armerVengeance(e);
+    this.apresDepart(e);
+  }
+
+  /** Un ennemi s'enfuit (EscapeFromBattle) : ni élimination, ni score. */
+  fuite(e) {
+    e.alive = false;
+    for (const [k, d] of Object.entries(this.s.dotsBrut || this.s.dots)) if (d.ennemi === e) delete this.s.dots[k];
+    this.champ = this.champ.filter((x) => x.alive);
+    this.apresDepart(e);
+  }
+
+  apresDepart(e) {
+    for (const a of this.s.allies) if (a.malus && a.malus.some((m) => m.type === "provocation" && m.src === e)) retirerMalus(a, (m) => m.type !== "provocation" || m.src !== e); // RemoveWhenCasterDead
     if (this.mode === "fiction" && this.file.length === 0 && this.lie && this.lie.alive) {
       // Renforts continus : la liste de la vague recommence.
       this.file = this.vagues[this.iVague].filter((d) => !RANGS_ELITE.has((d.d || d).rang)).map((d) => this.creer(d));
@@ -16403,7 +16428,7 @@ function nikIA(s, e, CAP) {
  *   - phase 2 : plus aucune faiblesse, DGT subis −45 % par Bras droit (Enfant immortel, Demoiselle immortelle) ; un Bras droit mort transfère ses
  *     faiblesses. Le Rameau des Fruits charge Coup de corne flamboyant : à 3, il agit immédiatement ;
  *   - difficulté 4 (SkillEX04) : tant qu'une Branche 1 à 3 vit, DGT subis −20 % et DGT infligés +10 % pour les ennemis hors Rupture.
- * Approche : les index de départ des cycles d'invocation (0 dans la configuration) sont pris au premier rang.
+ * Départ des cycles d'invocation au premier rang : vu sur deux combats filmés (BV1H62pzTE9V p6 et p7).
  */
 const XUAN_IA = "Monster_W2_Xuanlu_00_AI_IF.json";
 const xuanDe = (e) => (e.xuan ? e : e.invocateur && e.invocateur.xuan ? e.invocateur : null);
@@ -16413,19 +16438,18 @@ const xuanBranche = (x) => { const n = Math.floor(x.d.id / 1000) - 202206; retur
 const xuanAura = (enc, b, n) => xuanServ(enc, b).some((x) => xuanBranche(x) === n);
 const xuanEx4 = (enc, b, e) => !!b.xuan.ex4 && !e.broken && [1, 2, 3].some((n) => xuanAura(enc, b, n));
 const xuanBras = (x) => x.d.rang === "Elite";
-function xuanCreer(enc, e, i, ratio, ou) {
+/** place : 0 à 4 de gauche à droite, 2 pour le boss ; une réinvocation prend celle d'un mort. */
+function xuanCreer(enc, e, i, ratio, place) {
   const cle = (e.d.invocations || [])[i - 1], d = cle && enc.cfg.ennemis[cle];
   if (!d || xuanServ(enc, e).length >= CHAMP_MAX - 1) return null;
   const x = enc.creer({ d, cle }, true);
   x.invocateur = e;
   x.av = (ratio * 10000) / x.spd;
   if (e.broken) x.av = e.av + 0.1; // InfiniteSummon : ActionDelay du boss + 0,01
-  const ib = enc.champ.indexOf(e);
-  if (ou === "premier") enc.champ.unshift(x);
-  else if (ou && ou.d && enc.champ.includes(ou)) enc.champ.splice(enc.champ.indexOf(ou) + 1, 0, x);
-  else if (ou === "avant") enc.champ.splice(ib, 0, x);
-  else if (ou === "apres") enc.champ.splice(ib + 1, 0, x);
-  else enc.champ.push(x);
+  x.place = place;
+  e.place = 2;
+  enc.champ.push(x);
+  enc.champ.sort((a, b) => a.place - b.place);
   return x;
 }
 function xuanEntree(enc, e) {
@@ -16433,10 +16457,10 @@ function xuanEntree(enc, e) {
   e.xuan = { p1: P("SkillP01"), p2: P("SkillP02"), p3: P("SkillP03"), p4: P("SkillP04"), ex1: P("SkillEX01"), ex4: hard >= 4 ? P("SkillEX04") : null,
     delai: hard >= 3 ? P("SkillEX03")[0] ?? 0 : P("SkillP01")[12] || 0.5, garde: P("Skill07")[0] || 0, max: P("Skill08")[2] || 3, flag: 1, charge: 0, ultra: false, m: 0, b: 0 };
   const p = e.xuan.p1;
-  xuanCreer(enc, e, 6, p[0], "avant");
-  xuanCreer(enc, e, 6, p[1], "apres");
-  xuanCreer(enc, e, 5, p[2], "dernier");
-  xuanCreer(enc, e, 1, p[3], "premier");
+  xuanCreer(enc, e, 6, p[0], 1);
+  xuanCreer(enc, e, 6, p[1], 3);
+  xuanCreer(enc, e, 5, p[2], 4);
+  xuanCreer(enc, e, 1, p[3], 0);
 }
 /** InfiniteSummon : à la fin de l'action, jusqu'à 4 invocations. Phase 1 : 3 Abominations puis 1 Branche ; phase 2 : Branches seulement. */
 function xuanReinvoquer(enc, e) {
@@ -16446,8 +16470,8 @@ function xuanReinvoquer(enc, e) {
     if (e.phase >= 2) i = [2, 3, 1, 4][n.b++ % 4];
     else if (n.m % 4 < 3) i = [6, 5, 6][n.m++ % 4];
     else { n.m += 1; i = [2, 3, 1][n.b++ % 3]; }
-    const mort = (n.morts || []).shift(); // LocationType LastDie : à la place du dernier mort
-    const x = xuanCreer(enc, e, i, n.delai, mort);
+    const mort = (n.morts || []).pop(); // LocationType LastDie : à la place du dernier mort (vu en vidéo sur trois morts d'un coup)
+    const x = xuanCreer(enc, e, i, n.delai, mort ? mort.place : 4);
     if (!x) return;
     x.frais = true; enc.aFrais = true;
     enc.s.say(`${e.nom} invoque ${x.nom}`);
@@ -16461,7 +16485,7 @@ function xuanMort(enc, e, x, tueur) {
   const phase = e.phase;
   nikRob(enc, e, p[bras ? 10 : 8] / 3);
   enc.blesser(e, e.max * p[bras ? 11 : 9], true, true); // DGT réels ByBaseDamage
-  if (e.alive && e.phase === phase) xuanReinvoquer(enc, e);
+  if (e.alive && e.phase === phase) apresCapacite(enc.s, () => { if (e.alive && e.phase === phase) xuanReinvoquer(enc, e); });
 }
 function xuanPhase(enc, e) {
   const n = e.xuan, p = n.p1;
@@ -16476,7 +16500,7 @@ function xuanPhase(enc, e) {
   delete e.buffs.xuanGarde;
   e.av = 0; // PhaseChange01to02 : SetActionDelay 0
   e.faibles = new Set();
-  for (const x of [xuanCreer(enc, e, 7, p[4], "avant"), xuanCreer(enc, e, 8, p[5], "apres"), xuanCreer(enc, e, 4, p[6], "premier"), xuanCreer(enc, e, 4, p[7], "dernier")]) if (x) { x.frais = true; enc.aFrais = true; }
+  for (const x of [xuanCreer(enc, e, 7, p[4], 1), xuanCreer(enc, e, 8, p[5], 3), xuanCreer(enc, e, 4, p[6], 0), xuanCreer(enc, e, 4, p[7], 4)]) if (x) { x.frais = true; enc.aFrais = true; }
 }
 /** Fin de la Rupture du boss : les invocations en sortent aussi (ExitBreakState), contrôles retirés. */
 function xuanSortie(enc, e) {
@@ -17778,7 +17802,7 @@ const maitresseInvocs = (enc, e) => enc.champ.filter((x) => x.alive && x.invocat
 function maitresseInvoque(enc, e) {
   const l = (e.d.invocations || []).slice(e.phase >= 2 ? 2 : 0, e.phase >= 2 ? 4 : 2);
   l.forEach((cle, i) => {
-    const x = enc.invoquerCle(cle, e);
+    const x = enc.invoquerCle(cle, e, i ? "AfterCaster" : "BeforeCaster");
     if (!x) return;
     x.faibles = new Set(KAFKA_INVOC[x.d.id] || []);
     x.av = ((e.phase >= 2 ? [0, 0.75][i] : e.mde.delais[i]) * 10000) / x.spd;
@@ -18423,12 +18447,11 @@ function pamEntree(enc, e) {
 /** Invocations (SummonMonster, DelayRatio), action immédiate du boss, puis Volonté Aurora insérée (Skill03_Insert_Phase01). */
 function auroraArrive(enc, e, delais) {
   delais.forEach((q, i) => {
-    const r = enc.invoquerCle((e.d.invocations || [])[i], e);
+    const r = enc.invoquerCle((e.d.invocations || [])[i], e, "KeepOnEdge");
     if (!r) return;
     r.aurora = { elem: null, charge: 0, bouclier: false, faible: 0 };
     r.aurora.elem = (auroraP(enc, r, "Skill01") && ((enc.cfg.capacites[(r.d.competences || [])[0]] || {}).elem)) || null;
     r.av = (q * 10000) / r.spd;
-    if (i % 2) { enc.champ.splice(enc.champ.indexOf(r), 1); enc.champ.unshift(r); } // KeepOnEdge : le boss reste au milieu (côté exact non vérifié)
     if (enc.s.t > 0) { r.frais = true; enc.aFrais = true; }
   });
   e.av = 0;
@@ -19190,7 +19213,7 @@ function zandarEntree(enc, e) {
   const compte = { jeton: true, nom: "Système d'évolution", spd: ZANDAR_VIT_EVOLUTION, av: (z.delai * 10000) / ZANDAR_VIT_EVOLUTION, actif: () => e.alive && z.compte === compte,
     agir: () => {
       if (enc.champ.filter((x) => x.alive).length >= 6) return;
-      for (let i = 0; i < 2; i++) if (enc.invoquerCle((e.d.invocations || [])[0], e)) z.gen += 1;
+      for (let i = 0; i < 2; i++) if (enc.invoquerCle((e.d.invocations || [])[0], e, "KeepOnEdge")) z.gen += 1;
     } };
   z.compte = compte;
   enc.jetons = (enc.jetons || []).filter((j) => !j.zandar);
@@ -19202,8 +19225,8 @@ function zandarTempete(e, x) {
   x.tempeteZ = e.zandar.chatiment;
   x.d = { ...x.d, actions: 2 }; // Chevauche-tempête (MCommon_FastAction_Permanent) : une action de plus par tour
 }
-function zandarMaree(s, e, i, delai) {
-  const x = s.enc.invoquerCle((e.d.invocations || [])[i], e);
+function zandarMaree(s, e, i, delai, lieu) {
+  const x = s.enc.invoquerCle((e.d.invocations || [])[i], e, lieu);
   if (!x) return;
   x.av = (delai * 10000) / x.spd;
   zandarPerte(s, e, x);
@@ -19234,7 +19257,7 @@ function zandarSuite(s) {
     if (e.phase === 1 && z.gen >= z.seuil) {
       zandarVider(s, e);
       zandarChange(s, e, 2);
-      if (!zandarFiction(e)) for (const [i, d] of [[1, z.delais[0]], [1, z.delais[1]], [2, z.delais[2]], [1, z.delais[3]]]) zandarMaree(s, e, i, d);
+      if (!zandarFiction(e)) for (const [i, d, l] of [[1, z.delais[0], "BeforeCaster"], [1, z.delais[1], "First"], [2, z.delais[2], "AfterCaster"], [1, z.delais[3], "Last"]]) zandarMaree(s, e, i, d, l);
       e.av = 0;
       const compte = { jeton: true, zandar: true, nom: "Théorème de la Destruction", spd: ZANDAR_VIT_THEOREME, av: 10000 / ZANDAR_VIT_THEOREME, actif: () => e.alive && z.compte === compte, agir: () => { z.recharge += 1; } };
       z.compte = compte;
@@ -19258,7 +19281,7 @@ function zandarSuite(s) {
       for (let i = 0; i < n; i++) {
         const hache = (e.d.invocations || [])[2];
         const pris = enc.champ.some((x) => x.alive && x.cle === hache);
-        zandarMaree(s, e, s.rand() < 0.7 && !pris ? 2 : 1, z.delais[i % 2 ? 3 : 1]);
+        zandarMaree(s, e, s.rand() < 0.7 && !pris ? 2 : 1, z.delais[i % 2 ? 3 : 1], "AroundCasterOnEdge");
       }
     }
     z.enCours = false;
@@ -19492,8 +19515,8 @@ function jouerAppels(s, e, pas, venus = [], texte = "") {
     else if (p.choix) {
       let x = s.rand() * p.choix.reduce((t, y) => t + y[0], 0);
       for (const [w, l] of p.choix) { x -= w; if (x <= 0) { jouerAppels(s, e, l, venus, texte); break; } }
-    } else if (p.inv) for (const q of p.inv) {
-      const cle = appelCle(s, e, q, texte), x = cle && s.enc.invoquerCle(cle, e);
+    } else if (p.inv) for (const [iq, q] of p.inv.entries()) {
+      const cle = appelCle(s, e, q, texte), x = cle && s.enc.invoquerCle(cle, e, p.l && p.l[iq]);
       if (!x) continue;
       x.av = ((p.d ?? (x.d.delaiInitial ?? 1)) * 10000) / x.spd; // DelayRatio ; absent : délai initial de l'unité
       venus.push(x);
@@ -19815,7 +19838,7 @@ function vfInvoque(s, e, type, n) {
   if (vfFiction(e)) return;
   const cle = (e.d.invocVar || {})[`SummonID_${type}`], part = e.hp / e.max; // CurrentHPRatio, lu une fois avant les invocations
   for (let i = 0; i < n; i++) {
-    const x = cle && s.enc.invoquerCle(cle, e);
+    const x = cle && s.enc.invoquerCle(cle, e, "AroundCasterOnEdge");
     if (!x) break;
     x.vfType = type;
     x.vfPv = (type === 3 ? phareP(s, e, "Skill04")[1] : phareP(s, x, "PassiveSkill01")[1]) * part;
@@ -19893,7 +19916,7 @@ function division(s, e, sortie) {
   if (e.divise > 0) return;
   if (sortie || s.enc.champ.filter((x) => x.alive).length >= 5) { e.divise = 1; return; }
   e.divise = 2;
-  const x = s.enc.invoquerCle(e.cle, e);
+  const x = s.enc.invoquerCle(e.cle, e, "BeforeCaster");
   if (x) { x.av = 5000 / x.spd; s.say(`${e.nom} : Division méiotique`); }
 }
 function jouerCapacite(s, e, c0) {
@@ -20070,7 +20093,7 @@ function gardienSanction(s, e) {
   if (e.iaEtat) e.iaEtat.vars.W2_Mecha03_00_AICounter = 2; else e.iaDepart = { W2_Mecha03_00_AICounter: 2 };
   s.say(`${e.nom} : Mode de sanction`);
   const cle = Object.values(e.d.invocVar || {})[0];
-  for (let i = 0; i < 2 && cle; i++) if (s.enc.champ.filter((x) => x.alive && x !== e).length <= 3) { const x = s.enc.invoquerCle(cle, e); if (x) { x.av = (x.d.delaiInitial ?? 1) * 10000 / x.spd; x.lie = true; } }
+  for (let i = 0; i < 2 && cle; i++) if (s.enc.champ.filter((x) => x.alive && x !== e).length <= 3) { const x = s.enc.invoquerCle(cle, e, i ? "Last" : "First"); if (x) { x.av = (x.d.delaiInitial ?? 1) * 10000 / x.spd; x.lie = true; } }
 }
 function gardienFinTour(e) {
   if (!e.sanction || --e.sanction > 0) return;
@@ -20097,6 +20120,8 @@ export function attaqueEnnemie(s, e, c) {
     if (!avant && s.apresAttaque) { const l = s.apresAttaque; s.apresAttaque = null; for (const f of l) f(); } // capacités insérées pendant l'attaque
   }
 }
+/** Ennemi qui provoque l'allié (MCommon_CTRL_Taunt, TargetSelectRestrict EnemySelect) ; tombe avec lui (RemoveWhenCasterDead). */
+const provoqueurDe = (u) => { const m = (u.malus || []).findLast((x) => x.type === "provocation" && x.src && x.src.alive && !x.src.inselectable); return m ? m.src : null; };
 /** Provocation de l'allié a sur les ennemis donnés pour n de leurs tours ; sans « Chance » dans le fichier, elle ne se résiste pas. */
 function provoquer(s, a, ennemis, n) {
   for (const e of ennemis) if (e) { e.taunts = (e.taunts || []).filter((m) => m.a !== a && m.n > 0); e.taunts.push({ a, n: n + (s.tourDe === e ? 1 : 0) }); }
@@ -20751,7 +20776,7 @@ function parturitionHative(s, e) {
   const fr = e.bossData.frenesie, cle = (e.d.invocations || [])[0];
   for (; e.incubN > 0; e.incubN -= 1) {
     if (!cle || s.enc.champ.filter((x) => x.alive && x !== e).length >= 4) continue;
-    const k = s.enc.invoquerCle(cle, e);
+    const k = s.enc.invoquerCle(cle, e, e.incubN % 2 ? "First" : "Last");
     if (k) enfantDuVide(k, fr);
   }
   s.enc.blesser(e, e.max * fr.pv, true, true);
@@ -20768,7 +20793,7 @@ function parturition(s, e) {
   e.gel = 0;
   const cle = (e.d.invocations || [])[0];
   for (; cle && e.incubN > 0; e.incubN -= 1) { // jusqu'à 5 unités dans le camp ; délai entier
-    const k = s.enc.invoquerCle(cle, e);
+    const k = s.enc.invoquerCle(cle, e, e.incubN % 2 ? "First" : "Last");
     if (!k) break;
     k.barrierePleine = true; // Œil du Maelström : immunité à tous les DGT sauf DoT, dissipé après une attaque
   }

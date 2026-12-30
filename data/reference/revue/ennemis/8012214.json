@@ -30,9 +30,10 @@
    "groupe": "Coups",
    "titre": "Piège de prana noir",
    "jeu": "« Piège de prana noir » (Skill03, phase 1, recharge 1, délai initial 1) — Fortes chances d'infliger Siphon du prana à une cible unique. Paramètres du jeu : [0.25, 2, 1.5]. Énergie donnée à l'allié touché : 10.",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-801221402",

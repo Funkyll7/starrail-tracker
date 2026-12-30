@@ -1,11 +1,17 @@
 {
-  "version": "1.229.0",
+  "version": "1.230.0",
   "date": "2026-12-30",
   "notes": [
-    "Nouvel onglet « Tier list » : les personnages classés par le simulateur pour chaque mode, avec l'équipe et les chiffres derrière chaque rang",
-    "Deux arrêts brutaux du simulateur corrigés, dans de rares combats"
+    "Simulateur : les ennemis appelés en renfort arrivent à leur vraie place, l'Automate grizzly provoque vos alliés, les Magorets s'enfuient, la Projection dans le miroir se transforme"
   ],
   "historique": [
+    {
+      "version": "1.230.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Simulateur : les ennemis appelés en renfort arrivent à leur vraie place, l'Automate grizzly provoque vos alliés, les Magorets s'enfuient, la Projection dans le miroir se transforme"
+      ]
+    },
     {
       "version": "1.229.0",
       "date": "2026-12-30",

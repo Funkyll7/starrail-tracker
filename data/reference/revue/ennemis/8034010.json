@@ -108,9 +108,10 @@
    "groupe": "Passifs et phases",
    "titre": "PassiveSkillInitiate",
    "jeu": "« PassiveSkillInitiate » (PassiveSkillInitiate, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   }
  ],
  "genere": true

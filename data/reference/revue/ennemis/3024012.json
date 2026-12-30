@@ -57,9 +57,10 @@
    "groupe": "Passifs et phases",
    "titre": "Âme tenace",
    "jeu": "« Âme tenace » (Skill04, phase 1, recharge 1, délai initial 1) — Lance une Âme de la Beauté depuis l'une des statues et renforce la compétence de la statue Âme libérée. Paramètres du jeu : [3].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-302401205",

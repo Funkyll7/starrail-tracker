@@ -40,9 +40,10 @@
    "groupe": "Passifs et phases",
    "titre": "Skill02",
    "jeu": "« Skill02 » (Skill02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [2].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Cet ennemi n'apparaît dans aucun des quatre modes simulés.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-801221203",

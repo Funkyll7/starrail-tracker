@@ -49,9 +49,10 @@
    "groupe": "Passifs et phases",
    "titre": "Étreinte divine",
    "jeu": "« Étreinte divine » (Skill03, phases 1/2/3, recharge 1, délai initial 1) — Se renforce pour obtenir une action supplémentaire. Paramètres du jeu : [2.5, 5, 3.8, 0.5, 1, 1].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Cet ennemi n'apparaît dans aucun des quatre modes simulés.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-203501004",
@@ -107,10 +108,10 @@
    "groupe": "Passifs et phases",
    "titre": "PassiveSkill03",
    "jeu": "« PassiveSkill03 » (PassiveSkill03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [6, 9, 2, 2, 3, 2].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Cet ennemi n'apparaît dans aucun des quatre modes simulés.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   }
  ],
  "genere": true

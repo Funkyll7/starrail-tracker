@@ -147,10 +147,10 @@
    "groupe": "Passifs et phases",
    "titre": "SkillP03",
    "jeu": "« SkillP03 » (SkillP03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.75, 1.25, 0.25, 0.75].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-401501114",
@@ -167,10 +167,10 @@
    "groupe": "Passifs et phases",
    "titre": "SkillP05",
    "jeu": "« SkillP05 » (SkillP05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0, 40, 0.3, 1].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-401501116",
@@ -245,20 +245,20 @@
    "groupe": "Passifs et phases",
    "titre": "SkillP08",
    "jeu": "« SkillP08 » (SkillP08, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [4, 1, 2, 0, 0, 4].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-401501124",
    "groupe": "Passifs et phases",
    "titre": "SkillP10",
    "jeu": "« SkillP10 » (SkillP10, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 0.5, 20, 0, 0, 40].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   }
  ],
  "genere": true

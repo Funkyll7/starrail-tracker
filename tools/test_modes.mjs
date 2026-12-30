@@ -449,6 +449,21 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   for (const m of ["crépusculaire invoque Soldat", "crépusculaire invoque Rameau", "Pouvoir de subsistance", "crépusculaire : phase 2", "Demoiselle immortelle"]) verif(new RegExp(m).test(texte), `Immortel crépusculaire : ${m}`);
   const p2 = texte.split("crépusculaire : phase 2")[1] || "";
   verif(!/crépusculaire invoque (Soldat|Balistaire)/.test(p2), "Immortel crépusculaire : que des Branches en phase 2");
+  { // Projection dans le miroir : copie un ennemi avec ses PV à elle ; Magoret : s'enfuit à sa 3e action, la vague continue sans lui.
+    const faible = { ...st, atk: 1, batk: 1, dmg: 0, cr: 0 }, joue = (vagues) => {
+      const l = []; journaliser(l);
+      simulerMoitie(["danheng", "tingyun", "asta", "luocha"].map((k) => ({ kit: k, id: k, st: { ...faible } })), "chaos", { niveau: 85, cycles: 6 }, { vagues }, DATAX, 1, 1);
+      journaliser(null); return l[0].join("\n");
+    };
+    const miroir = joue([["3012010@85.3.0", "3013010@85.3.0", "3012010@85.3.0"]]), magoret = joue([["800205009@85.1.57", "3013010@85.3.0"], ["3013010@85.3.0"]]);
+    verif((miroir.match(/Projection dans le miroir » devient/g) || []).length === 2, "Projection dans le miroir : chacune devient un autre ennemi");
+    verif(/Magoret séquenceur : Pfiou/.test(magoret) && !/Magoret séquenceur vaincu/.test(magoret) && !/Pfiou[\s\S]*Magoret séquenceur :/.test(magoret), "Magoret : s'enfuit une fois, sans être vaincu");
+  }
+  { // Automate grizzly : Provocation ; Argenti de Fiction pure : l'Âme libérée va à une statue.
+    const n = Object.keys(DATAX.ennemis), l = [], joue = (vagues, mode) => { l.length = 0; journaliser(l); simulerMoitie(["danheng", "tingyun", "asta", "luocha"].map((k) => ({ kit: k, id: k, st: { ...st, atk: 200, batk: 100 } })), mode, { niveau: 80, cycles: 12 }, { vagues }, DATAX, 3, 1); journaliser(null); return l.map((x) => x.join("\n")).join("\n"); };
+    verif(/subit provocation \(Automate grizzly\)/.test(joue([[n.findLast((k) => k.startsWith("1013010@"))]], "chaos")), "Automate grizzly : Provocation");
+    verif(/Argenti : Âme tenace sur/.test(joue([["3021020@85.1.215", n.findLast((k) => k.startsWith("3024012@"))]], "chaos")), "Argenti (Fiction pure) : Âme libérée sur une statue");
+  }
   const cx = DATAX.capacites, prm = (i) => (cx[i] || {}).params || [];
   verif(prm("202401616")[0] === 0.25 && prm("202401610")[1] === 0.5 && prm("202401617")[1] === 0.1, "Immortel crépusculaire : paramètres de la 4.8");
 }
@@ -715,5 +730,14 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const r = finirMode({ mode: "chaos", saison: s, niv, personnages, inventaire, DATA, nFinal: 2 }, { equipes }, choix);
   const gain = r.equipes.reduce((t, e) => t + e.gain.note, 0), portes = r.equipes.flatMap((e) => Object.values(e.cones)).filter((c) => c && c.id === "j23044").length;
   verif(gain >= 0 && portes <= 1, `équipement final : jamais moins bon que celui porté sur l'étage entier (${Math.round(gain)}, ${portes} exemplaire)`);
+}
+// Places des invocations : Pom-Pom en phase 2, ordre vu sur deux combats filmés (BV1xssW66E6J).
+{
+  const u = (n) => ({ n, alive: true }), boss = u("boss"), r = { champ: [boss] };
+  for (const n of ["feu", "phys", "bleu", "jaune"]) Rencontre.prototype.placer.call(r, u(n), boss, "KeepOnEdge");
+  const vu = r.champ.map((x) => x.n).join(" ");
+  Rencontre.prototype.placer.call(r, u("fin"), boss);
+  Rencontre.prototype.placer.call(r, u("debut"), boss, "First");
+  verif(vu === "phys jaune boss bleu feu" && r.champ[0].n === "debut" && r.champ.at(-1).n === "fin", `places des invocations : ${vu}`);
 }
 if (ko) process.exit(1);

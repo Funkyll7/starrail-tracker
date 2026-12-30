@@ -76,9 +76,10 @@
    "groupe": "Coups",
    "titre": "Seuil chromatique",
    "jeu": "« Seuil chromatique » (SkillP02, phase 1, recharge 1, délai initial 1) — Lors de la consommation de Peinture pour infliger des DGT additionnels à une cible alliée, si le type de la cible diffère du type des DGT additionnels, ces DGT sont augmentés. Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Sans effet en combat : dans les fichiers du jeu, elle ne pose rien, vaut 0 ou n'est jamais lue.",
+   "statut": "exact",
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-501303007",

@@ -68,10 +68,10 @@
    "groupe": "Coups",
    "titre": "Entretien d'évaluation",
    "jeu": "« Entretien d'évaluation » (Skill04, phase 1, recharge 1, délai initial 1) — Vole tous les points de performance des Agents de terrain et Agents de sécurité. Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-803301006",

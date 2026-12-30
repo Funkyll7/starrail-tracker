@@ -53,8 +53,8 @@
    "groupe": "Coups",
    "titre": "Préparation du service...",
    "jeu": "Entre dans l'état Prêt à l'action, obtient l'effet Faiblesse protégée et utilise Nettoyage saturé lors de la prochaine action. Paramètres du jeu [] ; élément quantum ; cible autre ; phases [2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "auroraArrive / auroraVolonte : Escadron Aurora (2 membres en phase 1, 4 en phase 2), Champ de force Aurora, action immédiate du boss (1.171.0). Reste approché : le côté du boss où arrive chaque invocation (KeepOnEdge), à vérifier sur un combat filmé.",
-   "statut": "approche",
+   "sim": "auroraArrive / auroraVolonte : Escadron Aurora (2 membres en phase 1, 4 en phase 2), Champ de force Aurora, action immédiate du boss (1.171.0). Places vues sur deux combats filmés : chaque membre arrive contre le boss, à droite puis à gauche, et les premiers arrivés restent au bord. En phase 2, de gauche à droite : Anthracendre, Lumiaurore, le boss, Cobaltitude, Braziécarlate.",
+   "statut": "exact",
    "maj": "2026-12-30"
   },
   {

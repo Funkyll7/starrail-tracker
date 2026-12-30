@@ -3039,6 +3039,13 @@ Demande du joueur : une tier list par mode, tirée de nos données et non d'avis
 - Calcul : `.github/workflows/tierlist.yml`, à la main seulement, sur une branche (20 machines gratuites, environ 30 min, 790 000 combats). À refaire à chaque saison, personnage ou règle du simulateur changée.
 - `battle.js` : deux plantages corrigés (`jadeAttaque` sans cible, `idoleFin` après la fin du terrain secondaire). Records des deux comptes rejoués avant et après : résultats identiques.
 
+### 1.230.0 : places des invocations, provocation, fuites, miroir (2026-12-30)
+- Places : `LocationType` de chaque `SummonMonster` extrait (`l` dans `capacites.json`) et joué par `Rencontre.placer`. `KeepOnEdge` prouvé sur deux combats filmés de Pom-Pom (BV1xssW66E6J p2 et p5). Avant, presque tout arrivait à droite, donc la diffusion touchait d'autres voisins. Reste : `Phase2Summon` de Zandar (FormationRecord) et les dés d'Aventurine, placés à la fin.
+- Automate grizzly : Provocation (`MCommon_CTRL_Taunt`), charge et extermination. Argenti en Fiction pure (`_Pingshu`) : Âme tenace, jamais jouée avant.
+- Magoret : fuit à sa 3e action. Projection dans le miroir : devient un autre ennemi à AV 0. Immortel crépusculaire : place des derniers morts d'abord (BV1H62pzTE9V p6 et p7).
+- Les 666 capacités d'ennemis « Aucun effet simulable lu » sont toutes relues et leur fiche dit ce qu'il en est.
+- Records rejoués (200 combats, deux comptes, auto et à la main) : les parts restent dans l'écart du hasard ; Phaénon / Robin / Dimanche en Ombre 3023 : 2 392 → 2 428.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

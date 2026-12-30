@@ -2,7 +2,7 @@
 """Invocations des capacités ennemies, lues dans Config/ConfigAbility (SummonMonster) → champ « appels » de data/modes/capacites.json.
 
   « appels » : liste de pas, joués dans l'ordre par battle.js (jouerAppels)
-     { inv: [nom de CustomValue ou identifiant de monstre…], d: délai (part de la jauge) }
+     { inv: [nom de CustomValue ou identifiant de monstre…], d: délai (part de la jauge), l: [LocationType de chacun] (absent : Last) }
      { si: condition, a: [pas si vraie], s: [pas si fausse] }   { n: répétitions, f: [pas] }   { choix: [[poids, [pas]]…] }
      { delai: v }  SetActionDelay sur les unités qui viennent d'arriver ; { avance: v } ModifyActionDelay
      { tue: 1 } ForceKill des invocations déjà là ; { perte: part, min } LoseHPByRatio sur l'invocateur
@@ -60,6 +60,7 @@ def cond(p, env):
     if not inv: return r
     if "vrai" in r: return {"vrai": not r["vrai"]}
     return {"non": r}
+def sans_lieu(l): return re.sub(r', "l": \[[^\]]*\]', "", json.dumps(l))
 def pas(o, env, vus=frozenset()):
     if isinstance(o, list): return [y for x in o for y in pas(x, env, vus)]
     if not isinstance(o, dict): return []
@@ -77,11 +78,13 @@ def pas(o, env, vus=frozenset()):
         r = {"inv": l}; d = expr(o.get("DelayRatio"), env)
         if d is not None: r["d"] = d
         elif o.get("DelayRatio"): r["d"] = "?"
+        lx = [nom(x.get("LocationType")) for x in o.get("SummonMonsterDataList") or []]
+        if any(isinstance(x, str) and x != "Last" for x in lx): r["l"] = lx
         return [r] + pas(o.get("OnSummonTaskList") or [], env, vus)
     if g == "PredicateTaskList":
         a, s = pas(o.get("SuccessTaskList") or [], env, vus), pas(o.get("FailedTaskList") or [], env, vus)
         if not a and not s: return []
-        if a == s: return a # place dans l'équipe, caméra : mêmes invocations
+        if sans_lieu(a) == sans_lieu(s): return a # caméra, place selon le terrain : mêmes invocations
         c = cond(o.get("Predicate") or {}, env)
         if "vrai" in c: return a if c["vrai"] else s
         return [{"si": c, "a": a, **({"s": s} if s else {})}]
@@ -92,7 +95,7 @@ def pas(o, env, vus=frozenset()):
         if g != "RandomConfig":
             cs = o.get("CaseTaskList") or []; k = nomme((((o.get("Switch") or o.get("SwitchValue") or {}).get("PostfixExpr") or {}).get("DynamicHashes") or ["?"])[0])
             l = [(expr(x.get("Case", x.get("CaseValue")), env), pas(x.get("TaskList") or x.get("CaseTaskList") or [], env, vus)) for x in cs]; f = pas(o.get("DefaultTaskList") or [], env, vus)
-            if l and all(b == l[0][1] for _, b in l): return l[0][1]
+            if l and all(sans_lieu(b) == sans_lieu(l[0][1]) for _, b in l): return l[0][1]
             if not any(b for _, b in l) and not f: return []
             r = f
             for v, b in reversed(l): r = [{"si": {"var": str(k), "op": "==", "v": v}, "a": b, **({"s": r} if r else {})}]
