@@ -42,7 +42,7 @@ RED['1006'].append((230,138,294,180)); RED.update({'1009':[(46,0,90,44)],'1208':
 # décor flou tiré de l'affiche entière (personnage trop grand pour être retiré proprement)
 ENTIER={'1504','1505','1507','1509'}
 # décor net plus grand que l'ellipse commune (x autour du personnage, y)
-EL={'1402':(-600,300,120,930),'1406':(-620,130,620,900),'1403':(-600,150,620,940),'1405':(-480,60,480,940)}
+EL={'1402':(-600,300,120,930),'1406':(-620,130,620,900),'1403':(-620,60,760,960),'1404':(-640,40,760,940),'1405':(-760,40,660,960),'1407':(-700,40,680,1000)}
 CW,CH,Z=2400,1080,1.12
 def faire(k):
     src=f'tout/{k}-hd.webp' if os.path.exists(f'tout/{k}-hd.webp') else f'tout/{k}.img'

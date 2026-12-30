@@ -10,7 +10,7 @@ RAMPE={} # fondu du bord droit propre à une affiche (sinon 150 px du côté du 
 # au-delà (en 320 × 180, à gauche ou à droite), même ce qui est détouré est redessiné : titre, silhouette pâle, bloc carré
 COTE={'1312':(None,350),'1506':(None,350),'1108':(100,None),'1109':(77,None),'1201':(80,None),'1202':(45,None),'1307':(90,None),'1314':(100,None),'1401':(None,225),'1502':(110,None),'1504':(108,None),'1505':(None,225),'1507':(118,None),'1509':(None,195)}
 # affiche montrée sur toute sa hauteur : sinon la tête, une main ou les pieds seraient coupés
-PLEIN=set('1512 1513 1003 1004 1013 1015 1103 1104 1111 1112 1202 1203 1204 1205 1209 1210 1212 1214 1220 1224 1225 1302 1303 1304 1306 1307 1310 1313 1314 1315 1317 1401 1507 1508 1510 1006 1207 1208 1213 1312 1506'.split())
+PLEIN=set('1512 1513 1003 1004 1013 1015 1103 1104 1111 1112 1202 1203 1204 1205 1209 1210 1212 1214 1220 1224 1225 1302 1303 1304 1306 1307 1310 1313 1314 1315 1317 1401 1507 1508 1510 1006 1207 1208 1213 1312 1506 1107 1109 1222 1223 1301 1502 1503 1504 8009 8010'.split())
 DEBUT={'1512':820,'1513':800,'1203':470,'1205':490} # distance au personnage où l'affiche commence, côté titre (600 sinon) : l'arc du cadre reste dehors
 def cadrer(pers,s,y):
     # personnage entier, 25 px de marge en haut et en bas ; s'il est coupé par l'affiche elle-même, on ne change rien
