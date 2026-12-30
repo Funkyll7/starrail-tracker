@@ -253,6 +253,7 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   p.px.parfum = true; p.px.reduc = 0; p.px.barre = p.px.barreMax = 0.65 * p.max;
   const hp = p.hp;
   enc.blesser(p, 0.65 * p.max);
+  for (const f of enc.differe.splice(0)) f(); // fin de l'action
   verif(!p.px.parfum && Math.abs((hp - p.hp) / p.max - 0.77) < 1e-6 && a.hp === a.max, "Pollux : jauge vidée = −12 % des PV max et équipe soignée");
   enc.blesser(p, p.hp + 1);
   verif(p.phase === 2 && p.px.reduc === 0.9 && p.av === 0, "Pollux : phase 2, réduction rétablie, agit aussitôt");
@@ -627,5 +628,59 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   let fini = true;
   try { Battle.prototype.toursInseres.call(s); } catch { fini = false; }
   verif(fini && s.acteur === autre && x.succession, "Louve d'argent sans cible sur son terrain : la reprise attend");
+}
+{ // Voracité : la barre rendue est touchée dès le suivi suivant (Herta et Jade s'enchaînaient sans fin en Fiction pure)
+  const enc = Object.create(Rencontre.prototype);
+  enc.s = { t: 5, acteur: { name: "herta" }, nActions: 3, nSuivi: 1 };
+  const e = { transition: enc.cleAttaque() }, act = { transition: enc.cleAction() };
+  verif(enc.enTransition(e) && enc.enTransition(act), "nouvelle barre : le reste de l'attaque est perdu");
+  enc.s.nSuivi = 2;
+  verif(!enc.enTransition(e) && enc.enTransition(act), "nouvelle barre : le suivi suivant la touche, sauf Réjuvénation (après toute l'action)");
+}
+{ // Équipes plus risquées (calcul.js) : seulement si leur meilleur combat dépasse celui de l'équipe retenue, et jouables ensemble
+  const { equipesARisque } = await import("../assets/js/domain/calcul.js");
+  const noms = ["a1", "a2", "a3", "b1", "b2", "b3", "x", "y"], stats = Object.values(compte.personnages).find((p) => p.stats && p.stats.hp);
+  const personnages = Object.fromEntries([...noms, "luocha", "huohuo"].map((id, i) => [id, { ...stats, id, gameId: 90000 + i }]));
+  const retenues = [{ membres: ["a1", "a2", "a3", "luocha"], choix: "A" }, { membres: ["b1", "b2", "b3", "huohuo"], choix: "B" }];
+  // Faux worker : `note(membres, graine)` rend un combat.
+  const lancer = async (note, essais, vus = []) => {
+    const joues = [];
+    const pool = [0, 1].map(() => ({ postMessage({ data: d }) { joues.push(d); setTimeout(() => this.onmessage({ data: { type: "fin", res: { choix: d.choix || "neuf", l: Array.from({ length: d.n }, (_, i) => note(d.membres, d.deb + i)) } } }), 0); } }));
+    return { r: await equipesARisque(pool, { personnages }, { vus }, retenues, essais, () => {}), joues };
+  };
+  const points = { cle: "points", noeuds: [{ max: 3000 }, { max: 3000 }] };
+  // « x » : un beau combat sur quatre, perdu trois fois sur quatre ; les autres restent sous le record.
+  const fort = (m, g) => (m.includes("x") ? { p: g % 4 ? 0 : 3500, v: g % 4 ? 0 : 1, c: 5 } : { p: 2900, v: 1, c: 5 });
+  const { r, joues } = await lancer(fort, points);
+  verif(r[0] && r[0].membres.join() === "a1,a2,a3,x" && r[0].choix === "A" && r[0].record === 3500 && r[0].chance === 0.25 && r[0].perdu === 0.75, `équipes risquées : le soigneur cède sa place, record, chances et défaites justes (${JSON.stringify(r[0])})`);
+  verif(r[1] === null, "équipes risquées : le même perso n'est pas proposé dans deux nœuds");
+  const finale = joues.filter((d) => d.deb >= 5000), parEquipe = {};
+  for (const d of finale) parEquipe[`${d.k}|${d.membres}`] = (parEquipe[`${d.k}|${d.membres}`] || 0) + d.n;
+  verif(joues.every((d) => d.deb >= 900) && Object.values(parEquipe).length > 0 && Object.values(parEquipe).every((n) => n === 100), "équipes risquées : 100 combats neufs par équipe gardée");
+  verif((await lancer(() => ({ p: 3000, v: 1, c: 5 }), points)).r.every((z) => z === null), "équipes risquées : rien à égalité avec le record de l'équipe retenue");
+  // Sans points (Chaos, Arbitrage) : moins de cycles = mieux, un combat perdu ne compte jamais comme record
+  const cycles = { cle: "cycles", noeuds: [{ victoire: 1, min: 4 }, { victoire: 1, min: 4 }] };
+  const ch = (await lancer((m, g) => (m.includes("x") ? { v: g % 2, c: g % 2 ? 3 : 1, p: 0 } : { v: 1, c: 5, p: 0 }), cycles)).r[0];
+  verif(ch && ch.record === 3 && ch.chance === 0.5, `équipes risquées : en cycles, seules les victoires comptent (${ch && ch.record})`);
+  // Équipe déjà vue par l'exploration : reprise avec son équipement ; écartée si elle partage un perso avec l'autre nœud
+  const vu = (membres) => ({ k: 0, membres, choix: "V", l: [{ p: 9000, v: 1, c: 1 }] });
+  const e = await lancer((m) => ({ p: m.includes("y") && m.includes("x") ? 4000 : 100, v: 1, c: 5 }), points, [vu(["a1", "a2", "x", "y"]), vu(["a1", "x", "y", "b1"])]);
+  verif(e.r[0] && e.r[0].membres.join() === "a1,a2,x,y" && e.r[0].choix === "V" && !e.joues.some((d) => d.k === 0 && d.membres.includes("b1")), "équipes risquées : équipes de l'exploration reprises, sans perso de l'autre nœud");
+}
+// Équipement final : un cône pris à une autre équipe pour un gain de bruit est rendu (Chaos 12 stellaire : un cône retiré à Robin pour un point de mieux chez Ruan Mei)
+{
+  const { finirMode } = await import("../assets/js/domain/sim/modes.js");
+  const s = D("chaos").find((x) => String(x.id) === "1037"), niv = s.etages.find((e) => String(e.id) === "5612");
+  const persos = compte.personnages, inventaire = [{ id: "j23026", s: 1, n: 1 }, { id: "j23044", s: 1, n: 1 }, { id: "j23019", s: 1, n: 1 }];
+  const P = (kit, cone) => ({ ...(persos[kit] || {}), kit, st: (persos[kit] || {}).st || {}, cone });
+  const equipes = [["robin", "phainon"], ["ruanmei", "kafka"]].map((membres) => ({ membres }));
+  const personnages = { robin: P("robin", { id: "j23026", s: 1 }), phainon: P("phainon", { id: "j23044", s: 1 }), ruanmei: P("ruanmei", null), kafka: P("kafka", null) };
+  const choix = [
+    { k: 1, id: "ruanmei", base: 100, combos: [{ hypo: { cone: { id: "j23044", s: 1 } }, note: 101 }] },
+    { k: 0, id: "phainon", base: 100, combos: [{ hypo: null, note: 100 }] },
+  ];
+  const r = finirMode({ mode: "chaos", saison: s, niv, personnages, inventaire, DATA, nFinal: 2 }, { equipes }, choix);
+  const gain = r.equipes.reduce((t, e) => t + e.gain.note, 0), portes = r.equipes.flatMap((e) => Object.values(e.cones)).filter((c) => c && c.id === "j23044").length;
+  verif(gain >= 0 && portes <= 1, `équipement final : jamais moins bon que celui porté sur l'étage entier (${Math.round(gain)}, ${portes} exemplaire)`);
 }
 if (ko) process.exit(1);

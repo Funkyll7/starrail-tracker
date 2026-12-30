@@ -431,6 +431,10 @@ ok("calculateur HoYoLAB : panneau porté, 4e sous-stat annoncée ignorée, super
     const om = (s) => etoilesDepuisHoyolab("ombre", { groups: [{ schedule_id: 3022 }], all_floor_detail: [{ maze_id: 30224, star_num: 3, is_tierce: true, node_1: n(s), node_2: n(3500), node_3: n(3000) }] }, ombre)[0].val.extra;
     assert.equal(om(3700), 1); assert.equal(om(3600), 0);
   });
+  ok("Record en 0 cycle : gardé à 0, et inconnu si l'étage n'a pas été joué", () => {
+    assert.equal(lire([{ ...normale, round_num: 0 }])[0].val.cycles, 0);
+    assert.equal(lire([{ maze_id: 5611, star_num: 3, round_num: 0 }])[0].val.cycles, null);
+  });
   ok("Étoile stellaire : un nouvel import ne l'efface pas", () => {
     const c = { data: { jeu: { a: { etoiles: 3, extra: 1 } } }, modifier() {} };
     Compte.prototype.enregistrerEtoilesJeu.call(c, [{ cle: "a", val: { etoiles: 3, extra: 0, source: "hoyolab" } }]);

@@ -208,9 +208,9 @@
    "groupe": "Coups",
    "titre": "Points",
    "jeu": "« Points » (SkillP02, phases 1/2, recharge 1, délai initial 1) — Au cours du combat, toutes les unités gagnent des points qui se réinitialisent entre chaque phase. Lorsque les points des cibles sont inférieurs à ceux des unités alliées, les DGT subis par les unités alliées sont considérablement réduits, et accorde Protection de robustesse. Lorsque les points des cibles sont supérieurs ou égaux à ceux des unités alliées, les DGT subis par les unités alliées sont augmentés. Paramètres du jeu : [].",
-   "sim": "Tout est joué (ennemis-propres.js, AVENTURINE_IF) : points des deux camps, DGT subis réduits et robustesse protégée quand l'équipe est devant ou derrière, remise à zéro à chaque phase. En phase 1, l'équipe part de 8 points : 80 points de dés dans les fichiers, 88 au plus relevés en jeu (guide gamersky.com, version 2.5) ; 9 en phase 2, écrit dans les fichiers.",
-   "statut": "approche",
-   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu ; gamersky.com/handbook/202409/1817522.shtml : 88 points au plus en phase 1. Le départ à 8 en est déduit (88 moins 80 de dés), jamais lu en jeu.",
+   "sim": "Tout est joué (ennemis-propres.js, AVENTURINE_IF) : points des deux camps, DGT subis réduits et robustesse protégée quand l'équipe est devant ou derrière, remise à zéro à chaque phase. L'équipe part de 8 points en phase 1 et de 9 en phase 2, le boss de 49 puis 99.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu ; honkai-star-rail.fandom.com/wiki/Daring_Diceroller (Gameplay Notes) : 8 et 9 points de départ, 49 et 99 pour le boss ; gamersky.com/handbook/202409/1817522.shtml : 88 points au plus en phase 1, soit 8 et les 80 des dés.",
    "maj": "2026-12-24"
   },
   {

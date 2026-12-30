@@ -40,13 +40,16 @@ function indexEtages(saisons) {
   return m;
 }
 
+/** Cycles du record. 0 est un vrai score (gagné dès le premier cycle) ; sans équipe rendue, l'étage a été passé sans être joué. */
+const cyclesLus = (n, equipe) => (n != null && (equipe || []).length ? Number(n) : null);
+
 /** L'objectif spécial (4e étoile) du nœud supplémentaire est-il rempli par cette partie Stellaire ? */
 function specialRempli(saison, etage, val) {
   const n = (saison.etages || []).find((e) => e.apres === etage.id && e.objectifSpecial);
   if (!n || !val.tierce || val.etoiles < 3) return false;
   const pts = /(\d[\d\s]*)\s*points/.exec(n.objectifSpecial), cyc = /(\d+)\s*cycles?[^.]*restants/.exec(n.objectifSpecial);
   if (pts) return val.points >= Number(pts[1].replace(/\s/g, ""));
-  return !!(cyc && n.cycles && val.cycles > 0 && n.cycles - val.cycles >= Number(cyc[1]));
+  return !!(cyc && n.cycles && val.cycles != null && n.cycles - val.cycles >= Number(cyc[1]));
 }
 
 /**
@@ -82,8 +85,8 @@ export function etoilesDepuisHoyolab(mode, data, saisons) {
         if (!m || !(m.has_challenge_record ?? true)) return;
         const t = idx.get(String(m.maze_id)) || (saison && cav[i] ? { saison, etage: cav[i] } : null);
         if (!t) return;
-        sortie.push({ cle: cleNiveau(mode, t.saison.id, t.etage.id), val: { etoiles: Number(m.star_num) || 0, extra: 0, cycles: Number(m.round_num) || null,
-          ...((m.avatars || []).length ? { noeuds: [{ ids: m.avatars.map((a) => String(a.id)), cycles: Number(m.round_num) || null }] } : {}), date, source: "hoyolab" } });
+        sortie.push({ cle: cleNiveau(mode, t.saison.id, t.etage.id), val: { etoiles: Number(m.star_num) || 0, extra: 0, cycles: cyclesLus(m.round_num, m.avatars),
+          ...((m.avatars || []).length ? { noeuds: [{ ids: m.avatars.map((a) => String(a.id)), cycles: cyclesLus(m.round_num, m.avatars) }] } : {}), date, source: "hoyolab" } });
       });
       const b = rec.boss_record;
       if (b && (b.has_challenge_record ?? true)) {
@@ -121,7 +124,7 @@ export function etoilesDepuisHoyolab(mode, data, saisons) {
     const nb = Number(f.star_num) || 0;
     const val = {
       etoiles: Math.min(3, nb), extra: Math.max(Number(f.extra_star_num) || 0, nb > 3 ? 1 : 0), tierce,
-      ...(enPoints(mode) ? { points } : { cycles: Number(f.round_num) || null }), ...(noeuds.length ? { noeuds } : {}), date, source: "hoyolab" };
+      ...(enPoints(mode) ? { points } : { cycles: cyclesLus(f.round_num, noeuds) }), ...(noeuds.length ? { noeuds } : {}), date, source: "hoyolab" };
     if (!val.extra && specialRempli(t.saison, t.etage, val)) val.extra = 1;
     const cle = cleNiveau(mode, t.saison.id, t.etage.id);
     const deja = sortie.find((x) => x.cle === cle);

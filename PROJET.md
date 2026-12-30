@@ -2892,7 +2892,27 @@ Fluidité, solutions discutées avec le garde-fou :
 - Voies : le calculateur HoYoLAB a sa propre session, créée quand sa page « Améliorations recommandées » s'ouvre dans le navigateur (confirmé par le joueur dans Firefox, sans autre connexion). Sans elle, le site donne le lien au lieu de « connecte-toi ». Piste : l'ouvrir depuis l'extension (1.3.1).
 - Voies par le serveur retirées du site : le calculateur HoYoLAB répond « non connecté » avec ltuid_v2 et ltoken_v2 (essai réel du joueur, 2026-12-29). L'action `calculateur` reste dans la fonction Supabase, inutilisée. Profil public d'un autre joueur : 8 personnages, sans stats ni traces ; les scores des modes sont lisibles.
 
-### Extension 1.3.1 (préparée le 2026-12-29, pas encore publiée)
+### 1.208.0 (2026-12-29)
+Choix de l'auto-combat, sans les fonds de personnages (la 1.207.0, sur `claude/dazzling-sagan-2wqhvk`, n'est pas publiée) :
+- `puissanceIA` (battle.js) : VIT/100 × ATQ × (1 + TC × DC), source wiki Auto-Battle, note 1. Remplace la puissance égale et l'ordre écrit à la main dans `tirePorteur` (Hoolay 20018, 20029, Super idole 20040), `sundayTarget`, `bronyaCible`, `perleCanon`.
+- Records rejoués avant et après, en auto et `MAIN=1` (200 combats) : aucun ne recule. Chaos 1037 dernier étage Stellaire 18 → 15 cycles (réel 11 ; 3 %), l'autre record du même étage 5 → 4 (réel 6) ; Ombre 3023 nœud 3, 3 710 → 3 753 (réel 3 802 ; 7,5 → 10 %).
+- 3 816 (Phaénon, Robin) : hors d'atteinte en auto (3 808 au plus), normal à la main, comme il est joué (3 831 ; 54,5 %).
+- Toujours rares : 3 860 et 29 680 (0,5 %), 2 722 (2 %), 27 320 (2,5 %), Chaos 11 cycles (3 %).
+- Fiches Hoolay, Karma, Super idole et soutiens corrigées. Karma vise un allié SANS étiquette DamageCarry (événement 20023), déjà joué ainsi. Reste approché : valeur de départ de l'étiquette.
+- Fiche « Points » du Parieur décadent : vérifiée (8 et 9 points de départ, wiki Daring_Diceroller) ; rien à changer dans le moteur.
+- Import HoYoLAB (`performances.js`, `cyclesLus`) : `Number(round_num) || null` effaçait les records en 0 cycle. Un étage passé sans être joué (aucune équipe) reste sans cycles.
+- Second compte de référence rejoué (200 combats) : aucun score lu hors d'atteinte ; rares : Chaos 1037 étage 12 en 10 cycles (1 % en auto, 5 % à la main), Arbitrage 11 III Castorice en 5 cycles (0,5 %). Ce joueur joue à la main. Chaos 1037 étages 10 et 11 : cycles non confirmés, à ne pas utiliser comme référence.
+- Tests ajoutés : Achéron Ex, ultimes au tour de l'ennemi, Qingque E4, plafond de Pommy, équipes risquées, tirage de l'auto-combat.
+- **Cônes partagés entre équipes** (`finirMode`) : le premier garde-fou a refusé la version parce que la recherche du Chaos 12 stellaire retirait son cône à Robin pour un point de mieux chez Ruan Mei. Une équipe moins bonne qu'avec son équipement porté le reprend, on recommence tant qu'un cône se libère, et l'étage entier n'est jamais moins bon qu'avec les cônes portés. Médiane 16 → 14 cycles.
+- Combat sans fin : une barre de vie rendue (Voracité, changement de phase) restait intouchable pendant toute la chaîne de suivis (Achéron / Herta / Jade / Tribbie). `cleAttaque` : seul le reste de l'attaque est perdu, le suivi suivant touche.
+- « Approche » levées avec les fichiers : Luciole, DGT subis linéaires de 100 % à 20 % des PV ; Fuofuo E4, soins × part de PV manquants ; Immortel, suite des Branches (index 1 posé au passage en phase 2) ; Feixiao, un délai SkillEX06 par membre (déjà joué) ; Pollux, fin de jauge insérée après l'action, blocage déjà joué ; tous les cônes et panoplies (plus aucun `approx`).
+- Panoplies : Chevalier du palais de la pureté 4p (bouclier +20 %), Sigonia (DGT CRIT +4 % par ennemi vaincu par l'équipe, 10 fois), Épicentre du cosmos (DGT CRIT +12 % à tous à la première mort) n'étaient pas joués.
+- Cônes : Lumières nocturnes suit le même cycle sur tout porteur ; Retour aux ténèbres dissipe tout bonus dissipable après un vrai coup critique.
+- Explosion d'ennemi qui rompt un ennemi : l'auteur est le mort (TriggerStanceCountDown_Monster), à son niveau, pas le dernier attaquant de l'équipe.
+- Erreur trouvée : Yabuli et Asat Pramad invoquaient une unité de plus à chaque tour du boss, en double de leur unité d'invocation (`invocTour`, retiré).
+- Restent « approche », preuve absente de tous les fichiers publics lus : valeur de l'étiquette DamageCarry de chaque personnage (vidée dans les extractions de 2024 à 2026 ; les seuils 1, 10, 50, 100 et 300 des IA montrent qu'elle change d'un personnage à l'autre) ; Karma, choix entre deux alliés sans étiquette ; Immortel, départ de la suite Balistaire / Soldat mara ; Marée noire, MDF_DamageRatio ; dé d'Asat Pramad en auto (poids le plus haut ou tirage) ; Dimanche et Bronya à 1 PC avec Dan Heng Imbibitor Lunae ou Archer (MaxTeamBPCost).
+
+### Extension 1.3.1 (publiée sur Firefox et Edge, dit par le joueur le 2026-12-30)
 - Quand le calculateur HoYoLAB n'a pas de session, l'extension ouvre sa page dans un onglet en arrière-plan, attend la session (15 s au plus, le site en attend 20), puis referme l'onglet. Rien ne s'ouvre sans connexion HoYoLAB. En échec, le site donne le lien comme avant. Aucune permission nouvelle, aucun changement du site.
 - Vérifié dans Chromium avec de faux serveurs (sans compte, session créée, session déjà là, page sans effet) ; pas encore avec un vrai compte, ni dans Edge ou Firefox.
 

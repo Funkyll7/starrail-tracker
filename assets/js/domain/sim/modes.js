@@ -810,10 +810,23 @@ export function finirMode(args, equipesTrouvees, choix = []) {
     for (const [j, c] of equipes0.entries()) for (const id of c.membres) { const x = coneDe_(id, j === k ? null : hypos[j][id]); if (x) pris.set(x.id, (pris.get(x.id) || 0) + 1); }
     return [...pris].every(([id, n]) => n <= (stock.get(id) || 0));
   };
+  const finales = equipes0.map((c, k) => C.evaluer(c.membres, k, nFinal, hypos[k]));
+  const bases = choix.length ? equipes0.map((c, k) => C.evaluer(c.membres, k, nFinal, {})) : finales.slice();
+  const garder = (k) => { hypos[k] = {}; finales[k] = bases[k]; };
+  // Une équipe qui reprend ses cônes peut en libérer pour une autre : on recommence tant que quelque chose change.
+  for (let change = choix.length > 0; change;) {
+    change = false;
+    for (const k of equipes0.keys()) {
+      if (finales[k] === bases[k] || !(finales[k].note < bases[k].note || (args.sansSets && !gainNet(mode, bases[k].r, finales[k].r))) || !conesLibres(k)) continue;
+      garder(k);
+      change = true;
+    }
+  }
+  // Un cône pris à une équipe pour une autre doit rapporter plus qu'il ne coûte sur l'étage entier.
+  const somme = (l) => l.reduce((t, x) => t + x.note, 0);
+  if (somme(finales) < somme(bases)) for (const k of equipes0.keys()) garder(k);
   const equipes = equipes0.map((c, k) => {
-    let f = C.evaluer(c.membres, k, nFinal, hypos[k]);
-    const base = choix.length ? C.evaluer(c.membres, k, nFinal, {}) : f;
-    if ((f.note < base.note || (args.sansSets && !gainNet(mode, base.r, f.r))) && conesLibres(k)) { hypos[k] = {}; f = base; }
+    const f = finales[k], base = bases[k];
     const fever = parties[k].niv.fever ? (f.r && f.r.feverBuff) || buffFever(equipePourSim(c.membres, personnages).team) : null;
     const conesEq = Object.fromEntries(c.membres.map((id) => [id, coneDe_(id, hypos[k][id])]));
     const equipements = Object.fromEntries(c.membres.map((id) => {
