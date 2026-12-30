@@ -1,15 +1,23 @@
 {
-  "version": "1.232.0",
+  "version": "1.233.0",
   "date": "2026-12-30",
   "notes": [
     "Fiction pure : les 34 bénédictions des saisons 2011 à 2026 et 2029 sont jouées. Dissipations et résistances aux contrôles des alliés reprises des fichiers du jeu (Bronya, Robin, Huohuo, Aventurine, Yunli, Jing Yuan, Khaslana, Louve d'argent Niv. 999, Robin • Estivaria, Pionnier de l'Allégresse). Équipement : boucliers d'Ermite des étoiles et d'Une route à jamais paisible, provocation de Moment de victoire et de Danse au crépuscule, soins reçus de Flamme de sang, illumine mon chemin, énergie de Remède à la solitude, réduction de dégâts de Garde des neiges hurlantes."
   ],
   "historique": [
     {
-      "version": "1.232.0",
+      "version": "1.233.0",
       "date": "2026-12-30",
       "notes": [
         "Fiction pure : les 34 bénédictions des saisons 2011 à 2026 et 2029 sont jouées. Dissipations et résistances aux contrôles des alliés reprises des fichiers du jeu (Bronya, Robin, Huohuo, Aventurine, Yunli, Jing Yuan, Khaslana, Louve d'argent Niv. 999, Robin • Estivaria, Pionnier de l'Allégresse). Équipement : boucliers d'Ermite des étoiles et d'Une route à jamais paisible, provocation de Moment de victoire et de Danse au crépuscule, soins reçus de Flamme de sang, illumine mon chemin, énergie de Remède à la solitude, réduction de dégâts de Garde des neiges hurlantes."
+      ]
+    },
+    {
+      "version": "1.232.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Tier list : la page explique le calcul étape par étape, avec un exemple chiffré, et ce que veut dire chaque rang",
+        "Sur téléphone, la barre du bas revient à quatre onglets : la tier list s'ouvre en haut d'Infos du jeu"
       ]
     },
     {

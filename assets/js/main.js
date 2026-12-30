@@ -135,9 +135,10 @@ function entete() {
   if (el("haut").innerHTML !== x) el("haut").innerHTML = x;
 }
 function menu() {
-  const k = PAGE[ctx.onglet] || "combats", x = MENU.map(([o, nom, ico]) => `<button data-na="${o}" aria-current="${PAGE[o] === k}"><i class="mi" style="--i:url(${new URL(`assets/img/icones/nav-${ico}.webp`, document.baseURI)})"></i>${trad(nom)}</button>`).join("");
-  if (el("nav").dataset.k === k) return;
-  el("nav").dataset.k = k;
+  // Téléphone : quatre onglets, cinq se touchent à 360 px. La tier list s'y ouvre depuis Infos du jeu.
+  const p = PAGE[ctx.onglet] || "combats", k = !A.pc && p === "tierlist" ? "infos" : p, cle = `${k}${A.pc}`, x = MENU.filter(([o]) => A.pc || o !== "tierlist").map(([o, nom, ico]) => `<button data-na="${o}" aria-current="${PAGE[o] === k}"><i class="mi" style="--i:url(${new URL(`assets/img/icones/nav-${ico}.webp`, document.baseURI)})"></i>${trad(nom)}</button>`).join("");
+  if (el("nav").dataset.k === cle) return;
+  el("nav").dataset.k = cle;
   el("nav").innerHTML = x;
   pilules(el("lay"));
 }

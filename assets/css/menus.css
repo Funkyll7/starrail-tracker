@@ -827,6 +827,7 @@ dialog.arr[open] { display:grid;grid-template-rows:auto minmax(0,1fr) auto;justi
 
 /* ---------------------------------- Tier list ---------------------------------- */
 .n .tls { display:grid;gap:12px;align-content:start } .n .tls .q { font-size:14px;color:var(--dim) } .n .tls .q .lien { min-height:0;color:var(--ink);font-weight:600;padding:4px 0 }
+.lay:not(.pc) .n .tui .tlt { grid-column:1/-1 } .n .tui .tlt img { width:50% } .lay.pc :is(.n .tui .tlt,.n .tls .ret) { display:none }
 .n .tls .mds, .n .tls .ong { background:var(--pan);border-radius:10px;padding:3px }
 .n .tlr { display:grid;gap:8px } .n .tlr h3 { justify-self:start;min-width:64px;padding:0 18px;font-size:22px;line-height:36px;font-weight:800;text-align:center;color:var(--dim);background:linear-gradient(90deg,var(--pan),color-mix(in srgb,var(--pan) 50%,transparent));border-left:4px solid var(--bor);transform:skewX(-9deg) }
 .n .tlr:is([data-rang=S],[data-rang=A]) h3 { color:var(--or);border-color:var(--or) } .n .tlr[data-rang=S] h3 { background:linear-gradient(90deg,color-mix(in srgb,var(--or) 34%,var(--pan)),var(--pan)) }
@@ -834,7 +835,8 @@ dialog.arr[open] { display:grid;grid-template-rows:auto minmax(0,1fr) auto;justi
 .n .tlr .gri .im img { width:100%;height:100%;object-fit:cover;object-position:50% 12% } .n .tlr .gri .im { overflow:hidden }
 .n .tlr .gri b { display:block;padding:0 0 7px;font-size:15px;font-variant-numeric:tabular-nums }
 .n .tlr .gri button { position:relative } .n .tlr .gri button>i { position:absolute;left:0;top:30px;padding:1px 6px;border-radius:0 4px 4px 0;background:#6b46b8;color:#fff;font-size:11.5px;font-weight:600;font-style:normal;line-height:1.5 }
-.n .tls .tlc { font-size:15px;color:var(--ink) }
+.n .tlx { background:var(--pan);border-radius:10px;padding:0 16px;font-size:15px;line-height:1.5 } .n .tlx summary { padding:12px 0;font-size:16px;font-weight:700;cursor:pointer } .n .tlx ol { display:grid;gap:8px;margin:0 0 12px;padding-left:22px;max-width:75ch } .n .tlx p { max-width:75ch } .n .tlx .lien { padding:10px 0 14px;font-weight:600 }
+.n .tlr>p { font-size:14px;color:var(--dim) } .n .tlr>p::first-letter { text-transform:uppercase }
 .n .vh { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%) }
 #dlg .tlg { font-size:16px;margin:10px 0 4px } #dlg .tlg b { font-size:26px;margin-right:4px }
 #dlg .tle { display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px } #dlg .tle span { font-size:13px;font-weight:600;text-align:center;line-height:1.2;overflow-wrap:anywhere;hyphens:auto }

@@ -3049,7 +3049,10 @@ Essai du joueur avec son vrai compte dans Firefox pour Android : 59 personnages,
 - Les 666 capacités d'ennemis « Aucun effet simulable lu » sont toutes relues et leur fiche dit ce qu'il en est.
 - Records rejoués (200 combats, deux comptes, auto et à la main) : les parts restent dans l'écart du hasard ; Phaénon / Robin / Dimanche en Ombre 3023 : 2 392 → 2 428.
 
-### 1.232.0 : Fiction pure des anciennes saisons, contrôles des alliés, équipement (2026-12-30)
+### 1.232.0 : tier list expliquée, barre du bas à quatre onglets (2026-12-30)
+Demandes du joueur, sur son téléphone. « Comment c'est calculé » est ouvert sur la page : quatre étapes, un exemple avec les vrais temps du mode, et chaque rang dit ce qu'il veut dire ; la fiche montre la division. Cinq onglets se touchaient à 360 px (la zone jaune passait sur le voisin) : sur téléphone, la tier list s'ouvre depuis une grande tuile en haut d'Infos du jeu ; sur ordinateur, l'onglet reste.
+
+### 1.233.0 : Fiction pure des anciennes saisons, contrôles des alliés, équipement (2026-12-30)
 - Fiction pure : 34 bénédictions des saisons 2011 à 2026 et 2029 (`FantasticStoryHard_Ability_2` à `_7`), blocs `saison*`, `retentit*`, `echo*` de `battle.js`. Essai de toutes les saisons : `tools/mesure/fiction_saisons.mjs` et un bloc de `test_modes.mjs`. Reste approché : le niveau de l'étape (80 supposé) pour l'Écho mystérieux et Ravages.
 - Alliés : liste complète des `DispelStatus`, `StatusResistanceBase`, `StackStatusResistance` et états `Endurance` des fichiers `Avatar_*`, comparée au moteur. Ajoutés : dissipation de la compétence de Bronya, de l'ultime du Pionnier de l'Allégresse, du Moment d'Aha, de Fondation (Khaslana), des réanimations ; E4 de Robin et de Yunli ; RÉS de la Mise renforcée ; immunités du Concerto, du mode MVP, de la Liesse et de la Parade ; trace de Huohuo (jamais branchée) ; Seigneur de la foudre arrêté quand Jing Yuan est contrôlé.
 - Équipement : même méthode sur les cônes et les reliques. `ShieldAddedRatio` d'Ermite des étoiles (+10 % et +12 %) et du cône 21053 ; DGT CRIT d'Ermite réservés aux boucliers du porteur ; `AggroAddedRatio` des cônes 23005 et 23030 ; soins reçus du 23039 ; énergie du 24003 ; DGT subis −8 % du set 106.
