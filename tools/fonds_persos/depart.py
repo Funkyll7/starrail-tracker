@@ -3,7 +3,7 @@ src=open('degrade.py').read().split("def teinte")[0]
 exec(src)
 BOITE={'1217':(0,760,640,1079),'1006':(1380,820,1770,1079),'1015':(880,30,1500,1060),'1510':(1110,0,1850,1060),'1508':(400,0,1000,1070)}
 SEUL={'1512':(1120,0,1919,1079),'1312':(960,60,1919,1079),'1211':(1360,0,1919,1079),'1108':(900,30,1919,1079),'1201':(700,150,1600,1079),'1301':(800,0,1870,1079),'1505':(430,0,990,1079),'1502':(1130,170,1740,1020),'1509':(270,0,880,1079),'1504':(1100,0,1610,1079),'1507':(880,0,1460,1079)} # détourage trop large : la zone du personnage seul
-GARDE={'1312':[(108,490),(480,640),(607,765),(595,790),(560,775),(553,828),(520,825),(530,765),(425,700),(420,738),(385,730),(345,690),(340,728),(308,725),(312,670),(175,585),(165,610),(118,600),(118,555),(145,540)]} # morceau de l'affiche oublié par le détourage (dessous du chariot)
+GARDE={'1312':[(108,490),(480,640),(607,765),(595,790),(560,775),(553,828),(520,825),(530,765),(425,700),(420,738),(385,730),(345,690),(340,728),(308,725),(312,670),(175,585),(165,610),(118,600),(118,555),(145,540)],'1308':[(385,225),(402,225),(450,345),(530,345),(560,450),(640,560),(690,660),(690,800),(610,840),(400,840),(370,770),(305,710),(335,640),(315,625),(325,500),(345,380),(385,350)]} # morceau de l'affiche oublié par le détourage ou trop loin du personnage (dessous du chariot, vertèbres)
 def autour(k,a,m):
     if k=='1101': net=Image.open('web/bronya.jpg').convert('RGB'); am=False; cx=.515; dec=net.copy()
     else: net,pers,tr,cx,am=faire(k); gros=pers.resize((480,270)).filter(F.MaxFilter(13)).resize(net.size)
@@ -26,6 +26,6 @@ if __name__=='__main__':
     os.makedirs('dep',exist_ok=True)
     for k in sys.argv[1:]:
         a,m=couche(k)
-        if k in GARDE: g=Image.new('L',(CW,CH)); ImageDraw.Draw(g).polygon([(150+x*1.25,y*1.25) for x,y in GARDE[k]],fill=255); m=np.maximum(m,arr(g.filter(F.GaussianBlur(2)))/255)
+        if k in GARDE: g=Image.new('L',(CW,CH)); ImageDraw.Draw(g).polygon([(150+x*1.25,y*1.25) for x,y in GARDE[k]],fill=255); m=np.maximum(m,arr(g.filter(F.GaussianBlur(14 if k=='1308' else 2)))/255)
         r=autour(k,a,m); Image.fromarray(np.clip(a*m[...,None]+r*(1-m[...,None]),0,255).astype('u1')).save(f'dep/{k}.png',compress_level=1)
         Image.fromarray((m*255).astype('u1')).save(f'dep/{k}-m.png'); Image.fromarray(a.astype('u1')).save(f'dep/{k}-a.png',compress_level=1); print(k,flush=True)
