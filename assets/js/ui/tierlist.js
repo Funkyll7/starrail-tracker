@@ -63,7 +63,7 @@ function explication(l) {
   ];
   const clef = G ? t("Le premier est celui qui reste le plus fort partout.") : V.m === "fiction" ? t("Le chiffre est le nombre de cycles pour atteindre 40 000 points. Moins il y en a, mieux c'est.") : t("Le chiffre est le nombre de cycles pour gagner. Moins il y en a, mieux c'est.");
   const exemple = G ? '' : t(`Avec ${nomLigne(x)}, un combat dure d'habitude ${cyc(x.t)} cycles.`);
-  return `<p class="tli"><b>${clef}</b> ${G ? `${t(`${nomLigne(x)} bat en moyenne ${p100(x.v)} ${AUTRES[V.r]}, toutes situations confondues.`)} ` : ""}${t("Tous ont le même équipement, ce n'est pas le tien.")}</p><details class="tlx"${V.ouvert ? " open" : ""}><summary>${t("Comment c'est calculé")}</summary><ol>${etapes.map((e) => `<li>${e}</li>`).join("")}</ol>${exemple ? `<p><b>${t("Exemple.")}</b> ${exemple}</p>` : ""}<button class="lien" data-tq>${t("Tous les détails")}</button></details>`;
+  return `<p class="tli tln">${t("Ce classement va changer : chaque personnage sera bientôt testé seulement dans des équipes faites pour lui, de la plus chère à la plus F2P.")}</p><p class="tli"><b>${clef}</b> ${G ? `${t(`${nomLigne(x)} bat en moyenne ${p100(x.v)} ${AUTRES[V.r]}, toutes situations confondues.`)} ` : ""}${t("Tous ont le même équipement, ce n'est pas le tien.")}</p><details class="tlx"${V.ouvert ? " open" : ""}><summary>${t("Comment c'est calculé")}</summary><ol>${etapes.map((e) => `<li>${e}</li>`).join("")}</ol>${exemple ? `<p><b>${t("Exemple.")}</b> ${exemple}</p>` : ""}<button class="lien" data-tq>${t("Tous les détails")}</button></details>`;
 }
 const page = () => {
   const l = cadre().liste;

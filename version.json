@@ -1,10 +1,31 @@
 {
-  "version": "1.238.0",
+  "version": "1.240.0",
   "date": "2026-12-30",
   "notes": [
-    "Auto-combat : les soutiens choisissent leur allié comme dans le jeu (Robin • Estivaria, Tingyun, Dan Heng • Permansor Terrae, Pérégrine, Jade, Mem, Pionnier de l'Allégresse)"
+    "Page Compte : sur grand écran, ton nom et tes cartes sont alignés sur le logo, sans vide à gauche."
   ],
   "historique": [
+    {
+      "version": "1.240.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Page Compte : sur grand écran, ton nom et tes cartes sont alignés sur le logo, sans vide à gauche."
+      ]
+    },
+    {
+      "version": "1.239.1",
+      "date": "2026-12-30",
+      "notes": [
+        "La bénédiction à choisir pour le Roi est maintenant écrite sous l'équipe trouvée."
+      ]
+    },
+    {
+      "version": "1.239.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Tier list : la méthode va changer, avec seulement des équipes faites pour chaque personnage, de la plus chère à la plus F2P"
+      ]
+    },
     {
       "version": "1.238.0",
       "date": "2026-12-30",

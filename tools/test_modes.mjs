@@ -731,6 +731,17 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const gain = r.equipes.reduce((t, e) => t + e.gain.note, 0), portes = r.equipes.flatMap((e) => Object.values(e.cones)).filter((c) => c && c.id === "j23044").length;
   verif(gain >= 0 && portes <= 1, `équipement final : jamais moins bon que celui porté sur l'étage entier (${Math.round(gain)}, ${portes} exemplaire)`);
 }
+// Bénédiction conseillée au Roi : la meilleure des trois jouées une par une, rendue avec le résultat (nom et texte du jeu).
+{
+  const { finirMode, noteMoitie } = await import("../assets/js/domain/sim/modes.js");
+  const saison = D("arbitrage").at(-1), niv = saison.niveaux.find((n) => n.boss), { personnages } = compte;
+  for (const [difficulte, membres] of [["normal", ["aion", "aventurine", "sw999", "yaoguang"]], ["stellaire", ["aion", "aventurine", "sw999", "yaoguang"]], ["normal", ["kafka", "hysilens", "ruanmei", "aventurine"]]]) {
+    const r = finirMode({ mode: "arbitrage", saison, niv, difficulte, personnages, DATA, nFinal: 6 }, { equipes: [{ membres }] }), b = r.equipes[0].bonus;
+    const p = moitiesDe("arbitrage", saison, niv, difficulte)[0], { team } = equipePourSim(membres, personnages);
+    const notes = p.niv.buffsRoi.map((x) => [x.nom, noteMoitie("arbitrage", simulerMoitie(team, "arbitrage", { ...p.niv, roiChoisi: x.nom }, p.moitie, DATA, 6, 7))]).sort((x, y) => y[1] - x[1]);
+    verif(notes.length === 3 && b && b.texte && b.nom === notes[0][0] && notes[0][1] > notes[2][1], `bénédiction du Roi (${difficulte}, ${membres[0]}) : ${b && b.nom} conseillée ; ${notes.map((x) => `${x[0]} ${Math.round(x[1])}`).join(", ")}`);
+  }
+}
 // Places des invocations : Pom-Pom en phase 2, ordre vu sur deux combats filmés (BV1xssW66E6J).
 {
   const u = (n) => ({ n, alive: true }), boss = u("boss"), r = { champ: [boss] };
