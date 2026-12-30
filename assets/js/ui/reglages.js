@@ -23,11 +23,17 @@ export async function importerEtoilesJeu(nuage, compte) {
   const bilan = [], erreurs = [];
   let total = 0;
   const voies = {};
+  // Les quatre modes en même temps (dans un mode, une saison après l'autre) ; une demande refusée est refaite seule, à son tour.
+  const demander = (quoi, ancien) => nuage.hoyolab({ action: "lire", quoi, ancien });
+  const lus = Object.fromEntries(Object.keys(saisons).map((mode) => {
+    const cours = demander(mode, false).catch(() => null);
+    return [mode, [cours, cours.then(() => demander(mode, true)).catch(() => null)]];
+  }));
   for (const mode of ["chaos", "fiction", "ombre", "arbitrage"]) {
     let n = 0, et = 0, st = 0;
     for (const ancien of [false, true]) {
       try {
-        const r = await nuage.hoyolab({ action: "lire", quoi: mode, ancien });
+        const r = (await lus[mode][+ancien]) || (await demander(mode, ancien));
         voiesDesRecords(r.data, voies); // eidolons des Voies jouées dans les records
         const entrees = etoilesDepuisHoyolab(mode, r.data, saisons[mode]);
         // Trace courte de la réponse (sans aucun identifiant) : permet de voir dans un export pourquoi une étoile manque.

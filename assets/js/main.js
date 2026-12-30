@@ -145,11 +145,9 @@ for (const s of [sync, nuage]) s.abonner((e) => {
   if (e.statut === "error" && e.message) toast(e.message, "erreur", 6000);
 });
 
-/** Langue choisie : écrite dans le compte (donc retrouvée ailleurs), envoyée si connecté, puis page rechargée. */
-async function choisirLangue(l) {
+/** Langue choisie : écrite dans le compte (donc retrouvée ailleurs) et page rechargée ; l'envoi en ligne se fait au rechargement (compte.sale). */
+function choisirLangue(l) {
   compte.enregistrerLangue(l);
-  const s = actif();
-  if (s.configure) await Promise.race([s.envoyer().catch(() => {}), new Promise((ok) => setTimeout(ok, 3000))]); // non parti : renvoyé à la prochaine connexion
   changerLangue(l);
 }
 /** La langue du compte l'emporte sur celle de ce navigateur. */
@@ -165,12 +163,14 @@ function taille() {
 }
 
 async function demarrer() {
+  await compte.charger(); // avant toute attente : un clic sur la langue enregistrerait sinon un compte vide
   await langueChargee;
   if (!EN) document.title = "Layrical — simulateur d'équipes pour Honkai: Star Rail";
   taille();
   entete();
   menu();
   dictionnaire("textes");
+  const images = chargerImages();
   try {
     const r = await fetch(CONFIG.boss, { cache: "no-cache" });
     ctx.boss = await r.json();
@@ -179,7 +179,7 @@ async function demarrer() {
     partir();
     return;
   }
-  await Promise.all([compte.charger(), chargerImages()]);
+  await images;
   suivreLangueDuCompte();
 
   // Toute modification locale part vers le dépôt (avec un délai, pour

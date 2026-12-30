@@ -2933,6 +2933,15 @@ Demande du joueur : l'ordre du jeu à la place de l'ordre alphabétique, qui res
 - Approché : depuis la 3.4, le jeu met aussi en tête les personnages tout juste obtenus et l'objectif de développement (notes officielles 3.4), et depuis la 2.2 les favoris. Les imports ne les donnent pas. À confirmer avec une capture du joueur.
 - Utilisé dans Personnages, « Ajouter un personnage », le choix des équipes, « Eidolons simulées » et Infos du jeu. « Jeu » remplace le tri « Niveau », qui donnait le même ordre ; il départage aussi « Rareté » et « Eidolons ». `listePersos()` n'a pas changé : la recherche d'équipes n'est pas touchée.
 
+### 1.211.0 (2026-12-30)
+Vitesse, d'après l'enquête du 29/12 (reel sur les applis lentes) ; consigne du joueur : aucune perte de qualité d'image ni de simulation. Aucun fichier de `domain/sim`, de `data/modes` ni d'image n'est modifié.
+- Nouveau joueur : l'accueil est dessiné sans attendre les sept fichiers de `donnees()` (`combats.js`), lus derrière ; un clic avant la fin montre « Chargement… ». `data/images.json` se lit en même temps que le boss.
+- Mesuré (téléphone ralenti 4 fois, 4 Mbit/s, 3 essais) : accueil affiché en 4,2 s au lieu de 5,5 s, grande image à 6,1 s au lieu de 6,4 s ; même accueil au pixel près une fois chargé.
+- `importerEtoilesJeu` : quatre modes en même temps, une saison après l'autre dans un mode ; une demande refusée est refaite seule.
+- `choisirLangue` : n'attend plus l'envoi (jusqu'à 3 s) ; il part au rechargement (`compte.sale`), la date du choix l'emporte sur la langue en ligne.
+- Corrigé au passage (trouvé par le garde-fou, déjà là avant) : changer de langue avant la fin du chargement remplaçait le compte gardé dans le navigateur par un compte vide ; le compte est maintenant lu en premier.
+- Écartés : image d'accueil allégée (perte de qualité), préchargement des textes (gain de 0,05 s), moteur de combat chargé à la demande (environ 0,6 s, mais il faut découper des fichiers du simulateur).
+
 ### 1.213.0 : « Mon profil » sur la page Compte (2026-12-30)
 Demande du joueur : retirer « Langue » (déjà dans la barre du haut) et réunir « Connecté », « HoYoLAB » et « Sauvegardes » en un seul menu mieux dessiné. Nom choisi : « Mon profil ».
 - `profil()` dans `moncompte.js` : en-tête avec l'image et l'état de l'envoi, lien HoYoLAB, sauvegardes, déconnexion. Sans connexion : bouton « Se connecter » et sauvegardes. Carte `.prf` en tête des Réglages ; les autres lignes ont une icône du jeu.

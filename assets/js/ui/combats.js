@@ -629,6 +629,7 @@ const F = { cyc: expliqueCycle, chg: tousChangements, sta: () => stats(), cal: c
 
 const situer = () => { ctx.dernierMode = V.m; ctx.situer(V.e === "home" ? "accueil" : `mode-${V.m}`); };
 function allerMode(m) {
+  if (!D) { ctx.aller(`mode-${m}`); return; } // accueil affiché avant la fin des lectures
   V.m = m; V.d = "normal"; V.e = "avant";
   if (m !== "chaos") V.mem = 0;
   placer();
@@ -666,7 +667,7 @@ surClic((b, d) => {
   else if (d.m) allerMode(d.m);
   else if (d.me) { V.mem = +d.me; V.n = null; placer(); vue(); }
   else if ("ho" in d) allerMode(V.m);
-  else if ("ex" in d) exemple();
+  else if ("ex" in d) donnees().then(exemple, () => dit(t("Impossible de charger les données. Vérifie ta connexion.")));
   else if ("im" in d) importer(ctx);
   else if ("hy" in d) lier(ctx);
   else if ("go" in d) lancer();
@@ -750,9 +751,11 @@ async function donnees() {
 export async function rendreCombats(c, mode, doux = false) {
   ctx = c;
   if (!D) {
-    if (!el("ec").innerHTML) peindre({ html: `<div class="att" role="status">${t("Chargement…")}</div>` });
+    // L'accueil d'un nouveau joueur ne montre aucune donnée du jeu : affiché tout de suite, le reste se lit derrière.
+    if (!mode && vide()) { V.e = "home"; vue(doux); donnees().then(placer, () => {}); return; }
+    if (!el("ec").innerHTML || V.e === "home") peindre({ html: `<div class="att" role="status">${t("Chargement…")}</div>` });
     try { await donnees(); } catch (e) { peindre({ html: `<div class="inv"><p>${t("Impossible de charger les données. Vérifie ta connexion.")}</p></div>` }); return; }
-    if (A.page !== "combats") return;
+    if (A.page !== "combats" || (mode && ctx.onglet !== `mode-${mode}`)) return; // parti ailleurs pendant la lecture
     if (mode) reprendrePlace(mode);
   }
   if (!mode) V.e = "home";
