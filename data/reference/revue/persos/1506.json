@@ -100,7 +100,7 @@
       "jeu": "60 de Score active l'ultime, 240 d'excédent possible (300 max). Chaque point de Panache gagné donne autant de Score. Chaque point de Score : +0,40 % de chances de CRIT (0,44 % à E5) ; à 100 % de CRIT, +0,80 % de DGT CRIT par point (0,88 % à E5). En MVP : immunité aux malus de contrôle, pas d'ultime, ATQ normale et comicompétence renforcées ; 3 ATQ renforcées puis sortie, Score remis à 0. Sous Banger : l'ATQ normale et la compétence font 40 % de comidégâts sur la cible attaquée.",
       "sim": "swScore / modsAllegresse : CRIT +nv(0,004)/Score puis DGT CRIT +nv(0,008)/Score (niveau du talent, E5).",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : niveau du talent (E5) pris en compte. Corrigé le 2026-12-27 (1.195.0) : le Panache reçu à la fin d'un Moment d'Aha donne aussi du Score, et les Braises destructrices de l'Ombre complètent sa jauge même en MVP incontestée.",
+      "note": "Corrigé le 2026-12-14 : niveau du talent (E5) pris en compte. Corrigé le 2026-12-27 (1.195.0) : le Panache reçu à la fin d'un Moment d'Aha donne aussi du Score, et les Braises destructrices des Fantômes de l'apocalypse complètent sa jauge même en MVP incontestée.",
       "source": "texte du jeu + battle.js modsAllegresse",
       "params": [
         {

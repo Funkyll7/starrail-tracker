@@ -20,7 +20,7 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W5_Witch_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Decision01 (score 0.5) — AIFlag == 1 ET nombre d'unités (Monster_W5_Fallen_00_Self) >= 1 ET phase == 1 : utilise « Contrôle de couplage préliminaire » || Decision01 (score 0.5) — AIFlag == 2 ET nombre d'unités (Monster_W5_Fallen_00_Self) >= 1 ET phase == 1 : si nombre d'unités (AllLightTeam) > 0 : utilise « Mort dans l'œuf » sinon utilise « Contrôle de couplage préliminaire » || Decision01 (score 0.5) — AIFlag == 1 ET nombre d'unités (Monster_W5_Fallen_00_Self) >= 1 ET phase >= 2 : utilise « Contrôle de couplage préliminaire » || Decision01 (score 0.5) — AIFlag == 2 ET nombre d'unités (Monster_W5_Fallen_00_Self) >= 1 ET phase >= 2 : si nombre d'unités (AllLightTeam) > 0 : utilise « Mort dans l'œuf » sinon utilise « Contrôle de couplage préliminaire » || Decision01 (score 0.5) — AIFlag == 1 : si nombre d'unités (AllTeammate) >= 1 : utilise « Contrôle de couplage préliminaire » sinon utilise « Mort dans l'œuf » || Decision01 (score 0.5) — AIFlag == 2 : utilise « Mort dans l'œuf »",
-   "sim": "IA du jeu, partagée avec les Germes de l'Arbitrage : Skill02 puis Skill01. Sous Yabuli, l'ordre d'attaque va au Germe qui équilibre attaquants et soutiens.",
+   "sim": "IA du jeu, partagée avec les Germes de l'Arbitre de l'instable : Skill02 puis Skill01. Sous Yabuli, l'ordre d'attaque va au Germe qui équilibre attaquants et soutiens.",
    "statut": "exact",
    "source": "Config/ConfigAI/Monster_W5_Witch_00_AI.json"
   },

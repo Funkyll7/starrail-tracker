@@ -101,7 +101,7 @@
    "sim": "nCycle = 1, finCycle = 150 ; chaque cycle suivant +100 (Rencontre.cycle / avancerCycles). Arbitre de l'instable : premier cycle de 300 AV.",
    "statut": "exact",
    "source": "https://hsrquartz.pages.dev/02.-Essential-Guides/Turn-based-Combat",
-   "note": "Le 300 AV d'Arbitrage vient des parties réelles du joueur, pas d'une source externe trouvée."
+   "note": "Le 300 AV de l'Arbitre de l'instable vient des parties réelles du joueur, pas d'une source externe trouvée."
   },
   {
    "cle": "cycles-comptes",
@@ -172,7 +172,7 @@
    "groupe": "Cycles et modes",
    "titre": "Bénédictions de mode",
    "jeu": "Chaque étage donne une bénédiction (ex. Turbulence mémorielle : DGT d'un élément +50 %, DGT d'un type d'attaque, DGT CRIT d'ultime). Elle s'ajoute aux bonus de DGT.",
-   "sim": "Bénédictions du Chaos, de la Pure fiction (saisons 2027 et 2028), de l'Ombre et du Roi : chacune agit dans la catégorie que donne sa capacité (bonus de DGT, DGT CRIT, PÉN, DGT subis…).",
+   "sim": "Bénédictions du Chaos, de la Pure fiction (saisons 2027 et 2028), des Fantômes de l'apocalypse et du Roi : chacune agit dans la catégorie que donne sa capacité (bonus de DGT, DGT CRIT, PÉN, DGT subis…).",
    "statut": "exact",
    "source": "BattleEventAbility_2.json, FantasticStoryHard_Ability_6 / 7.json, StrongChallengeEX_Environment_Ability.json, BattleEventAbility_ChallengePeakBattle.json"
   },
@@ -220,7 +220,7 @@
    "jeu": "« Avant chaque combat, les PV, les PC et l'énergie sont ramenés à une valeur fixée » (texte du jeu). Le serveur fixe la valeur : elle n'est dans aucun fichier.",
    "sim": "50 % de l'énergie maximale dans les quatre modes, plus les traces et cônes. Vu à l'écran avant l'entrée en combat dans les quatre modes : chaque jauge d'ultime ordinaire est remplie à moitié.",
    "statut": "exact",
-   "source": "Texte du jeu ; vidéo du joueur du 2026-12-23 (Fiction) ; vidéos Bilibili de joueurs, image avant le combat (Chaos, Ombre, Arbitrage), relevées le 2026-12-30",
+   "source": "Texte du jeu ; vidéo du joueur du 2026-12-23 (Fiction) ; vidéos Bilibili de joueurs, image avant le combat (Chaos, Fantômes de l'apocalypse, Arbitre de l'instable), relevées le 2026-12-30",
    "maj": "2026-12-30"
   },
   {
@@ -573,7 +573,7 @@
    "groupe": "Effets",
    "titre": "Soins et bonus de soins",
    "jeu": "Soin = (% ATQ/PV/DÉF × stat + montant fixe) × (1 + bonus de soins sortants). Un soin ne dépasse pas les PV max.",
-   "sim": "heal(a, amt) : amt calculé par le kit × (1 + healB). Plafond a.max. Réductions : Anéantissement (Arbitrage), +20 % reçus de Castorice E4.",
+   "sim": "heal(a, amt) : amt calculé par le kit × (1 + healB). Plafond a.max. Réductions : Anéantissement (Arbitre de l'instable), +20 % reçus de Castorice E4.",
    "statut": "exact",
    "source": "texte des kits"
   },
@@ -671,7 +671,7 @@
    "cle": "pv-mode",
    "groupe": "Ennemis",
    "titre": "PV par mode et saison",
-   "jeu": "PV de l'ennemi = base × ratio de niveau × ratio du groupe d'élite de la saison (Arbitrage : ×4 à ×13).",
+   "jeu": "PV de l'ennemi = base × ratio de niveau × ratio du groupe d'élite de la saison (Arbitre de l'instable : ×4 à ×13).",
    "sim": "Mêmes formules, avec le groupe d'élite de chaque niveau (clé id@niveau.groupe.élite). Aucun autre multiplicateur de saison.",
    "statut": "exact",
    "source": "données du jeu 4.7 (ExcelOutput, dépôt tbgd) (InfiniteEliteGroup, HardLevelGroup)"

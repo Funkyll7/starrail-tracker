@@ -22,7 +22,7 @@
    "jeu": "Fichier d'IA du jeu : Monster_AML_Boss_00_Part1_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Règles : UseSkill01 (score 0.5) — phase == 1 : utilise « Larme de la calamité » || UseSkill02_1 (score 1) — modificateur « MMonster_W0_Boss_00_Part2_AttackUp » présent (Caster) ET phase == 1 : utilise « Coupures sévères » || UseSkill02_2 (score 0.5) — phase == 2 : utilise « Coupures sévères » || UseSkill03 (score 1) — modificateur « MMonster_W0_Boss_00_Part2_AttackUp » présent (Caster) ET phase == 2 : utilise « L'effondrement de la tyrannie »",
    "sim": "Pas joué : cet ennemi n'apparaît dans aucune saison des modes simulés (seulement comme partie ou phase d'un Écho de la guerre). Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   },
   {

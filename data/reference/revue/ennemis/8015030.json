@@ -92,7 +92,7 @@
    "jeu": "« Duel des destinées convergentes » (Skill05, phases 2/3, recharge 1, délai initial 1) — Lance plusieurs dés, en sélectionne un pour appliquer son effet sur les alliés, tandis que les effets restants s'appliquent sur les ennemis. Paramètres du jeu : [].",
    "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   },
   {
@@ -132,7 +132,7 @@
    "jeu": "« Incarnation aux trois visages » (SkillP01, phases 1/2/3, recharge 1, délai initial 1) — Dans ce combat, Asat Pramad, Seigneur du Samvartasthâyi porte trois visages : Formation, Existence et Décadence. Chaque visage dispose de sa propre capacité unique. Élément : quantique. Cible : —. Paramètres du jeu : [1, 1.1, 1.9, 1.7, 0, 0.35] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
    "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   },
   {
@@ -162,7 +162,7 @@
    "jeu": "« Première partie » (SkillP04, phases 1/2/3, recharge 1, délai initial 1) — Ajoute Entrée en scène à l'ordre d'action. Chaque fois qu'Entrée en scène agit, invoque un Comédiologue. Élément : quantique. Cible : —. Paramètres du jeu : [0.35, 0.25, 0.15, 0.3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
    "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   }
  ],

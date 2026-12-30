@@ -60,7 +60,7 @@
    "groupe": "Passifs et phases",
    "titre": "Skill04",
    "jeu": "« Skill04 » (Skill04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [3].",
-   "sim": "Jamais lancée : ni l'IA ni une autre capacité du Chevalier de l'Ombre ne l'appelle.",
+   "sim": "Jamais lancée : ni l'IA ni une autre capacité du Chevalier des Fantômes de l'apocalypse ne l'appelle.",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"
@@ -100,7 +100,7 @@
    "groupe": "Passifs et phases",
    "titre": "Skill08",
    "jeu": "« Skill08 » (Skill08, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [1.5].",
-   "sim": "Jamais lancée : ni l'IA ni une autre capacité du Chevalier de l'Ombre ne l'appelle.",
+   "sim": "Jamais lancée : ni l'IA ni une autre capacité du Chevalier des Fantômes de l'apocalypse ne l'appelle.",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"
@@ -110,7 +110,7 @@
    "groupe": "Passifs et phases",
    "titre": "SkillP01",
    "jeu": "« SkillP01 » (SkillP01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.12].",
-   "sim": "Paramètre lu par aucune aptitude du Chevalier de l'Ombre : sans effet.",
+   "sim": "Paramètre lu par aucune aptitude du Chevalier des Fantômes de l'apocalypse : sans effet.",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"

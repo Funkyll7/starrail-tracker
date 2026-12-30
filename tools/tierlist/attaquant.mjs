@@ -12,7 +12,7 @@ import { Banc, geo } from "./combats.mjs";
 const [mode, brut, sortie] = process.argv.slice(2), t0 = Date.now(), X = brut.replace("@ex", ""); // « @ex » : avec son eidolon d'affinité
 const DEPARTS = [["sunday", "tribbie", "danhengpt"], ["ruanmei", "fugue", "lingsha"], ["yaoguang", "aion", "hyacine"], ["cipher", "robin", "aventurine"], ["cerydra", "cyrene", "danhengpt"]];
 const B = new Banc(mode, { ex: brut !== X && X }), N = B.noeuds.length, TOUS = B.noeuds.map((_, k) => k);
-const CRIBLE = N > 6 ? [0, 3, 6] : [0, 3, 4], FINALISTES = 4, COURTE = 30, MARGE = 1.5;
+const CRIBLE = N > 6 ? [0, 3, 6] : [0, 1, 3], FINALISTES = 4, COURTE = 30, MARGE = 1.5;
 const ids = Object.keys(B.P).filter((x) => B.personne(x) !== B.personne(X));
 const cle = (m) => m.slice(1).sort().join();
 const crible = new Map(), complet = new Map(), parts = new Map();
@@ -63,9 +63,9 @@ for (const dep of departs.filter((e) => mene(e.m, e.choix)).concat(departs).slic
 }
 const top = [...complet.values()].filter((e) => mene(e.m, e.choix)).sort((a, b) => a.temps - b.temps).slice(0, 6);
 // Départage puis mesure : graines neuves à chaque fois, la recherche surestime ses gagnantes.
-const duel = top.slice(0, 4).map((e) => B.note(e.m, TOUS, { n: 4, deb: 200, choix: e.choix })).sort((a, b) => a.temps - b.temps);
+const duel = top.slice(0, 4).map((e) => B.note(e.m, TOUS, { n: 6, deb: 200, choix: e.choix })).sort((a, b) => a.temps - b.temps);
 writeFileSync(sortie, JSON.stringify({
-  mode, x: X, equipe: duel[0] ? duel[0].m : null, temps: duel[0] ? duel[0].temps : null, choix: duel[0] ? duel[0].choix : null, parts: duel[0] ? parts.get(cle(duel[0].m)) : null,
+  mode, x: X, ex: brut !== X, equipe: duel[0] ? duel[0].m : null, temps: duel[0] ? duel[0].temps : null, choix: duel[0] ? duel[0].choix : null, parts: duel[0] ? parts.get(cle(duel[0].m)) : null,
   autres: duel.slice(1).map((e) => ({ m: e.m, temps: e.temps })), allies: Object.fromEntries([...allies].map(([y, a]) => [y, { m: a.m, t: Math.round(a.t) }])),
   combats: B.combats, s: Math.round((Date.now() - t0) / 1000),
 }));

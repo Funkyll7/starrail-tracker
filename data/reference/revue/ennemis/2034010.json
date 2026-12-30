@@ -2,7 +2,7 @@
  "id": "2034010",
  "nom": "Mukhtar guerrier borissien Hoolay",
  "groupe": "Mémoire du Chaos — saison 1036 (précédente)",
- "sous": "aussi Fiction 2026, saisons chaos antérieures",
+ "sous": "aussi Pure fiction 2026, saisons chaos antérieures",
  "maj": "2026-12-24",
  "resume": "Boss à 2 phases. Le simulateur modélise Folie lunaire, Colère et meute (boss.json), mais pas l'ordre d'IA du jeu (cycle de 3 coups au lieu de 4 en phase 1 et 6 en phase 2) et pas Ravage de la terre.",
  "capacites": [

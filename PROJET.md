@@ -3071,6 +3071,26 @@ Demande du joueur (« Sunday s'appelle aussi Sunday en français »). Source : t
 - `tools/mesure/reels.mjs` : la règle de la saison était perdue quand la bénédiction du record était connue ; corrigé, toutes les bénédictions sont reconnues.
 - 16 règles « approche » restantes : 10 fiches d'ennemis (étiquettes des duels de Hoolay et de la Super idole), Tingyun, Sparkle, Dimanche (2), Rin et Archer (seuil 60 ou 65). Leurs valeurs manquent dans tous les extraits publics du jeu (`AITagList` y est vide) : il faut des combats en auto filmés.
 
+### 1.236.0 : un seul nom par mode (2026-12-30)
+Les raccourcis des modes sont remplacés par le nom officiel dans les notes, les fiches et l'interface, et le test des anciens noms les refuse aussi (exceptions : les ennemis et capacités « Ombre … » du jeu). Téléphone contrôlé à 360 et 412 px : onglets de la tier list sans espace entre eux, pour que « Fantômes de l'apocalypse » tienne sur deux lignes. Gardés sur les petites cartes : « Dan Heng PT », « Dan Heng IL », « Louve 999 ».
+### 1.237.0 : tier list, la valeur du personnage et non de son équipe (2026-12-30)
+Demandes du joueur : des chiffres parlants, une tier list globale et par version du jeu, chaque personnage testé dans des équipes différentes, et un premier « performant dans toutes les conditions possibles ».
+- Attaquants : 7 types d'équipes (`tools/tierlist/equipes.mjs`), 12 équipes par type sans autre attaquant, 20 combats des 4 modes sur deux saisons. Alliés : 10 attaquants différents. `usage.mjs` mesure, `attaquant.mjs` cherche en plus la meilleure équipe (montrée à part).
+- Global : dans chaque situation (type d'équipe × combat), part des autres du même rôle battus ; moyenne par mode, puis des 4 modes. Rangs fixes : 85, 70, 55, 40, 25 %. Par mode : temps habituel (4 meilleurs types sur 7 ; 5 attaquants sur 10 pour un allié), affiché en cycles.
+- « ? » : retirer un type d'équipe peut suffire à changer le rang ; ou jeu en auto connu pour être différent (Phaénon, Robin) ou mal joué par le moteur 1.235.0 avec Robin • Estivaria (Castorice, Achéron, Feixiao, Phaénon, Louve d'argent LV.999 ; à recalculer) ; Pérégrine (un seul attaquant de Rupture dans `PANEL`) ; Sunday, Luocha et Rin (loin des autres tier lists, cause cherchée).
+- Stabilité (essai 1.233.0) : sans un type d'équipe ou sans un mode, l'ordre des attaquants garde une corrélation de 0,977 à 0,998 ; les deux premiers ne bougent pas.
+- Versions : `VERSIONS` dans `combats.mjs`, un fichier `data/tierlist/<version>.json` chacune et `index.json`. Nouvelle version : l'ajouter à `VERSIONS`, lancer « Calculer la tier list » (Actions) sur une branche, relire, publier.
+
+### 1.238.0 : allié choisi par chaque soutien en auto-combat (2026-12-30)
+Suite des règles « approche ». Toutes les ComplexSkillAI des persos et des mnémesprits relues pour les capacités qui visent un allié ; notes additionnées (poids × note du groupe).
+- **Robin • Estivaria** (`reCible`) : le moteur aidait toujours l'attaquant principal. Le jeu écarte un allié sans énergie ordinaire (Castorice, Achéron, Feixiao, Phaénon, Cyrène, Louve LV.999, Aha) tant qu'il en reste un autre (`BreakSpecialSPWhenNormalTargetExists`) ; une dizaine de joueurs le voient en auto (sources dans la fiche 1512).
+- **Tingyun** (`cibleUltTingyun`) : ultime jamais à Achéron, Castorice ni Feixiao (étiquette `NoNeedCharge`) s'il y a un autre allié.
+- **Dan Heng • Permansor Terrae** : même tirage que la compétence de Tingyun. **Mem** (`cibleMem`) : tirage pondéré, Castorice d'abord avec l'E1. **Pérégrine** (`ciblePriere`) : plus grand effet de Rupture parmi les attaquants. **Pionnier Allégresse** : notes 400 / 300 / 50, +200 pour l'Allégresse, Aha d'abord en Ascension.
+- **Jade** (`cibleAgent`) : attaquant avec une capacité de zone, au hasard. Nouvelle « approche » honnête (la note de chaque type est dans le moteur du jeu) ; la fiche était seulement « info ».
+- **Qingque** : `x.main` contient ses tuiles, donc toute son équipe était jouée « à la main » pour le choix de l'allié. Test `=== true`.
+- **Sunday, dernier PC** avec Dan Heng • Imbibitor Lunae : exact (coût 3 > 2 d'Archer, déjà mesuré ; second joueur, miyoushe 72165355).
+- Records des deux comptes (200 combats) : aucun recul. À refaire : tier list des équipes avec ces soutiens.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

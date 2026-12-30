@@ -18,7 +18,7 @@ Stats d'un ennemi (formule des données du jeu) :
   PV  = PV de base du modèle × ratio du monstre × ratio du niveau (HardLevelGroup) × ratio d'élite
   ATQ, DÉF, VIT : idem avec leurs ratios ; robustesse = robustesse du modèle × ratios / 3
   (les données comptent la robustesse en tiers : 2400 = 800 affichés, comme 30 = 10 pour une
-  ATQ normale). Vérifié : Guide de la putréfaction (Ombre 4.7, nœud 2, difficulté 4) → VIT 190,08,
+  ATQ normale). Vérifié : Guide de la putréfaction (Fantômes de l'apocalypse 4.7, nœud 2, difficulté 4) → VIT 190,08,
   robustesse 800, valeurs utilisées par le simulateur.
 """
 import json
@@ -165,9 +165,9 @@ def base_icone(p):
     return os.path.splitext(os.path.basename(p))[0] if p else None
 MC = {m["MonsterID"]: m for m in charger("MonsterConfig")}
 EG = {e["EliteGroup"]: e for e in charger("EliteGroup")}
-# Groupes d'élite des rencontres « infinies » (Arbitrage, Pure fiction…) : table à part dans le jeu
+# Groupes d'élite des rencontres « infinies » (Arbitre de l'instable, Pure fiction…) : table à part dans le jeu
 # (InfiniteEliteGroup), sans recouvrement d'identifiants avec EliteGroup. Sans elle, ces ennemis
-# gardaient PV et ATQ ×1 (Cavaliers de l'Arbitrage : PV ×8,6 à ×13 et ATQ ×1,1 en réalité).
+# gardaient PV et ATQ ×1 (Cavaliers de l'Arbitre de l'instable : PV ×8,6 à ×13 et ATQ ×1,1 en réalité).
 for e in charger("InfiniteEliteGroup"):
     EG.setdefault(e["EliteGroup"], e)
 HL = {(h["HardLevelGroup"], h["Level"]): h for h in charger("HardLevelGroup")}
@@ -254,7 +254,7 @@ def vagues(stage_id):
     inf = param_stage(st, "_StageInfiniteGroup")
     out = []
     if inf and int(inf) in IG:
-        # Pure fiction / Arbitrage : vagues « infinies » (groupes d'ennemis qui arrivent en continu).
+        # Pure fiction / Arbitre de l'instable : vagues « infinies » (groupes d'ennemis qui arrivent en continu).
         for w in IG[int(inf)]["WaveIDList"]:
             vague = []
             for g in IW.get(w, {}).get("MonsterGroupIDList", []):

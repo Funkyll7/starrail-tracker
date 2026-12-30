@@ -185,7 +185,7 @@
    "groupe": "Passifs et phases",
    "titre": "SkillEX05",
    "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
-   "sim": "Frénésie des boss de l'Ombre, commune à tous (bossOmbre).",
+   "sim": "Frénésie des boss des Fantômes de l'apocalypse, commune à tous (bossOmbre).",
    "statut": "exact",
    "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
   },

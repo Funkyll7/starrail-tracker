@@ -95,7 +95,7 @@
   {
    "cle": "arbitrage-vagues",
    "groupe": "Particularités",
-   "titre": "Arbitrage : bonus de rencontre",
+   "titre": "Arbitre de l'instable : bonus de rencontre",
    "jeu": "Les particularités du niveau (Bain de sang, Écailles, etc.) s'appliquent à tous les ennemis du niveau ; voir fiche du niveau dans arbitrage.json.",
    "sim": "Le code lit ces particularités (lireParticularites, battle.js l.11866) et les applique à tous les ennemis de la rencontre.",
    "statut": "info",

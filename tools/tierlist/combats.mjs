@@ -1,5 +1,5 @@
 /**
- * combats.mjs — terrain de la tier list : les combats des dernières saisons de chaque mode, et la note d'une équipe.
+ * combats.mjs — terrain de la tier list : les combats de chaque version du jeu, et la note d'une équipe.
  *
  * Note : le TEMPS (valeur d'action) qu'il faut à l'équipe pour finir le combat ; plus c'est court, mieux c'est. C'est la même échelle dans les quatre modes :
  *   combat gagné            → AV de la victoire (Fiction pure : AV à laquelle les 40 000 points sont atteints) ;
@@ -12,24 +12,33 @@ import { moitiesDe, evaluerEquipe } from "../../assets/js/domain/sim/modes.js";
 import { globauxDuCompte } from "../../assets/js/domain/sim/profils.js";
 import { personneDe } from "../../assets/js/domain/groupes.js";
 
-/** Saisons jouées : la saison en cours au calcul et les précédentes ; difficulté normale, dernier étage. */
-export const TERRAIN = {
-  chaos: { saisons: [1035, 1036, 1037], etage: 12 },
-  fiction: { saisons: [2026, 2027, 2028], etage: 4 },
-  ombre: { saisons: [3021, 3022, 3023], etage: 4 },
-  arbitrage: { saisons: [11, 12] }, // 3 Cavaliers et le Roi de chaque saison
+/**
+ * Versions du jeu classées : dans chaque mode, la saison en cours et la précédente (dernier étage, difficulté normale), avec les personnages sortis.
+ * Deux saisons : dans la version en cours, les sept éléments sont chacun la faiblesse d'au moins un combat de Chaos, d'Ombre et d'Arbitrage.
+ * Les versions passées sont prises au milieu de leur durée ; les personnages y ont leurs règles d'aujourd'hui.
+ * Sorties et dates : notes de version officielles (hsr.hoyoverse.com) et `dates` des fichiers de saison.
+ */
+const SORTIES = { "4.8": ["ellen", "astrayao"], "4.7": ["aion"], "4.6": ["perle"] };
+const apres = (...v) => v.flatMap((x) => SORTIES[x]);
+export const VERSIONS = {
+  "4.8-1": { nom: "4.8, première moitié", chaos: [1036, 1037], fiction: [2027, 2028], ombre: [3022, 3023], arbitrage: [11, 12], absents: [] },
+  "4.7": { nom: "4.7", chaos: [1035, 1036], fiction: [2027, 2028], ombre: [3021, 3022], arbitrage: [10, 11], absents: apres("4.8") },
+  "4.6": { nom: "4.6", chaos: [1034, 1035], fiction: [2026, 2027], ombre: [3020, 3021], arbitrage: [9, 10], absents: apres("4.8", "4.7") },
+  "4.5": { nom: "4.5", chaos: [1033, 1034], fiction: [2024, 2025], ombre: [3019, 3020], arbitrage: [8, 9], absents: apres("4.8", "4.7", "4.6") },
 };
+/** Version calculée : variable d'environnement VERSION, sinon la plus récente. */
+export const VERSION = process.env.VERSION || Object.keys(VERSIONS)[0];
+const ETAGE = { chaos: 12, fiction: 4, ombre: 4 };
 const M = (f) => D("modes/" + f);
 export const DATA = { ennemis: M("ennemis"), capacites: M("capacites"), calage: M("calage"), corruption: M("corruption"), boss: M("boss"), ia: M("ia") };
 export const POINTS_MAX = 40000;
 
+export const MODES = ["chaos", "fiction", "ombre", "arbitrage"];
 export function terrain(mode) {
-  const T = TERRAIN[mode], L = M(mode);
-  return T.saisons.flatMap((id) => {
-    const s = L.find((x) => x.id === id);
-    if (mode === "arbitrage") return s.niveaux.flatMap((n) => moitiesDe(mode, s, n).map((p) => ({ ...p, nom: `${s.nom || id} · ${n.nom}` })));
-    const e = s.etages.find((x) => x.etage === T.etage);
-    return moitiesDe(mode, s, e).map((p, i) => ({ ...p, nom: `${s.nom || id} · ${i + 1}` }));
+  return VERSIONS[VERSION][mode].flatMap((id) => {
+    const s = M(mode).find((x) => x.id === id);
+    if (mode === "arbitrage") return s.niveaux.flatMap((n) => moitiesDe(mode, s, n).map((p) => ({ ...p, faible: n.faiblesses, nom: `${s.nom || id} · ${n.nom}` }))); // 3 Cavaliers et le Roi
+    return moitiesDe(mode, s, s.etages.find((x) => x.etage === ETAGE[mode])).map((p, i) => ({ ...p, faible: p.moitie.faiblesses, nom: `${s.nom || id} · ${i + 1}` }));
   });
 }
 
@@ -41,10 +50,13 @@ export function temps(mode, x, limite) {
 export const moy = (l) => l.reduce((a, b) => a + b, 0) / l.length;
 export const geo = (l) => Math.exp(moy(l.map(Math.log)));
 
+/** Compte de référence, sans les personnages pas encore sortis dans la version calculée. */
+export const roster = (options) => Object.fromEntries(Object.entries(compteReference(options)).filter(([x]) => !VERSIONS[VERSION].absents.includes(x)));
+
 export class Banc {
   constructor(mode, options) {
     this.mode = mode;
-    this.P = compteReference(options);
+    this.P = roster(options);
     this.noeuds = terrain(mode);
     this.args = { mode, personnages: this.P, DATA, parties: this.noeuds };
     this.combats = 0;

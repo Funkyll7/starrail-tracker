@@ -1,6 +1,6 @@
 /**
  * Décor animé des pages des modes, d'après les écrans du jeu (vidéo du joueur du 2026-12-29) :
- * éclats de cristal au Chaos, plumes en Fiction, braises et pluie dans l'Ombre, poussière et rayons à l'Arbitrage.
+ * éclats de cristal au Chaos, plumes en Pure fiction, braises et pluie dans les Fantômes de l'apocalypse, poussière et rayons à l'Arbitre de l'instable.
  * Tout est dessiné sur un canevas décoratif, jamais lancé si l'appareil demande moins d'animations.
  */
 import { RM } from "./coque.js";
