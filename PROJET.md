@@ -2896,7 +2896,7 @@ Fluidité, solutions discutées avec le garde-fou :
 - Quand le calculateur HoYoLAB n'a pas de session, l'extension ouvre sa page dans un onglet en arrière-plan, attend la session (15 s au plus, le site en attend 20), puis referme l'onglet. Rien ne s'ouvre sans connexion HoYoLAB. En échec, le site donne le lien comme avant. Aucune permission nouvelle, aucun changement du site.
 - Vérifié dans Chromium avec de faux serveurs (sans compte, session créée, session déjà là, page sans effet) ; pas encore avec un vrai compte, ni dans Edge ou Firefox.
 
-### Page Compte refaite, guide d'installation de l'extension (2026-12-29, à publier)
+### 1.209.0 : page Compte et barre du haut refaites, guide d'installation de l'extension (2026-12-30)
 Demande du joueur : refonte visuelle et utile de la page Compte, avec un tutoriel d'installation selon le navigateur.
 - Style repris du reste du site (demande du joueur : page simple, claire, sans boîtes partout). Bandeau : cinq personnages du compte en lames inclinées à la couleur de leur élément, ceux des bannières limitées d'abord (`rang` dans `moncompte.js`) ; un appui ouvre la fiche. Tuiles illustrées comme « Infos du jeu », réglages en simples lignes.
 - Tant que HoYoLAB n'est pas lié : guide en trois étapes (`guide` dans `liaison.js`), décor de l'écran de chargement (`pompom.webp`, `train.svg`). Une seule étape affichée, UID toujours proposé à côté. Il remplace les fenêtres « Lier HoYoLAB » et « Installer l'extension ».

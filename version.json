@@ -1,11 +1,21 @@
 {
-  "version": "1.206.0",
-  "date": "2026-12-29",
+  "version": "1.209.0",
+  "date": "2026-12-30",
   "notes": [
-    "Le site est plus fluide : lancer une recherche bloque beaucoup moins l'écran. La recherche donne les mêmes résultats.",
-    "Import : les Voies du Pionnier et de March 7th passent de nouveau seulement par l'extension, HoYoLAB refuse de les donner autrement."
+    "Page Compte refaite : tes personnages en grand, un seul bouton pour mettre ton compte à jour, et un guide pas à pas pour l'importer selon ton navigateur.",
+    "Nouvelle barre du haut : les grandes images passent dessous, le menu a les icônes du jeu et ton profil est à droite.",
+    "Extension Layrical : un bouton l'ouvre dans le magasin de Firefox ou d'Edge ; sur Chrome, l'installation se fait en trois petites étapes."
   ],
   "historique": [
+    {
+      "version": "1.209.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Page Compte refaite : tes personnages en grand, un seul bouton pour mettre ton compte à jour, et un guide pas à pas pour l'importer selon ton navigateur.",
+        "Nouvelle barre du haut : les grandes images passent dessous, le menu a les icônes du jeu et ton profil est à droite.",
+        "Extension Layrical : un bouton l'ouvre dans le magasin de Firefox ou d'Edge ; sur Chrome, l'installation se fait en trois petites étapes."
+      ]
+    },
     {
       "version": "1.206.0",
       "date": "2026-12-29",
