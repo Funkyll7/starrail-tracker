@@ -2983,6 +2983,9 @@ Demande du joueur : « Couleurs » devient « Thèmes », de meilleures combinai
 Demande du joueur : le train et les rails n'étaient pas beaux, le reste convient. Les trois étapes sont des lames inclinées comme le menu du haut et les personnages du bandeau (`.voy`), à la couleur du thème ; étape faite cochée. `train.webp`, qui ne servait que là, est retiré. Barre du haut : fin trait à gauche de la langue choisie sur certains écrans, corrigé.
 - Écran incurvé (téléphone du joueur) : marge fixe `--cote` (5 % de la largeur, 12 à 28 px) de chaque côté du menu du bas et des onglets des fiches, 18 px pour la barre du haut ; la zone de sécurité du navigateur vaut 0 sur ces écrans. Vérifié de 320 à 430 px, français et anglais.
 
+### 1.221.0 : l'Express astral sur les étapes (2026-12-30)
+Demande du joueur : « essaye de remanier l'idée du train dans le style du site ». `express()` dans `ui/liaison.js`, `.exp` dans `menus.css`. `assets/img/express.webp` vient de `depart-train.webp` (remis à plat, ombres éclaircies). Le sillage suit le haut des lames, la locomotive s'arrête au bout de l'étape en cours ; sans trajet si les animations sont réduites.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

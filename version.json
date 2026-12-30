@@ -1,11 +1,17 @@
 {
-  "version": "1.220.0",
+  "version": "1.221.0",
   "date": "2026-12-30",
   "notes": [
-    "Page Compte : les trois étapes d'« Importe ton compte » ont un nouveau dessin, à la place du train et des rails.",
-    "Téléphone : le menu du bas et les onglets des fiches s'écartent des bords, pour rester lisibles sur un écran incurvé."
+    "Importe ton compte : l'Express astral roule sur les trois étapes et s'arrête sur celle en cours."
   ],
   "historique": [
+    {
+      "version": "1.221.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Importe ton compte : l'Express astral roule sur les trois étapes et s'arrête sur celle en cours."
+      ]
+    },
     {
       "version": "1.220.0",
       "date": "2026-12-30",
