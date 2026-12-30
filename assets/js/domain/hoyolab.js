@@ -186,9 +186,15 @@ export function completerVoies(personnages, lus) {
   return out;
 }
 
+const net = (p) => JSON.stringify(["niveau", "eidolon", "cone", "sets", "stats", "reliques", "traces", "niveauxComp", "nonLu"].map((k) => p[k] ?? null));
+/** Fiches lues en arrière-plan qu'on peut enregistrer : ni supprimées, ni ajoutées, ni rééquipées depuis le début de la lecture (`avant`). */
+export const voiesIntactes = (avant, personnages, fiches) => fiches.filter((f) => {
+  const a = retrouver(avant, f), b = retrouver(personnages, f);
+  return a && b ? net(a) === net(b) : !a && !b;
+});
+
 /** Fiches de la réponse « avatar/info » qui sont une Voie du Pionnier ou une March 7th, et qui diffèrent du compte (date d'import mise à part). */
 export function voiesNouvelles(personnages, persos, date) {
-  const net = (p) => JSON.stringify(["niveau", "eidolon", "cone", "sets", "stats", "reliques", "traces", "niveauxComp", "nonLu"].map((k) => p[k] ?? null));
   return persos.filter((p) => DES_GROUPES.has(idGroupe(p.gameId))).map((p) => [retrouver(personnages, p), p])
     .map(([avant, p]) => [avant, fusionImport(avant, p, date)]).filter(([avant, f]) => !avant || net(avant) !== net(f)).map((x) => x[1]);
 }

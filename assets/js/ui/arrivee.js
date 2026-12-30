@@ -1,23 +1,23 @@
 /**
- * arrivee.js — pendant l'import : les personnages reçus descendent du ciel et se rangent. L'écran reste ouvert le temps que HoYoLAB rende les Voies du
- * Pionnier et de March 7th : leurs places clignotent, chacune tombe à son tour. Un appui accélère, « Passer » ferme (l'import continue).
+ * arrivee.js — pendant l'import : les personnages reçus descendent du ciel et se rangent, puis l'écran se ferme seul. Les autres Voies du Pionnier et
+ * l'autre March 7th arrivent ensuite en arrière-plan (liaison.js). Un appui accélère, « Passer » ferme.
  */
 import { t } from "../core/langue.js";
 import { nb, img, bouge, esc, te, RM } from "./coque.js";
 import { chargerImages, urlPerso, urlCone } from "./images.js";
-import { faits, taille } from "../domain/arrivee.js";
+import { taille } from "../domain/arrivee.js";
 
-const PAS = 55, FAIT = 4500;
+const PAS = 55;
 const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 /** Les plus avancés tombent en dernier : 5 étoiles, niveau, eidolon. */
 const poids = (p) => (p.rarete === 4 ? 0 : 1e6) + (p.niveau || 0) * 1e3 + (p.eidolon || 0);
 const prete = (src) => { const i = new Image(); i.src = src; return Promise.race([i.decode().catch(() => {}), pause(1500)]); };
 const cone = (p) => (p.cone && urlCone(p.cone.idJeu || p.cone.nom, "icon")) || "";
 /** Ouvre l'écran. `change(p)` : ce que l'import change (domain/arrivee.js), pour les pastilles.
- * `manuels` : personnages ajoutés à la main et inconnus de HoYoLAB ; une carte par personnage, `choisir(p, garder)` reçoit la réponse. Rend { voies(ids), voie(id, lue), fini() } ; fini() attend la fin de la chute puis ferme. */
+ * `manuels` : personnages ajoutés à la main et inconnus de HoYoLAB ; une carte par personnage, `choisir(p, garder)` reçoit la réponse. Promesse tenue une fois l'écran fermé. */
 export function arrivee(persos, { change = () => null, manuels = [], choisir } = {}) {
-  const d = document.createElement("dialog"), attentes = new Map();
-  let ferme = false, vite = 1, minuteur = 0;
+  const d = document.createElement("dialog");
+  let ferme = false, vite = 1;
   const attendre = async (ms) => { for (let s = 0; s < ms && !ferme; s += 40 * vite) await pause(40); };
   const tombe = (c) => {
     c.classList.add("la");
@@ -35,8 +35,8 @@ export function arrivee(persos, { change = () => null, manuels = [], choisir } =
     d.setAttribute("aria-label", t("Import en cours"));
     d.style.setProperty("--case", `${taille(l.length, innerWidth, innerHeight)}px`);
     d.innerHTML = `<div class="arr-ciel"><i></i><i></i><i></i></div><div class="arr-tete"><b>${t("Tes personnages arrivent")}</b><span>0 / ${l.length}</span></div>
-<div class="arr-corps"><div class="arr-sol">${l.map((p) => `<span class="arr-c r${p.rarete === 4 ? 4 : 5}">${img(urlPerso(p, "icon"))}${cone(p) ? `<em>${img(cone(p))}</em>` : ""}${pastille(change(p))}</span>`).join("")}</div><div class="arr-voies" role="status" hidden></div></div><div class="arr-scene" hidden></div><button class="arr-passe">${t("Passer")}</button>`;
-    d.addEventListener("close", () => { ferme = true; clearInterval(minuteur); d.remove(); }, { once: true });
+<div class="arr-corps"><div class="arr-sol">${l.map((p) => `<span class="arr-c r${p.rarete === 4 ? 4 : 5}">${img(urlPerso(p, "icon"))}${cone(p) ? `<em>${img(cone(p))}</em>` : ""}${pastille(change(p))}</span>`).join("")}</div></div><div class="arr-scene" hidden></div><button class="arr-passe">${t("Passer")}</button>`;
+    d.addEventListener("close", () => { ferme = true; d.remove(); }, { once: true });
     d.querySelector(".arr-passe").onclick = () => d.close();
     d.onclick = (e) => { if (!e.target.closest("button")) vite = 3; };
     await Promise.all(l.map((p) => prete(urlPerso(p, "icon"))));
@@ -53,7 +53,7 @@ export function arrivee(persos, { change = () => null, manuels = [], choisir } =
     if (neufs || maj) compte.textContent = [neufs && t(`Nouveaux : ${neufs}`), maj && t(`Mis à jour : ${maj}`)].filter(Boolean).join(" · ");
     await attendre(neufs || maj ? 1800 : 800);
     await demander();
-    montrer();
+    await attendre(400);
   })().catch(() => { if (d.open) d.close(); ferme = true; });
   /** Une carte par personnage ajouté à la main : elle descend de dos, se retourne, puis attend la réponse. « Passer » laisse la question pour le prochain import. */
   async function demander() {
@@ -83,29 +83,5 @@ export function arrivee(persos, { change = () => null, manuels = [], choisir } =
     z.hidden = true;
     d.classList.remove("gros");
   }
-  let pose = false;
-  const compter = () => {
-    const x = [...attentes.values()], n = x.filter((v) => v !== null).length, p = d.querySelector(".arr-voies b");
-    if (p) p.textContent = t(`HoYoLAB prépare tes autres Voies : ${n} sur ${x.length}`);
-  };
-  // Les Voies en attente, une fois la chute finie ; celles déjà rendues tombent aussitôt.
-  function montrer() {
-    const z = d.querySelector(".arr-voies");
-    if (ferme || pose || !z || !attentes.size) return;
-    pose = true;
-    const f = faits(persos);
-    z.innerHTML = `<b></b><div>${[...attentes.keys()].map((id) => `<span class="arr-c r${/^80/.test(id) ? 5 : 4}" data-voie="${id}">${img(urlPerso({ gameId: Number(id) }, "icon"))}</span>`).join("")}</div><p>${t("C'est le site HoYoLAB qui les calcule, cela peut prendre quelques secondes.")}</p><p class="arr-fait" aria-hidden="true">${f[0]}</p>`;
-    z.hidden = false;
-    compter();
-    for (const [id, lue] of attentes) if (lue !== null) marquer(id, lue);
-    let i = 0;
-    minuteur = setInterval(() => { const e = z.querySelector(".arr-fait"); e.textContent = f[++i % f.length]; bouge(e, [{ opacity: 0, translate: "0 6px" }, { opacity: 1, translate: "0 0" }], { duration: 350 }); }, FAIT);
-  }
-  const marquer = (id, lue) => { const c = d.querySelector(`[data-voie="${id}"]`); if (c) { if (lue) { c.insertAdjacentHTML("beforeend", pastille(lue.change)); tombe(c); } else c.classList.add("non"); } };
-  return {
-    voies(ids) { for (const i of ids) attentes.set(String(i), null); film.then(montrer); },
-    /** `lue` : false si HoYoLAB ne l'a pas rendue, sinon { change }. */
-    voie(id, lue) { attentes.set(String(id), lue); if (pose) { marquer(String(id), lue); compter(); } },
-    async fini() { await film; if (!ferme) { await attendre(attentes.size ? 1200 : 400); if (d.open) d.close(); } },
-  };
+  return film.then(() => { if (d.open) d.close(); });
 }

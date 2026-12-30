@@ -4,13 +4,13 @@
  */
 import { t, EN } from "../core/langue.js";
 import { CONFIG } from "../config.js";
-import { A, el, esc, te, bouge, SAUTE, ouvre, ferme, surClic } from "./coque.js";
+import { A, el, esc, te, bouge, SAUTE, ouvre, ferme, dit, surClic } from "./coque.js";
 import { importerEtoilesJeu, demanderExtension } from "./reglages.js";
 import { arrivee } from "./arrivee.js";
 import { changement, enTrop } from "../domain/arrivee.js";
 import { importerVoeux, COMMANDE_PS } from "./hoyolab.js";
 import { fournisseursActifs } from "../domain/nuage.js";
-import { convertirHoyolab, importerDansCompte, voiesNouvelles, fichesDesVoies, memeCompte, voiesNonLues, VOIES } from "../domain/hoyolab.js";
+import { convertirHoyolab, importerDansCompte, voiesNouvelles, fichesDesVoies, memeCompte, voiesNonLues, voiesIntactes, VOIES } from "../domain/hoyolab.js";
 import { importerUid, lireReponse, retrouver, fusionImport } from "../domain/mihomo.js";
 import { chargerPersosJeu, aCompleter, idGroupe } from "../domain/groupes.js";
 import { maintenant } from "../core/dom.js";
@@ -169,9 +169,9 @@ async function calculateur(demande) {
   if (!r.ok) throw new Error(r.erreur);
   return r.json;
 }
-async function reliquesPortees(perso, equipe) {
+async function reliquesPortees(perso, equipe, valable) {
   const limite = Date.now() + 90e3;
-  for (let job; Date.now() < limite; await new Promise((r) => setTimeout(r, 2000))) {
+  for (let job; valable() && Date.now() < limite; await new Promise((r) => setTimeout(r, 2000))) {
     const d = await calculateur({ quoi: "reliques", perso, equipe, job });
     if (d.job_status === "JobStatusFinished") return d;
     if (["JobStatusFailed", "JobStatusCanceled"].includes(d.job_status)) break;
@@ -180,37 +180,91 @@ async function reliquesPortees(perso, equipe) {
   throw new Error("analyse HoYoLAB non terminée");
 }
 /**
- * Voies du Pionnier et March 7th non actives, lues d'un coup dans le calculateur HoYoLAB (par l'extension 1.3.0). Une Voie en échec n'arrête pas les
- * autres. Rend { lues: [ids], douteux: [cônes], manque: raison, vieille: extension absente ou trop ancienne, fermee: calculateur jamais ouvert dans ce navigateur }.
+ * Voies du Pionnier et March 7th non actives, lues dans le calculateur HoYoLAB (par l'extension 1.3.0). Une Voie en échec n'arrête pas les autres.
+ * Rend { lues: [réponses], ids, manque: raison, fermee: calculateur jamais ouvert dans ce navigateur }. Rien n'est enregistré ici.
  */
-async function lireVoies({ compte }, persos, sets, suivi) {
+async function lireVoies(compte, persos, sets, valable) {
   const actives = persos.map((p) => String(idGroupe(p.gameId))), reste = VOIES.filter((v) => !actives.includes(v));
-  const lues = [], erreurs = new Set();
-  if (!extension() || comparerVersions(extension(), "1.3.0") < 0) return { lues: [], douteux: [], manque: "", vieille: true };
+  const lues = [], ids = [], erreurs = new Set();
   try {
     const { avatars, is_login } = await calculateur({ quoi: "liste" });
-    if (!is_login) return { lues: [], douteux: [], manque: "", fermee: true }; // sa session n'existe qu'une fois sa page ouverte dans ce navigateur (constaté le 2026-12-29)
+    if (!is_login) return { lues, ids, manque: "", fermee: true }; // sa session n'existe qu'une fois sa page ouverte dans ce navigateur (constaté le 2026-12-29)
     if (!memeCompte(avatars, persos)) throw new Error("ce navigateur est connecté à un autre compte HoYoLAB que celui lié à Layrical");
     const eues = avatars.filter((a) => a.is_own).map((a) => String(a.item_id)), aLire = eues.filter((i) => reste.includes(String(idGroupe(i)))); // la Pionnière a des identifiants pairs
     const equipe = eues.filter((i) => !VOIES.includes(String(idGroupe(i)))).slice(0, 3);
-    suivi.voies?.(aLire);
+    if (valable()) montrerVoies({ n: 0, sur: aLire.length });
     const lire = async (perso) => {
-      const [detail, analyse] = await Promise.all([calculateur({ quoi: "detail", perso }), reliquesPortees(perso, equipe)]);
-      const f = fichesDesVoies(compte.personnages, [{ detail, analyse }], sets, maintenant());
-      compte.enregistrerPersos(f.fiches, `import HoYoLAB, Voie (${f.fiches.map((x) => x.nom).join(", ")})`);
-      lues.push({ id: idGroupe(perso), douteux: f.douteux });
-      const p = encore() && el("dlg").querySelector("p");
-      if (p) p.textContent = t(`Lecture des autres Voies : ${lues.length} sur ${aLire.length}`);
-      suivi.voie?.(perso, f.fiches[0]);
+      const [detail, analyse] = await Promise.all([calculateur({ quoi: "detail", perso }), reliquesPortees(perso, equipe, valable)]);
+      fichesDesVoies(compte.personnages, [{ detail, analyse }], sets, maintenant()); // réponse incomplète : refusée ici, donc redemandée
+      lues.push({ detail, analyse }); ids.push(idGroupe(perso));
+      if (valable()) montrerVoies({ n: lues.length, sur: aLire.length });
     };
     // Toutes en même temps ; celles que HoYoLAB refuse sont redemandées ensuite, une par une.
     const refusees = (await Promise.all(aLire.map((perso) => lire(perso).then(() => null, () => perso)))).filter(Boolean);
-    for (const perso of refusees) await lire(perso).catch((e) => { erreurs.add(e.message); suivi.voie?.(perso, false); });
+    for (const perso of refusees) if (valable()) await lire(perso).catch((e) => erreurs.add(e.message));
   } catch (e) { erreurs.add(e.message); }
-  return { lues: lues.map((x) => x.id), douteux: lues.flatMap((x) => x.douteux), manque: [...erreurs].join(" ; "), vieille: false };
+  return { lues, ids, manque: [...erreurs].join(" ; "), fermee: false };
 }
-/** Import HoYoLAB : persos, Voies puis étoiles. Rend le bilan. `suivi` : { persos(liste), voies(ids à lire), voie(id, fiche lue ou false) }, appelés au fil de l'import. */
-export async function importerHoyolab(c, suivi = {}) {
+
+/* Lecture en arrière-plan : le joueur continue pendant ce temps. `srt.voies` retient le compte dont la lecture n'est pas finie : site fermé en route,
+   elle reprend à la visite suivante. Le verrou dit aux autres onglets qu'elle tourne déjà. */
+const A_LIRE = "srt.voies", VERROU = "layrical-voies";
+let tour = 0, voies = null; // voies : { n, sur } pendant la lecture, { html } si une partie n'a pas pu être lue
+export const voiesEnCours = () => !!voies && !voies.html;
+/** Mot court de l'en-tête pendant la lecture. */
+export const motVoies = () => (voiesEnCours() ? t(voies.sur ? `Voies ${voies.n}/${voies.sur}` : "Voies…") : "");
+const texteVoies = () => (voies.sur ? t(`Tes autres Voies arrivent en arrière-plan : ${voies.n} sur ${voies.sur}`) : t("Tes autres Voies arrivent en arrière-plan"));
+const attenteVoies = () => `<p><b>${texteVoies()}</b></p><p>${t("Tu peux continuer. Si tu fermes le site, la lecture reprendra à ta prochaine visite.")}</p>`;
+/** Ligne « Pionnier et March 7th » de la page Compte : lecture en cours, ou ce qui n'a pas pu être lu. */
+export const ligneVoies = () => voies && (voies.html ? { sous: t("Certaines Voies n'ont pas été lues"), fin: `<em>${t("Voir")}</em>` } : { sous: texteVoies(), fin: "…", fixe: true });
+const zoneVoies = () => el("dlg").open && el("lvoi"); // dans la feuille du bilan, tant qu'elle est ouverte
+function montrerVoies(etat) {
+  voies = etat;
+  const z = zoneVoies();
+  if (z && voiesEnCours()) z.innerHTML = attenteVoies();
+  if (ctx) ctx.entete();
+  redessiner();
+}
+/** À qui sont ces données : compte Layrical, UID, lien HoYoLAB. */
+const aQui = ({ proprio, data: { joueur: j = {} } }) => [proprio, j.uid, !!j.hoyolab].join("|");
+const retenirLecture = (qui) => { try { if (qui) localStorage.setItem(A_LIRE, qui); else localStorage.removeItem(A_LIRE); } catch { /* rien */ } };
+const lectureLaissee = () => { try { return localStorage.getItem(A_LIRE); } catch { return null; } };
+const voiesLisibles = () => !!extension() && comparerVersions(extension(), "1.3.0") >= 0;
+
+/**
+ * Lit les autres Voies sans retenir le joueur, puis les enregistre d'un coup, quand il n'est pas au milieu d'une recherche ou d'une saisie.
+ * Un nouvel import, un autre compte ou un lien retiré rendent la lecture caduque. `change(fiche)` : appelé pour chaque Voie enregistrée.
+ */
+function voiesEnFond(c, persos, sets, change = () => {}) {
+  ctx = c;
+  const { compte } = c, moi = ++tour, qui = aQui(compte), avant = structuredClone(compte.personnages);
+  const valable = () => moi === tour && aQui(compte) === qui;
+  retenirLecture(qui);
+  montrerVoies({ n: 0, sur: 0 });
+  const lire = async () => {
+    const r = await lireVoies(compte, persos, sets, valable);
+    while (valable() && c.occupe()) await new Promise((ok) => setTimeout(ok, 1000));
+    if (!valable()) return null;
+    const f = fichesDesVoies(compte.personnages, r.lues, sets, maintenant()), fiches = voiesIntactes(avant, compte.personnages, f.fiches);
+    // Raison sans « import » ni « perso » : les équipes déjà trouvées restent affichées (main.js), le message propose de relancer.
+    if (fiches.length) compte.enregistrerPersos(fiches, `Voies lues par HoYoLAB (${fiches.map((x) => x.nom).join(", ")})`);
+    fiches.forEach(change);
+    return { ...r, n: fiches.length, douteux: f.douteux, nonLues: voiesNonLues(compte.listePersos(), persos, fiches.map((x) => idGroupe(x.gameId))) };
+  };
+  (navigator.locks ? navigator.locks.request(VERROU, { mode: "shared" }, lire) : lire()).catch((e) => ({ n: 0, douteux: [], nonLues: [], manque: e.message })).then((b) => {
+    if (moi !== tour) return;
+    retenirLecture(null);
+    if (!b) return montrerVoies(null);
+    const rate = b.manque || b.fermee, html = bilanVoies(b), z = zoneVoies();
+    montrerVoies(rate || b.douteux.length ? { html } : null);
+    if (z) z.innerHTML = `${b.n && !rate ? `<p><b>${t("Tes autres Voies sont arrivées.")}</b></p>` : ""}${html}`;
+    else if (rate) dit("Certaines Voies n'ont pas été lues. Le détail est dans Compte.");
+    else if (b.n) dit(c.chercheFaite() ? "Tes autres Voies sont arrivées. Relance ta recherche pour en tenir compte." : "Tes autres Voies sont arrivées.");
+    if (b.n) c.rafraichir();
+  });
+}
+/** Import HoYoLAB : persos puis étoiles. Rend le bilan. `recus(liste)` est appelé dès que les persos sont enregistrés. */
+async function importerHoyolab(c, recus) {
   const { nuage, compte } = c;
   const [r, sets] = await Promise.all([nuage.hoyolab({ action: "lire", quoi: "persos" }), fetch("data/reference/sets.json").then((x) => x.json()).then((x) => x.sets || {})]);
   const { persos, inconnus } = convertirHoyolab(r.data, sets);
@@ -218,14 +272,13 @@ export async function importerHoyolab(c, suivi = {}) {
   const ach = ((r.data && r.data.avatar_list) || []).find((a) => Number(a.id) === 1308);
   if (ach) (compte.data.jeuLu ||= {}).eidolons = { champs: Object.keys(ach), rank: ach.rank ?? null, ...Object.fromEntries(["ranks", "ex_ranks"].map((k) => [k, (ach[k] || []).map((e) => ({ champs: Object.keys(e), pos: e.pos ?? null, ouvert: e.is_unlocked ?? null }))])) };
   const n = importerDansCompte(compte, persos);
-  suivi.persos?.(persos);
+  recus(persos);
   // HoYoLAB ne renvoie qu'une March 7th et une Voie du Pionnier : les autres du groupe, au même niveau.
   const plus = aCompleter(compte.personnages, await chargerPersosJeu());
   if (plus.length) compte.enregistrerPersos(plus, `persos liés (${plus.map((p) => p.nom).join(", ")})`);
-  const calc = await lireVoies(c, persos, sets, suivi);
   let etoiles = "";
   try { etoiles = (await importerEtoilesJeu(nuage, compte)).texte; } catch (e) { etoiles = `Étoiles non lues : ${e.message}`; }
-  return { n: n + calc.lues.length, inconnus, etoiles, calc, nonLues: voiesNonLues(compte.listePersos(), persos, calc.lues) };
+  return { n, inconnus, etoiles, persos, sets };
 }
 /**
  * À l'ouverture du site et au retour sur l'onglet, compte HoYoLAB lié : relève en silence la Voie active du Pionnier et de March 7th.
@@ -233,27 +286,30 @@ export async function importerHoyolab(c, suivi = {}) {
  */
 const ENTRE_RELEVES = 30 * 60e3;
 let relevee = 0;
-export async function releverVoie({ nuage, compte }) {
+export async function releverVoie(c) {
+  const { nuage, compte } = c;
   const j = compte.data.joueur || {};
   if (!nuage.configure || !nuage.user || !j.hoyolab || Date.now() - relevee < ENTRE_RELEVES) return 0;
   relevee = Date.now();
   const [r, sets] = await Promise.all([nuage.hoyolab({ action: "lire", quoi: "persos" }), fetch("data/reference/sets.json").then((x) => x.json()).then((x) => x.sets || {})])
     .catch((e) => { relevee = 0; throw e; }); // panne : nouvel essai au prochain retour sur l'onglet
-  const fiches = voiesNouvelles(compte.personnages, convertirHoyolab(r.data, sets).persos, maintenant());
+  const { persos } = convertirHoyolab(r.data, sets), fiches = voiesNouvelles(compte.personnages, persos, maintenant());
   if (fiches.length) compte.enregistrerPersos(fiches, `import HoYoLAB, Voie active (${fiches.map((p) => p.nom).join(", ")})`);
+  // Lecture des autres Voies interrompue (site fermé) : elle reprend, sauf si un onglet s'en charge déjà.
+  if (lectureLaissee() === aQui(compte) && voiesLisibles() && !voiesEnCours() && !(await navigator.locks?.query())?.held.some((x) => x.name === VERROU)) voiesEnFond(c, persos, sets);
   return fiches.length;
 }
-function bilanVoies({ calc, nonLues }) {
+function bilanVoies({ n, douteux, manque, fermee, vieille, nonLues }) {
   const p = [];
-  if (calc.lues.length) p.push(t("Tes autres Voies ont été lues, reliques et eidolons compris."));
-  if (calc.douteux.length) p.push(`${t("Superposition inconnue, comptée S1 :")} ${[...new Set(calc.douteux)].map(te).join(", ")}`);
+  if (n && !manque) p.push(t("Tes autres Voies ont été lues, reliques et eidolons compris."));
+  if (douteux.length) p.push(`${t("Superposition inconnue, comptée S1 :")} ${[...new Set(douteux)].map(te).join(", ")}`);
   if (nonLues.length) {
-    if (calc.vieille) p.push(t("Pour lire toutes tes Voies d'un coup, installe la dernière extension Layrical sur ordinateur, puis réimporte. Sinon, le site relève la Voie active à chaque visite."));
-    if (calc.fermee) p.push(`${t("Pour lire toutes tes Voies, ouvre une fois cette page HoYoLAB dans ce navigateur, attends tes personnages, puis réimporte :")} <a href="https://act.hoyolab.com/sr/event/cultivation-tool/index.html?game_biz=hkrpg_global&hyl_auth_required=true&hyl_hide_status_bar=true&hyl_landscape=true&hyl_presentation_style=fullscreen&mode=fullscreen&win_mode=fullscreen&lang=${EN ? "en-us" : "fr-fr"}&bbs_theme=dark&bbs_theme_device=1#/tools/suggestion" target="_blank" rel="noopener">${t("Améliorations recommandées")}</a>`);
-    if (calc.manque) p.push(`${t("Voies non lues par le calculateur HoYoLAB :")} ${te(calc.manque)}`);
+    if (vieille) p.push(t("Pour lire toutes tes Voies d'un coup, installe la dernière extension Layrical sur ordinateur, puis réimporte. Sinon, le site relève la Voie active à chaque visite."));
+    if (fermee) p.push(`${t("Pour lire toutes tes Voies, ouvre une fois cette page HoYoLAB dans ce navigateur, attends tes personnages, puis réimporte :")} <a href="https://act.hoyolab.com/sr/event/cultivation-tool/index.html?game_biz=hkrpg_global&hyl_auth_required=true&hyl_hide_status_bar=true&hyl_landscape=true&hyl_presentation_style=fullscreen&mode=fullscreen&win_mode=fullscreen&lang=${EN ? "en-us" : "fr-fr"}&bbs_theme=dark&bbs_theme_device=1#/tools/suggestion" target="_blank" rel="noopener">${t("Améliorations recommandées")}</a>`);
+    if (manque) p.push(`${t("Voies non lues par le calculateur HoYoLAB :")} ${te(manque)}`);
     p.push(`${t("Pas lues cette fois :")} ${nonLues.map(te).join(", ")}`);
   }
-  return p.length ? `<details class="plus"${calc.douteux.length || calc.manque || calc.fermee ? " open" : ""}><summary>${t("Pionnier et March 7th")}</summary>${p.map((x) => `<p>${x}</p>`).join("")}</details>` : "";
+  return p.length ? `<details class="plus"${douteux.length || manque || fermee ? " open" : ""}><summary>${t("Pionnier et March 7th")}</summary>${p.map((x) => `<p>${x}</p>`).join("")}</details>` : "";
 }
 /** Personnages nouveaux ou changés depuis le dernier import, avec ce qui a changé. */
 function bilanChangements(bilan) {
@@ -266,14 +322,21 @@ export async function lancerImport(c = ctx) {
   ctx = c;
   attente("Import en cours", "Lecture de tes personnages et de leur équipement.");
   try {
-    let film = null; // les personnages arrivent à l'écran pendant que HoYoLAB rend les Voies
+    let film = null; // les personnages arrivent à l'écran pendant que HoYoLAB rend les étoiles
     const avant = structuredClone(ctx.compte.personnages), bilan = new Map();
     const change = (p) => { const x = changement(avant, p); if (x) bilan.set(p.nom, x); return x; };
     otes = [];
     /** Gardé : la fiche est marquée, la question ne revient plus. */
     const choisir = (p, garder) => { if (garder) ctx.compte.enregistrerPerso({ ...p, garde: true }); else { otes.push(p); ctx.compte.supprimerPerso(p.id); } };
-    const b = await importerHoyolab(ctx, { persos: (l) => { l.forEach(change); if (encore()) film = arrivee(l, { change, choisir, manuels: enTrop(ctx.compte.personnages, l) }); }, voies: (l) => film?.voies(l), voie: (id, p) => film?.voie(id, p && { change: change(p) }) }).finally(() => film?.fini());
-    if (encore()) fini(b.n, `${bilanOtes()}${bilanChangements(bilan)}<p>${te(b.etoiles)}</p>${bilanVoies(b)}${b.inconnus.length ? `<p>${t("Statistiques inconnues, ignorées :")} ${esc(b.inconnus.join(", "))}</p>` : ""}`);
+    const b = await importerHoyolab(ctx, (l) => {
+      l.forEach(change);
+      if (!encore()) return;
+      el("dlg").querySelector("p").textContent = t("Lecture de tes étoiles.");
+      film = arrivee(l, { change, choisir, manuels: enTrop(ctx.compte.personnages, l) });
+    }).finally(() => film);
+    const lisibles = voiesLisibles();
+    if (lisibles) voiesEnFond(ctx, b.persos, b.sets, (p) => { change(p); const z = el("lchg"); if (z) z.innerHTML = bilanChangements(bilan); });
+    if (encore()) fini(b.n, `${bilanOtes()}<div id="lchg">${bilanChangements(bilan)}</div><p>${te(b.etoiles)}</p>${lisibles ? `<div id="lvoi" role="status">${attenteVoies()}</div>` : bilanVoies({ n: 0, douteux: [], vieille: true, nonLues: voiesNonLues(ctx.compte.listePersos(), b.persos, []) })}${b.inconnus.length ? `<p>${t("Statistiques inconnues, ignorées :")} ${esc(b.inconnus.join(", "))}</p>` : ""}`);
   } catch (e) { if (encore()) { ouvre(`<h3>${t("L'import n'a pas marché")}</h3>${erreur(e.message)}${bilanOtes()}<button class="go" data-li>${t("Réessayer")}</button>`); } }
 }
 function fini(n, suite) {
@@ -336,6 +399,7 @@ surClic((b, d) => {
   else if (d.lpas) allerPas(d.lpas);
   else if ("lr" in d) { retenir("srt.ext"); location.reload(); }
   else if ("lins" in d) ouvreInstallation();
+  else if ("lvo" in d) ouvre(`<h3>${t("Certaines Voies n'ont pas été lues")}</h3>${voies.html}<button class="go" data-li>${t("Réessayer")}</button>`);
   else if ("lverif" in d) {
     b.disabled = true; vue.verif = true;
     etatDuLien(true).then(() => { if (vue.hoyo && vue.hoyo.lie) return lancerImport(); rate(vue.erreur || "Rien reçu pour l'instant. Vérifie : même compte Discord ou Google, extension ajoutée, bouton « Lier » cliqué."); });

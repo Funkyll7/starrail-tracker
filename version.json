@@ -1,10 +1,17 @@
 {
-  "version": "1.224.0",
+  "version": "1.225.0",
   "date": "2026-12-30",
   "notes": [
-    "Application installée sur le téléphone : l'écran d'ouverture montre le nouveau logo et le nom Layrical."
+    "Import plus rapide : l'écran se ferme dès que tes personnages sont arrivés. Les autres Voies du Pionnier et l'autre March 7th arrivent ensuite en arrière-plan, pendant que tu te sers du site. Si tu le fermes avant la fin, la lecture reprend à ta prochaine visite."
   ],
   "historique": [
+    {
+      "version": "1.225.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Import plus rapide : l'écran se ferme dès que tes personnages sont arrivés. Les autres Voies du Pionnier et l'autre March 7th arrivent ensuite en arrière-plan, pendant que tu te sers du site. Si tu le fermes avant la fin, la lecture reprend à ta prochaine visite."
+      ]
+    },
     {
       "version": "1.224.0",
       "date": "2026-12-30",

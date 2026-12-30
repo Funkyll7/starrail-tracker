@@ -5,7 +5,7 @@
 import { TRACES_JEU } from "../assets/js/domain/sim/traces-jeu.js";
 import assert from "node:assert/strict";
 import { lireReponse, fusionImport, tracesImportees } from "../assets/js/domain/mihomo.js";
-import { convertirHoyolab, importerDansCompte, voiesDesRecords, completerVoies, voiesNouvelles, fichesDesVoies, memeCompte, voiesNonLues } from "../assets/js/domain/hoyolab.js";
+import { convertirHoyolab, importerDansCompte, voiesDesRecords, completerVoies, voiesNouvelles, fichesDesVoies, memeCompte, voiesNonLues, voiesIntactes } from "../assets/js/domain/hoyolab.js";
 import { fusionner, Compte, VIDE } from "../assets/js/domain/compte.js";
 import { statsPourSim, kitPour } from "../assets/js/domain/sim/profils.js";
 import { ordreJeu } from "../assets/js/ui/images.js";
@@ -613,17 +613,13 @@ ok3("arbre des traces : chaque point a sa place officielle, aucune place partag�
   }
 });
 /* --- Arrivée des personnages à l'import (1.204.0) --- */
-const { taille, faits, changement, enTrop } = await import("../assets/js/domain/arrivee.js");
-ok3("arrivée : les icônes tiennent à l'écran, avec la place des Voies", () => {
+const { taille, changement, enTrop } = await import("../assets/js/domain/arrivee.js");
+ok3("arrivée : les icônes tiennent à l'écran, avec le titre et le bouton", () => {
   for (const [n, larg, haut] of [[65, 390, 844], [65, 390, 664], [101, 412, 915], [65, 1280, 720], [1, 1920, 1080]]) {
     const s = taille(n, larg, haut), rangs = Math.ceil(n / Math.floor((Math.min(1000, larg - 32) + 6) / (s + 6)));
     assert.ok(s >= 26 && s <= 76, `${n} ${larg}x${haut} : ${s}`);
-    assert.ok(rangs * (s + 6) + s < haut - 200, `${n} ${larg}x${haut} : ${rangs} rangs de ${s}`);
+    assert.ok(rangs * (s + 6) < haut - 200, `${n} ${larg}x${haut} : ${rangs} rangs de ${s}`);
   }
-});
-ok3("arrivée : chiffres du compte, même sans relique ni vitesse", () => {
-  assert.equal(faits([{ nom: "A", rarete: 5, cone: {}, reliques: [{ niveau: 15 }], stats: { spd: 160.4 } }]).length, 4);
-  assert.equal(faits([{ nom: "A", rarete: 4 }]).length, 2);
 });
 ok3("arrivée : nouveau, mis à jour ou inchangé depuis le dernier import", () => {
   const rel = (v, set = "A") => ({ slot: 1, set, niveau: 15, main: { k: "hp", v: 705 }, subs: [{ k: "cr", v }] });
@@ -640,6 +636,13 @@ ok3("arrivée : personnages inconnus de HoYoLAB, sauf Voies liées et déjà gar
   const c = { kafka: f("kafka", 1005), saber: f("saber", 1014), archer: f("archer", 1015, { garde: true }), robin: f("robin", 1309, { source: "hoyolab" }), chasse: f("chasse", 1224), pionnier: f("pionnier", 8005) };
   assert.deepEqual(enTrop(c, [f("kafka", 1005)]).map((p) => p.id), ["saber"]);
   assert.deepEqual(enTrop(c, []), [], "réponse vide : rien à proposer");
+});
+ok3("Voies en arrière-plan : rien de changé, supprimé ou ajouté entre-temps n'est écrasé", () => {
+  const p = (id, gameId, x = {}) => ({ id, gameId, nom: id, eidolon: 0, nonLu: true, ...x });
+  const avant = { a: p("a", 1001), b: p("b", 8003), c: p("c", 8005) }, lue = [p("a", 1001, { eidolon: 6, nonLu: false }), p("b", 8003), p("c", 8005), p("d", 8007)];
+  const garde = (l) => voiesIntactes(avant, l, lue).map((f) => f.id);
+  assert.deepEqual(garde({ ...avant, a: { ...avant.a, notes: "à moi", maj: "x" } }), ["a", "b", "c", "d"], "une note n'empêche rien");
+  assert.deepEqual(garde({ a: p("a", 1001, { eidolon: 2 }), b: avant.b, d: p("d", 8007) }), ["b"], "a changée, c supprimée, d ajoutée");
 });
 const { navigateur, extensionVieille, VERSION_EXT } = await import("../assets/js/domain/extension.js");
 ok3("extension : fiche du magasin ou installation à la main selon le navigateur", () => {

@@ -3000,6 +3000,14 @@ Demande du joueur : continuer les vidéos jusqu'à tout trouver. Combats en auto
 ### 1.224.0 (2026-12-30)
 Ancien logo sur l'écran d'ouverture d'Android (site installé), avant l'écran du train : il venait du manifeste. Icônes refaites à partir de `favicon.svg` (logo de la barre) sous de nouveaux noms, `icone-*.png`, pour ne pas ressortir du cache d'images ; nom « Layrical » seul, fond de la couleur de l'écran de chargement. Anciennes icônes et `logo-astrolabe.svg` (inutilisé) retirés.
 
+### 1.225.0 : les autres Voies importées en arrière-plan (2026-12-30)
+Demande du joueur : ne plus être bloqué sur l'écran d'import pendant que HoYoLAB prépare les autres Voies du Pionnier et l'autre March 7th. Site seul, extension 1.3.1 inchangée.
+- `arrivee()` (`ui/arrivee.js`) se ferme après la chute des personnages. `voiesEnFond()` (`ui/liaison.js`) lit ensuite les Voies, même quand on change de page, et les enregistre d'un coup.
+- Rien n'est écrasé : `voiesIntactes()` écarte une fiche changée, supprimée ou ajoutée entre-temps ; l'enregistrement attend la fin d'une recherche ou d'une saisie (`ctx.occupe`). Un nouvel import, un autre compte ou un lien retiré annulent la lecture en cours. Une Voie en échec garde sa fiche.
+- Site fermé en route : `srt.voies` retient le compte, `releverVoie()` reprend à la visite suivante, dans un seul onglet (verrou `layrical-voies`).
+- Signe discret : « Voies 2/5 » dans l'en-tête, ligne « Pionnier et March 7th » dans Compte (qui garde aussi le détail d'un échec), message à la fin.
+- Limite : après une recherche déjà finie, les équipes trouvées restent affichées et le message propose de la relancer.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

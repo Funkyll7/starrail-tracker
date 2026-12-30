@@ -10,7 +10,7 @@ import { miseAJour } from "../core/maj.js";
 import { A, el, esc, te, img, ouvre, ferme, dit, peindre, surClic, suite, MONTE } from "./coque.js";
 import { fournisseursActifs } from "../domain/nuage.js";
 import { conesDuScanner, fusionnerCones } from "../domain/voeux.js";
-import { lier, parUid, voeux, guide, estLie, lancerImport, ligneExtension } from "./liaison.js";
+import { lier, parUid, voeux, guide, estLie, lancerImport, ligneExtension, ligneVoies } from "./liaison.js";
 import { urlJeu, urlCone, idPerso } from "./images.js";
 import { carteVersion, carteBoss } from "./reglages.js";
 
@@ -24,7 +24,7 @@ const ligne = (cle, titre, sous, fin = "›", inerte = false, icone = "") => `<b
 export function rendreCompte(c, doux = false) {
   ctx = c;
   const { compte, nuage } = ctx, j = compte.data.joueur || {}, persos = compte.listePersos(), n = persos.length, on = nuage.configure, liee = estLie(ctx);
-  const cones = (compte.data.cones || []).length, pal = PALETTES.find((p) => p.id === paletteActuelle()) || PALETTES[0], ext = liee && ligneExtension();
+  const cones = (compte.data.cones || []).length, pal = PALETTES.find((p) => p.id === paletteActuelle()) || PALETTES[0], ext = liee && ligneExtension(), vo = liee && ligneVoies();
   const etape = liee ? "" : guide(ctx); // avant l'écriture : il lit l'état du lien
   const vedettes = persos.filter((p) => idPerso(p)).sort((x, y) => rang(y) - rang(x) || (y.niveau || 0) - (x.niveau || 0) || (y.eidolon || 0) - (x.eidolon || 0) || idPerso(y) - idPerso(x)).slice(0, 5);
   const chiffre = (v, mot) => `<li><b>${v}</b>${t(mot)}</li>`;
@@ -35,7 +35,7 @@ ${vedettes.length ? `<div class="hrb">${vedettes.map((p) => `<button data-kx="${
   peindre({ doux, html: `${joueur}${etape}<div class="cte"><h3>${t(liee ? "Compléter mon compte" : "Pour aller plus loin")}</h3>
 <div class="tui">${liee ? tuile("ku", urlJeu("image/character_preview/8001.png"), t("Importer par UID"), t("Les personnages de ta vitrine, sans connexion")) : ""}${tuile("kv", urlCone("23044"), t("Retrouver tous mes cônes"), cones ? t(`${cones} cônes dans ton compte. Facultatif, avec un PC`) : t("Avec ton historique des vœux. Facultatif, avec un PC"), "i2")}${tuile("ki", "assets/img/icones/sac.webp", t("Importer mon sac"), t("Tous tes cônes, lus par HSR-Scanner sur PC"), "i4")}</div>
 <h3>${t("Réglages")}</h3>${on ? `<button class="prf" data-kc>${photo(ctx)}<span><b>${t("Mon profil")}</b>${esc(nuage.nom || "")}${liee ? `, ${t("HoYoLAB lié")}` : ""}</span><i>›</i></button>` : `<button class="prf" data-kc><em>?</em><span><b>${t("Mon profil")}</b>${t("Connexion et sauvegardes")}</span><i>›</i></button>`}
-<div class="lgn nu">${ligne("kp", t("Thèmes"), te(pal.nom), `<s class="tons">${pal.couleurs.map((x) => `<u style="background:${x}"></u>`).join("")}</s>`, false, "icones/nav-reglages.webp")}${ext ? ligne("lins", t("Extension Layrical"), ext.sous, ext.fin, ext.fixe, "icones/nav-hoyolab.webp") : ""}${ligne("kn", t("Nouveautés"), t(`Version ${APP_VERSION}`), miseAJour.disponible ? `<em>${t("Mettre à jour")}</em>` : "›", false, "icones/nav-savoir.webp")}${ctx.estAdmin() ? ligne("kb", "Boss simulé", "Admin", "›", false, "icones/nav-accueil.webp") : ""}</div>
+<div class="lgn nu">${ligne("kp", t("Thèmes"), te(pal.nom), `<s class="tons">${pal.couleurs.map((x) => `<u style="background:${x}"></u>`).join("")}</s>`, false, "icones/nav-reglages.webp")}${vo ? ligne("lvo", t("Pionnier et March 7th"), vo.sous, vo.fin, vo.fixe, "icones/nav-hoyolab.webp") : ""}${ext ? ligne("lins", t("Extension Layrical"), ext.sous, ext.fin, ext.fixe, "icones/nav-hoyolab.webp") : ""}${ligne("kn", t("Nouveautés"), t(`Version ${APP_VERSION}`), miseAJour.disponible ? `<em>${t("Mettre à jour")}</em>` : "›", false, "icones/nav-savoir.webp")}${ctx.estAdmin() ? ligne("kb", "Boss simulé", "Admin", "›", false, "icones/nav-accueil.webp") : ""}</div>
 <p class="legn">${t("Site non officiel, sans lien avec HoYoverse. Images et données : © HoYoverse.")} <a href="privacy.html" target="_blank" rel="noopener">${t("Confidentialité")}</a></p></div>` });
   if (vu !== "compte") suite(".hrb button,.hrt,.gui,.tui button,.prf,.lgn", MONTE, 45);
   vu = "compte";

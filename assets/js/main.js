@@ -14,7 +14,7 @@ import { rendreCombats, bande } from "./ui/combats.js";
 import { rendrePersonnages, ouvrirPerso } from "./ui/personnages.js";
 import { rendreInfos } from "./ui/infos.js";
 import { rendreCompte, quitterCompte, connexion, photo } from "./ui/moncompte.js";
-import { reprendreLien, releverVoie } from "./ui/liaison.js";
+import { reprendreLien, releverVoie, voiesEnCours, motVoies } from "./ui/liaison.js";
 import { rendreOmbre } from "./ui/ombre.js";
 import { oublierRecherches, enCours as rechercheEnCours, rechercheFaite } from "./ui/recherche.js";
 import { oublierResultats } from "./ui/equipes.js";
@@ -70,6 +70,13 @@ const ctx = {
     history.replaceState(history.state, "", `?onglet=${onglet}${sous ? `&sous=${sous}` : ""}`);
     menu();
   },
+  entete: () => entete(),
+  /** Recherche, calcul ou saisie en cours : pas le moment de changer les personnages sous les yeux du joueur. */
+  occupe() {
+    const r = rechercheEnCours(), x = document.activeElement;
+    return calculEnCours() || !!(r && !r.fin && !r.erreur) || !!document.querySelector("dialog[open] :is(input, textarea, select)") || !!(x && x.matches("input, textarea, select, [contenteditable]"));
+  },
+  chercheFaite: rechercheFaite,
   ouvrirPerso(id) { ctx.situer("personnages"); ouvrirPerso(ctx, id); },
   changerLangue: () => choisirLangue(EN ? "fr" : "en"),
   /** `neuf` : on arrive sur la page (sinon on la redessine sur place, défilement gardé). */
@@ -121,8 +128,8 @@ function lireOnglet() {
 function entete() {
   const e = nuage.etat.statut, on = nuage.configure;
   const mot = on ? { error: "Pas enregistré", attente: "Hors ligne", busy: "Envoi…" }[e] || "Connecté" : e === "busy" ? "Connexion…" : "Se connecter";
-  const nom = compte.joueur?.pseudo || nuage.nom.split("@")[0], ok = mot === "Connecté";
-  const x = `<button data-lo><img src="assets/img/favicon.svg" alt="">Layrical</button><button data-l aria-label="${EN ? "Passer le site en français" : "Switch the site to English"}">${EN ? "<b>EN</b><s>FR</s>" : "<s>EN</s><b>FR</b>"}</button><button data-co ${on ? `aria-label="${trad("Compte")}, ${trad(mot)}"` : `class="cxb"`} data-statut="${esc(e)}" title="${esc(trad(nuage.etat.message || ""))}">${on ? `<span${ok ? ` class="nom"` : ""}>${ok ? esc(nom) : trad(mot)}</span>${photo(ctx)}` : trad(mot)}</button>`;
+  const nom = compte.joueur?.pseudo || nuage.nom.split("@")[0], ok = mot === "Connecté", lit = ok && motVoies();
+  const x = `<button data-lo><img src="assets/img/favicon.svg" alt="">Layrical</button><button data-l aria-label="${EN ? "Passer le site en français" : "Switch the site to English"}">${EN ? "<b>EN</b><s>FR</s>" : "<s>EN</s><b>FR</b>"}</button><button data-co ${on ? `aria-label="${trad("Compte")}, ${lit || trad(mot)}"` : `class="cxb"`} data-statut="${esc(e)}" title="${esc(trad(nuage.etat.message || ""))}">${on ? `<span${ok && !lit ? ` class="nom"` : ""}>${lit ? lit : ok ? esc(nom) : trad(mot)}</span>${photo(ctx)}` : trad(mot)}</button>`;
   if (el("haut").innerHTML !== x) el("haut").innerHTML = x;
 }
 function menu() {
@@ -215,10 +222,7 @@ async function demarrer() {
   // Mises à jour du site : service worker + version.json (core/maj.js).
   installerBandeau();
   // Une recherche en cours ou un résultat obtenu depuis l'ouverture (perdu au changement de version) retiennent la mise à jour : elle se fera à la prochaine ouverture.
-  miseAJour.automatique(() => {
-    const r = rechercheEnCours(), x = document.activeElement;
-    return calculEnCours() || !!(r && !r.fin && !r.erreur) || rechercheFaite() || !!document.querySelector("dialog[open]") || !!(x && x.matches("input, textarea, select, [contenteditable]"));
-  });
+  miseAJour.automatique(() => ctx.occupe() || voiesEnCours() || rechercheFaite() || !!document.querySelector("dialog[open]"));
   miseAJour.demarrer().then(() => accueillirNouvelleVersion()).catch(() => {});
 }
 
