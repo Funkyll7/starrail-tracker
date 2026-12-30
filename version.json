@@ -1,10 +1,17 @@
 {
-  "version": "1.223.0",
+  "version": "1.224.0",
   "date": "2026-12-30",
   "notes": [
-    "Face à Hoolay et à la Super idole, le simulateur envoie les bons personnages : 12 ont été relevés sur des combats filmés par d'autres joueurs. Le choix des dés d'Asat Pramad et la Marée noire sont vérifiés de la même façon."
+    "Application installée sur le téléphone : l'écran d'ouverture montre le nouveau logo et le nom Layrical."
   ],
   "historique": [
+    {
+      "version": "1.224.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Application installée sur le téléphone : l'écran d'ouverture montre le nouveau logo et le nom Layrical."
+      ]
+    },
     {
       "version": "1.223.0",
       "date": "2026-12-30",

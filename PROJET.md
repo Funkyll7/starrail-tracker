@@ -2997,6 +2997,9 @@ Demande du joueur : continuer les vidéos jusqu'à tout trouver. Combats en auto
 - Restent « approche » : l'étiquette des attaquants jamais filmés dans ces combats (10 fiches, supposée à 100) ; Dimanche ou Bronya à 1 PC avec Dan Heng • IL (aucun combat en auto trouvé ; aucun des deux comptes n'a ce personnage).
 - Records rejoués avant et après (200 combats) : compte du joueur identique ; compte de contrôle identique, sauf un combat d'Arbitrage un peu meilleur. Recherche d'équipes inchangée.
 
+### 1.224.0 (2026-12-30)
+Ancien logo sur l'écran d'ouverture d'Android (site installé), avant l'écran du train : il venait du manifeste. Icônes refaites à partir de `favicon.svg` (logo de la barre) sous de nouveaux noms, `icone-*.png`, pour ne pas ressortir du cache d'images ; nom « Layrical » seul, fond de la couleur de l'écran de chargement. Anciennes icônes et `logo-astrolabe.svg` (inutilisé) retirés.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
