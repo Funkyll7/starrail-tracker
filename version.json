@@ -1,15 +1,22 @@
 {
-  "version": "1.230.0",
+  "version": "1.231.0",
   "date": "2026-12-30",
   "notes": [
     "Simulateur : les ennemis appelés en renfort arrivent à leur vraie place, l'Automate grizzly provoque vos alliés, les Magorets s'enfuient, la Projection dans le miroir se transforme"
   ],
   "historique": [
     {
-      "version": "1.230.0",
+      "version": "1.231.0",
       "date": "2026-12-30",
       "notes": [
         "Simulateur : les ennemis appelés en renfort arrivent à leur vraie place, l'Automate grizzly provoque vos alliés, les Magorets s'enfuient, la Projection dans le miroir se transforme"
+      ]
+    },
+    {
+      "version": "1.230.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Import sur Android : le site indique maintenant Firefox pour Android en premier, avec le lien de l'extension. Plus besoin d'un ordinateur pour lier ton compte et lire toutes tes Voies."
       ]
     },
     {

@@ -12,7 +12,7 @@ export const MAGASINS = {
   Edge: "https://microsoftedge.microsoft.com/addons/detail/ogogghbglpnohoogbmdgfpbikgekbcgf",
 };
 
-/** Navigateur du joueur : { nom, mobile, magasin (lien de la fiche, sinon null), page (adresse de sa page d'extensions) }. */
+/** Navigateur du joueur : { nom, mobile, android (Firefox y accepte l'extension, essayé avec un vrai compte le 2026-12-30), magasin (lien de la fiche, sinon null), page (adresse de sa page d'extensions) }. */
 export function navigateur(ua, { marques = "", brave = false } = {}) {
   const mobile = /Android|iPhone|iPad|Mobile/i.test(ua);
   const [nom, page] = /Firefox\//.test(ua) ? ["Firefox", "about:addons"]
@@ -20,7 +20,7 @@ export function navigateur(ua, { marques = "", brave = false } = {}) {
     : /Edg\//.test(ua) ? ["Edge", "edge://extensions"]
     : brave ? ["Brave", "brave://extensions"]
     : ["Chrome", "chrome://extensions"];
-  return { nom, page, mobile, magasin: MAGASINS[nom.replace(" GX", "")] || null };
+  return { nom, page, mobile, android: /Android/.test(ua), magasin: MAGASINS[nom.replace(" GX", "")] || null };
 }
 
 /** Extension chargée à la main et dépassée : les magasins, eux, la mettent à jour seuls. */

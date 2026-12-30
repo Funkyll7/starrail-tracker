@@ -655,6 +655,7 @@ ok3("extension : fiche du magasin ou installation à la main selon le navigateur
   assert.deepEqual(vu(`${chrome} Edg/140.0`), ["Edge", true, false]);
   assert.deepEqual(vu(`${chrome} OPR/120.0`, { marques: "Opera GX" }), ["Opera GX", false, false]);
   assert.deepEqual(vu("Mozilla/5.0 (Android 15; Mobile; rv:142.0) Gecko/142.0 Firefox/142.0"), ["Firefox", true, true]);
+  assert.deepEqual(["Android 15; Mobile", "iPhone; CPU iPhone OS 18_0 like Mac OS X"].map((x) => { const n = navigateur(`Mozilla/5.0 (${x}) Safari/604.1`); return [n.mobile, n.android]; }), [[true, true], [true, false]]);
   assert.equal(extensionVieille("1.3.0", navigateur(chrome)), true);
   assert.equal(extensionVieille("1.3.0", navigateur("Firefox/142.0")), false, "Firefox la met à jour seul");
 });

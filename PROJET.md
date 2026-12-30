@@ -3039,7 +3039,10 @@ Demande du joueur : une tier list par mode, tirée de nos données et non d'avis
 - Calcul : `.github/workflows/tierlist.yml`, à la main seulement, sur une branche (20 machines gratuites, environ 30 min, 790 000 combats). À refaire à chaque saison, personnage ou règle du simulateur changée.
 - `battle.js` : deux plantages corrigés (`jadeAttaque` sans cible, `idoleFin` après la fin du terrain secondaire). Records des deux comptes rejoués avant et après : résultats identiques.
 
-### 1.230.0 : places des invocations, provocation, fuites, miroir (2026-12-30)
+### 1.230.0 : Firefox pour Android en premier (2026-12-30)
+Essai du joueur avec son vrai compte dans Firefox pour Android : 59 personnages, puis 5 Voies lues sur 5 en arrière-plan. Sur Android, le guide d'import et `sansLecture()` proposent donc Firefox et la fiche de l'extension, puis l'ordinateur ; sur iPhone, l'ordinateur seul.
+
+### 1.231.0 : places des invocations, provocation, fuites, miroir (2026-12-30)
 - Places : `LocationType` de chaque `SummonMonster` extrait (`l` dans `capacites.json`) et joué par `Rencontre.placer`. `KeepOnEdge` prouvé sur deux combats filmés de Pom-Pom (BV1xssW66E6J p2 et p5). Avant, presque tout arrivait à droite, donc la diffusion touchait d'autres voisins. Reste : `Phase2Summon` de Zandar (FormationRecord) et les dés d'Aventurine, placés à la fin.
 - Automate grizzly : Provocation (`MCommon_CTRL_Taunt`), charge et extermination. Argenti en Fiction pure (`_Pingshu`) : Âme tenace, jamais jouée avant.
 - Magoret : fuit à sa 3e action. Projection dans le miroir : devient un autre ennemi à AV 0. Immortel crépusculaire : place des derniers morts d'abord (BV1H62pzTE9V p6 et p7).

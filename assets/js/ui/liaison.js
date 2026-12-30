@@ -15,11 +15,12 @@ import { importerUid, lireReponse, retrouver, fusionImport } from "../domain/mih
 import { chargerPersosJeu, aCompleter, idGroupe } from "../domain/groupes.js";
 import { maintenant } from "../core/dom.js";
 import { comparerVersions } from "../core/maj.js";
-import { navigateur, extensionVieille, VERSION_EXT } from "../domain/extension.js";
+import { navigateur, extensionVieille, MAGASINS, VERSION_EXT } from "../domain/extension.js";
 
 let ctx = null;
 const vue = { hoyo: null, copie: false, verif: false, erreur: "", google: false };
 const NAV = navigateur(navigator.userAgent, { marques: JSON.stringify((navigator.userAgentData || {}).brands || []), brave: !!navigator.brave });
+const ficheFirefox = () => `<a href="${MAGASINS.Firefox}" target="_blank" rel="noopener">${t("Extension pour Firefox")}</a>`;
 const erreur = (s) => (s ? `<p class="er" role="alert">${te(s)}</p>` : "");
 const extension = () => document.documentElement.dataset.layricalExt || null;
 /** Attente dans la feuille ; rendue inutile si le joueur la ferme. */
@@ -132,10 +133,10 @@ export function guide(c) {
   else if (!lecture) etatDuLien().then(redessiner);
   const n = !on ? 0 : ext ? 2 : 1;
   const fait = trajet(n);
-  const noms = [t("Connexion"), t(tel ? "Ordinateur" : "Extension"), "HoYoLAB"];
+  const noms = [t("Connexion"), t(tel && !NAV.android ? "Ordinateur" : "Extension"), "HoYoLAB"];
   const [titre, texte, corps] = [
     [t("Connecte-toi pour commencer"), t("Un seul bouton à toucher, sans mot de passe à créer. Ton compte te suit ensuite sur tous tes appareils."), `<div class="bts"><button class="go" data-lc="discord">${t("Se connecter avec Discord")}</button>${vue.google ? `<button class="go" data-lc="google">${t("Se connecter avec Google")}</button>` : ""}</div>`],
-    tel ? [t("Passe une fois sur ton ordinateur"), t("Ouvre Layrical là-bas avec le même compte et suis les étapes. Ton téléphone sera lié tout seul."), `<div class="bts"><button class="go" data-ll>${vue.copie ? t("Lien copié ✓") : t("Copier le lien")}</button><button class="sec" data-lverif>${vue.verif ? t("Revérifier") : t("C'est fait")}</button></div>`]
+    tel ? [t(NAV.android ? "Passe une fois par Firefox" : "Passe une fois sur ton ordinateur"), `${NAV.android ? `${t("Installe Firefox pour Android, puis l'extension Layrical :")} ${ficheFirefox()}. ${t("Un ordinateur marche aussi.")} ` : ""}${t("Ouvre Layrical là-bas avec le même compte et suis les étapes. Ton téléphone sera lié tout seul.")}`, `<div class="bts"><button class="go" data-ll>${vue.copie ? t("Lien copié ✓") : t("Copier le lien")}</button><button class="sec" data-lverif>${vue.verif ? t("Revérifier") : t("C'est fait")}</button></div>`]
       : [t("Ajoute l'extension Layrical"), t(NAV.magasin ? `Elle est gratuite. Touche le bouton, accepte dans ${NAV.nom}, puis reviens ici : la suite s'affiche toute seule.` : "Elle est gratuite et va chercher tes personnages pour toi. Une seule fois à faire."), installation()],
     [t("Lie ton compte HoYoLAB"), t("Déjà connecté à HoYoLAB dans ce navigateur ? Lie-le directement. Sinon, ouvre HoYoLAB, connecte-toi et reviens."), `<p class="gun">${t("En touchant « Lier avec l'extension », tu acceptes que l'extension lise deux cookies de connexion HoYoLAB (ltuid_v2 et ltoken_v2) et les envoie au serveur de Layrical. Ils y sont gardés chiffrés, servent seulement à lire tes données Star Rail, et sont effacés quand tu délies ton compte.")} <a href="privacy.html" target="_blank" rel="noopener">${t("Confidentialité")}</a></p><div class="bts"><button class="go" data-lx>${t("Lier avec l'extension")}</button><a class="sec" href="https://www.hoyolab.com/" target="_blank" rel="noopener">${t("Ouvrir HoYoLAB")}</a></div>`],
   ][n];
@@ -298,7 +299,7 @@ export async function releverVoie(c) {
   return fiches.length;
 }
 /** Navigateur sans l'extension (téléphone surtout) : rien n'arrivera ici tout seul, on dit où lire les autres Voies. `jamais` : noms des fiches jamais lues. */
-const sansLecture = (jamais) => `<p><b>${t("Les autres Voies du Pionnier et l'autre March 7th ne se lisent pas ici.")}</b> ${t(NAV.mobile && !NAV.magasin ? "Il faut un ordinateur avec l'extension Layrical. Une fois lues là-bas, elles arrivent ici avec ton compte." : "Installe la dernière extension Layrical dans ce navigateur, puis réimporte.")}</p>${jamais.length ? `<p>${t("Pas encore lues :")} ${jamais.map(te).join(", ")}</p>` : ""}`;
+const sansLecture = (jamais) => `<p><b>${t("Les autres Voies du Pionnier et l'autre March 7th ne se lisent pas ici.")}</b> ${NAV.mobile && !NAV.magasin ? `${NAV.android ? `${t("Il faut Firefox pour Android ou un ordinateur, avec l'extension Layrical.")} ${ficheFirefox()}.` : t("Il faut un ordinateur avec l'extension Layrical.")} ${t("Une fois lues là-bas, elles arrivent ici avec ton compte.")}` : t("Installe la dernière extension Layrical dans ce navigateur, puis réimporte.")}</p>${jamais.length ? `<p>${t("Pas encore lues :")} ${jamais.map(te).join(", ")}</p>` : ""}`;
 function bilanVoies({ n, douteux, manque, fermee, nonLues }) {
   const p = [];
   if (n && !manque) p.push(t("Tes autres Voies ont été lues, reliques et eidolons compris."));
