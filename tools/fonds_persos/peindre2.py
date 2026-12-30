@@ -6,7 +6,7 @@ p=StableDiffusionInpaintPipeline.from_pretrained(S+'ds',variant='fp16',torch_dty
 p.scheduler=LCMScheduler.from_config(p.scheduler.config); p.load_lora_weights(S+'lcm',weight_name='pytorch_lora_weights.safetensors'); p.fuse_lora(); p.set_progress_bar_config(disable=True)
 SC=eval(open('scenes.txt').read()); W,H=1280,576; os.makedirs('peint',exist_ok=True)
 FORT={'1003','1004','1006','1008','1009','1013','1015','1102','1104','1106','1107','1110','1111','1112','1201','1202','1204','1206','1207','1208','1209','1210','1212','1214','1215','1217','1218','1220','1222','1224','1225','1302','1303','1304','1306','1307','1308','1309','1312','1313','1315','1401','1403','1406','1501','1503','1505','1506','1508','1509','1512','8008'} # scène décrite d'après l'affiche, décor davantage redessiné
-NEUF={'1512','1013','1307','1312','1203','1205','1112','1208','1215','1321'} # décor entièrement redessiné, sans partir de l'agrandi de l'affiche
+NEUF={'1512','1013','1307','1203','1205','1112','1208','1215','1321'} # décor entièrement redessiné, sans partir de l'agrandi de l'affiche
 GR={'1208':3,'1006':4,'1009':4,'1013':4,'1209':4,'1307':4,'1308':4,'1312':4,'1401':4,'1503':4,'1505':4,'1001':4,'1321':4} # tirage choisi à l'œil
 for k in sys.argv[1:]:
     t=time.time(); f=k in FORT or k in NEUF; d=Image.open(f'dep/{k}.png').resize((W,H),Image.LANCZOS); m=Image.open(f'dep/{k}-m.png').resize((W,H)).point(lambda v:0 if v>2 else 255).filter(F.GaussianBlur(3))
