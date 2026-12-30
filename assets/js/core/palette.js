@@ -5,7 +5,7 @@
  */
 export const PALETTES = [
   { id: "ivoire", nom: "Layrical", couleurs: ["#0e1521", "#33435a", "#e0b983"] },
-  { id: "minuit", nom: "Penacony, minuit (sombre)", couleurs: ["#190f19", "#493c4a", "#f1cf31"] },
+  { id: "minuit", nom: "Penacony, minuit", couleurs: ["#190f19", "#493c4a", "#f1cf31"] },
   { id: "penacony", nom: "Penacony", couleurs: ["#041647", "#2e4984", "#fba95b"] },
   { id: "express", nom: "Express astral", couleurs: ["#2d070d", "#65353a", "#efdbbd"] },
   { id: "xianzhou", nom: "Xianzhou", couleurs: ["#001e18", "#2c5048", "#7edab3"] },
