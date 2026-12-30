@@ -110,6 +110,15 @@ export function ligneExtension() {
   return extensionVieille(v, NAV) ? { sous: t(`Version ${v} installée, ${VERSION_EXT} disponible`), fin: `<em>${t("Mettre à jour")}</em>` } : { sous: t(`Version ${v} installée`), fin: "✓", fixe: true };
 }
 
+/** L'Express astral roule jusqu'à l'étape en cours. La page se redessine souvent : le trajet reprend où il en était au lieu de repartir. */
+const TRAJET = 1400;
+let gare = -1, dep = -1, t0 = 0;
+function express(n) {
+  if (n !== gare) { dep = gare; gare = n; t0 = Date.now(); }
+  const passe = Date.now() - t0;
+  return `<div class="exp" aria-hidden="true"><img src="assets/img/express.webp" alt="" style="--n:${n};--de:${dep};${passe < TRAJET ? `animation:exproule ${TRAJET}ms ${-passe}ms cubic-bezier(.2,.75,.25,1)` : ""}"></div>`;
+}
+
 /** Guide de la page Compte tant que HoYoLAB n'est pas lié : trois étapes, celle à faire est ouverte. */
 export function guide(c) {
   ctx = c;
@@ -125,7 +134,7 @@ export function guide(c) {
     [t("Lie ton compte HoYoLAB"), t("Déjà connecté à HoYoLAB dans ce navigateur ? Lie-le directement. Sinon, ouvre HoYoLAB, connecte-toi et reviens."), `<p class="gun">${t("En touchant « Lier avec l'extension », tu acceptes que l'extension lise deux cookies de connexion HoYoLAB (ltuid_v2 et ltoken_v2) et les envoie au serveur de Layrical. Ils y sont gardés chiffrés, servent seulement à lire tes données Star Rail, et sont effacés quand tu délies ton compte.")} <a href="privacy.html" target="_blank" rel="noopener">${t("Confidentialité")}</a></p><div class="bts"><button class="go" data-lx>${t("Lier avec l'extension")}</button><a class="sec" href="https://www.hoyolab.com/" target="_blank" rel="noopener">${t("Ouvrir HoYoLAB")}</a></div>`],
   ][n];
   return `<section class="gui"><div class="gui-l"><header><img src="assets/img/pompom.webp" alt=""><div><h2>${t("Importe ton compte")}</h2><p>${t("Trois petites étapes, et tous tes personnages arrivent avec leur équipement et tes étoiles.")}</p></div></header>
-<ol class="voy">${noms.map((x, i) => `<li class="${i < n ? "ok" : i === n ? "now" : ""}"${i === n ? ' aria-current="step"' : ""}><span><b>${i < n ? "✓" : i + 1}</b>${x}</span></li>`).join("")}</ol>
+${express(n)}<ol class="voy">${noms.map((x, i) => `<li class="${i < n ? "ok" : i === n ? "now" : ""}"${i === n ? ' aria-current="step"' : ""}><span><b>${i < n ? "✓" : i + 1}</b>${x}</span></li>`).join("")}</ol>
 <div class="gue"><h3>${titre}</h3><p>${texte}</p>${erreur(vue.erreur)}${corps}</div>
 <footer><p><b>${t("Juste envie d'essayer ?")}</b> ${t("Ton UID suffit : rien à installer, mais seulement les personnages de ta vitrine.")}</p><button class="sec" data-lu>${t("Utiliser mon UID")}</button>${on && !NAV.mobile ? `<button class="lien" data-lk>${t("Lier sans extension")}</button>` : ""}</footer></div></section>`;
 }

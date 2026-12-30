@@ -625,7 +625,7 @@ html, body { height: 100%; overflow: hidden; }
 .n .cte, .n .inf { display:grid;gap:12px;width:100%;margin:0 auto }
 .n .cte h2, .n .inf h2 { font-size:26px;line-height:1.15 }
 .n .cte h3, .n .inf h3 { font-size:15px;font-weight:600;color:var(--dim);margin-top:8px }
-/* Page Compte. Bandeau du joueur : ses personnages de bannière en lames inclinées. Guide : Pom-Pom, ciel étoilé, et trois étapes en lames comme le menu du haut. */
+/* Page Compte. Bandeau du joueur : ses personnages de bannière en lames inclinées. Guide : Pom-Pom, ciel étoilé, et trois étapes en lames où roule l'Express astral. */
 .lay #ec>:is(.hro,.gui) { margin:0 calc(-1*var(--px)) 6px } .lay.pc #ec>.gui { margin-bottom:12px } .lay #ec>.hro+.gui { margin-top:-16px } .lay.pc #ec>.hro { margin-bottom:12px } .lay.pc #ec>.hro+.gui { margin-top:-22px }
 .lay #ec>.gui:first-child { padding-top:calc(var(--ht) + 14px) }
 .n .hro { position:relative;overflow:hidden;background:linear-gradient(180deg,var(--cie),var(--bg)) }
@@ -647,7 +647,10 @@ html, body { height: 100%; overflow: hidden; }
 .n .gui::before { content:"";position:absolute;inset:0;background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,#0000) 0 0/210px 190px,radial-gradient(1.5px 1.5px at 70% 65%,#cfe0ff,#0000) 0 0/210px 190px,radial-gradient(2px 2px at 45% 85%,#ffe2b0,#0000) 0 0/210px 190px;-webkit-mask:linear-gradient(90deg,#000,#0000 calc(50% - 390px),#0000 calc(50% + 390px),#000);mask:linear-gradient(90deg,#000,#0000 calc(50% - 390px),#0000 calc(50% + 390px),#000) } .lay:not(.pc) .n .gui::before, .lay:not(.pc) .n.gui::before { display:none }
 .n .gui-l { position:relative;max-width:760px;margin:0 auto;padding:20px 16px 22px;display:grid;gap:18px }
 .n .gui header { display:flex;align-items:center;gap:14px } .n .gui header img { width:84px;height:84px;flex:none } .n .gui h2 { font-size:28px;font-weight:800;line-height:1.08;letter-spacing:-.01em } .n .gui header p { color:var(--dim);margin-top:4px;line-height:1.35 }
-.n .voy { list-style:none;margin:0;padding:0 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px }
+/* L'Express astral : son sillage de lumière suit le haut des lames, la locomotive s'arrête au bout de l'étape en cours. */
+.n .exp { --l:640px;position:relative;height:calc(var(--l)*.14);margin:0 8px calc(var(--l)*-.042 - 18px);overflow:hidden;-webkit-mask:linear-gradient(90deg,#0000,#000 9%);mask:linear-gradient(90deg,#0000,#000 9%) } .lay:not(.pc) .n .exp { --l:clamp(380px,118cqw,560px) }
+.n .exp img { position:absolute;top:0;width:var(--l);max-width:none;left:calc((var(--n) + 1)*100%/3 - var(--l)) } @keyframes exproule { from { left:calc((var(--de) + 1)*100%/3 - var(--l)) } }
+.n .voy { position:relative;list-style:none;margin:0;padding:0 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px }
 .n .voy li { min-height:58px;transform:skewX(-9deg);display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 7%,transparent);border-bottom:3px solid color-mix(in srgb,var(--ink) 18%,transparent);color:var(--dim) }
 .n .voy li>span { transform:skewX(9deg);display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;line-height:1.1 } .n .voy b { font-size:24px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums }
 .n .voy .ok { border-color:var(--or);color:var(--ink) } .n .voy .ok b { color:var(--or);font-size:18px }
