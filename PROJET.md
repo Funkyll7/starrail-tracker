@@ -3101,6 +3101,14 @@ Signalé par le joueur : la simulation du Roi ne disait pas quelle bénédiction
 ### 1.240.0 : page Compte sur grand écran (2026-12-30)
 Retour du joueur : « c'est décalé en haut il y a un trou à gauche de funkyll ». Le texte suivait une colonne centrée de 1 100 px, les portraits allaient jusqu'au bord. Bandeau et cartes partent maintenant de 28 px, comme le logo et la photo de la barre (`.hro`, `.hro~.cte` dans `menus.css`) ; hauteur, nom et cartes grandissent avec l'écran. Sans bandeau, la colonne reste centrée.
 
+### 1.241.0 : versions Novaflare des 10 personnages (2026-12-30)
+- Cause : `persos.json` mélangeait les deux versions du kit (textes d'origine et renforcés). `tools/versions_novaflare.py` les sépare : la version Novaflare au premier niveau, l'autre dans `origine`. À lancer après `extraire_donnees.py` et `extraire_arbres.py`, avant `extraire_traces.mjs` et `traduire_jeu.py`.
+- Personnages : Welt, Kafka, Louve d'argent, Seele, Blade, Jingliu, Huohuo, Sparkle, Cygne noir, Luciole. Leurs 60 eidolons, leurs capacités et leurs traces sont comparés aux fichiers du jeu dans `test_domaine`.
+- La version suit le compte : HoYoLAB donne `cur_enhanced_id`. Sans cette information, la version Novaflare (celle du jeu par défaut) est jouée.
+- Moteur, version Novaflare : Sparkle (l'E1 n'allonge plus Énigme, bonus de DGT CRIT 2 tours, compté par allié), Cygne noir (E1 lu ennemi par ennemi, limite de 80 cumuls à l'E6 aussi après une détonation). Les huit autres étaient justes.
+- Moteur, version d'origine : règles complétées pour neuf personnages (Huohuo était juste).
+- Records : 200 combats, les deux comptes, tous modes : résultats identiques avant et après.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
