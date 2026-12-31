@@ -307,7 +307,11 @@ html, body { height: 100%; overflow: hidden; }
 .n .ong .pil { background:var(--ink);border-radius:8px }
 #dlg .ong .pil { background:var(--enc) }
 .n .mds .pil { background:color-mix(in srgb,var(--bg) 90%,transparent);border-radius:9px;box-shadow:inset 0 -3px var(--or) }
-@container (max-width:1120px) { .lay.pc .nav button { padding:0 14px } .lay.pc .nav .mi, .lay.pc .haut .nom { display:none } }
+/* Menu du haut : au centre s'il y a la place, sinon rangé après le logo, pour ne pas toucher la langue ni le compte. */
+@container (max-width:1620px) { .lay.pc .nav { left:172px;transform:none } .lay.pc .nav button { padding:0 13px } }
+@container (max-width:1440px) { .lay.pc .haut .nom { display:none } }
+@container (max-width:1300px) { .lay.pc .nav .mi { display:none } }
+@container (max-width:1120px) { .lay.pc .nav button { padding:0 9px;font-size:15px } }
 /* Même inclinaison que les lames de la page Compte. */
 .lay :is(.nav,.fpg) .pil { transform:skewX(-9deg);background:linear-gradient(#0000 15%,color-mix(in srgb,var(--or) 26%,transparent));border-bottom:3px solid var(--or) }
 /* Décor animé des modes (effets.js) : le fond dérive, chaque figure bouge à son rythme, l'étage choisi a son cercle. */
