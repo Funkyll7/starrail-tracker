@@ -80,3 +80,13 @@ export function finirNote({ role: r, taches, versions, seuils, utiles }, resulta
   const force = contre(0), reliques = contre(versions === 2 ? 0 : 2);
   return { role: r, force, reliques, utiles, rang: r === "attaquant" && seuils ? rangDe(Math.round(reliques * 1000) / 1000, seuils) : rangDe(utiles, SEUILS_UTILES), ref: ROLLS_REF };
 }
+
+/**
+ * Ligne envoyée au classement. Un seul nombre, à eidolons et cône égaux : `reliques` pour un attaquant, sinon la part des améliorations de la référence.
+ * null : statistiques remplies à la main, elles ne prouvent rien.
+ */
+export function ligneClassement(p, note, banc) {
+  if (!["hoyolab", "uid"].includes(p.source)) return null;
+  const v = note.role === "attaquant" ? note.reliques : note.utiles / note.ref, c = porte(p);
+  return { perso: kitDe(p), banc, note: Math.min(3, Math.round(v * 1000) / 1000), eidolon: p.eidolon || 0, cone: c ? String(c.idJeu) : null, s: c ? c.s : null };
+}

@@ -3200,7 +3200,15 @@ Bouton « Note du build » sur la fiche (`ui/note.js`), calcul dans `domain/note
 - Lettre : S, A, B, C, D dès 32, 26, 20, 13, 6 améliorations utiles, sinon E. Attaquant : `reliques`, comparé à la vitesse mesurée avec autant d'améliorations (`seuils`, propres à chacun). Soutien et survie : améliorations lues sur le panneau, car leurs statistiques changent à peine la durée d'un combat (Ruan Mei : 96,6 % sans aucune sous-stat, 94,2 % avec dix).
 - Incertitude : environ 1 point (Castorice et Luciole rejouées sur d'autres graines). C'est un choix de présentation, pas une règle du jeu : aucune fiche de revue ne change.
 - Après chaque nouvelle tier list : `node tools/tierlist/banc.mjs` (le test le rappelle). Personnages de la bêta : pas de note.
-- Classement entre joueurs : attend l'accord du joueur (nouvelles tables Supabase). Aucune source publique utilisable : Enka demande de ne pas remplir de base avec ses données, Astral Terminal interdit la copie automatique.
+- Classement entre joueurs : 1.250.0.
+
+### 1.250.0 : classement des builds entre joueurs
+
+Accord du joueur le 31/12/2026. Tables `classement_joueurs` et `classement_notes`, fonctions `classement_places` et `classement_liste` : `supabase/classement.sql`, déjà appliqué au projet.
+- Volontaire : on s'inscrit avec un pseudo depuis la note du build ; se retirer efface tout. L'UID n'est jamais envoyé, et la base refuse un pseudo de neuf chiffres. Chacun ne lit que ses lignes ; les autres passent par les fonctions, sans identifiant, pour les joueurs connectés seulement.
+- Un seul nombre par personnage, à eidolons et cône égaux. Seules les fiches lues par HoYoLAB ou par UID entrent. Notes d'un même banc seulement : après une nouvelle tier list, chacun recalcule.
+- Limite connue : la note est calculée dans le navigateur, un tricheur peut en envoyer une fausse. À revoir si cela arrive.
+- Pas de place « mondiale » au sens du jeu entier : aucune source publique utilisable (Enka demande de ne pas remplir de base avec ses données, Astral Terminal interdit la copie automatique).
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 

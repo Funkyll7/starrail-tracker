@@ -1,10 +1,17 @@
 {
-  "version": "1.249.0",
+  "version": "1.250.0",
   "date": "2026-12-31",
   "notes": [
-    "Nouveau dans Personnages : la note du build. Le site joue tes combats avec tes reliques, puis avec l'équipement conseillé par le guide, et te donne une lettre de S à E, à cône et eidolons égaux."
+    "Nouveau : le classement des joueurs. Depuis la note d'un build, choisis un pseudo et vois la place de ton personnage parmi les joueurs de Layrical qui participent. C'est facultatif, ton UID n'est jamais montré, et tu peux te retirer quand tu veux."
   ],
   "historique": [
+    {
+      "version": "1.250.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Nouveau : le classement des joueurs. Depuis la note d'un build, choisis un pseudo et vois la place de ton personnage parmi les joueurs de Layrical qui participent. C'est facultatif, ton UID n'est jamais montré, et tu peux te retirer quand tu veux."
+      ]
+    },
     {
       "version": "1.249.0",
       "date": "2026-12-31",

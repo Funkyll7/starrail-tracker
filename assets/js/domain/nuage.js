@@ -183,6 +183,42 @@ export class NuageSync {
     return change;
   }
 
+  /**
+   * Classement des builds (supabase/classement.sql), seulement pour qui s'inscrit. L'UID n'y va jamais.
+   * Rend le pseudo d'inscription, ou null.
+   */
+  async inscritClassement() {
+    const { data, error } = await (await sb()).from("classement_joueurs").select("pseudo").eq("user_id", this.user.id).maybeSingle();
+    if (error) throw error;
+    return data ? data.pseudo : null;
+  }
+  async inscrireClassement(pseudo) {
+    const { error } = await (await sb()).from("classement_joueurs").upsert({ user_id: this.user.id, pseudo });
+    if (error) throw new Error(error.code === "23505" ? "Ce pseudo est déjà pris." : error.code === "23514" ? "Ce pseudo n'est pas accepté : 2 à 20 caractères, et pas ton UID." : error.message);
+  }
+  /** Efface l'inscription ; la base efface ses notes avec elle. */
+  async quitterClassement() {
+    const { error } = await (await sb()).from("classement_joueurs").delete().eq("user_id", this.user.id);
+    if (error) throw error;
+  }
+  /** `notes` : [{ perso, banc, note, eidolon, cone, s }]. */
+  async envoyerNotes(notes) {
+    if (!notes.length) return;
+    const maj = new Date().toISOString(), { error } = await (await sb()).from("classement_notes").upsert(notes.map((n) => ({ ...n, user_id: this.user.id, maj })));
+    if (error) throw error;
+  }
+  /** { perso: { place, total } } pour le joueur connecté. */
+  async placesClassement(banc) {
+    const { data, error } = await (await sb()).rpc("classement_places", { p_banc: banc });
+    if (error) throw error;
+    return Object.fromEntries(data.map((x) => [x.perso, x]));
+  }
+  async listeClassement(perso, banc) {
+    const { data, error } = await (await sb()).rpc("classement_liste", { p_perso: perso, p_banc: banc });
+    if (error) throw error;
+    return data;
+  }
+
   planifier() {
     if (!this.configure) return;
     clearTimeout(this.minuteur);

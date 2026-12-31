@@ -827,7 +827,7 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
 
 /* --- Note du build : banc, améliorations utiles, calcul --- */
 {
-  const { preparerNote, finirNote, partiesDuBanc, COMBATS } = await import("../assets/js/domain/note.js");
+  const { preparerNote, finirNote, partiesDuBanc, ligneClassement, COMBATS } = await import("../assets/js/domain/note.js");
   const { compteReference } = await import("./tierlist/reference.mjs");
   const lireD = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), "utf8"));
   const banc = lireD("reference/banc-note"), persos = lireD("reference/persos").persos, cones = Object.values(lireD("reference/cones").cones), parties = partiesDuBanc(banc, Object.fromEntries(Object.keys(banc.saisons).map((m) => [m, lireD(`modes/${m}`)])));
@@ -851,5 +851,11 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     const r = finirNote(b, jouer(b, [600, 300, 300]));
     assert.deepEqual([r.force, r.reliques, r.rang].map((v) => (v.toFixed ? Number(v.toFixed(6)) : v)), [2, 1, "A"]);
     assert.equal(preparerNote({ ...P.castorice, stats: {} }, D), null);
+  });
+  ok("classement : une seule note par personnage, sans UID, jamais des statistiques remplies à la main", () => {
+    const n = { role: "attaquant", reliques: 0.98765, utiles: 13, ref: 26 }, p = { ...P.castorice, source: "hoyolab", uid: "700000000" };
+    assert.deepEqual(ligneClassement(p, n, "x"), { perso: "castorice", banc: "x", note: 0.988, eidolon: 0, cone: P.castorice.cone.idJeu, s: 1 });
+    assert.equal(ligneClassement(p, { ...n, role: "soutien" }, "x").note, 0.5);
+    assert.equal(ligneClassement({ ...p, source: "manuel" }, n, "x"), null);
   });
 }

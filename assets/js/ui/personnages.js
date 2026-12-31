@@ -24,7 +24,7 @@ import { doublons, NOM_STAT, STAT_EN_PCT } from "../domain/mihomo.js";
 import { competencesNiveaux, NIVEAU_MAX_COMP } from "../domain/sim/eidolons.js";
 import { listeBuilds, copierBuild } from "../domain/sim/builds.js";
 import { importer } from "./liaison.js";
-import { chargerBanc, notable, noteDe, feuilleNote, lancerNote } from "./note.js";
+import { chargerBanc, notable, noteDe, feuilleNote, lancerNote, gesteClassement } from "./note.js";
 import { cadrage } from "./cadrages.js";
 import { persosBeta } from "../domain/beta.js";
 
@@ -395,8 +395,9 @@ surClic((b, d) => {
   else if ("be" in d || "bc" in d) { const x = "bc" in d ? mesBuilds(p)[V.build] : listeBuilds(p)[0], n = (p.builds || []).filter((y) => y && !y.supprime).length + 1; changeBuilds((q) => { q.builds = [...(q.builds || []), copierBuild(x, `Build ${n}`)]; }); V.build = 99; feuilleBuilds(true); }
   else if ("bx" in d) { const x = mesBuilds(p)[V.build], b0 = p; changeBuilds((q) => { q.builds = q.builds.filter((y) => y.id !== x.id); if (q.buildChoisi === x.id) q.buildChoisi = "reliques"; }); V.build = 0; ferme(); dit(`${x.nom} supprimé`, () => { changeBuilds((q) => { q.builds = b0.builds; q.buildChoisi = b0.buildChoisi; }); }); }
   else if ("bm" in d) { const q = structuredClone(p), x = q.builds.find((y) => y.id === mesBuilds(p)[V.build].id); ouvre(formulaireBuild(ctx, q, x, () => ctx.compte.enregistrerPerso(structuredClone(q)), ferme), { large: true, apres: () => rendre(true) }); }
-  else if ("no" in d) feuilleNote(p, () => rendre(true));
-  else if ("nog" in d) lancerNote(p, () => rendre(true));
+  else if ("no" in d) feuilleNote(ctx, p, () => rendre(true));
+  else if ("nog" in d) lancerNote(ctx, p, () => rendre(true));
+  else if (gesteClassement(ctx, d, p, () => rendre(true))) return true;
   else if ("rs" in d) feuilleReglages();
   else if ("rm" in d) { ferme(); change((q) => { q.niveau = 80; q.elevation = 6; q.traces = {}; q.niveauxComp = Object.fromEntries(competencesNiveaux(idDe(q)).map((c) => [c.type, NIVEAU_MAX_COMP[c.type] || 10])); }, "Tout est au maximum"); }
   else if ("rf" in d) { ferme(); editerPerso(ctx, p.id, () => rendre(true)); }
