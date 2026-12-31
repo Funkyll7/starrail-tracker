@@ -354,7 +354,7 @@ html, body { height: 100%; overflow: hidden; }
 .n .past { justify-self:start;display:flex;align-items:center;gap:7px;padding:0 14px 0 10px;border-radius:22px;background:var(--ink);color:var(--sor);font-weight:600;font-size:14px }
 .n .past i { width:22px;height:22px;background:currentColor;-webkit-mask:var(--i) 50%/contain no-repeat;mask:var(--i) 50%/contain no-repeat }
 .n .past b { font-size:13px;margin-left:3px }
-.n .opt small { display:block;color:var(--or);font-size:13px }
+.n .opt small { display:block;color:var(--or);font-size:13px } .n .opt .lno { display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px } .n .opt .ins { height:24px }
 .n .bbt { font-size:15px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px }
 .n .bbt p { margin:0!important;min-height:44px;display:flex;align-items:center }
 .n .bbt .lien { color:var(--enc);font-weight:600 }
