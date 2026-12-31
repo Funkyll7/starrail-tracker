@@ -183,6 +183,52 @@ export class NuageSync {
     return change;
   }
 
+  /**
+   * Classement des builds (supabase/classement.sql), seulement pour qui s'inscrit. L'UID n'y va jamais.
+   * Rend { pseudo, photo } de l'inscription, ou null.
+   */
+  async inscritClassement() {
+    const { data, error } = await (await sb()).from("classement_joueurs").select("*").eq("user_id", this.user.id).maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+  /** Le nom du compte Discord ou Google que les autres verront : la base le lit elle-même, la page ne l'envoie pas. null : aucun nom convenable. */
+  async nomClassement() {
+    const { data, error } = await (await sb()).rpc("classement_nom");
+    if (error) throw error;
+    return data;
+  }
+  /** La photo que les autres verront : identifiant du personnage choisi, ou adresse Discord ou Google. Lue par la base dans le compte enregistré, qui part donc d'abord. */
+  async photoClassement() {
+    await this.envoyer();
+    return this.appelClassement("photo");
+  }
+  async inscrireClassement() {
+    const { error } = await (await sb()).rpc("classement_inscrire");
+    if (error) throw error;
+  }
+  /** Efface l'inscription ; la base efface ses notes avec elle. */
+  async quitterClassement() {
+    const { error } = await (await sb()).from("classement_joueurs").delete().eq("user_id", this.user.id);
+    if (error) throw error;
+  }
+  async appelClassement(nom, args) {
+    const { data, error } = await (await sb()).rpc(`classement_${nom}`, args);
+    if (error) throw error;
+    return data;
+  }
+  /** `notes` : lignesClassement(). La base vérifie les droits dans le compte enregistré : il part donc d'abord. Rend le nombre de lignes acceptées. */
+  async envoyerNotes(notes, banc) {
+    if (!notes.length) return 0;
+    await this.envoyer();
+    return this.appelClassement("envoyer", { p_banc: banc, p_notes: notes });
+  }
+  /** { "perso cat": { place, total } } pour le joueur connecté. */
+  async placesClassement(banc) { return Object.fromEntries((await this.appelClassement("places", { p_banc: banc })).map((x) => [`${x.perso} ${x.cat}`, x])); }
+  /** { "perso cat": { pseudo, note, total } } : le premier de chaque classement. */
+  async premiersClassement(banc) { return Object.fromEntries((await this.appelClassement("premiers", { p_banc: banc })).map((x) => [`${x.perso} ${x.cat}`, x])); }
+  listeClassement(perso, banc, cat) { return this.appelClassement("liste", { p_perso: perso, p_banc: banc, p_cat: cat }); }
+
   planifier() {
     if (!this.configure) return;
     clearTimeout(this.minuteur);

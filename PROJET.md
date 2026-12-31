@@ -3192,6 +3192,68 @@ Le rang se calcule sur le chiffre arrondi qui est affiché. Restent inexpliqués
 `ui/personnages.js` : `fond(p)`, et `DECALE` quand une arme ou un compagnon tombait derrière un panneau. Sans fichier (personnage récent), l'illustration revient. Téléphone inchangé.
 Affiches de la 5.0 (scène dans un cercle) : `rond.py`. Le joueur a validé les 105 fonds le 31/12/2026.
 
+### 1.249.0 : note du build dans l'onglet Personnages
+
+Bouton « Note du build » sur la fiche (`ui/note.js`), calcul dans `domain/note.js`, banc fixe dans `data/reference/banc-note.json`.
+- Banc : pour chaque personnage, sa meilleure « équipe de rêve » de la tier list dans les 4 modes, soit 20 combats joués 10 fois. Alliés, ennemis, bénédictions et graines sont les mêmes pour tous les joueurs.
+- Deux chiffres : `reliques` (référence avec les mêmes eidolons et le même cône, donc niveau, traces et reliques seuls) et `force` (référence E0, cône du guide). 100 % = la référence de la tier list, 26 améliorations.
+- Lettre : voir 1.253.0.
+- Incertitude : environ 1 point (Castorice et Luciole rejouées sur d'autres graines). C'est un choix de présentation, pas une règle du jeu : aucune fiche de revue ne change.
+- Après chaque nouvelle tier list : `node tools/tierlist/banc.mjs` (le test le rappelle). Personnages de la bêta : pas de note.
+- Classement entre joueurs : 1.250.0.
+
+### 1.250.0 : classement des builds entre joueurs
+
+Accord du joueur le 31/12/2026. Tables `classement_joueurs` et `classement_notes`, fonctions `classement_places` et `classement_liste` : `supabase/classement.sql`, déjà appliqué au projet.
+- Volontaire : on s'inscrit depuis la note du build ; se retirer efface tout. L'UID n'est jamais envoyé. Chacun ne lit que ses lignes ; les autres passent par les fonctions, sans identifiant, pour les joueurs connectés seulement.
+- Un seul nombre par personnage, à eidolons et cône égaux. Seules les fiches lues par HoYoLAB ou par UID entrent. Seules les notes du même calcul sont classées ensemble : `calcul` dans `banc-note.json` est l'empreinte de 192 combats témoins (`tools/tierlist/temoin.mjs`). Une règle qui ne joue dans aucun de ces combats passe inaperçue : augmenter alors `GENERATION`. Pas d'empreinte du code lui-même : il change plusieurs fois par jour, le classement serait toujours vide. Si un combat témoin change, le test échoue : on relance l'outil, et les anciennes notes sortent du classement jusqu'à ce que chacun recalcule la sienne.
+- Limite connue : la note est calculée dans le navigateur, un tricheur peut en envoyer une fausse. À revoir si cela arrive.
+- Pas de place « mondiale » au sens du jeu entier : aucune source publique utilisable (Enka demande de ne pas remplir de base avec ses données, Astral Terminal interdit la copie automatique).
+
+### 1.250.1 : le nom du classement est celui du compte connecté
+
+Demande du joueur le 31/12/2026, contre les abus. La base lit elle-même le nom Discord ou Google (`classement_nom`, `classement_inscrire`) dans `auth.identities`, que le joueur ne peut pas écrire ; la page ne l'envoie plus et n'a plus le droit d'écrire la table.
+- Discord : noms uniques. Google : c'est souvent le vrai nom, donc il est montré avant de participer ; il n'est pas unique, le second devient « Nom (2) ». Jamais l'e-mail.
+- Le nom est lu à l'inscription. Pour le changer : se retirer, se reconnecter, participer à nouveau.
+
+### 1.251.0 : page Classement à part, quatre catégories
+
+Demande du joueur (31/12/2026) : une page comme Pulls, où l'on choisit un personnage et voit qui est premier, avec plusieurs statistiques et E0S0, E0S1, E2S1, sans limite.
+
+- `ui/classement.js` (menu sur ordinateur, tuile d'Infos du jeu sur téléphone ; `?onglet=classement&sous=<perso>`). L'inscription et le calcul restent dans `ui/note.js`.
+- `domain/note.js` : `categories` (droits), `ramener` (eidolons, cône et S imposés ; niveau, traces et reliques du joueur gardés), `lignesClassement`. Toutes les catégories ont la même référence (E0, cône du guide S1). E0S0 : le cône accessible de `reference.js`, S5. Un build déjà joué n'est pas rejoué. Contrôle : le même équipement avec E6 et S5 ramené en E0S1 rend 100 % (Castorice).
+- Soutien ou soigneur : améliorations utiles / 26 dans les trois catégories fixes, vitesse simulée en « sans limite ». 4★ et Pionnier : pas de cône signature, donc E0S0 et sans limite seulement.
+- `data/reference/signatures.json` (`tools/signatures.mjs`) : cône signature de chaque 5★, premier cône du guide HoYoLAB ; Clara, Bailu et Jingliu d'après honkai-star-rail.fandom.com. **À chaque nouveau personnage : relancer l'outil et rejouer l'insertion dans la base.**
+- Base (`supabase/classement.sql`) : `classement_envoyer` lit elle-même les eidolons et les cônes du compte enregistré et ignore une catégorie sans droit ; plus aucune écriture directe des notes. Les inscrits et leurs notes sont gardés (catégorie « avant », non montrée), à recalculer une fois. Limite : un joueur peut modifier son propre compte enregistré ; seule une lecture HoYoLAB par le serveur prouverait davantage.
+- Les réglages de simulation du joueur (`surcharge`) ne comptent plus dans la note.
+- Présentation (deuxième retour du joueur, même jour) : bandeau avec l'illustration du personnage, podium des trois premiers, leurs statistiques dans les mêmes colonnes, pseudo et photo de profil bien visibles. `ui/insigne.js` dessine 1, 2, 3 et les lettres de la note en métal penché, avec une tranche fine (repris après « les chiffres sont laids », puis allégés après « trop massifs » ; références regardées : le « 999 » de l'illustration de Louve d'argent Niv. 999, les places de Super Smash Bros. et Mario Kart Wii, les rangs de Zenless Zone Zero) : S et 1 ont les couleurs du rang S affiché sous elle pendant son ultime (hoyolab.com/article/45544182), A et 2 en or, B et 3 en argent.
+- Photo : personnage choisi dans le profil, sinon celle de Discord ou de Google. La base la lit elle-même (`classement_photo`), et rien n'est montré avant que le joueur ait vu et validé.
+- Lettres (demande du joueur, 31/12/2026 : égaler le guide donne S, SS et SSS au-dessus) : remplacées en 1.253.0.
+
+### 1.252.0 : noter tout le compte, notes en cartes
+
+Demande du joueur (31/12/2026) : un bouton pour noter tous les builds avec le temps estimé, toujours en arrière-plan, puis une ouverture de cartes de la pire note à la meilleure.
+
+- `ui/note.js` : une seule file (`srt.file`) pour un personnage ou tout le compte. Elle repart au chargement : un téléphone qui met la page en pause ou la ferme ne perd que le personnage en cours. Avancement dans `#bnn`, au-dessus du menu. Un verrou du navigateur évite qu'un second onglet reprenne la même file.
+- Temps estimé : combats à jouer × durée d'un combat mesurée sur l'appareil (`srt.vitesse` ; 16 combats d'essai la première fois, puis affinée à chaque note). Les combats restent les mêmes : aucune baisse de qualité.
+- `ui/revelation.js` : cartes de l'import (`arrivee.js`), lettre à côté, effet selon la lettre, final sur la dernière carte, « Tout révéler », récapitulatif. « Réduire les animations » mène droit au récapitulatif.
+- Une note calculée fenêtre ouverte s'affiche dans la fenêtre, sans carte.
+
+### 1.252.1 : la photo du classement suit celle du compte
+
+Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de` lit la photo du compte (personnage choisi, sinon le dernier compte Discord ou Google utilisé) et une tâche `pg_cron` la recopie à 5 h, heure de Paris, été comme hiver. Le bouton « Montrer ma photo » disparaît. Une photo changée sur Discord n'arrive qu'à la connexion suivante avec Discord.
+
+## Notes plus justes (1.253.0)
+- Demande du joueur (31/12/2026) : un très bon Phaénon avait B. Il finit ses combats à 92,6 % du guide ; ses limites propres étaient trop serrées (A dès 94 %). Bottes de VIT et sphère d'ATQ au lieu d'ATQ et DGT physiques : c'est tout son écart.
+- Barème unique (`SEUILS`, `domain/note.js`) : SSS 105, SS 102, S 99, A 90, B 80, C 70, D 60 % du guide. Attaquant : durée de ses combats.
+- Soutiens et survie : `objectifs`, la moyenne de ce que le personnage atteint de chaque objectif du guide (100 % au plus chacun). Avant, 257 % de DGT CRIT rachetaient une VIT de 132 pour 160, et une statistique principale différente coûtait 11 améliorations. Cible : celle du guide pour un palier (VIT, chances d'application, RÉS, recharge, Taux CRIT), celle de l'équipement de référence au même cône pour ce qui compte toujours (PV, ATQ, DÉF, DGT CRIT, Rupture). CRIT d'un soigneur : moitié moins.
+- `banc.appoint` : Hysilens, Cygne noir, Sampo, Guinaifen et Luka font moins d'un quart des DGT de leur équipe (mesuré, `tools/tierlist/banc.mjs --appoint`) ; un Sampo sans reliques y valait 90 %. Leur lettre vient des objectifs.
+- Le classement ne change pas (`calcul` identique) ; les notes gardées prennent leur nouvelle lettre sans rejouer de combat.
+- Cartes : bouton pour passer les E, D et C.
+
+### 1.253.1
+- La recharge n'est un objectif que si le guide du jeu ne conseille aucune autre corde (`GUIDES_JEU`). Ruan Mei : Rupture ou recharge. Une stat absente du compte est « non lue » et ne compte pas.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

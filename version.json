@@ -1,10 +1,66 @@
 {
-  "version": "1.248.0",
+  "version": "1.253.1",
   "date": "2026-12-31",
   "notes": [
-    "Personnages sur PC : l'affiche officielle de chaque personnage occupe tout l'écran, avec un décor qui la prolonge. Ceux de la bêta 5.0 aussi"
+    "Note d'un soutien : une corde d'effet de Rupture n'est plus comptée comme une recharge ratée quand le guide du jeu la conseille aussi, comme pour Ruan Mei. Une statistique jamais lue ne fait plus baisser la note, et la fiche le dit."
   ],
   "historique": [
+    {
+      "version": "1.253.1",
+      "date": "2026-12-31",
+      "notes": [
+        "Note d'un soutien : une corde d'effet de Rupture n'est plus comptée comme une recharge ratée quand le guide du jeu la conseille aussi, comme pour Ruan Mei. Une statistique jamais lue ne fait plus baisser la note, et la fiche le dit."
+      ]
+    },
+    {
+      "version": "1.253.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Notes des builds plus justes. La lettre dépend du pourcentage par rapport au guide, avec le même barème pour tous : un très bon attaquant n'est plus noté B. Soutiens et soigneurs sont notés sur les objectifs du guide qu'ils atteignent, et tu vois lesquels manquent. Tes notes déjà calculées sont corrigées sans attendre. Pendant l'ouverture des cartes, un bouton passe directement au premier B."
+      ]
+    },
+    {
+      "version": "1.252.1",
+      "date": "2026-12-31",
+      "notes": [
+        "Classement : ta photo suit celle de ton compte, mise à jour chaque jour à 5 h (heure de Paris)."
+      ]
+    },
+    {
+      "version": "1.252.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Personnages : « Noter tous mes builds » note tout le compte en arrière-plan, avec le temps estimé sur ton appareil. Les notes s'ouvrent ensuite en cartes, de la moins bonne à la meilleure."
+      ]
+    },
+    {
+      "version": "1.251.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Nouvelle page Classement : choisis un personnage et vois qui a le meilleur build, en E0S0, E0S1, E2S1 ou sans limite. L'E0S0 est ouvert à tous : même cône pour tout le monde, sans eidolons."
+      ]
+    },
+    {
+      "version": "1.250.1",
+      "date": "2026-12-31",
+      "notes": [
+        "Classement : ton nom est maintenant celui du compte Discord ou Google avec lequel tu es connecté. Il t'est montré avant de participer."
+      ]
+    },
+    {
+      "version": "1.250.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Nouveau : le classement des joueurs. Depuis la note d'un build, choisis un pseudo et vois la place de ton personnage parmi les joueurs de Layrical qui participent. C'est facultatif, ton UID n'est jamais montré, et tu peux te retirer quand tu veux."
+      ]
+    },
+    {
+      "version": "1.249.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Nouveau dans Personnages : la note du build. Le site joue tes combats avec tes reliques, puis avec l'équipement conseillé par le guide, et te donne une lettre de S à E, à cône et eidolons égaux."
+      ]
+    },
     {
       "version": "1.248.0",
       "date": "2026-12-31",
