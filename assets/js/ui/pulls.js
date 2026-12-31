@@ -167,12 +167,14 @@ function classement() {
   const tete = choix ? (() => { const id = R.kits[choix.id]; return `<button class="puh" data-pp="${choix.id}">${img(portrait(id))}<span><small>${t(finies ? "Le meilleur choix, parmi les bannières en cours et annoncées" : "Le meilleur pour l'instant : le calcul n'est pas fini")}</small><b>${nom(id)}</b>${pourquoi(choix)}.${exAequo.length ? ` ${t("Presque à égalité :")} ${exAequo.map((x) => nom(R.kits[x.id])).join(", ")}.` : ""}<small>${dates(id)}</small></span></button>`; })()
     : !finies ? "" : `<p class="pun">${t("Aucun personnage en bannière ou annoncé n'améliore tes meilleures équipes. Garde tes sauts !")}</p>`;
   const vieux = R.sig !== signature(), ancien = R.methode !== METHODE;
-  return `${tete}
+  const n = tous.length ? Object.keys(tous[0].saisons).length : 0, N = Object.keys(R.parMode).length;
+  const etat = R.fini ? "" : `<p class="q"><b>${t(finies ? "Pas encore fini." : "Classement provisoire.")}</b> ${t(finies ? `${tous.length} personnages sur ${Object.keys(R.kits).length}.` : `${n} saisons calculées sur ${N} : l'ordre peut encore changer.`)}</p>`;
+  return `${tete}${etat}
 <div class="ong">${[["tous", "Tous"], ["ici", "En bannière"], ["annonce", "Annoncés"]].map(([k, n]) => `<button data-pf="${k}" aria-pressed="${V.f === k}">${t(n)}</button>`).join("")}</div>
 <p class="q">${t("Les points comptent le temps gagné par ton compte et par chaque équipe améliorée, en moyenne sur les saisons en cours et les trois d'avant. Un = devant le numéro : à égalité, l'écart est trop petit pour les départager.")}</p>
 <div class="lgn pul">${utiles.map(ligne).join("") || `<p class="vid0">${t("Aucun ici n'améliore tes meilleures équipes.")}</p>`}</div>
 ${nuls.length ? `<details class="tlx"${V.plus ? " open" : ""}><summary>${t(`${nuls.length} personnages n'améliorent pas tes meilleures équipes, ou trop peu pour le dire`)}</summary><div class="lgn pul">${nuls.map(ligne).join("")}</div></details>` : ""}
-<p class="q">${t(`Calcul du ${new Date(R.date).toLocaleDateString(LOCALE)}.`)} ${R.fini ? "" : `<b>${t("Pas encore fini.")}</b> ${t(finies ? `${tous.length} personnages sur ${Object.keys(R.kits).length}.` : `${tous.length ? Object.keys(tous[0].saisons).length : 0} saisons sur ${Object.keys(R.parMode).length} : l'ordre peut encore changer.`)}`} ${ancien ? `<b>${t("La méthode a changé depuis : relance le calcul.")}</b> ` : vieux ? `<b>${t("Tes personnages ont changé depuis : relance le calcul.")}</b> ` : ""}<button class="lien" data-pm>${t("Comment c'est calculé")}</button></p>`;
+<p class="q">${t(`Calcul du ${new Date(R.date).toLocaleDateString(LOCALE)}.`)} ${ancien ? `<b>${t("La méthode a changé depuis : relance le calcul.")}</b> ` : vieux ? `<b>${t("Tes personnages ont changé depuis : relance le calcul.")}</b> ` : ""}<button class="lien" data-pm>${t("Comment c'est calculé")}</button></p>`;
 }
 
 function page() {
