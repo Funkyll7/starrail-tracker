@@ -18,7 +18,7 @@ const ok = (nom, f) => { f(); n++; console.log(`ok  ${nom}`); };
 const A = (field, value, percent = false) => ({ field, name: field, icon: "", value, display: "", percent });
 const S = (type, field, value, percent, count) => ({ type, field, name: field, icon: "", value, display: "", percent, count, step: 0 });
 const reponse = {
-  player: { uid: "716650153", nickname: "Funkyll", level: 70 },
+  player: { uid: "700000001", nickname: "Exemple", level: 70 },
   characters: [
     {
       id: "1407", name: "Castorice", rarity: 5, rank: 0, level: 80, promotion: 6,
@@ -44,7 +44,7 @@ const reponse = {
 
 ok("lecture de la vitrine", () => {
   const { joueur, persos } = lireReponse(reponse);
-  assert.equal(joueur.pseudo, "Funkyll");
+  assert.equal(joueur.pseudo, "Exemple");
   assert.equal(persos.length, 2);
   const c = persos[0];
   assert.equal(c.id, "castorice");
@@ -186,8 +186,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { equipementHypothetique, statsPourSim as sps } from "../assets/js/domain/sim/profils.js";
 import { lireConfig, configVersSets } from "../assets/js/domain/sim/sets.js";
 import { trouverCone } from "../assets/js/domain/sim/catalogue-cones.js";
-const compte = JSON.parse(readFileSync(new URL("../data/compte.json", import.meta.url)));
-const P = compte.personnages;
+import { compteExemple } from "./compte-exemple.mjs";
+const P = compteExemple().personnages;
 let m = 0;
 const ok2 = (nom, f) => { f(); m++; console.log(`ok  ${nom}`); };
 
@@ -220,8 +220,8 @@ ok2("Luocha 2p ATQ+VIT → 2p Soins×2 : −12 % ATQ de base, −6 % VIT de base
 ok2("Castorice sans son cône signature : PV recalculés, plus de DÉF ignorée", () => {
   const st = sps(P.castorice, {}, { cone: { id: "sweat", s: 1 } });
   assert.equal(st.fleur, false);
-  assert.ok(st.hp < 8938 && st.hp > 6000, `PV ${st.hp}`);
-  assert.equal(Number(st.cr.toFixed(3)), Number((0.515 + 0.12).toFixed(3)));
+  assert.ok(st.hp < P.castorice.stats.hp && st.hp > 6000, `PV ${st.hp}`);
+  assert.equal(Number(st.cr.toFixed(3)), Number((P.castorice.stats.cr / 100 + 0.12).toFixed(3)));
   assert.ok(st.effets.some((e) => e.t === "dmgSiMemo" && e.v === 0.24));
 });
 
@@ -240,10 +240,11 @@ ok2("builds : sans bonus de sets, build perso appliqué, source « reliques » =
   assert.equal(Number((ph.stats.cd - sans.cd).toFixed(1)), 16);
   assert.equal(Math.round(sans.atk), Math.round(ph.stats.atk));
   const b = copierBuild(listeBuilds(ph)[0], "test");
+  const atk = ph.stats.atk;
   b.stats.atk = 3200;
   const q = appliquerBuild(ph, b);
   assert.equal(q.stats.atk, 3200);
-  assert.equal(ph.stats.atk, 2955, "le compte n'est pas modifié");
+  assert.equal(ph.stats.atk, atk, "le compte n'est pas modifié");
   assert.equal(persosAvecBuilds(P, "reliques"), P);
   const avec = persosAvecBuilds({ ...P, phainon: { ...ph, builds: [b], buildChoisi: b.id } }, "choisis");
   assert.equal(avec.phainon.stats.atk, 3200);

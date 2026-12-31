@@ -27,7 +27,6 @@ function avecVoie(p) {
 }
 
 const CLE_BASE_VIDE = "srt.base-vide-1";
-const UID_FUNKYLL = "716650153";
 
 export const VIDE = () => ({
   version: 1,
@@ -141,13 +140,13 @@ export class Compte {
   /** Charge le cache local, puis le fichier du site, et fusionne. */
   async charger() {
     let local = lireLocal();
-    // 1.93.0 : plus de compte par défaut. data/compte.json (le compte de Funkyll) n'est plus chargé ; chacun part
-    // d'un compte vide et retrouve le sien en se connectant (Supabase). Une fois : la copie du compte de Funkyll
-    // gardée chez un visiteur non connecté est effacée (le vrai compte de Funkyll est dans son compte en ligne).
+    // 1.93.0 : plus de compte par défaut. le compte du dépôt n'est plus chargé ; chacun part
+    // d'un compte vide et retrouve le sien en se connectant (Supabase). Une fois : la copie de ce compte
+    // gardée chez un visiteur non connecté est effacée ; on la reconnaît à ses fiches relevées sur captures (aucun import n'en crée).
     try {
       if (!localStorage.getItem(CLE_BASE_VIDE)) {
         localStorage.setItem(CLE_BASE_VIDE, "1");
-        if (local && local.joueur && String(local.joueur.uid) === UID_FUNKYLL && !sessionProbable()) {
+        if (local && Object.values(local.personnages || {}).some((p) => p.source === "captures") && !sessionProbable()) {
           local = null;
           ecrireSale(false);
         }

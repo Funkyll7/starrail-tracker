@@ -5,8 +5,7 @@
  *
  *   Coquille (html, css, js) et data/   RÉSEAU D'ABORD.
  *       Le site se met à jour par un simple `git push`, sans build : servir du
- *       code périmé figerait le site. Le compte (data/compte.json) aussi : une
- *       version d'hier ferait réapparaître des modifs annulées. Le cache ne sert
+ *       code périmé figerait le site. Le cache ne sert
  *       qu'en dernier recours, hors ligne.
  *
  *   Le reste du même site (icônes)       CACHE D'ABORD.
@@ -21,7 +20,7 @@
  * VERSION suit APP_VERSION (config.js) : npm test vérifie qu'ils concordent.
  */
 
-const VERSION = "funkyllrail-1.243.1";
+const VERSION = "funkyllrail-1.243.2";
 const CACHE = `${VERSION}-site`;
 /** Images (assets/img/) : cache à part, gardé d'une version à l'autre (elles ne changent pas de contenu). */
 const CACHE_IMAGES = "funkyllrail-images-4"; // +1 quand une image change de contenu sans changer de nom
@@ -37,7 +36,6 @@ const COQUILLE = [
   "./assets/fonts/figtree-latin-wght-normal.woff2",
   "./assets/img/favicon.svg",
   "./assets/img/icone-192.png",
-  "./data/compte.json",
   "./data/boss/as-4.7-noeud2.json",
 ];
 
