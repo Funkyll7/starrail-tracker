@@ -1,0 +1,47 @@
+/** Contenu de la bêta : prêté sans entrer dans les listes ni changer le jeu actuel, et jouable jusqu'au bout. */
+import { readFileSync } from "node:fs";
+import { avecPretes, estBeta, persosBeta } from "../assets/js/domain/beta.js";
+import { simulerMoitie, moitiesDe, finirMode, journaliser } from "../assets/js/domain/sim/modes.js";
+import { equipePourSim } from "../assets/js/domain/sim/profils.js";
+import { compteReference } from "./tierlist/reference.mjs";
+
+const lire = (f) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url)));
+let ko = 0;
+const verif = (c, m) => { console.log(`${c ? "ok" : "ÉCHEC"} - ${m}`); if (!c) ko++; };
+const beta = lire("data/beta/donnees.json"), site = (f) => lire(`data/modes/${f}.json`), plus = (f) => beta[`data/modes/${f}.json`];
+const enn = site("ennemis"), ennemis = { ...enn, ...plus("ennemis") };
+
+const pretes = avecPretes();
+verif(!Object.keys(pretes).length && JSON.stringify(pretes) === "{}" && persosBeta().every((p) => estBeta(p.id) && pretes[p.id] === p), "personnages trouvables par identifiant, absents des listes et des sauvegardes");
+verif(!Object.keys(plus("ennemis")).some((k) => k in enn), "aucun ennemi du jeu actuel remplacé");
+
+const P = { ...compteReference() };
+for (const p of persosBeta()) P[p.id] = p;
+const DATA = { ennemis, capacites: { ...site("capacites"), ...plus("capacites") }, calage: { facteurDegats: 1, parMode: {} }, corruption: site("corruption"), boss: site("boss"), ia: site("ia") };
+const EQ = ["beta1601", "beta8011", "dahlia", "ruanmei"], EQ2 = ["beta1602", "beta8011", "gallagher", "ruanmei"];
+const manque = [], rates = [];
+let nian = null;
+for (const mode of ["ombre", "chaos"]) for (const saison of plus(mode)) {
+  verif(!site(mode).some((s) => s.id === saison.id && s.nom), `saison ${saison.nom} : aucune saison nommée du jeu actuel remplacée`);
+  for (const m of JSON.stringify(saison).matchAll(/"(\d+@[\d.]+)"/g)) if (!ennemis[m[1]]) manque.push(m[1]);
+  const niv = (saison.etages || saison.niveaux).filter((n) => !n.apres).at(-1);
+  for (const eq of [EQ, EQ2]) for (const E of [0, 6]) for (const p of moitiesDe(mode, saison, niv, "normal")) {
+    const j = [];
+    journaliser(j);
+    const { team, manquants } = equipePourSim(eq, Object.fromEntries(eq.map((id) => [id, { ...P[id], eidolon: E }])));
+    const r = simulerMoitie(team, mode, p.niv, p.moitie, DATA, 2, 1);
+    journaliser(null);
+    const l = j.flat().map(String);
+    if (manquants.length || !r || !l.some((x) => /Finalité|contre-rupture|contretemps/i.test(x))) rates.push(`${mode} ${eq[0]} E${E}`);
+    if (JSON.stringify(p.moitie).includes("6024010@")) nian = (nian ?? true) && r.victoire >= 0;
+  }
+}
+verif(!manque.length, `tous les ennemis des saisons existent ${manque.join(", ")}`);
+verif(!rates.length, `les trois kits jouent leurs mécaniques, E0 et E6 ${rates.join(", ")}`);
+verif(nian === true, "le combat de la Bête Nian se termine");
+
+// Un cône absent du catalogue du simulateur ne doit pas arrêter la fin du calcul.
+const saison = plus("ombre")[0], niv = (saison.etages || saison.niveaux).find((n) => n.etage === 4);
+const fin = finirMode({ mode: "ombre", saison, niv, difficulte: "normal", personnages: P, reels: P, inventaire: [], DATA, nFinal: 2 }, { equipes: [{ membres: EQ }, { membres: EQ2.map((x) => (x === "beta8011" ? "fugue" : x === "ruanmei" ? "lingsha" : x)) }] }, []);
+verif(fin.equipes.length === 2, "équipes choisies à la main : résultat complet avec un cône de la bêta");
+if (ko) process.exit(1);

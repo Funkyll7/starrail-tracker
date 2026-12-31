@@ -21,7 +21,7 @@ import { convertirPerso, fusionImport, retrouver } from "./mihomo.js";
 import { GROUPES, idGroupe } from "./groupes.js";
 import { baseDe, basesProgression, elevationsPossibles, progression } from "./sim/profils.js";
 import { coneParIdJeu } from "./sim/catalogue-cones.js";
-import { TRACES_JEU } from "./sim/traces-jeu.js";
+import { TRACES_JEU, TRACES_ORIGINE } from "./sim/traces-jeu.js";
 
 /** Libellés officiels (AvatarPropertyConfig + TextMapFR) : « Chances de coup critique », « Augm. des DGT de feu », « DGT physiques »… */
 /** Nom de stat HoYoLAB (français) → clé du site ; `pct` : la valeur porte un « % ». */
@@ -115,7 +115,7 @@ export function convertirHoyolab(data, sets = {}) {
       };
     });
     p.source = "hoyolab";
-    Object.assign(p, lireEx(a));
+    Object.assign(p, lireEx(a), lireVersion(a));
     if (!p.voie) delete p.voie; // HoYoLAB ne donne que base_type : la voie déjà connue de la fiche est gardée
     return p;
   });
@@ -128,6 +128,17 @@ export function convertirHoyolab(data, sets = {}) {
  */
 const COMP_NOEUD = { "001": "Normal", "002": "BPSkill", "003": "Ultra", "004": "Talent", "301": "MemospriteSkill", "302": "MemospriteTalent", "420": "ElationDamage" };
 const typeComp = (point) => COMP_NOEUD[String(point || "").slice(-3)] || null;
+
+/**
+ * Personnage Novaflare : version jouée par le compte. Le jeu met la version Novaflare par défaut et laisse remettre celle d'avant
+ * (« Renforcement du personnage »). `cur_enhanced_id` vaut 1 ou 0 ; les identifiants de l'arbre (1004… ou 11004…) doivent dire pareil,
+ * sinon on garde la version par défaut. Rien pour les autres personnages ni quand la réponse ne le dit pas.
+ */
+export function lireVersion(a) {
+  if (!TRACES_ORIGINE[String(a.id)] || a.cur_enhanced_id === undefined || a.cur_enhanced_id === null) return {};
+  const arbreNova = (a.skills || []).some((s) => String(s.point_id).startsWith(`1${a.id}`));
+  return { renforce: Number(a.cur_enhanced_id) > 0 || arbreNova };
+}
 
 /**
  * Eidolon d'affinité « Ex » donné par HoYoLAB : { exEidolon, exJeu }. Rien si la réponse n'en cite pas : le choix fait

@@ -118,7 +118,7 @@ function ombreGuide(team, e, n, seed0, buff) {
 const BUFFS_OMBRE = { "Chute de la cité des démons": "chute", "Heure magique": "heure", "Innervation": "innervation", "Force inarrêtable": "force", "Force irrésistible": "momentum",
   "Empire de la richesse": "richesse", "Terre de fertilité": "fertilite", "Génie littéraire": "genie", "Félicité rayonnante": "felicite", "Moment opportun": "opportun",
   "La souplesse vainc la fermeté": "souplesse", "Colère alpine": "colere", "Rêverie noire d'une vie passée": "reverie", "Chaos enchevêtré": "chaosEnch",
-  "Bataille de l'esprit": "esprit", "Prêt au combat": "pret" };
+  "Bataille de l'esprit": "esprit", "Prêt au combat": "pret", "Tempête rapide": "tempete", "Fission de la Finalité": "fission", "Regard perçant": "regard" };
 
 /**
  * Coupure pendant la recherche (posée par contexteMode) : un combat qui dépasse cette AV ne peut plus battre la
@@ -807,7 +807,7 @@ export function finirMode(args, equipesTrouvees, choix = []) {
   const { parties } = C;
   const equipes0 = equipesTrouvees.equipes;
   const hypos = choix.length ? resoudre({ equipes: equipes0, choix, personnages, inventaire, evaluer: C.evaluer }) : equipes0.map(() => ({}));
-  const coneDe_ = (id, h) => (h && h.cone !== undefined ? h.cone : personnages[id] && personnages[id].cone ? { id: personnages[id].cone.id || (coneDe(personnages[id]) || { cat: {} }).cat.id, s: personnages[id].cone.s || 1 } : null);
+  const coneDe_ = (id, h) => (h && h.cone !== undefined ? h.cone : personnages[id] && personnages[id].cone ? { id: personnages[id].cone.id || coneDe(personnages[id])?.cat?.id || personnages[id].cone.idJeu, s: personnages[id].cone.s || 1 } : null);
   // Équipement proposé moins bon que celui porté (bruit des essais courts) : on garde celui du joueur, si ses cônes n'ont pas servi à une autre équipe.
   const stock = new Map();
   for (const c of inventaire || []) if (c && c.id) stock.set(c.id, (stock.get(c.id) || 0) + (c.n || 1));

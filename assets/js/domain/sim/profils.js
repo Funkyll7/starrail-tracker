@@ -23,7 +23,7 @@ import { lireConfig, effetsConfig, statsConfig, VIT_BASE } from "./sets.js";
 import { trouverCone, coneParId, coneParIdJeu, aS } from "./catalogue-cones.js";
 import { CROISSANCE_PERSOS, CROISSANCE_CONES } from "./croissance-jeu.js";
 import { KITS_AUTO } from "./kits-auto.js";
-import { TRACES_JEU } from "./traces-jeu.js";
+import { TRACES_JEU, tracesDe } from "./traces-jeu.js";
 import { ID_KIT } from "./eidolons.js";
 
 /** Normalise un nom : minuscules, sans accents ni ponctuation. */
@@ -56,6 +56,7 @@ const KIT_PAR_ID = {
   1106: "pela", 1307: "blackswan", 1401: "theherta", 1003: "himeko",
   // Pionnier·ère de la Voie du Souvenir (les deux corps).
   8007: "rmc", 8008: "rmc",
+  1601: "luminescence", 1602: "apatris", 8011: "mcfinalite", 8012: "mcfinalite", // beta
   1101: "bronya", 1310: "luciole", 1005: "kafka", 1102: "seele", 1107: "clara", 1015: "archer", 1410: "hysilens", 1414: "danhengpt", 1408: "phainon", 1208: "fuxuan", 1215: "hanya", 1211: "bailu", 1104: "gepard", 1111: "luka", 1508: "rin", 1509: "gilgamesh", 1514: "ellen", 1515: "astrayao", 1510: "himekonova", 1512: "robinest", 1001: "march7p", 8001: "mcdestru", 8002: "mcdestru", 8003: "mcpreserv", 8004: "mcpreserv", 8005: "mcharmo", 8006: "mcharmo", 1507: "bladem", 1406: "cipher", 1409: "hyacine", 1412: "cerydra", 1413: "nocterna", 1415: "cyrene", 1504: "ashveil", 1006: "silverwolf", 1315: "boothill", 1317: "rappa", 1321: "dahlia", 1404: "mydei", 1405: "anaxa", 1225: "fugue", 1302: "argenti", 1305: "ratio", 1306: "sparkle", 1312: "micha", 1314: "jade", 1205: "blade", 1207: "yukong", 1212: "jingliu", 1217: "huohuo", 1221: "yunli", 1222: "lingsha", 8007: "rmc", 1013: "herta", 1014: "saber", 1112: "topaz", 1204: "jingyuan", 1109: "hook", 1105: "natasha", 1210: "guinaifen", 1108: "sampo", 1103: "serval", 1009: "asta", 1202: "tingyun", 1110: "lynx", 1402: "aglaea", 1213: "dhil", 1209: "yanqing", 1004: "welt", 1224: "march", 1201: "qingque", 1206: "sushang", 1008: "arlan", 1002: "danheng", 1214: "xueyi", 1501: "sparxie", 1502: "yaoguang", 1503: "perle", 1505: "evanescia", 1506: "sw999", 1511: "aion", 1513: "avw", 8009: "mcelation", 8010: "mcelation",
 };
 
@@ -108,6 +109,7 @@ export const NOM_KIT = {
   ruanmei: "Ruan Mei", gallagher: "Gallagher", aventurine: "Aventurine", robin: "Robin", feixiao: "Feixiao",
   moze: "Moze", acheron: "Achéron", jiaoqiu: "Jiaoqiu", pela: "Pela", blackswan: "Cygne noir",
   theherta: "La Grande Herta", himeko: "Himeko",
+  luminescence: "Luciole • Luminescence", apatris: "Apatris", mcfinalite: "Pionnier·ère (La Finalité)", // beta
 };
 
 /** Nom français officiel d'une fiche : un ancien nom ou un nom anglais enregistré est corrigé à l'affichage, un nom choisi par le joueur est gardé. */
@@ -389,7 +391,7 @@ export function mineureActive(traces, cle) {
 const ELEM_TRACE = { phys: "dmg_physical", fire: "dmg_fire", ice: "dmg_ice", lightning: "dmg_lightning", wind: "dmg_wind", quantum: "dmg_quantum", imag: "dmg_imaginary" };
 export function ajusterMineures(perso, stats, traces) {
   const id = String(perso.gameId || ID_KIT[perso.kit || kitPour(perso)] || "");
-  const noeuds = (TRACES_JEU[id] || {}).noeuds || [];
+  const noeuds = tracesDe(id, perso).noeuds || [];
   const b = perso.base || {};
   const s = { ...stats };
   const plus = (k, v) => { if (Number.isFinite(s[k]) && v) s[k] += v; };
@@ -544,6 +546,7 @@ export function statsPourSim(perso0, delta = {}, hypo = null, opts = {}) {
   const histoireMalLue = !!t4 && String(t4.id).endsWith("501") && !!perso.tracesPanneau && perso.tracesPanneau[4] === false;
   if (traces) st.traces = { 1: traces[1] !== false, 2: traces[2] !== false, 3: traces[3] !== false, 4: traces[4] !== false || histoireMalLue };
   st.kitNom = kit;
+  if (perso.beta) st.beta = { cone: perso.cone, sets: perso.sets }; // cônes et ensembles de la bêta, lus par kits-beta.js
   // Eidolon : celle du compte, sauf simulation « et si j'avais E… » (opts.eidolon).
   st.renforce = perso.renforce !== false; // version renforcée du kit quand elle existe
   st.technique = perso.technique !== false; // technique lancée hors combat avant l'entrée en combat

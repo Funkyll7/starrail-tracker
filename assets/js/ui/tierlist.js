@@ -1,7 +1,7 @@
 /**
  * tierlist.js — Tier list : les personnages rangés par la simulation (data/tierlist/, tools/tierlist/), pour chaque version du jeu.
  * Global : part des autres battus dans toutes les situations ; le premier est fort partout. Par mode : cycles habituels.
- * Toucher un personnage montre où il est fort, où il est faible, et ses équipes.
+ * Toucher un personnage montre ses trois équipes (de rêve, moyenne, F2P), où il est fort et où il est faible.
  */
 import { t, dictionnaire } from "../core/langue.js";
 import { charger, ELEM_JEU, VOIES, nomPerso } from "./base.js";
@@ -17,15 +17,14 @@ const FAIBLESSE = { oui: "Ennemis faibles à son élément", non: "Ennemis pas f
 const RANGS = ["S", "A", "B", "C", "D", "E"];
 /** Pourquoi un rang est incertain : codes posés par tools/tierlist/publier.mjs. */
 const DOUTES = {
+  ecart: "Notre rang est loin de l'avis des joueurs, et on cherche encore pourquoi.",
   limite: "Il est juste à la limite du rang voisin.",
   main: "Joué à la main, Phaénon ou Robin fait mieux qu'en auto-combat. Ici, tout est joué en auto.",
-  auto: "Avec Robin • Estivaria, notre simulateur lui donne son ultime alors qu'en jeu, l'auto choisit un autre allié. Son rang sera recalculé.",
-  panel: "Sur les 10 attaquants du test, un seul joue la Rupture, sa spécialité. Son rang est donc peu fiable.",
-  ecart: "Notre rang est loin de l'avis des joueurs, et on cherche encore pourquoi.",
   boss: "Une règle d'un des boss est encore approchée, et sans ce combat son rang changerait.",
 };
 /** À savoir sur un perso, sans douter de son rang. */
-const NOTES = { 1015: "En auto, ses alliés gardent leur compétence tant que l'équipe n'a pas 7 points, pour les lui laisser. C'est ainsi dans le jeu, et cela le fait beaucoup baisser. À la main, tu peux l'éviter." };
+const PC = "En auto, ses alliés gardent leur compétence tant que l'équipe n'a pas 7 points, pour les lui laisser. C'est ainsi dans le jeu, et cela le fait beaucoup baisser. À la main, tu peux l'éviter.";
+const NOTES = { 1015: PC, 1508: PC, 1224: "Elle se renforce quand son Maître attaque : elle est faite pour accompagner un autre attaquant. Ici, elle doit faire les dégâts presque seule, donc son rang est bas." };
 const V = { m: "global", r: "attaquant", v: "", vu: "" };
 let I = null, T = null, P = null, C = null;
 
@@ -53,17 +52,16 @@ const case_ = (x) => `<button data-tp="${cle(x)}" aria-label="${nomLigne(x)}, ${
 function explication(l) {
   const n = T.modes.chaos.combats.length + T.modes.fiction.combats.length + T.modes.ombre.combats.length + T.modes.arbitrage.combats.length, x = l[0], att = V.r === "attaquant", G = V.m === "global";
   const etapes = [
-    `<b>${t("Le même équipement pour tous.")}</b> ${t("Niveau 80, 5★ en E0, 4★ en E6, reliques et cône conseillés par le jeu. Ton compte n'est pas utilisé.")}`,
-    att ? t("Chaque attaquant est testé dans 7 types d'équipes, les mêmes pour tous : avec des soutiens 4★, avec les derniers soutiens sortis, en Rupture, en Allégresse, etc.")
-      : t("Chaque allié est testé avec 10 attaquants très différents, les mêmes pour tous."),
-    G ? t(`Chaque équipe joue ${n} combats du jeu en auto-combat : boss seul, petits groupes et foules d'ennemis, dans les 4 modes.`)
-      : t(`Chaque équipe joue ${T.modes[V.m].combats.length} combats de ce mode en auto-combat.`),
-    G ? t("À chaque fois, on regarde combien des autres il bat, puis on fait la moyenne. Briller dans un seul cas ne suffit pas.")
-      : att ? t("On garde la moyenne de ses 4 meilleurs types d'équipes.") : t("On garde la moyenne avec les 5 attaquants à qui il va le mieux."),
+    `<b>${t("Chacun joue dans des équipes faites pour lui.")}</b> ${t("Elles viennent des équipes conseillées par le guide officiel du jeu. Luciole ne joue donc qu'en équipe de Rupture.")}`,
+    `<b>${t("Trois équipes, de la plus chère à la plus F2P.")}</b> ${t("Équipe de rêve : des 5★ limités avec leur cône. Équipe moyenne : un seul partenaire 5★ limité. Équipe F2P : aucun partenaire 5★ limité. Seulement des 4★, des 5★ de la bannière permanente, le Pionnier et Astra Yao, offerte à tous en 4.8.")}`,
+    att ? t("À chaque palier, le simulateur essaie des dizaines d'équipes et garde la meilleure.") : t("À chaque palier, on compare la meilleure équipe avec lui et la meilleure équipe sans lui, chez les attaquants pour qui il est fait."),
+    G ? t(`Chaque équipe joue ${n} combats dans les 4 modes, en auto-combat. À chaque fois, on regarde combien des autres il bat, puis on fait la moyenne.`)
+      : t(`Chaque équipe joue ${T.modes[V.m].combats.length} combats de ce mode en auto-combat. On fait la moyenne des trois équipes.`),
+    t("Au dernier étage, en auto et sans eidolon, presque toutes les équipes F2P échouent : c'est normal, ce n'est pas une erreur. On compte alors les cycles qu'il aurait fallu pour gagner, et ils changent beaucoup d'un personnage à l'autre."),
   ];
   const clef = G ? t("Le premier est celui qui reste le plus fort partout.") : V.m === "fiction" ? t("Le chiffre est le nombre de cycles pour atteindre 40 000 points. Moins il y en a, mieux c'est.") : t("Le chiffre est le nombre de cycles pour gagner. Moins il y en a, mieux c'est.");
   const exemple = G ? '' : t(`Avec ${nomLigne(x)}, un combat dure d'habitude ${cyc(x.t)} cycles.`);
-  return `<p class="tli tln">${t("Ce classement va changer : chaque personnage sera bientôt testé seulement dans des équipes faites pour lui, de la plus chère à la plus F2P.")}</p><p class="tli"><b>${clef}</b> ${G ? `${t(`${nomLigne(x)} bat en moyenne ${p100(x.v)} ${AUTRES[V.r]}, toutes situations confondues.`)} ` : ""}${t("Tous ont le même équipement, ce n'est pas le tien.")}</p><details class="tlx"${V.ouvert ? " open" : ""}><summary>${t("Comment c'est calculé")}</summary><ol>${etapes.map((e) => `<li>${e}</li>`).join("")}</ol>${exemple ? `<p><b>${t("Exemple.")}</b> ${exemple}</p>` : ""}<button class="lien" data-tq>${t("Tous les détails")}</button></details>`;
+  return `<p class="tli"><b>${clef}</b> ${G ? `${t(`${nomLigne(x)} bat en moyenne ${p100(x.v)} ${AUTRES[V.r]}, toutes situations confondues.`)} ` : ""}${t("Tous ont le même équipement, ce n'est pas le tien.")}</p><details class="tlx"${V.ouvert ? " open" : ""}><summary>${t("Comment c'est calculé")}</summary><ol>${etapes.map((e) => `<li>${e}</li>`).join("")}</ol>${exemple ? `<p><b>${t("Exemple.")}</b> ${exemple}</p>` : ""}<button class="lien" data-tq>${t("Tous les détails")}</button></details>`;
 }
 const page = () => {
   const l = cadre().liste;
@@ -73,7 +71,7 @@ const page = () => {
 <div class="ong">${ROLES.map(([k, n]) => `<button data-tr="${k}" aria-pressed="${k === V.r}">${t(n)}</button>`).join("")}</div>
 ${explication(l)}
 ${RANGS.map((r, i) => [r, l.filter((x) => x.rang === r), i]).filter(([, x]) => x.length).map(([r, x, i]) => `<section class="tlr" data-rang="${r}"><h3><span class="vh">${t("Rang")} </span>${r}</h3><p>${sens(i)}</p><div class="gri">${x.map(case_).join("")}</div></section>`).join("")}
-<p class="q">${t("« ? » : rang incertain, la fiche dit pourquoi.")} ${t("Les équipes avec Robin • Estivaria seront recalculées : en auto, son ultime vise parfois le mauvais allié dans notre simulateur.")} ${t(`Calculé le ${T.date.split("-").reverse().join("/")}, version ${T.version} du site.`)}</p></div>`;
+<p class="q">${t("« ? » : rang incertain, la fiche dit pourquoi.")} ${t(`Calculé le ${T.date.split("-").reverse().join("/")}, version ${T.version} du site.`)}</p></div>`;
 };
 function rendre(doux) {
   peindre({ html: page(), doux });
@@ -106,13 +104,33 @@ const equipe = (l) => `<div class="tle">${l.map((id) => `<span>${img(portrait(id
 const doutes = (x) => (x.d ? `<h4>${t("Rang incertain")}</h4><ul class="tld">${x.d.map((d) => `<li>${te(DOUTES[d])}</li>`).join("")}</ul>` : "");
 const cone = (id) => (C[id] ? te(C[id].nom) : "");
 const ligne = (a, b) => `<tr><th>${a}</th><td>${b}</td></tr>`;
-const groupe = (g) => (T.types[g] ? te(T.types[g]) : t(`Avec ${nom(g)}`));
-const qui = (g) => (T.types[g] ? te(T.types[g]) : nom(g));
+const palier = (g) => te(T.paliers[g]);
 const barres = (l) => `<div class="tlb">${l.map(([n, v]) => `<div><small>${n}</small><i style="--v:${Math.round(v * 100)}%;--u:50%"></i><b>${p100(v)}</b></div>`).join("")}</div>`;
-/** Dépend-il de son équipe ? L'écart entre ses meilleures et ses pires situations d'équipe. */
+/** Que devient-il quand ses partenaires sont moins chers ? */
 function dependance(l) {
-  const v = l.map((x) => x[1]), e = Math.max(...v) - Math.min(...v), att = V.r === "attaquant";
-  return e >= 0.45 ? t(att ? "Il dépend beaucoup de son équipe." : "Il dépend beaucoup de l'attaquant.") : e <= 0.2 ? t(att ? "Il marche dans presque toutes les équipes." : "Il marche avec presque tous les attaquants.") : t(att ? "Il dépend un peu de son équipe." : "Il dépend un peu de l'attaquant.");
+  const v = Object.fromEntries(l), e = (v.f2p ?? 0) - (v.reve ?? 0);
+  if (v.f2p === undefined || v.reve === undefined) return "";
+  return e <= -0.12 ? t("Il a besoin de partenaires 5★ : en équipe F2P, il recule face aux autres.") : e >= 0.12 ? t("Il est meilleur que les autres en équipe F2P : un bon choix sans beaucoup de 5★.") : t("Il garde à peu près sa place, équipe chère ou F2P.");
+}
+/** Ce qui le fait le plus baisser : la situation où il bat le moins des autres. */
+function faible(g) {
+  const [nomme, v] = [...g.forces.equipe.map(([a, y]) => [T.paliers[a], y]), ...g.forces.mode.map(([a, y]) => [NOMS[a], y]), ...g.forces.ennemis.map(([a, y]) => [ENNEMIS[a], y])].sort((a, b) => a[1] - b[1])[0];
+  return g.v - v < 0.05 ? "" : `${t("Ce qui le fait le plus baisser :")} <b>${te(nomme)}</b> (${p100(v)}).`;
+}
+/** Une équipe : [persos, temps, part de combats gagnés, points]. */
+const perdu = (e) => (V.m === "fiction" ? false : e[2] < 0.5);
+const bilan = (e) => (V.m === "fiction" ? t(`${nb(e[3])} points en moyenne`) : perdu(e) ? t(`Échec : ${pct(Math.round(e[2] * 100))} des combats gagnés`) : t(`${pct(Math.round(e[2] * 100))} des combats gagnés`));
+/** Ses résultats par palier et par mode : cycles (ou échec) d'un attaquant, temps gagné ou perdu grâce à un allié. */
+function tableau(k) {
+  const att = V.r === "attaquant", l = MODES.slice(1).map(([m]) => [m, T.modes[m][V.r].liste.find((y) => cle(y) === k)]);
+  const cell = (m, x, g) => {
+    const e = x.equipes.filter((y) => y[0] === g);
+    if (!e.length) return "–";
+    if (att) return cyc(e[0][2]) + (m !== "fiction" && e[0][3] < 0.5 ? `<small class="tlk">${t("Échec")}</small>` : "");
+    const r = Math.exp(e.reduce((z, y) => z + Math.log(y[2][1] / y[3][1]), 0) / e.length) - 1;
+    return `${r > 0.005 ? "+" : r < -0.005 ? "−" : ""}${pct(Math.round(Math.abs(r) * 100))}`;
+  };
+  return `<table class="tlp"><tr><td></td>${l.map(([m]) => `<th scope="col">${img(`assets/img/icones/mode-${m}.webp`)}<span class="vh">${te(NOMS[m])}</span></th>`).join("")}</tr>${Object.keys(T.paliers).map((g) => `<tr><th scope="row">${palier(g)}</th>${l.map(([m, x]) => `<td>${cell(m, x, g)}</td>`).join("")}</tr>`).join("")}</table><p class="q">${att ? t("Cycles pour gagner. « Échec » : moins d'un combat sur deux gagné dans la limite du mode, en auto. C'est normal pour presque toutes les équipes F2P. Le chiffre dit combien de cycles il aurait fallu, et c'est lui qui départage.") : t("Temps du combat avec lui, face à la meilleure équipe sans lui. −20 % : le combat finit plus vite grâce à lui.")}</p>`;
 }
 function fiche(k) {
   const l = cadre().liste, i = l.findIndex((x) => cle(x) === k), x = l[i];
@@ -122,30 +140,28 @@ function fiche(k) {
   const tete = `<div class="dc">${img(portrait(id))}<div><h3>${nomLigne(x)}</h3><p>${t(`Rang ${x.rang}`)}, ${t(`n° ${i + 1} sur ${l.length}`)}</p><p>${te(VOIES[p.voie] || p.voie)}, ${G ? t("Classement global") : te(NOMS[V.m])}</p></div></div>`;
   const bas = `<table class="tlt">${jumeau ? ligne(t(x.ex ? "Sans son eidolon d'affinité" : "Avec son eidolon d'affinité"), `${chiffre(jumeau)}, ${t(`Rang ${jumeau.rang}`)}`) : ""}${ligne(t("Équipement de test"), `${eid}, ${cone(x.cone)}`)}</table>${NOTES[id] ? `<h4>${t("À savoir")}</h4><p>${t(NOTES[id])}</p>` : ""}${doutes(x)}`;
   if (G) {
-    const tri = g.forces.equipe.slice().sort((a, b) => b[1] - a[1]), h = I.versions.map((v) => [v, (I.rangs[id] || {})[v.id]]).filter(([, r]) => r);
-    return ouvre(`${tete}<p class="tlg"><b>${p100(x.v)}</b> ${t(`${AUTRES[V.r]} battus en moyenne`)}</p>
-<p>${dependance(tri)} ${t(`Le mieux pour lui : ${qui(tri[0][0])}. Le moins bien : ${qui(tri.at(-1)[0])}.`)}</p>
-<div class="tlm4">${g.rangs.map((r, n) => `<span data-rang="${r}"><b>${r}</b>${t(MODES[n + 1][1])}</span>`).join("")}</div>
-<p class="q">${t("Chaque barre montre la part des autres qu'il bat. Le trait au milieu, c'est 50 % : s'il le dépasse, il bat plus de la moitié des autres.")}</p>
-<h4>${t(att ? "Selon son équipe" : "Selon l'attaquant")}</h4>${barres(tri.map(([a, v]) => [groupe(a), v]))}
-<h4>${t("Selon le mode")}</h4>${barres(g.forces.mode.map(([a, v]) => [te(NOMS[a]), v]))}
+    const h = I.versions.map((v) => [v, (I.rangs[id] || {})[v.id]]).filter(([, r]) => r);
+    return ouvre(`${tete}<p class="tlg"><b>${p100(x.v)}</b> ${t(`${AUTRES[V.r]} battus en moyenne`)}</p><p>${dependance(g.forces.equipe)} ${faible(g)}</p>
+<div class="tlm4">${g.rangs.map((r, n) => `<button data-tf="${MODES[n + 1][0]}" data-tk="${k}"><b>${r}</b>${t(MODES[n + 1][1])}</button>`).join("")}</div><p class="q">${t("Touche un mode pour voir ses trois équipes.")}</p>
+<h4>${t("Ses résultats, de l'équipe chère à la F2P")}</h4>${tableau(k)}
+<h4>${t("Face aux autres")}</h4><p class="q">${t("Chaque barre montre la part des autres qu'il bat. Le trait au milieu, c'est 50 % : s'il le dépasse, il bat plus de la moitié des autres.")}</p>${barres([...g.forces.equipe.map(([a, v]) => [palier(a), v]), ...g.forces.mode.map(([a, v]) => [te(NOMS[a]), v])])}
 <h4>${t("Selon les ennemis")}</h4>${barres([...g.forces.ennemis.map(([a, v]) => [t(ENNEMIS[a]), v]), ...(g.forces.faiblesse || []).map(([a, v]) => [t(FAIBLESSE[a]), v])])}
 ${h.length > 1 && !x.ex ? `<h4>${t("Au fil des versions")}</h4><table class="tlt">${h.map(([v, r]) => ligne(t(`Version ${v.nom}`), `${t(`Rang ${r[0]}`)}, ${p100(r[1])}`)).join("")}</table>` : ""}${bas}`, { large: true });
   }
-  ouvre(`${tete}<p class="tlg"><b>${enCycles(x.t)}</b> ${t(V.m === "fiction" ? "d'habitude pour atteindre 40 000 points" : "d'habitude pour gagner")}</p>
-<h4>${t("Meilleure équipe trouvée")}</h4>${equipe(x.mieux.m)}<p>${t(`Avec elle : ${cyc(x.mieux.t)} cycles.`)}</p>
-<h4>${t(att ? "Dans chaque type d'équipe" : "Avec chaque attaquant")}</h4><p class="q">${t("Du plus rapide au plus lent.")}</p>${x.types.map(([a, m, tt, vic, pts]) => `<div class="tla"><div><small>${groupe(a)}</small>${equipe(m)}<small>${V.m === "fiction" ? t(`${nb(pts)} points en moyenne`) : t(`${pct(Math.round(vic * 100))} des combats gagnés`)}</small></div><b>${enCycles(tt)}</b></div>`).join("")}${bas}`, { large: true });
+  const une = (e, titre) => `<div class="tla"><div>${titre ? `<small>${titre}</small>` : ""}${equipe(e[0])}<small>${bilan(e)}</small></div><b>${enCycles(e[1])}</b></div>`;
+  ouvre(`${tete}<p class="tlg"><b>${enCycles(x.t)}</b> ${t(att ? "en moyenne avec ses trois équipes" : "pour un combat ordinaire avec lui")}</p>
+${Object.keys(T.paliers).map((g) => [g, x.equipes.filter((e) => e[0] === g)]).filter(([, l]) => l.length).map(([g, l]) => `<h4>${palier(g)}</h4>${l.map((e) => (att ? une(e.slice(1)) : une(e[2], t("Avec lui")) + une(e[3], t("Sans lui")))).join("")}`).join("")}${bas}`, { large: true });
 }
 function methode() {
   const s = Object.values(T.modes).map((m) => [...new Set(m.combats.map((c) => c.nom.split(" · ")[0]))].map((x) => te(x)).join(", ")).join(" ; ");
   ouvre(`<h3>${t("Comment ce classement est calculé")}</h3><ul class="tlm">
-<li><b>${t("Le même équipement pour tous.")}</b> ${t(`Niveau 80, reliques et cône du guide officiel (HoYoLAB), cône en S1, et le même nombre d'améliorations de sous-stats (${T.reference.sousStats}). Les 5★ sont en E0, les 4★ et le Pionnier en E6.`)}</li>
+<li><b>${t("Le même équipement pour tous.")}</b> ${t(`Niveau 80, reliques du guide officiel (HoYoLAB), et le même nombre d'améliorations de sous-stats (${T.reference.sousStats}). Les 5★ sont en E0, les 4★ et le Pionnier en E6.`)}</li>
 <li><b>${t("De vrais combats du jeu.")}</b> ${t("Dernier étage en difficulté normale, dans la saison en cours et la précédente :")} ${s}.</li>
-<li><b>${t("Des équipes variées, les mêmes pour tous.")}</b> ${t("Pour un attaquant, 7 types d'équipes, 12 équipes par type, et la meilleure de chaque type est gardée. Aucun autre attaquant dedans : l'écart entre deux personnages vient donc d'eux.")}</li>
-<li><b>${t("Classement global.")}</b> ${t("Une situation, c'est un type d'équipe dans un combat. On compte la part des autres qu'il bat dans chaque situation, puis la moyenne ; les 4 modes comptent autant.")}</li>
-<li><b>${t("Classement par mode.")}</b> ${t("Un spécialiste peut y être premier : seules ses 4 meilleures façons de jouer comptent.")}</li>
+<li><b>${t("Des équipes qui ont du sens.")}</b> ${t("Elles partent des équipes du guide officiel. Un attaquant de Rupture, d'Allégresse ou de dégâts continus garde toujours un allié de son style. Un second attaquant n'est permis que si le guide le met avec lui, et ses dégâts ne comptent pas.")}</li>
+<li><b>${t("Les cônes.")}</b> ${t("Équipe de rêve : le cône du guide pour tous. Équipe moyenne : lui garde son cône, ses partenaires ont un cône 4★ ou de la boutique d'Herta. Équipe F2P : tout le monde a un cône 4★ ou de la boutique d'Herta, en S5.")}</li>
+<li><b>${t("Classement global.")}</b> ${t("On compte la part des autres qu'il bat dans chaque combat, à chaque palier, puis la moyenne ; les 4 modes comptent autant.")}</li>
 <li><b>${t("Un cycle.")}</b> ${t("C'est l'unité de temps du jeu : 150 de valeur d'action pour le premier, 100 pour les suivants. Quand une équipe ne finit pas à temps, le reste du combat est estimé au même rythme.")}</li>
-<li><b>${t("Rang incertain : « ? ».")}</b> ${t("Le calcul est refait en retirant un type d'équipe à la fois. Si cela peut suffire à changer un personnage de rang, il porte un « ? ».")}</li>
+<li><b>${t("Rang incertain : « ? ».")}</b> ${t("Le calcul est refait en retirant une partie des combats à la fois. Si cela peut suffire à changer un personnage de rang, il porte un « ? ».")}</li>
 <li><b>${t("Eidolon d'affinité.")}</b> ${t("Offert au choix pendant la version 4.7, il marche dès E0. Achéron, Jing Yuan et Dan Heng • Imbibitor Lunae sont donc classés sans, puis avec.")}</li>
 <li><b>${t("Tout est joué en auto-combat.")}</b> ${t("Un joueur qui joue à la main peut faire mieux, surtout avec Phaénon et Robin.")}</li>
 <li><b>${t("Anciennes versions.")}</b> ${t("Les combats et les personnages de l'époque, mais avec les règles d'aujourd'hui pour chaque personnage.")}</li>
@@ -159,6 +175,7 @@ surClic((b, d) => {
   if (d.tm) { V.m = d.tm; rendre(true); }
   else if (d.tr) { V.r = d.tr; rendre(true); }
   else if (d.tv) { if (d.tv !== V.v) lireVersion(d.tv).then(() => A.page === "tierlist" && rendre(true), () => {}); }
+  else if (d.tf) { V.m = d.tf; rendre(true); fiche(d.tk); }
   else if (d.tp) fiche(d.tp);
   else if ("tq" in d) methode();
   else if ("ta" in d) rendreTierlist();

@@ -10,7 +10,7 @@
 
 import { kitPour, NOM_KIT, cle } from "./sim/profils.js";
 
-export const GROUPES = [[1001, 1224], [8001, 8003, 8005, 8007, 8009]];
+export const GROUPES = [[1001, 1224], [8001, 8003, 8005, 8007, 8009, 8011]];
 export const groupeDe = (gameId) => GROUPES.find((g) => g.includes(Number(gameId))) || [Number(gameId)];
 /** Pionnière (ids pairs) → même entrée que le Pionnier de la même Voie. */
 export const idGroupe = (gameId) => (Number(gameId) >= 8000 && Number(gameId) % 2 === 0 ? Number(gameId) - 1 : Number(gameId));

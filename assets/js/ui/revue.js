@@ -13,10 +13,11 @@
 
 import { h, vider } from "../core/dom.js";
 import { dictionnaire } from "../core/langue.js";
+import { avecBeta } from "../domain/beta.js";
 
 const cache = new Map();
 function charger(chemin) {
-  if (!cache.has(chemin)) cache.set(chemin, fetch(chemin, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+  if (!cache.has(chemin)) cache.set(chemin, fetch(chemin, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then(avecBeta(chemin)));
   return Promise.all([cache.get(chemin), dictionnaire("fiches")]).then(([d]) => d);
 }
 export const chargerIndexRevue = () => charger("data/reference/revue/index.json").then((x) => x || { persos: [], ennemis: [], mecaniques: false });

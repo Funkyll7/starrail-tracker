@@ -1,4 +1,4 @@
-# Calcule la tier list d'une version du jeu (tools/tierlist/) sur 20 machines à la fois, puis l'enregistre dans data/tierlist/ sur la branche choisie au lancement.
+# Calcule la tier list d'une version du jeu (tools/tierlist/) sur 18 machines à la fois (GitHub en prête 20 : deux restent libres pour publier le site), puis l'enregistre dans data/tierlist/ sur la branche choisie au lancement.
 # Lancé sur main, il n'enregistre rien : le résultat se relit d'abord sur une branche.
 # À lancer à la main (onglet Actions) à chaque nouvelle saison, nouveau personnage ou règle du simulateur corrigée. Aucun compte de joueur n'est lu.
 name: Calculer la tier list
@@ -28,28 +28,48 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - if: env.REPRISE != ''
         uses: actions/download-artifact@v4
-        with: { path: calcul, merge-multiple: true, run-id: "${{ env.REPRISE }}", github-token: "${{ github.token }}" }
+        with: { path: calcul, merge-multiple: true, pattern: "c-*", run-id: "${{ env.REPRISE }}", github-token: "${{ github.token }}" }
       - run: node tools/tierlist/calculer.mjs calcul
-        env: { PART: "${{ matrix.part }}/20" }
+        env: { PART: "${{ matrix.part }}/18" }
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "c-${{ matrix.part }}", path: calcul, retention-days: 7 }
-  publier:
+  # Seconde passe : chaque calcul repart aussi des meilleures équipes trouvées par tous les autres.
+  affiner:
     needs: combats
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { path: avant, merge-multiple: true, pattern: "c-*" }
+      - run: node tools/tierlist/calculer.mjs calcul
+        env: { AVANT: avant, PART: "${{ matrix.part }}/18" }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "d-${{ matrix.part }}", path: calcul, retention-days: 7 }
+  publier:
+    needs: affiner
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/download-artifact@v4
-        with: { path: calcul, merge-multiple: true }
+        with: { path: calcul, merge-multiple: true, pattern: "d-*" }
       - run: node tools/tierlist/publier.mjs calcul
       - if: github.ref_name != 'main'
         run: |

@@ -640,6 +640,32 @@ ok3("arbre des traces : chaque point a sa place officielle, aucune place partag�
     assert.ok(!p.eidolons.some((e) => e.texte.includes("#{")), p.nom);
   }
 });
+/* --- Personnages Novaflare : textes et version du compte (1.241.0) --- */
+const { readFileSync: lireF, readdirSync: dossier } = await import("node:fs");
+const { NIVEAUX_COMP } = await import("../assets/js/domain/sim/niveaux-comp.js");
+const { TRACES_ORIGINE, tracesDe } = await import("../assets/js/domain/sim/traces-jeu.js");
+const NOVA = Object.keys(NIVEAUX_COMP).filter((i) => NIVEAUX_COMP[i].some((c) => c.id === `1${i}${c.id.slice(-2)}` && !c.type.startsWith("Memo")));
+ok3("Novaflare : la fiche montre les textes renforcés, la version d'origine reste à part", () => {
+  assert.equal(NOVA.length, 10, NOVA.join(" "));
+  const net = (s) => s.replace(/[^\p{L}\p{N}]/gu, ""), regles = dossier(new URL("../docs/regles", import.meta.url));
+  for (const i of NOVA) {
+    const p = fiches.persos[i], o = p.origine, doc = net(lireF(new URL(`../docs/regles/${regles.find((f) => f.startsWith(i))}`, import.meta.url), "utf8")); // relu à part dans les fichiers du jeu
+    assert.ok(o && p.competences.every((c) => c.id.startsWith(`1${i}`)) && o.competences.every((c) => c.id.startsWith(i)), p.nom);
+    assert.equal(p.eidolons.length, 6);
+    for (const e of p.eidolons) assert.ok(doc.includes(net(e.texte)), `${p.nom} E${e.rang} : ${e.texte}`);
+    assert.ok(o.eidolons.some((e) => !doc.includes(net(e.texte))), `${p.nom} : eidolons d'origine`);
+    for (const q of arbresJeu[i]) for (const s of q.sk || []) assert.ok(p.competences.some((c) => c.id === s), `${p.nom}, arbre : ${s}`);
+    assert.ok(tracesDe(i, { renforce: false }) === TRACES_ORIGINE[i] && tracesDe(i, {}).majeures[1].id.startsWith(`1${i}`), p.nom);
+  }
+});
+ok3("Novaflare : HoYoLAB dit quelle version le compte joue", () => {
+  const lire = (id, champs, arbre) => convertirHoyolab({ avatar_list: [{ id, name: "x", rank: 0, level: 80, element: "imaginary", relics: [], ornaments: [], properties: [], ranks: [], skills: [{ point_id: `${arbre}001`, level: 6 }], ...champs }] }).persos[0].renforce;
+  assert.equal(lire(1004, { cur_enhanced_id: 1 }, 11004), true);
+  assert.equal(lire(1004, { cur_enhanced_id: 0 }, 1004), false);
+  assert.equal(lire(1004, { cur_enhanced_id: 0 }, 11004), true, "arbre renforcé : version Novaflare");
+  assert.equal(lire(1004, {}, 1004), undefined, "réponse muette : rien n'est changé");
+  assert.equal(lire(1308, { cur_enhanced_id: 0 }, 1308), undefined, "pas de version Novaflare");
+});
 /* --- Arrivée des personnages à l'import (1.204.0) --- */
 const { taille, changement, enTrop } = await import("../assets/js/domain/arrivee.js");
 ok3("arrivée : les icônes tiennent à l'écran, avec le titre et le bouton", () => {
@@ -754,7 +780,11 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
           for (const a of m[r].liste) {
             assert.equal(a.rang, rang(a.v, k), `${id} ${r} ${a.id}`);
             assert.equal(a.rang, g.liste.find((x) => x.id === a.id && !x.ex === !a.ex).rangs[i]);
-            assert.ok(a.types.every((t) => t[1].includes(a.id) && t[1].every((y) => ids.has(y))) && a.mieux.m.includes(a.id));
+            assert.ok(a.equipes.length && a.equipes.every((e) => e[0] in T.paliers), `${id} ${a.id}`);
+            // Attaquant : [palier, équipe…]. Allié : [palier, attaquant, avec lui, sans lui].
+            for (const [avec, sans] of a.equipes.map((e) => (r === "attaquant" ? [e.slice(1)] : [e[2], e[3]]))) {
+              assert.ok(avec[0].includes(a.id) && avec[0].every((y) => ids.has(y)) && !sans?.[0].includes(a.id), `${id} ${a.id}`);
+            }
           }
         });
       }
