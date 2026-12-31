@@ -1,10 +1,31 @@
 {
-  "version": "1.243.1",
+  "version": "1.245.1",
   "date": "2026-12-31",
   "notes": [
-    "Arbitre de l'instable, combat du Roi : deux bénédictions n'avaient aucun effet et comptent maintenant. Vitalité sanguine (saison 2) donne +50 % de DGT CRIT à l'équipe, Esprits passionnés (saison 3) +40 % d'ATQ."
+    "Ruan Mei, Robin et Tribbie jouent maintenant leur compétence tous les 3 tours en auto-combat, comme dans le jeu, et non tous les 2. Leurs effets perdent un tour au début de leur tour : la zone de Ruan Mei et de Tribbie dure donc ses 2 tours complets. Les malus de Louve d'argent (DÉF et RÉS) finissent au début du tour de l'ennemi. Règles lues dans les textes et les fichiers du jeu, pas encore vérifiées sur une vidéo."
   ],
   "historique": [
+    {
+      "version": "1.245.1",
+      "date": "2026-12-31",
+      "notes": [
+        "Ruan Mei, Robin et Tribbie jouent maintenant leur compétence tous les 3 tours en auto-combat, comme dans le jeu, et non tous les 2. Leurs effets perdent un tour au début de leur tour : la zone de Ruan Mei et de Tribbie dure donc ses 2 tours complets. Les malus de Louve d'argent (DÉF et RÉS) finissent au début du tour de l'ennemi. Règles lues dans les textes et les fichiers du jeu, pas encore vérifiées sur une vidéo."
+      ]
+    },
+    {
+      "version": "1.245.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Tier list : les versions 4.7, 4.6 et 4.5 sont là, et chaque fiche montre le rang du personnage au fil des versions"
+      ]
+    },
+    {
+      "version": "1.244.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Tier list : un attaquant est jugé sur ses dégâts et ceux de l'allié de son style, plus sur ceux de ses soutiens"
+      ]
+    },
     {
       "version": "1.243.1",
       "date": "2026-12-31",

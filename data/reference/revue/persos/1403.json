@@ -40,9 +40,9 @@
       "groupe": "Compétences",
       "titre": "Compétence — En avant les cadeaux",
       "jeu": "Tribbie gagne Révélation 3 tours (−1 au début de chacun de ses tours). Pendant Révélation : PÉN de RÉS de tous types +24 % pour tous les alliés. Énergie +30, 1 point de compétence.",
-      "sim": "Si g.numi ≤ 1 et un PC est disponible : depensePC(), g.numi = 3, gain(30). g.numi baisse de 1 au début de chaque tour de Tribbie. PÉN +nv(0,24, « BPSkill ») dans penEquipe(), degatsRupture() et encRupture().",
+      "sim": "Si Révélation a disparu et qu'un PC est disponible : depensePC(), g.numi = 3, gain(30). g.numi baisse de 1 au début de chaque tour de Tribbie. PÉN +nv(0,24, « BPSkill ») dans penEquipe(), degatsRupture() et encRupture().",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : PÉN 24 % relevée avec le niveau (E5) aussi dans degatsRupture et encRupture. 1.155.0 : un tour de moins au début du tour de Tribbie (ModifierPhase1End).",
+      "note": "Corrigé le 2026-12-14 : PÉN 24 % relevée avec le niveau (E5) aussi dans degatsRupture et encRupture. 1.155.0 : un tour de moins au début du tour de Tribbie (ModifierPhase1End). 1.245.1 : en auto, compétence relancée seulement quand son effet a disparu (IA du jeu, CheckCasterBuff), donc tous les 3 tours et non tous les 2.",
       "source": "texte du jeu",
       "params": [
         {
