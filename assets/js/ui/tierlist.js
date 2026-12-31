@@ -4,6 +4,7 @@
  * Toucher un personnage montre ses trois équipes (de rêve, moyenne, F2P), où il est fort et où il est faible.
  */
 import { t, dictionnaire } from "../core/langue.js";
+import { comparerVersions } from "../core/maj.js";
 import { charger, ELEM_JEU, VOIES, nomPerso } from "./base.js";
 import { urlJeu, urlElement, urlCone } from "./images.js";
 import { A, el, te, nb, pct, img, ouvre, peindre, surClic, surRetour, suite, SAUTE, pilules } from "./coque.js";
@@ -29,6 +30,9 @@ const SANS_AFFINITE = "Ici, il joue sans son eidolon d'affinité. Les listes de 
 const V = { m: "global", r: "attaquant", v: "", vu: "" };
 let I = null, T = null, P = null, C = null;
 
+/** Dernière version du site dont une correction du moteur change ces résultats : ceux calculés avant le disent. */
+const MOTEUR = "1.245.1";
+const DATES = "Le simulateur vient d'être corrigé : Ruan Mei, Robin et Tribbie, entre autres, relancent leur compétence au bon moment. Ces résultats datent d'avant la correction, de nouveaux sont en cours de calcul.";
 const PASSAGES = "Les versions 4.7 à 4.5 ont été calculées en moins de passages que la 4.8 : un écart de quelques points entre deux versions n'est pas sûr.";
 const p100 = (v) => pct(Math.round(v * 100));
 /** Valeur d'action → cycles du jeu : 150 pour le premier, 100 pour les suivants. */
@@ -63,7 +67,7 @@ function explication(l) {
   ];
   const clef = G ? t("Le premier est celui qui reste le plus fort partout.") : att ? t("Le chiffre est le nombre de cycles qu'il lui faudrait avec ses seuls dégâts. Moins il y en a, mieux c'est.") : V.m === "fiction" ? t("Le chiffre est le nombre de cycles pour atteindre 40 000 points. Moins il y en a, mieux c'est.") : t("Le chiffre est le nombre de cycles pour gagner. Moins il y en a, mieux c'est.");
   const exemple = G ? "" : att ? t(`Avec ses seuls dégâts, ${nomLigne(x)} finirait un combat en ${cyc(x.t)} cycles.`) : t(`Avec ${nomLigne(x)}, un combat dure d'habitude ${cyc(x.t)} cycles.`);
-  return `<p class="tli"><b>${clef}</b> ${G ? `${t(`${nomLigne(x)} bat en moyenne ${p100(x.v)} ${AUTRES[V.r]}, toutes situations confondues.`)} ` : ""}${t("Tous ont le même équipement, ce n'est pas le tien.")}</p>${V.v === I.versions[0].id ? "" : `<p class="tli">${t(PASSAGES)}</p>`}<details class="tlx"${V.ouvert ? " open" : ""}><summary>${t("Comment c'est calculé")}</summary><ol>${etapes.map((e) => `<li>${e}</li>`).join("")}</ol>${exemple ? `<p><b>${t("Exemple.")}</b> ${exemple}</p>` : ""}<button class="lien" data-tq>${t("Tous les détails")}</button></details>`;
+  return `${comparerVersions(T.version, MOTEUR) < 0 ? `<p class="tli"><b>${t(DATES)}</b></p>` : ""}<p class="tli"><b>${clef}</b> ${G ? `${t(`${nomLigne(x)} bat en moyenne ${p100(x.v)} ${AUTRES[V.r]}, toutes situations confondues.`)} ` : ""}${t("Tous ont le même équipement, ce n'est pas le tien.")}</p>${V.v === I.versions[0].id ? "" : `<p class="tli">${t(PASSAGES)}</p>`}<details class="tlx"${V.ouvert ? " open" : ""}><summary>${t("Comment c'est calculé")}</summary><ol>${etapes.map((e) => `<li>${e}</li>`).join("")}</ol>${exemple ? `<p><b>${t("Exemple.")}</b> ${exemple}</p>` : ""}<button class="lien" data-tq>${t("Tous les détails")}</button></details>`;
 }
 const page = () => {
   const l = cadre().liste;
