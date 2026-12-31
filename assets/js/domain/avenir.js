@@ -12,11 +12,13 @@ import { equiperReference } from "./sim/reference.js";
 import { persosBeta } from "./beta.js";
 
 const POINTS_MAX = 40000;
-/** Temps pour finir le combat ; pas fini : prolongé au même rythme. */
+/** Temps pour finir le combat ; pas fini : prolongé au même rythme ; équipe tombée : le temps perdu, plus un combat entier. */
 export function tempsCombat(mode, x, limite) {
   const fin = x.coupe ? x.av : limite;
   if (mode === "fiction") return x.p >= POINTS_MAX ? x.av : (fin * POINTS_MAX) / Math.max(800, x.p);
-  return x.v ? x.av : Math.min(8 * limite, fin / Math.max(0.03, Math.min(0.99, x.pr)));
+  const pr = Math.max(0.03, Math.min(0.99, x.pr));
+  if (!x.v && !x.coupe && x.av < limite - 1) return Math.min(8 * limite, x.av + x.av / pr); // équipe tombée : on recommence, au même rythme
+  return x.v ? x.av : Math.min(8 * limite, fin / pr);
 }
 const moyenne = (l) => l.reduce((a, b) => a + b, 0) / l.length;
 /** Note d'une équipe : logarithme du temps, moyen sur ses combats (moins = mieux). */

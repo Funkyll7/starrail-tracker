@@ -14,12 +14,12 @@ import { urlJeu } from "./images.js";
 import { donneesCombat } from "./recherche.js";
 import { jouerNote } from "../domain/calcul.js";
 import { preparerNote, finirNote, partiesDuBanc, kitDe, lignesClassement, categories, objectifsDe, valeurDe, CATS, RANGS, SEUILS, rangDe } from "../domain/note.js";
-import { aDesStats } from "../domain/sim/profils.js";
+import { aDesStats, kitPour } from "../domain/sim/profils.js";
 import { trouverCone, coneParId } from "../domain/sim/catalogue-cones.js";
 import { APP_VERSION } from "../config.js";
 
 const CLE = "srt.notes", MODES = ["chaos", "fiction", "ombre", "arbitrage"];
-let N = null, banc = null, REF = null, SIG = null, tache = null, vu = null;
+let N = null, banc = null, REF = null, SIG = null, STY = null, NOMS = null, tache = null, vu = null;
 const notes = () => { if (!N) try { N = JSON.parse(localStorage.getItem(CLE) || "{}"); } catch { N = {}; } return N; };
 /** Ce qui compte dans la note : tout le personnage, sauf ses notes, ses dates et ses autres builds. */
 const signature = (p) => { const { builds, buildChoisi, notes: _, maj, exMaj, source, ...x } = p; return empreinte(JSON.stringify(x)); };
@@ -29,7 +29,13 @@ const echelle = (rang) => `<ul class="ech">${SEUILS.map((s, i) => `<li${RANGS[i]
 const valeur = (k, v) => (["hp", "atk", "def", "spd"].includes(k) ? nb(v) : pct(nb(v, 1)));
 const p100 = (v) => pct(Math.round(v * 100));
 
-export const chargerBanc = async () => { let persos, cones; [banc, SIG, persos, cones] = await Promise.all(["banc-note", "signatures", "persos", "cones"].map((f) => charger(`data/reference/${f}.json`))); SIG = SIG.cones; REF = { banc, persos: persos.persos, cones: Object.values(cones.cones) }; return banc; };
+export const chargerBanc = async () => {
+  let persos, cones, styles;
+  [banc, SIG, styles, persos, cones] = await Promise.all(["banc-note", "signatures", "styles", "persos", "cones"].map((f) => charger(`data/reference/${f}.json`)));
+  SIG = SIG.cones; STY = styles.styles; REF = { banc, persos: persos.persos, cones: Object.values(cones.cones) };
+  NOMS = Object.fromEntries(Object.entries(REF.persos).filter(([id]) => !(id > 8000 && id % 2)).map(([id, p]) => [kitPour({ nom: p.nom, gameId: id }), p.nom]));
+  return banc;
+};
 export const notable = (p) => !p.beta && !!banc && !!banc.equipes[kitDe(p)];
 /** Note gardée, lettre selon les règles actuelles : { rang, force, reliques, objectifs, utiles, ref, role, vieux } ou null. `vieux` : le build ou le calcul (banc.calcul) a changé depuis. */
 export function noteDe(p) {
@@ -45,34 +51,40 @@ export function droits(ctx, p) {
   return categories(p, { signature: sig, aCone: !!sig && ctx.compte.inventaireCones(trouverCone).some((c) => c.n !== 0 && (c.id === `j${sig}` || String((coneParId(c.id) || {}).idJeu) === sig)) });
 }
 /** Une note d'avant l'inscription, ou d'avant l'arrivée du cône signature, n'a pas toutes ses catégories. */
-export function aCalculer(ctx, p) {
-  const x = noteDe(p), d = droits(ctx, p);
-  return !x || x.vieux || !!(C && C.pseudo) && importe(p) && CATS.some((c) => !d[c] && !(x.cats || {})[c]);
-}
+const sansPlaces = (ctx, p) => { const x = noteDe(p), d = droits(ctx, p); return !!(C && C.pseudo) && importe(p) && CATS.some((c) => !d[c] && !((x || {}).cats || {})[c]); };
+const sansNote = (p) => { const x = noteDe(p); return !x || x.vieux; };
+export const aCalculer = (ctx, p) => sansNote(p) || sansPlaces(ctx, p);
 export const importe = (p) => ["hoyolab", "uid"].includes(p.source);
 export const enCalcul = () => tache;
 
 /* ------------------------- calcul en arrière-plan ------------------------- */
-// `tache` : { ids, i, id, part, lot, arret }. La file et les cartes à ouvrir restent dans ce navigateur : si le téléphone ferme la page, le calcul repart
+// `tache` : { ids, i, id, part, lot, arret }. Dans la file, « 12 » calcule la note du personnage 12 ; « +12 », joué après toutes les notes, ses autres catégories du
+// classement. La file et les cartes à ouvrir restent dans ce navigateur : si le téléphone ferme la page, le calcul repart
 // au personnage où il en était (reprendreNotes) ; chaque note finie est déjà gardée.
-const FILE = "srt.file", CARTES = "srt.cartes", VITESSE = "srt.vitesse";
+const FILE = "srt.file", CARTES = "srt.cartes", VITESSE = "srt.vitesse2", TEMPS = "srt.temps";
 const lis = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const range = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* sans stockage : pour cette visite */ } };
 let cartes = null, donnees = null;
 const lireDonnees = () => (donnees ||= (async () => {
-  const [persos, cones, D, ...m] = await Promise.all([charger("data/reference/persos.json"), charger("data/reference/cones.json"), donneesCombat({ personnages: {}, data: {} }), ...MODES.map((k) => charger(`data/modes/${k}.json`))]);
-  const { aideAha, ...DATA } = D; // réglage du compte : le banc est le même pour tous
-  return { DATA, persos: persos.persos, cones: Object.values(cones.cones), parties: partiesDuBanc(banc, Object.fromEntries(MODES.map((k, i) => [k, m[i]]))) };
+  const [livres, D, ...m] = await Promise.all([charger("data/reference/temps-note.json"), donneesCombat({ personnages: {}, data: {} }), ...MODES.map((k) => charger(`data/modes/${k}.json`))]);
+  const { aideAha, ...DATA } = D, gardes = lis(TEMPS) || {}; // aideAha : réglage du compte, le banc est le même pour tous
+  // Combats de référence livrés avec le site, et ceux que cet appareil a déjà joués.
+  return { DATA, livres: livres.calcul === banc.calcul ? livres.temps : {}, gardes: gardes.calcul === banc.calcul ? gardes.temps : {}, parties: partiesDuBanc(banc, Object.fromEntries(MODES.map((k, i) => [k, m[i]]))) };
 })().catch((e) => { donnees = null; throw e; }));
-const preparer = (ctx, p, { persos, cones, parties }) => preparerNote(p, { banc, persos, cones, parties, cats: C && C.pseudo ? Object.fromEntries(["e0s1", "e2s1"].map((c) => [c, droits(ctx, p)[c] ? null : SIG[p.gameId]])) : null });
-/** Joue `taches` et retient la vitesse de cet appareil (ms par combat du banc), sauf si la page a été mise en pause entre-temps. */
+const preparer = (ctx, p, { parties, livres, gardes }, places = false) => preparerNote(p, { ...REF, styles: STY, parties, temps: { ...livres, ...gardes }, ...(places ? { style: noteDe(p).style, cats: Object.fromEntries(["e0s1", "e2s1"].map((c) => [c, droits(ctx, p)[c] ? null : SIG[p.gameId]])) } : {}) });
+/** Garde les combats joués, 400 mesures au plus : les plus anciennes partent d'abord. */
+const retenir = (D, neufs) => { D.gardes = Object.fromEntries([...Object.entries(D.gardes).filter(([k]) => !(k in neufs)), ...Object.entries(neufs)].slice(-400)); range(TEMPS, { calcul: banc.calcul, temps: D.gardes }); };
+/** Temps relatif de tâches : 10 combats du banc durent autant que 20 de l'épreuve (mesuré : 572 et 589 ms). */
+const poids = (l) => l.reduce((a, x) => a + (x.parties[x.k].moitie.epreuve ? x.n / 20 : 1), 0);
+/** Joue `taches` et retient la vitesse de cet appareil (ms par tâche du banc), sauf si la page a été mise en pause entre-temps. */
 async function jouer(taches, DATA, surUne, arret) {
+  if (!taches.length) return []; // tout est déjà connu
   const t0 = performance.now();
   let pause = document.hidden;
   const vu = () => { pause ||= document.hidden; };
   document.addEventListener("visibilitychange", vu);
   try {
-    const r = await jouerNote(taches, DATA, surUne, arret), ms = (performance.now() - t0) / taches.length, avant = lis(VITESSE);
+    const r = await jouerNote(taches, DATA, surUne, arret), ms = (performance.now() - t0) / poids(taches), avant = lis(VITESSE);
     if (!pause) range(VITESSE, avant ? Math.round(avant * 0.7 + ms * 0.3) : Math.round(ms));
     return r;
   } finally { document.removeEventListener("visibilitychange", vu); }
@@ -86,7 +98,7 @@ async function estimer(ctx, l) {
   const essai = [];
   for (const [i, p] of l.entries()) {
     const x = preparer(ctx, p, D);
-    if (x) { n += x.taches.length; essai.push(x.taches[(i * 5) % x.taches.length]); }
+    if (x && x.taches.length) { n += poids(x.taches); essai.push(x.taches[(i * 5) % x.taches.length]); }
     if (i % 4 === 3) await new Promise((ok) => setTimeout(ok)); // la page reste fluide
   }
   if (!lis(VITESSE) && !tache && essai.length) { const pas = Math.max(1, Math.floor(essai.length / 16)); await jouer(essai.filter((_, i) => i % pas === 0).slice(0, 16), D.DATA); }
@@ -97,7 +109,7 @@ async function estimer(ctx, l) {
 function bande() {
   const b = el("bnn"), avant = b.hidden;
   if (!tache && !cartes) { b.hidden = true; return; }
-  if (tache) {
+  if (tache && !(cartes && tache.places)) {
     const n = tache.ids.length, av = ((tache.i + tache.part) / n) * 100, reste = tache.duree ? Math.max(0, tache.duree * (1 - av / 100)) : 0;
     b.innerHTML = `<span>${t("Notes :")} ${pct(Math.min(99, Math.round(av)))}<small>${te(tache.nom)}${n > 1 ? `, ${nb(tache.i + 1)} / ${nb(n)}` : ""}${reste ? `, ${minutes(reste)}` : ""}</small></span><b>${t("Voir")}</b><i style="width:${av}%"></i>`;
   } else b.innerHTML = `<span>${t(cartes.length > 1 ? "Tes notes sont prêtes" : "Ta note est prête")}<small>${t(cartes.length > 1 ? `${nb(cartes.length)} cartes à ouvrir` : "Une carte à ouvrir")}</small></span><b>${t("Ouvrir")}</b>`;
@@ -109,39 +121,49 @@ function ouvrirCartes(ctx, ids) {
   cartes = null; range(CARTES, null); bande();
   const l = ids.map((id) => ctx.compte.personnages[id]).filter(Boolean).map((p) => ({ p, x: noteDe(p) })).filter((y) => y.x && RANGS.includes(y.x.rang));
   l.sort((a, b) => valeurDe(a.x) - valeurDe(b.x));
-  return l.length ? reveler(l.map(({ p, x }) => ({ p, rang: x.rang, valeur: p100(valeurDe(x)) }))) : null;
+  return l.length ? reveler(l.map(({ p, x }) => ({ p, rang: x.rang, valeur: p100(valeurDe(x)) }))).then(() => proposer(ctx)) : null;
 }
 
 const redessine = (ctx) => () => { if (A.page === "personnages" || A.page === "classement") ctx.rafraichir(); };
 const garderFile = () => range(FILE, { ids: tache.ids.slice(tache.i), lot: tache.lot, duree: tache.duree * (1 - tache.i / tache.ids.length) });
+const placesDe = (ctx, ids) => (C && C.pseudo ? ids.filter((x) => x[0] !== "+" && !ids.includes(`+${x}`) && importe(ctx.compte.personnages[x] || {})).map((x) => `+${x}`) : []);
 /** Met `ids` à calculer. Une file déjà en route les prend juste après le personnage en cours. */
 async function noter(ctx, ids, { lot = false, duree = 0, apres = redessine(ctx), discret = () => false } = {}) {
   if (tache) {
-    const suite = tache.ids.slice(tache.i + 1).filter((x) => !ids.includes(x));
-    tache.ids = [...tache.ids.slice(0, tache.i + 1), ...ids.filter((x) => x !== tache.id), ...suite];
+    const suite = tache.ids.slice(tache.i + 1).filter((x) => !ids.includes(x)), plus = ids.filter((x) => tache.places || x !== tache.id);
+    tache.ids = [...tache.ids.slice(0, tache.i + 1), ...plus, ...suite.filter((x) => x[0] !== "+"), ...placesDe(ctx, plus), ...suite.filter((x) => x[0] === "+" && !plus.includes(x.slice(1)))];
     garderFile(); tache.apres.push(apres); bande(); apres();
     return;
   }
+  ids = [...ids, ...placesDe(ctx, ids)];
   const T = (tache = { ids, i: 0, id: ids[0], nom: "", part: 0, lot, duree, apres: [apres], arret: new AbortController() }), faits = [];
   let libere;
   navigator.locks?.request(FILE, () => new Promise((ok) => { libere = ok; if (tache !== T) ok(); })); // un second onglet ne reprend pas la même file
   let rate = "";
+  // Une note déjà sous les yeux du joueur n'a pas besoin de carte.
+  const montrerCartes = () => {
+    if (!faits.length || T.arret.signal.aborted || (faits.length === 1 && ((vu === faits[0] && el("dlg").open) || discret()))) return;
+    cartes = T.lot ? aNoter(ctx).filter((p) => !sansNote(p)).map((p) => p.id) : faits;
+    range(CARTES, cartes); bande();
+  };
   const dessine = () => { if (!document.activeElement?.matches("input, textarea, select")) for (const f of T.apres) f(); }; // jamais pendant une saisie
   for (; T.i < T.ids.length && !T.arret.signal.aborted; T.i++) {
-    const p = ctx.compte.personnages[T.ids[T.i]];
-    if (!p || p.supprime || !notable(p) || !aDesStats(p) || (T.lot && !aCalculer(ctx, p))) continue;
+    const places = T.ids[T.i][0] === "+", p = ctx.compte.personnages[T.ids[T.i].slice(places ? 1 : 0)];
+    if (!p || p.supprime || !notable(p) || !aDesStats(p) || (places ? sansNote(p) || !sansPlaces(ctx, p) : T.lot && !sansNote(p))) continue;
+    if (places && !T.places) { T.places = true; montrerCartes(); } // les lettres sont prêtes : le classement se remplit derrière
     Object.assign(T, { id: p.id, nom: p.nom, part: 0 });
     garderFile();
     bande(); dessine();
     if (vu === p.id && el("dlg").open) feuilleNote(ctx, p, apres);
     else if (vuLot && el("dlg").open) feuilleNotes(ctx);
     try {
-      const sig = signature(p), D = await lireDonnees(), x = preparer(ctx, p, D);
-      const r = finirNote(x, await jouer(x.taches, D.DATA, (part) => { T.part = part; bande(); for (const b of document.querySelectorAll("[data-barre]")) b.style.width = `${(b.dataset.barre === "lot" ? (T.i + part) / T.ids.length : part) * 100}%`; }, T.arret.signal));
-      notes()[p.id] = { ...r, sig, banc: banc.calcul, v: APP_VERSION };
+      const sig = signature(p), D = await lireDonnees(), x = preparer(ctx, p, D, places);
+      const { neufs, ...r } = finirNote(x, await jouer(x.taches, D.DATA, (part) => { T.part = part; bande(); for (const b of document.querySelectorAll("[data-barre]")) b.style.width = `${(b.dataset.barre === "lot" ? (T.i + part) / T.ids.length : part) * 100}%`; }, T.arret.signal));
+      retenir(D, neufs);
+      notes()[p.id] = places ? { ...notes()[p.id], ...r } : { ...r, sig, banc: banc.calcul, v: APP_VERSION };
       range(CLE, N);
-      faits.push(p.id);
-      if (C && C.pseudo) await envoyer(ctx, [p]).catch(() => dit("Note calculée, mais pas envoyée au classement."));
+      if (!places) faits.push(p.id);
+      else await envoyer(ctx, [p]).catch(() => dit("Note calculée, mais pas envoyée au classement."));
     } catch (e) { if (!T.arret.signal.aborted) rate = e.message; }
     T.id = null;
     if (T.i < T.ids.length - 1 && vu === p.id && el("dlg").open) feuilleNote(ctx, p, apres);
@@ -151,14 +173,13 @@ async function noter(ctx, ids, { lot = false, duree = 0, apres = redessine(ctx),
   range(FILE, null);
   if (vu && el("dlg").open && ctx.compte.personnages[vu]) feuilleNote(ctx, ctx.compte.personnages[vu], apres);
   if (rate) dit(`Calcul impossible : ${rate}`);
-  // Une note déjà sous les yeux du joueur n'a pas besoin de carte.
-  if (faits.length && !T.arret.signal.aborted && !(faits.length === 1 && ((vu === faits[0] && el("dlg").open) || discret()))) { cartes = T.lot ? aNoter(ctx).filter((p) => { const x = noteDe(p); return x && !x.vieux; }).map((p) => p.id) : faits; range(CARTES, cartes); }
+  if (!T.places) montrerCartes();
   bande(); dessine();
   if (vuLot && el("dlg").open) feuilleNotes(ctx);
 }
 /** Au chargement : reprend la file et les cartes laissées par la visite précédente. */
 export async function reprendreNotes(ctx) {
-  el("bnn").onclick = () => { if (tache) feuilleNotes(ctx); else if (cartes) ouvrirCartes(ctx, cartes); };
+  el("bnn").onclick = () => { if (tache && !(cartes && tache.places)) feuilleNotes(ctx); else if (cartes) ouvrirCartes(ctx, cartes); };
   const f = lis(FILE);
   cartes = lis(CARTES);
   if (!f && !cartes) return;
@@ -191,6 +212,9 @@ let lotPret = null;
 /** Gestes de la feuille ; true si le bouton était pour elle. */
 export function gesteNotes(ctx, d) {
   if ("nto" in d) feuilleNotes(ctx);
+  else if ("cin" in d) { choix = null; participation(ctx); }
+  else if ("cok" in d) repondre(ctx, true);
+  else if ("cno" in d) repondre(ctx, false);
   else if ("nlo" in d) { vuLot = false; ferme(); noter(ctx, lotPret.ids, { lot: true, duree: lotPret.duree }); }
   else if ("nst" in d) { vuLot = false; if (tache) tache.arret.abort(); ferme(); dit("Calcul arrêté. Les notes déjà finies sont gardées."); }
   else if ("nca" in d) { ferme(); ouvrirCartes(ctx, aNoter(ctx).filter((p) => { const x = noteDe(p); return x && !x.vieux; }).map((p) => p.id)); }
@@ -201,6 +225,7 @@ export function gesteNotes(ctx, d) {
 
 /** Ce que la note dit, en une phrase. */
 function sens(x) {
+  if (x.epreuve) { const v = Math.round(x.reliques * 100); return Math.abs(v - 100) < 2 ? t("Son équipe fait autant de DGT qu'avec l'équipement du guide.") : t(`Son équipement apporte à son équipe ${p100(x.reliques)} de ce que celui du guide apporte.`); }
   if (x.objectifs) return x.rang[0] === "S" ? t("Ses statistiques atteignent tous les objectifs du guide.") : t(`Ses statistiques atteignent ${p100(x.objectifs.v)} des objectifs du guide.`);
   const d = Math.round(x.reliques * 100) - 100;
   return Math.abs(d) < 2 ? t("À cône et eidolons égaux, son équipe finit ses combats aussi vite qu'avec l'équipement de référence.")
@@ -231,52 +256,80 @@ function blocClassement(ctx, p) {
   if (C.erreur) return `${titre}<p>${t("Le classement n'a pas pu être chargé.")}</p><button class="lien" data-cre>${t("Réessayer")}</button>`;
   if (!C.pseudo) return `${titre}<p>${t("Compare tes personnages à ceux des joueurs de Layrical qui participent.")}</p><button class="lien" data-cin>${t("Participer")}</button>`;
   const l = CATS.map((c) => [c, C.places[`${kitDe(p)} ${c}`]]).filter(([, x]) => x);
-  return `${titre}${l.length ? `<table class="tlt">${l.map(([c, x]) => `<tr><th scope="row">${t(NOM_CAT[c])}</th><td><b>${rangEn(x.place)}</b> ${t(`sur ${nb(x.total)}`)}</td></tr>`).join("")}</table>` : `<p>${!importe(p) ? t("Ses statistiques sont remplies à la main : il n'entre pas au classement.") : t("Calcule sa note pour connaître ses places.")}</p>`}<button class="lien" data-cli>${t("Voir le classement")}</button> <button class="lien" data-cqu>${t("Ne plus participer")}</button>`;
+  return `${titre}${l.length ? `<table class="tlt">${l.map(([c, x]) => `<tr><th scope="row">${t(NOM_CAT[c])}</th><td><b>${rangEn(x.place)}</b> ${t(`sur ${nb(x.total)}`)}</td></tr>`).join("")}</table>` : `<p>${!importe(p) ? t("Ses statistiques sont remplies à la main : il n'entre pas au classement.") : t("Calcule sa note pour connaître ses places.")}</p>`}<button class="lien" data-cli>${t("Voir le classement")}</button> <button class="lien" data-cin>${t("Mon inscription")}</button>`;
 }
 export const NOM_CAT = { e0s0: "E0S0", e0s1: "E0S1", e2s1: "E2S1", libre: "Sans limite" };
 /** Recharge la feuille si elle montre encore ce personnage. */
 const revoir = (ctx, p, apres) => { if (vu === p.id && el("dlg").open) feuilleNote(ctx, p, apres); };
-async function inscription(ctx, er = "") {
+/** Réponse du joueur, relue dans la base : { oui: null si jamais répondu, … } (nuage.js, apercuClassement). Rien n'est envoyé sans son oui, que la base exige aussi. */
+let choix = null, propose = false;
+const cadre = () => { const q = (k) => { const x = document.querySelector(`#dlg [data-${k}]`); return !!(x && x.checked); }; return [q("cnv"), q("cpv")]; };
+/** La question oui / non, ou le réglage quand il a déjà répondu. Fermer sans répondre n'est ni oui ni non. */
+async function participation(ctx, er = "") {
   vu = null;
-  const titre = `<h3>${t("Participer au classement")}</h3>`;
-  ouvre(`${titre}<p>${t("Chargement…")}</p>`);
-  let nom, photo;
-  try { [nom, photo] = await Promise.all([ctx.nuage.nomClassement(), ctx.nuage.photoClassement()]); } catch { return ouvre(`${titre}<p>${t("Le classement n'a pas pu être chargé.")}</p>`); }
-  if (!nom) return ouvre(`${titre}<p>${t("Ton compte Discord ou Google n'a pas de nom qu'on puisse montrer.")}</p>`);
-  ouvre(`${titre}<div class="cli">${visage(photo, nom)}<p>${t("Voici ce que les autres verront :")} <b>${esc(nom)}</b></p></div><p>${t("La photo suivra ensuite celle de ton compte, chaque jour à 5 h (heure de Paris). Pour en montrer une autre, choisis un de tes personnages dans Compte, Mon profil.")}</p><p>${t("Les autres joueurs connectés verront ce nom, cette photo, tes personnages notés, leurs notes et leurs places, leurs statistiques principales, leurs eidolons, leur cône et la date. Jamais ton UID ni ton adresse e-mail.")}</p><p>${t("Tu peux arrêter quand tu veux : tout est alors effacé du classement.")}</p>
-${er ? `<p class="er" role="alert">${te(er)}</p>` : ""}<button class="go" data-cok>${t("Participer avec ce nom et cette photo")}</button>`);
+  const titre = (x) => `<h3>${t(x)}</h3>`;
+  if (!choix) {
+    ouvre(`${titre("Classement des joueurs")}<p>${t("Chargement…")}</p>`);
+    try { choix = await ctx.nuage.apercuClassement(); } catch { return ouvre(`${titre("Classement des joueurs")}<p>${t("Le classement n'a pas pu être chargé.")}</p>`); }
+  }
+  const x = choix, dedans = x.oui === true, photo = x.photo_compte ? x.vraie_photo : x.photo, nom = x.nom_compte ? x.vrai_nom : x.nom;
+  const coche = (cle, oui, texte) => `<label class="coc"><input type="checkbox" data-${cle}${oui ? " checked" : ""}><span>${texte}</span></label>`;
+  ouvre(`${titre(dedans ? "Tu participes au classement" : "Te comparer aux autres joueurs ?")}
+<div class="cli" data-apc>${visage(photo, nom)}<p>${t(dedans ? "Les autres voient :" : "Les autres verraient :")} <b>${esc(nom)}</b></p></div>
+${x.google && x.vrai_nom !== x.nom ? coche("cnv", x.nom_compte, t("Montrer le nom de mon compte Google")) : ""}${x.vraie_photo && x.vraie_photo !== x.photo ? coche("cpv", x.photo_compte, t("Montrer la photo de mon compte")) : ""}
+<p>${t("Ils voient aussi tes personnages notés, leurs notes, leurs statistiques, leurs eidolons et leur cône. Jamais ton UID ni ton adresse e-mail.")}</p>
+${er ? `<p class="er" role="alert">${te(er)}</p>` : ""}${dedans ? `<button class="go" data-cok>${t("Enregistrer")}</button><button class="sec" data-cno>${t("Ne plus participer")}</button><p class="q">${t("Arrêter efface aussitôt toutes tes notes du classement.")}</p>`
+    : `<button class="go" data-cok>${t("Oui, participer")}</button><button class="sec" data-cno>${t("Non merci")}</button><p class="q">${t("Tes notes actuelles et les suivantes seront envoyées toutes seules. Tu peux changer d'avis quand tu veux, dans Compte ou sur la page Classement.")}</p>`}`);
+  // L'aperçu suit les deux cases.
+  for (const c of document.querySelectorAll("#dlg .coc input")) c.onchange = () => { const [n, p] = cadre(), q = n ? x.vrai_nom : x.nom; document.querySelector("#dlg [data-apc]").innerHTML = `${visage(p ? x.vraie_photo : x.photo, q)}<p>${t(dedans ? "Les autres voient :" : "Les autres verraient :")} <b>${esc(q)}</b></p>`; };
+}
+/** Après une première note, une fois par visite et tant qu'il n'a pas répondu. */
+async function proposer(ctx) {
+  if (propose || !ctx.nuage.configure || !aNoter(ctx).some((p) => importe(p) && !sansNote(p))) return;
+  propose = true;
+  try { choix = await ctx.nuage.apercuClassement(); } catch { return; }
+  if (choix.oui === null && !document.querySelector("dialog[open]")) participation(ctx);
+}
+async function repondre(ctx, oui) {
+  const [n, p] = cadre(), avant = choix && choix.oui;
+  try { await ctx.nuage.choisirClassement(oui, n, p); choix = null; await lireClassement(ctx); }
+  catch (e) { return choix ? participation(ctx, `Classement : ${e.message}`) : dit(`Classement : ${e.message}`); }
+  ferme();
+  dit(oui ? (avant ? "C'est enregistré." : "Tu participes au classement. Tes places arrivent.") : avant ? "Tes notes sont effacées du classement." : "C'est noté : rien n'est envoyé.");
+  redessine(ctx)();
+  if (oui && !avant) { const l = placesDe(ctx, aNoter(ctx).filter((x) => !sansNote(x)).map((x) => x.id)); if (l.length) noter(ctx, l, { lot: true }); }
 }
 /** Gestes du classement ; true si le bouton était pour lui. `p` : le personnage de la feuille, null depuis la page Classement. */
 export function gesteClassement(ctx, d, p, apres) {
-  const suite = () => { if (p) feuilleNote(ctx, p, apres); else ferme(); apres(); }, rate = (e) => dit(`Classement : ${e.message}`);
   if ("clo" in d) connexion(ctx);
   else if ("cre" in d) { C = null; if (p) feuilleNote(ctx, p, apres); else apres(); }
-  else if ("cin" in d) inscription(ctx);
   else if ("cli" in d) { ferme(); ctx.aller("classement", { sous: kitDe(p) }); }
-  else if ("cok" in d) ctx.nuage.inscrireClassement().then(() => envoyer(ctx, ctx.compte.listePersos())).then(() => { dit("Tu participes au classement."); suite(); }, (e) => inscription(ctx, `Classement : ${e.message}`));
-  else if ("cqu" in d) ctx.nuage.quitterClassement().then(() => { C = { ...C, pseudo: null, places: {} }; dit("Tes notes sont effacées du classement."); if (p) revoir(ctx, p, apres); else apres(); }, rate);
   else return false;
   return true;
 }
 
 export function feuilleNote(ctx, p, apres) {
   vu = p.id;
-  const x = noteDe(p), obj = !!(x ? x.objectifs : objectifsDe(p, REF)), ici = tache && tache.id === p.id, refaire = aCalculer(ctx, p);
+  const x = noteDe(p), obj = !!(x ? x.objectifs : objectifsDe(p, REF)), ici = tache && tache.id === p.id, refaire = aCalculer(ctx, p), epr = obj && !!STY[kitDe(p)];
+  const suite = !!(x && x.styles && x.styles.length > 1), avec = (s) => s.equipe.filter((k) => k !== kitDe(p)).map((k) => esc(NOMS[k] || k)).join(", ");
   const res = x ? `<div class="nob" data-rang="${x.rang}">${insigne(x.rang, `${t("Rang")} ${x.rang}`)}<p>${sens(x)}</p></div>
-${obj ? `<table class="tlt">${x.objectifs.l.map(([k, v, vise]) => `<tr><th scope="row">${t(STATS[k])}</th><td><b>${v == null ? t("non lue") : valeur(k, v)}</b> ${t(`visé ${valeur(k, vise)}`)}</td></tr>`).join("")}</table><h4>${t("Vitesse de ses combats")}</h4>` : ""}
+${x.epreuve || suite ? `<h4>${t(suite ? "Selon son équipe" : "Son équipe")}</h4><table class="tlt">${x.styles.map((s, i) => `<tr${suite && i === x.style ? ' class="top"' : ""}><th scope="row">${s.nom ? `${t(s.nom)} : ` : ""}${avec(s)}</th><td><b>${p100(s.v)}</b></td></tr>`).join("")}</table>${suite ? `<p class="q">${t("Il peut se jouer de plusieurs façons. La meilleure note est gardée.")}</p>` : ""}` : ""}
+${obj && x.epreuve ? `<h4>${t("Objectifs du guide, pour t'aider")}</h4>` : ""}${obj ? `<table class="tlt">${x.objectifs.l.map(([k, v, vise]) => `<tr><th scope="row">${t(STATS[k])}</th><td><b>${v == null ? t("non lue") : valeur(k, v)}</b> ${t(`visé ${valeur(k, vise)}`)}</td></tr>`).join("")}</table>` : ""}
+<h4>${t(x.epreuve ? "Ce qu'il apporte à son équipe" : "Vitesse de ses combats")}</h4>
 <table class="tlt"><tr><th scope="row">${t("Reliques, niveau et traces")}</th><td><b>${p100(x.reliques)}</b></td></tr><tr><th scope="row">${t("Avec ton cône et tes eidolons")}</th><td><b>${p100(x.force)}</b></td></tr><tr><th scope="row">${t("Améliorations utiles")}</th><td><b>${nb(x.utiles)}</b></td></tr></table>
-<h4>${t(obj ? "La lettre selon les objectifs du guide" : "La lettre selon la note des reliques")}</h4>${echelle(x.rang)}
-<p class="q">${t("100 % : l'équipement de référence. Un écart d'un point n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.")}${x.vieux ? ` <b>${t("Ce build ou le simulateur a changé depuis : relance le calcul.")}</b>` : ""}</p>` : `<p>${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
+<h4>${t(obj && !x.epreuve ? "La lettre selon les objectifs du guide" : "La lettre selon la note des reliques")}</h4>${echelle(x.rang)}
+<p class="q">${t(x.epreuve ? "100 % : l'équipement de référence. Un écart de trois points n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran." : "100 % : l'équipement de référence. Un écart d'un point n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.")}${x.vieux ? ` <b>${t("Ce build ou le simulateur a changé depuis : relance le calcul.")}</b>` : ""}</p>` : `<p>${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
   const action = ici ? `<p>${t("Calcul en cours. Tu peux continuer à utiliser le site.")}</p><div class="bar"><i data-barre style="width:${tache.part * 100}%"></i></div>`
     : tache && tache.ids.includes(p.id, tache.i + 1) ? `<p>${t("Dans la file : son tour arrive.")}</p>`
       : !aDesStats(p) ? `<p>${t("Ses statistiques n'ont pas encore été lues : importe ton compte, ou remplis-les à la main.")}</p>`
         : !refaire ? "" : `<button class="go" data-nog>${t(x ? "Recalculer la note" : "Calculer la note")}</button>`;
   ouvre(`<h3>${t("Note du build")} ${te(p.nom)}</h3>${res}${action}${blocClassement(ctx, p)}<details class="tlx"><summary>${t("Comment c'est calculé")}</summary><ul class="tlm">
 <li>${t("Équipement de référence : niveau 80, sans eidolon pour un 5★, avec le cône et les reliques du guide et 26 améliorations de sous-statistiques au plus.")}</li>
-<li>${t("Son équipe est la meilleure de la tier list dans chacun des 4 modes. Ses alliés et les ennemis sont les mêmes pour tous les joueurs.")}</li>
+<li>${t(epr ? "Son équipe joue deux fois le même combat : une fois avec l'équipement du guide, une fois avec le tien. Le site compare les DGT de toute l'équipe : ses bonus, ses propres DGT, et les alliés qu'il garde en vie. Sans aucune relique, il aurait 0 %." : "Son équipe est la meilleure de la tier list dans chacun des 4 modes. Ses alliés et les ennemis sont les mêmes pour tous les joueurs.")}</li>
+${epr || STY[kitDe(p)] ? `<li>${t("Ses équipes viennent des guides HoYoLAB et des équipes vraiment jouées (Prydwen). Chacune a sa propre référence.")}</li>` : ""}
 <li>${t("La lettre compare à cône et eidolons égaux. Un joueur qui n'a pas le cône signature n'est donc pas pénalisé.")}</li>
 <li>${t("S : aussi bien que le guide, à un point près. SS et SSS le dépassent. Le barème est le même pour tous.")}</li>
-<li>${t(obj ? "Ses statistiques changent à peine la durée d'un combat. Sa lettre vient donc des objectifs du guide : la moyenne de ce qu'il en atteint, sans qu'une statistique en trop en rachète une qui manque." : "Pour un attaquant, la lettre vient de la vitesse de ses combats.")}</li></ul></details>`, { garde: !!ici || !!x, apres: () => { vu = null; } });
+${epr ? "" : `<li>${t(obj ? "Aucune équipe essayée ne juge bien son équipement en combat. Sa lettre vient donc des objectifs du guide : la moyenne de ce qu'il en atteint, sans qu'une statistique en trop en rachète une qui manque." : "Pour un attaquant, la lettre vient de la vitesse de ses combats.")}</li>`}</ul></details>`, { garde: !!ici || !!x, apres: () => { vu = null; } });
   if (ctx.nuage.configure && !C) lireClassement(ctx).catch(() => { C = { user: ctx.nuage.user.id, erreur: true }; }).then(() => revoir(ctx, p, apres));
 }
 export const lancerNote = (ctx, p, apres, page = false) => { if (!(tache && tache.id === p.id)) noter(ctx, [p.id], { apres, discret: () => page && A.page === "classement" }); };

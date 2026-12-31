@@ -22,6 +22,8 @@ import { guideDe } from "./sim/builds.js";
 import { GUIDES_JEU } from "./sim/guides-jeu.js";
 import { tempsCombat } from "./avenir.js";
 import { role } from "./roles.js";
+import { lieuxEpreuve, partEpreuve, LOT } from "./epreuve.js";
+import { empreinte } from "../core/langue.js";
 
 export const COMBATS = 10; // par combat du banc et par version du personnage
 const GRAINE = 50, ETAGE = { chaos: 12, fiction: 4, ombre: 4 };
@@ -33,7 +35,7 @@ export const CATS = ["e0s0", "e0s1", "e2s1", "libre"];
 export const STATS = ["atk", "hp", "def", "spd", "cr", "cd", "brk", "elation", "ehr", "res", "err", "heal", "dmg"];
 /** SSS, SS, S, A, B, C, D ; dessous, E. S : le guide, à un point près (la mesure bouge d'autant). SS et SSS : des reliques rares, mais que chacun peut avoir. */
 export const SEUILS = [1.05, 1.02, 0.99, 0.9, 0.8, 0.7, 0.6];
-export const valeurDe = ({ reliques, objectifs: o }) => (o ? o.v : reliques);
+export const valeurDe = ({ reliques, epreuve, objectifs: o }) => (o && !epreuve ? o.v : reliques);
 /** Lettre d'une note. Arrondi au point, comme à l'écran : la mesure ne dit pas mieux. */
 export const rangDe = (x) => RANGS[SEUILS.findIndex((s) => Math.round(valeurDe(x) * 100) / 100 >= s)] || "E";
 
@@ -104,53 +106,97 @@ export function objectifs(p, ref, r) {
   return { v: Math.round((b >= 0.99 && effets ? b + (0.2 * plus) / effets : b) * 1000) / 1000, l };
 }
 
+/** Notés par l'épreuve ou, à défaut de combat qui juge bien leur équipement, sur les objectifs du guide : tous, sauf les attaquants qui font eux-mêmes les DGT. */
 const surObjectifs = (kit, r, banc) => r !== "attaquant" || (banc.appoint || []).includes(kit);
-/** Objectifs d'un personnage noté dessus, sans combat ; null pour les autres. */
+/** Objectifs d'un personnage qui n'est pas un attaquant, sans combat : ce qu'il lui manque ; null pour les autres. */
 export function objectifsDe(p, { banc, persos, cones }) {
   const kit = kitDe(p), gameId = Object.keys(persos).find((id) => !(id > 8000 && id % 2) && kitPour({ nom: persos[id].nom, gameId: id }) === kit), cone = porte(p);
   const r = gameId && role({ id: kit, voie: persos[gameId].voie });
   return gameId && banc.equipes[kit] && surObjectifs(kit, r, banc) ? objectifs(p, equiperReference(persos, cones, { portes: cone ? { [gameId]: cone } : {}, seul: gameId })[kit], r) : null;
 }
 
-/** `cats` : { e0s1: cône signature | null, e2s1: idem }, seulement pour un joueur du classement ; absent : la note seule. `persos` : persos.json, `cones` : liste de cones.json, `parties` : partiesDuBanc. null : personnage sans banc (bêta, trop récent) ou jamais lu. */
-export function preparerNote(p, { banc, persos, cones, parties, cats = null }) {
-  const kit = kitDe(p), equipes = banc.equipes[kit];
-  if (!equipes || !aDesStats(p)) return null;
-  const R = equiperReference(persos, cones), ref = R[kit], cone = porte(p), portes = cone ? { [ref.gameId]: cone } : {};
-  const memes = { eidolon: p.eidolon || 0, exEidolon: p.exEidolon === true };
-  const egal = { ...equiperReference(persos, cones, { portes, seul: ref.gameId })[kit], ...memes }, nu = equiperReference(persos, cones, { portes, rolls: 0, seul: ref.gameId })[kit];
-  const moi = { ...p, id: kit, kit, modeMain: false, surcharge: undefined }, taches = []; // jamais les réglages de simulation du joueur : le banc est le même pour tous
-  // Mêmes eidolons et même cône que la référence : une seule comparaison suffit.
-  const pareil = !memes.exEidolon && ref.eidolon === memes.eidolon && (!cone || (String(cone.idJeu) === ref.cone.idJeu && cone.s === ref.cone.s)), versions = pareil ? [ref, moi] : [ref, moi, egal];
-  const r = role({ id: kit, voie: persos[ref.gameId].voie }), numero = {}, stats = {}, utiles = ameliorationsUtiles(p, nu), guide = ameliorationsUtiles(egal, nu);
+/** Façons de jouer notées. Attaquant : la meilleure équipe du banc, puis ses autres styles, sur les mêmes combats. Les autres : l'épreuve de chaque style (epreuve.js). */
+function scenes(kit, r, banc, styles) {
+  const l = styles[kit] || [], bancs = banc.equipes[kit];
+  if (!surObjectifs(kit, r, banc)) return [{ equipes: bancs }, ...l.map((s) => ({ ...s, equipes: Object.fromEntries(Object.keys(bancs).map((m) => [m, s.equipe])) }))];
+  return l.length ? l.map((s) => ({ ...s, danger: r === "survie" ? "survie" : "soutien" })) : [{ equipes: bancs }];
+}
+const mille = (x) => Math.round(x * 1000) / 1000;
+
+/**
+ * Prépare les combats d'une note. `persos` : persos.json, `cones` : liste de cones.json, `parties` : partiesDuBanc, `styles` : styles.json.
+ * `temps` : combats déjà joués { clé: mesures }, livrés avec le site (temps-note.json) ou gardés par le navigateur : ils ne sont pas rejoués.
+ * `cats` : { e0s1: cône signature | null, e2s1: idem }, seulement pour un joueur du classement, avec `style`, le meilleur de sa note : ses builds ramenés jouent celui-là.
+ * null : personnage sans banc (bêta, trop récent) ou jamais lu.
+ */
+export function preparerNote(p, { banc, persos, cones, parties, styles = {}, temps = {}, cats = null, style = null }) {
+  const kit = kitDe(p);
+  if (!banc.equipes[kit] || !aDesStats(p)) return null;
+  const R = equiperReference(persos, cones), ref = R[kit], cone = porte(p), id = ref.gameId, portes = cone ? { [id]: cone } : {};
+  const memes = { eidolon: p.eidolon || 0, exEidolon: p.exEidolon === true }, r = role({ id: kit, voie: persos[id].voie });
+  const guide = (o) => equiperReference(persos, cones, { seul: id, ...o })[kit], egal = { ...guide({ portes }), ...memes }, nu = guide({ portes, rolls: 0 });
+  const { builds: _b, buildChoisi: _c, notes: _n, maj: _m, exMaj: _e, ...lui } = p, moi = { ...lui, id: kit, kit, modeMain: false, surcharge: undefined }; // jamais les réglages de simulation du joueur : le banc est le même pour tous
+  const taches = [], mesures = [], stats = {}, utiles = ameliorationsUtiles(p, nu);
+  /** Une version du personnage dans un style : ses combats, ou rien s'ils sont déjà connus. Rend le numéro de la mesure. */
+  const mesurer = (s, x) => {
+    const cle = `${kit} ${empreinte(JSON.stringify([s, Object.entries(x).filter((e) => e[1]).sort((a, b) => (a[0] < b[0] ? -1 : 1))]))}`, deja = mesures.findIndex((m) => m.cle === cle);
+    if (deja >= 0) return deja;
+    const m = mesures.push({ cle, epreuve: !!s.danger, vu: temps[cle] || null, cases: [] }) - 1;
+    if (s.danger) {
+      const lieux = lieuxEpreuve(s.danger, [...new Set(s.equipe.map((a) => R[a].element))]), P = equipe(R, s, s.equipe, kit, x);
+      lieux.forEach((_, k) => { mesures[m].cases.push([]); for (let d = 0; d < s.n; d += LOT) if (!mesures[m].vu) taches.push({ m, c: k, mode: "chaos", k, membres: s.equipe, personnages: P, parties: lieux, choix: null, deb: GRAINE + d, n: Math.min(LOT, s.n - d) }); });
+    } else for (const [mode, membres] of Object.entries(s.equipes)) {
+      const P = equipe(R, s, membres, kit, x);
+      parties[mode].forEach((_, k) => { mesures[m].cases.push([]); if (!mesures[m].vu) taches.push({ m, c: mesures[m].cases.length - 1, mode, k, membres, personnages: P, parties: parties[mode], choix: ((banc.choix[kit] || {})[mode] || [])[k] || null, deb: GRAINE, n: COMBATS }); });
+    }
+    return m;
+  };
+  const S = scenes(kit, r, banc, styles), l = S.map((s, i) => {
+    if (cats && i !== style) return null;
+    // Référence du classement (ref) : la même pour tous. Celle de la lettre (egal) : ses eidolons et son cône.
+    const o = { principales: s.principales, objectifs: s.objectifs }, zero = { rolls: 0, nue: true };
+    return { moi: mesurer(s, moi), ref: mesurer(s, guide(o)), refNue: s.danger && mesurer(s, guide(zero)), ...(cats ? {} : { egal: mesurer(s, { ...guide({ portes, ...o }), ...memes }), egalNue: s.danger && mesurer(s, { ...guide({ portes, ...zero }), ...memes }) }), cats: {} };
+  });
   if (cats) {
-    const sig = (id) => ({ idJeu: id, nom: cones.find((c) => String(c.id) === String(id)).nom, s: 1 }), K = STATS.filter((k) => demandees(nu).slice(0, 5).includes(k));
-    const B = { e0s0: ramener(moi, 0, equiperReference(persos, cones, { cone: "accessible", seul: ref.gameId })[kit].cone), ...(cats.e0s1 ? { e0s1: ramener(moi, 0, sig(cats.e0s1)) } : {}), ...(cats.e2s1 ? { e2s1: ramener(moi, 2, sig(cats.e2s1)) } : {}), libre: moi };
+    const sig = (i) => ({ idJeu: i, nom: cones.find((c) => String(c.id) === String(i)).nom, s: 1 }), K = STATS.filter((k) => demandees(nu).slice(0, 5).includes(k));
+    const B = { e0s0: ramener(moi, 0, guide({ cone: "accessible" }).cone), ...(cats.e0s1 ? { e0s1: ramener(moi, 0, sig(cats.e0s1)) } : {}), ...(cats.e2s1 ? { e2s1: ramener(moi, 2, sig(cats.e2s1)) } : {}), libre: moi };
     for (const [c, x] of Object.entries(B)) {
       const s = panneau(x);
       stats[c] = { ...Object.fromEntries(K.filter((k) => Number.isFinite(s[k])).map((k) => [k, Math.round(s[k] * 10) / 10])), utiles };
-      // Un soutien ne joue pas ses builds ramenés : il y est classé sur ses améliorations utiles. Un build déjà joué ne l'est pas deux fois.
-      if (c === "libre" || (x.eidolon === memes.eidolon && !memes.exEidolon && cone && x.cone.idJeu === String(cone.idJeu) && x.cone.s === cone.s && progression(p).cone.niveau === 80)) numero[c] = 1;
-      else if (r === "attaquant") numero[c] = versions.push(x) - 1;
+      // Un build déjà joué ne l'est pas deux fois.
+      const pareil = c === "libre" || (x.eidolon === memes.eidolon && !memes.exEidolon && cone && x.cone.idJeu === String(cone.idJeu) && x.cone.s === cone.s && progression(p).cone.niveau === 80);
+      l[style].cats[c] = pareil ? l[style].moi : mesurer(S[style], x);
     }
   }
-  for (const [v, x] of versions.entries()) for (const [mode, membres] of Object.entries(equipes)) {
-    const personnages = Object.fromEntries(membres.map((m) => [m, m === kit ? x : R[m]]));
-    // Le meneur de l'équipe est toujours en premier dans le banc.
-    for (const a of AVANCEURS) if (a !== kit && personnages[a]) personnages[a] = { ...personnages[a], stats: { ...personnages[a].stats, spd: Math.min(personnages[a].stats.spd, personnages[membres[0]].stats.spd - 4) } };
-    parties[mode].forEach((_, k) => taches.push({ v, mode, k, membres, personnages, parties: parties[mode], choix: ((banc.choix[kit] || {})[mode] || [])[k] || null, deb: GRAINE, n: COMBATS }));
-  }
-  return { kit, role: r, taches, versions: versions.length, pareil, numero, stats, objectifs: surObjectifs(kit, r, banc) ? objectifs(p, egal, r) : null, utiles, guide };
+  return { kit, role: r, scenes: S, l, style, taches, mesures, stats, objectifs: surObjectifs(kit, r, banc) ? objectifs(p, egal, r) : null, utiles, guide: ameliorationsUtiles(egal, nu) };
+}
+/** L'équipe d'un style, avec `x` à la place du personnage noté. Dimanche et Bronya sont réglés juste derrière l'attaquant qu'ils font rejouer ; `s.vit` : VIT voulues par le style. */
+function equipe(R, s, membres, kit, x) {
+  const P = Object.fromEntries(membres.map((m) => [m, m === kit ? x : R[m]])), chef = P[membres[0]].stats.spd, vit = s.vit || {}; // le meneur est toujours en premier
+  const regle = (a, v) => { if (a !== kit && P[a]) P[a] = { ...P[a], stats: { ...P[a].stats, spd: v } }; };
+  for (const a of s.danger ? [] : AVANCEURS) if (P[a] && !vit[a]) regle(a, Math.min(P[a].stats.spd, chef - 4));
+  Object.keys(vit).forEach((a, i) => regle(a, Math.min(vit[a], chef - i - 1)));
+  return P;
 }
 
-/** Résultats des tâches (evaluerEquipe, dans l'ordre) → note. */
-export function finirNote({ role: r, taches, versions, pareil, numero, stats, objectifs: o, utiles, guide }, resultats) {
-  const T = Array.from({ length: versions }, () => []);
-  taches.forEach((x, i) => { for (const c of resultats[i].l) T[x.v].push(Math.log(tempsCombat(x.mode, c, resultats[i].limite))); });
-  const contre = (a, b = 1) => Math.exp(T[a].reduce((s, y, i) => s + y - T[b][i], 0) / T[b].length);
-  const force = contre(0), reliques = contre(pareil ? 0 : 2), c3 = (x) => Math.round(x * 1000) / 1000;
-  const cats = Object.fromEntries(Object.keys(stats).map((c) => [c, { note: c3(r === "attaquant" || c === "libre" ? contre(0, numero[c]) : utiles / guide), stats: stats[c] }]));
-  return { role: r, force, reliques, utiles, rang: rangDe({ reliques, objectifs: o }), ...(o ? { objectifs: o } : {}), ref: guide, ...(cats.libre ? { cats } : {}) };
+/** Résultats des tâches (evaluerEquipe, dans l'ordre) → combats joués, à garder pour ne pas les refaire { clé: mesures }. */
+export function mesuresDe({ taches, mesures }, resultats) {
+  taches.forEach((x, i) => { mesures[x.m].cases[x.c].push(...resultats[i].l.map((c) => (mesures[x.m].epreuve ? c.dg : Math.log(tempsCombat(x.mode, c, resultats[i].limite))))); });
+  return Object.fromEntries(mesures.filter((m) => !m.vu && m.cases[0].length).map((m) => [m.cle, m.cases.map((c) => Number((c.reduce((a, b) => a + b, 0) / c.length).toPrecision(5)))]));
+}
+/**
+ * Résultats des tâches → note. `neufs` : mesuresDe.
+ *   reliques  la meilleure note de ses styles ; `styles` : chacun avec sa note ; `epreuve` : mesurée sur les DGT de l'équipe (epreuve.js), pas sur la durée des combats.
+ */
+export function finirNote({ role: r, scenes: S, l, style, taches, mesures, stats, objectifs: o, utiles, guide }, resultats) {
+  const neufs = mesuresDe({ taches, mesures }, resultats), V = mesures.map((m) => m.vu || neufs[m.cle]);
+  const contre = (x, m, ref, nue) => mille(S[x].danger ? partEpreuve(V[m], V[ref], V[nue]) : Math.exp(V[ref].reduce((s, y, i) => s + y - V[m][i], 0) / V[ref].length));
+  if (stats.libre) return { cats: Object.fromEntries(Object.entries(l[style].cats).map(([c, m]) => [c, { note: contre(style, m, l[style].ref, l[style].refNue), stats: { ...stats[c], ...(S[style].equipe ? { style: S[style].equipe.join("+") } : {}) } }])), neufs };
+  const notes = l.map((x, i) => contre(i, x.moi, x.egal, x.egalNue)), top = notes.indexOf(Math.max(...notes)), reliques = notes[top], epreuve = !!S[top].danger;
+  return {
+    role: r, reliques, force: contre(top, l[top].moi, l[top].ref, l[top].refNue), style: top, styles: S.map((s, i) => ({ ...(s.nom ? { nom: s.nom } : {}), equipe: s.equipe || s.equipes.chaos, v: notes[i] })),
+    utiles, ref: guide, ...(epreuve ? { epreuve } : {}), ...(o ? { objectifs: o } : {}), rang: rangDe({ reliques, epreuve, objectifs: o }), neufs,
+  };
 }
 
 /**
