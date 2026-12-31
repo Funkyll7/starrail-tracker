@@ -868,6 +868,9 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     const avec = (x, s) => objectifs({ ...P[x], stats: { ...P[x].stats, ...s } }, P[x], "soutien").v;
     assert.ok(avec("tribbie", { cd: 400, cr: 5 }) < 0.8);
     assert.ok(avec("ruanmei", { brk: 400 }) > 1.05 && Math.abs(avec("ruanmei", { spd: 300 }) - 1) < 0.02);
+    const { err, ...sans } = P.robin.stats, r = objectifs({ ...P.robin, stats: sans }, P.robin, "soutien");
+    assert.ok(r.v >= 0.99 && r.l.find((x) => x[0] === "err")[1] === null, "une stat jamais lue ne compte pas");
+    assert.ok(!objectifsDe(P.ruanmei, D).l.some((x) => x[0] === "err") && objectifsDe(P.robin, D).l.some((x) => x[0] === "err"), "corde de Rupture conseillée aussi pour Ruan Mei");
     assert.ok(objectifs({ ...P.aventurine, stats: { ...P.aventurine.stats, cr: 5, cd: 50 } }, P.aventurine, "survie").v >= 0.5);
     assert.deepEqual([1.049, 1.02, 0.986, 0.926, 0.6, 0.59].map((reliques) => rangDe({ reliques })), ["SSS", "SS", "S", "A", "D", "E"]);
   });

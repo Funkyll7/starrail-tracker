@@ -19,6 +19,7 @@ import { kitPour, aDesStats, ajusterMineures, panneauCourant, progression } from
 import { coneParId, trouverCone } from "./sim/catalogue-cones.js";
 import { moitiesDe } from "./sim/modes.js";
 import { guideDe } from "./sim/builds.js";
+import { GUIDES_JEU } from "./sim/guides-jeu.js";
 import { tempsCombat } from "./avenir.js";
 import { role } from "./roles.js";
 
@@ -82,19 +83,21 @@ const EFFET = new Set(["hp", "atk", "def", "cd", "brk", "elation", "heal"]);
 /**
  * Objectifs du guide : pour chacun, le chemin fait entre la valeur nue du personnage et ce que l'équipement de référence `ref` (même cône) en atteint, 100 % au plus :
  * une statistique en trop n'en rachète pas une qui manque. v : la moyenne. CRIT d'un soigneur : moitié moins, il ne soigne ni ne protège mieux avec.
- * Tous atteints : ce qui dépasse sur les EFFET ajoute un cinquième (50 % au plus chacune). l : [stat, la sienne, visée].
+ * Tous atteints : ce qui dépasse sur les EFFET ajoute un cinquième (50 % au plus chacune). l : [stat, la sienne (null : jamais lue), visée].
  */
 export function objectifs(p, ref, r) {
   const g = guideDe(ref) || {}, moi = panneau(p), lui = panneau(ref), nue = { ...ref.base, cr: 5, cd: 50 }, cib = { ...(g.cibles || {}) }, l = [];
-  if (!cib.err && Object.values(g.mains || {}).includes("err")) cib.err = 19.44; // la corde
+  const cordes = ((GUIDES_JEU[ref.gameId] || {}).mains || {}).corde || [];
+  if (!cib.err && cordes.length === 1 && cordes[0] === "err") cib.err = 19.44; // seulement si le guide du jeu ne conseille aucune autre corde (Ruan Mei : Rupture aussi)
   let poids = 0, base = 0, plus = 0, effets = 0;
   for (const [k, c] of Object.entries(cib)) {
     const n = nue[k] || 0, vise = EFFET.has(k) ? lui[k] : Math.min(c, lui[k]);
     if (!(c && vise > n * 1.02)) continue; // déjà là sans relique
-    const x = ((moi[k] || 0) - n) / (vise - n), q = r === "survie" && ["cr", "cd"].includes(k) ? 0.5 : 1;
+    if (moi[k] == null) { l.push([k, null, Math.round(vise * 10) / 10]); continue; } // jamais lue : ce n'est pas un objectif raté
+    const x = (moi[k] - n) / (vise - n), q = r === "survie" && ["cr", "cd"].includes(k) ? 0.5 : 1;
     poids += q; base += q * Math.max(0, Math.min(1, x));
     if (EFFET.has(k)) { effets += q; plus += q * Math.max(0, Math.min(0.5, x - 1)); }
-    l.push([k, moi[k] || 0, vise].map((v) => (typeof v === "number" ? Math.round(v * 10) / 10 : v)));
+    l.push([k, moi[k], vise].map((v) => (typeof v === "number" ? Math.round(v * 10) / 10 : v)));
   }
   if (!poids) return null;
   const b = base / poids;

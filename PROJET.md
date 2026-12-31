@@ -3251,6 +3251,9 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 - Le classement ne change pas (`calcul` identique) ; les notes gardées prennent leur nouvelle lettre sans rejouer de combat.
 - Cartes : bouton pour passer les E, D et C.
 
+### 1.253.1
+- La recharge n'est un objectif que si le guide du jeu ne conseille aucune autre corde (`GUIDES_JEU`). Ruan Mei : Rupture ou recharge. Une stat absente du compte est « non lue » et ne compte pas.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

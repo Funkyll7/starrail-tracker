@@ -35,7 +35,7 @@ export const notable = (p) => !p.beta && !!banc && !!banc.equipes[kitDe(p)];
 export function noteDe(p) {
   const x = notes()[p.id];
   if (!x) return null;
-  if (x.objectifs === undefined) x.objectifs = objectifsDe(p, REF); // note d'avant la 1.253.0
+  x.objectifs = objectifsDe(p, REF); // sans combat : toujours selon les règles actuelles
   return { ...x, rang: rangDe(x), vieux: x.sig !== signature(p) || x.banc !== banc.calcul };
 }
 
@@ -263,7 +263,7 @@ export function feuilleNote(ctx, p, apres) {
   vu = p.id;
   const x = noteDe(p), obj = !!(x ? x.objectifs : objectifsDe(p, REF)), ici = tache && tache.id === p.id, refaire = aCalculer(ctx, p);
   const res = x ? `<div class="nob" data-rang="${x.rang}">${insigne(x.rang, `${t("Rang")} ${x.rang}`)}<p>${sens(x)}</p></div>
-${obj ? `<table class="tlt">${x.objectifs.l.map(([k, v, vise]) => `<tr><th scope="row">${t(STATS[k])}</th><td><b>${valeur(k, v)}</b> ${t(`visé ${valeur(k, vise)}`)}</td></tr>`).join("")}</table><h4>${t("Vitesse de ses combats")}</h4>` : ""}
+${obj ? `<table class="tlt">${x.objectifs.l.map(([k, v, vise]) => `<tr><th scope="row">${t(STATS[k])}</th><td><b>${v == null ? t("non lue") : valeur(k, v)}</b> ${t(`visé ${valeur(k, vise)}`)}</td></tr>`).join("")}</table><h4>${t("Vitesse de ses combats")}</h4>` : ""}
 <table class="tlt"><tr><th scope="row">${t("Reliques, niveau et traces")}</th><td><b>${p100(x.reliques)}</b></td></tr><tr><th scope="row">${t("Avec ton cône et tes eidolons")}</th><td><b>${p100(x.force)}</b></td></tr><tr><th scope="row">${t("Améliorations utiles")}</th><td><b>${nb(x.utiles)}</b></td></tr></table>
 <h4>${t(obj ? "La lettre selon les objectifs du guide" : "La lettre selon la note des reliques")}</h4>${echelle(x.rang)}
 <p class="q">${t("100 % : l'équipement de référence. Un écart d'un point n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.")}${x.vieux ? ` <b>${t("Ce build ou le simulateur a changé depuis : relance le calcul.")}</b>` : ""}</p>` : `<p>${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
