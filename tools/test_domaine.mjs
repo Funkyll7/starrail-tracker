@@ -811,8 +811,8 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     const l = classer({ chaos: { a: { g: 0.1, et: 0.03, aide: [] }, b: { g: 0.09, et: 0.03, aide: [] }, c: { g: 0.02, et: 0.03, aide: [] } } }, ["c", "b", "a"]);
     assert.deepEqual(l.map((x) => [x.id, x.place]), [["a", 1], ["b", 1], ["c", 3]]);
     const enCours = { chaos: { a: { g: 0.1, et: 0.03, aide: [] } } };
-    assert.deepEqual(classer(enCours, ["a", "b"]).map((x) => x.id), ["a"], "calcul en cours : personnages déjà faits");
-    assert.equal(classer({ chaos: { a: { g: 0.2, et: 0, aide: [] }, b: { g: 0, et: 0, aide: [] } }, fiction: { a: { g: 0, et: 0, aide: [] } } }, ["a", "b"])[0].g, 0.2, "un mode en cours ne compte pas");
+    assert.deepEqual(classer(enCours, ["a", "b"], ["a"]).map((x) => x.id), ["a"], "calcul en cours : personnages déjà faits");
+    assert.equal(classer({ chaos: { a: { g: 0.2, et: 0, aide: [] }, b: { g: 0, et: 0, aide: [] } }, fiction: { a: { g: 0, et: 0, aide: [] } } }, ["a", "b"])[0].g, 0.2, "une saison en cours de calcul ne compte pas");
   });
   ok("Pulls : deux attaquants de la même équipe comptent une fois ; chaque équipe aidée ajoute son gain à la note", () => {
     assert.deepEqual(equipesAidees([["aha", 0.4, ["aha", "sw"]], ["sw", 0.4, ["aha", "sw"]], ["kafka", 0.1, ["kafka"]]]), [0.4, 0.1]);

@@ -264,12 +264,12 @@ const apport = (d) => (d.g < Math.max(0.005, 1.5 * d.et) ? 0 : d.g) + equipesAid
  * Bilan pour chaque personnage : [{ id, note, g, modes: { mode: gain }, saisons: { clé: apport }, aide, aidees: [part…], place }], le meilleur d'abord.
  * `note` : apport moyen sur toutes les saisons calculées ; c'est elle qui classe, sans regarder le rôle. Sur des comptes passés rejoués pendant un an
  * (tools/mesure/pulls-duree.mjs), elle prévoit mieux l'utilité de l'année suivante que le gain du jour seul. `g`, `modes`, `aide` et `aidees` : saisons en cours seulement.
- * Calcul en cours : seules les saisons finies comptent ; aucune finie, les personnages déjà faits dans la première.
+ * Calcul en cours : les saisons finies pour tous les `priorites`, et les personnages joués à chacune.
  * Même place : d'une saison à l'autre, l'écart avec le premier de la place change trop pour les départager.
  */
-export function classer(parMode, ids) {
-  const tous = Object.keys(parMode), finis = tous.filter((m) => ids.every((x) => parMode[m][x])), cles = finis.length ? finis : tous.slice(0, 1);
-  const l = ids.filter((x) => finis.length || (cles[0] && parMode[cles[0]][x])).map((id) => {
+export function classer(parMode, ids, priorites = ids) {
+  const cles = Object.keys(parMode).filter((m) => priorites.every((x) => parMode[m][x]));
+  const l = ids.filter((x) => cles.length && cles.every((m) => parMode[m][x])).map((id) => {
     const jour = cles.filter((m) => !/-\d+$/.test(m)), d = jour.map((m) => parMode[m][id]), aide = new Map();
     for (const x of d) for (const y of x.aide) if (!((aide.get(y[0]) || [])[1] >= y[1])) aide.set(y[0], y);
     const aides = [...aide.values()].sort((a, b) => b[1] - a[1]), saisons = Object.fromEntries(cles.map((m) => [m, apport(parMode[m][id])]));

@@ -630,9 +630,10 @@ function apercuSansDoublon(vus, objectifs, cyclesMax) {
 /**
  * Page Pulls : chaque personnage que le joueur n'a pas, essayé dans son compte, mode par mode (avenir.js).
  * `modes` : [{ cle (cleSaison), mode, saison, niv, difficulte, forces }] ; `nouveaux` : { id: personnage équipé }.
- * `progres({ part, mode, id, parMode })` : avancement (0 à 1) et résultats des modes déjà finis. Rend { clé: { id: { g, et, noeuds, aide } } }.
+ * `priorites` : ids joués en premier (personnages en bannière).
+ * `memoire` : { lire(cle), garder(cle, valeur) }, équipes du compte gardées pour une reprise. `progres({ part, mode, saison, id, parMode })` : avancement (0 à 1) et personnages déjà faits. Rend { clé: { id: { g, et, noeuds, aide } } }.
  */
-export async function chercherPulls({ modes, personnages, nouveaux, attaquants, DATA, equipesRef, synergies, signal, deja = {} }, progres = () => {}) {
+export async function chercherPulls({ modes, personnages, nouveaux, attaquants, DATA, equipesRef, synergies, signal, deja = {}, priorites = [], memoire = null }, progres = () => {}) {
   const coeurs = (typeof navigator !== "undefined" && navigator.hardwareConcurrency) || 2, ids = Object.keys(nouveaux), parMode = { ...deja };
   const pool = Array.from({ length: Math.max(1, Math.min(12, coeurs)) }, ouvrier), persos = { ...personnages, ...nouveaux }, donnees = { ...DATA, synergies };
   let arreter;
@@ -641,28 +642,47 @@ export async function chercherPulls({ modes, personnages, nouveaux, attaquants, 
   if (signal) { if (signal.aborted) arreter(); signal.addEventListener("abort", arreter, { once: true }); }
   const attendre = (p) => Promise.race([p, arret]);
   try {
-    for (const [i, m] of modes.entries()) {
-      const dire = (part, id = null) => progres({ part: (i + part) / modes.length, mode: m.mode, saison: m.saison.id, id, parMode });
-      const propre = { ...m, personnages, nouveaux, equipesRef: { compte: m.equipes || [], ...equipesRef }, DATA: donnees }, parties = moitiesDe(m.mode, m.saison, m.niv, m.difficulte);
-      if (new Set(vivier(personnages)).size < 4 * parties.length) continue; // trop peu de personnages pour ce mode
-      const res = (parMode[m.cle] ||= {}), reste = ids.filter((x) => !res[x]);
-      if (!reste.length) continue;
-      dire(0);
-      const base = await attendre(explorerMode(pool, propre, parties, { essais: Math.max(900, ESSAIS_PAR_NOEUD[m.mode] * parties.length), fin: Date.now() + BUDGET_MODE_MS, surMieux: (_, part) => dire(part * 0.2) }));
-      if (!base.meilleures.length) { delete parMode[m.cle]; continue; }
-      const jouer = (t) => attendre(executerSur(pool, t.map((x) => ({ type: "mode-eval", data: { ...x, avec: x.membres.find((y) => nouveaux[y]) || null } }))));
-      const banc = new BancAvenir({ mode: m.mode, nb: parties.length, vus: base.vus, jouer, personne: (id) => personneDe(persos[id]) });
-      const miens = vivier(personnages, [], { voies: true }), rang = miens.map((x) => ({ membres: [x], note: (m.forces || {})[x] ?? 0.4 }));
-      dire(0.2);
-      await banc.preparer(attaquants);
-      for (const X of reste) {
-        dire(1 - (0.8 * reste.filter((x) => !res[x]).length) / ids.length, X);
-        await banc.trier(X, { refs: amorcesReference(equipesRef, [...miens, X], rang).filter((e) => e.includes(X)).slice(0, 16) });
-        await banc.approfondir(X); // pour tous : à l'essai, Himeko • Nova passait de 0 après le tri à 10 % ensuite (Fantômes 3023)
-        res[X] = { ...((await banc.gain(X)) || { g: 0, et: 0, noeuds: [] }), aide: await banc.aide(X) };
-        banc.avec.delete(X);
-        progres({ parMode, fini: true }); // gardé tout de suite : un arrêt ne perd que le personnage en cours
+    const miens = vivier(personnages, [], { voies: true }), bancs = new Map(), COUT_BASE = 6; // équipes du compte à une saison : autant de combats que six personnages essayés (mesuré sur 16 saisons)
+    const jouables = modes.map((m) => ({ ...m, parties: moitiesDe(m.mode, m.saison, m.niv, m.difficulte) })).filter((m) => new Set(vivier(personnages)).size >= 4 * m.parties.length); // trop peu de personnages : mode sauté
+    for (const m of jouables) parMode[m.cle] ||= {};
+    // Les prioritaires saison par saison : premier classement après les saisons en cours, puis il s'affine. Les autres un par un : chaque ligne arrive complète.
+    const autres = ids.filter((X) => !priorites.includes(X));
+    const plan = [...jouables.flatMap((m) => priorites.map((X) => ({ m, X }))), ...autres.flatMap((X) => jouables.map((m) => ({ m, X })))].filter(({ m, X }) => nouveaux[X] && !parMode[m.cle][X]);
+    const total = plan.length + COUT_BASE * new Set(plan.map((x) => x.m)).size;
+    let fait = 0, charge = null; // charge : saison que les cœurs ont en mémoire
+    const preparer = async (m) => {
+      const garde = memoire && (await memoire.lire(m.cle)), avance = (x) => progres({ part: (fait + x * COUT_BASE) / total, mode: m.mode, saison: m.saison.id, id: null, parMode });
+      avance(0);
+      const propre = { ...m, personnages, nouveaux, equipesRef: { compte: m.equipes || [], ...equipesRef }, DATA: donnees };
+      const vus = garde ? garde.vus : (await attendre(explorerMode(pool, propre, m.parties, { essais: Math.max(900, ESSAIS_PAR_NOEUD[m.mode] * m.parties.length), fin: Date.now() + BUDGET_MODE_MS, surMieux: (_, part) => avance(part * 0.7) }))).vus;
+      if (!garde) charge = m;
+      const jouer = async (t) => {
+        if (charge !== m) {
+          const { mode, saison, niv, difficulte } = m;
+          await attendre(executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, nouveaux, DATA: charge ? undefined : donnees } }))));
+          charge = m;
+        }
+        return attendre(executerSur(pool, t.map((x) => ({ type: "mode-eval", data: { ...x, avec: x.membres.find((y) => nouveaux[y]) || null } }))));
+      };
+      const banc = new BancAvenir({ mode: m.mode, nb: m.parties.length, vus, jouer, personne: (id) => personneDe(persos[id]) });
+      if (garde) banc.attaquants = garde.attaquants;
+      else {
+        await banc.preparer(attaquants);
+        if (memoire) await memoire.garder(m.cle, { vus: banc.sans.map(({ k, membres, l, choix, limite }) => ({ k, membres, l, choix, limite })), attaquants: banc.attaquants });
       }
+      fait += COUT_BASE;
+      return { banc, rang: miens.map((x) => ({ membres: [x], note: (m.forces || {})[x] ?? 0.4 })) };
+    };
+    for (const { m, X } of plan) {
+      if (!bancs.has(m)) bancs.set(m, await preparer(m));
+      const { banc, rang } = bancs.get(m);
+      progres({ part: fait / total, mode: m.mode, saison: m.saison.id, id: X, parMode });
+      await banc.trier(X, { refs: amorcesReference(equipesRef, [...miens, X], rang).filter((e) => e.includes(X)).slice(0, 16) });
+      await banc.approfondir(X); // pour tous : à l'essai, Himeko • Nova passait de 0 après le tri à 10 % ensuite (Fantômes 3023)
+      parMode[m.cle][X] = { ...((await banc.gain(X)) || { g: 0, et: 0, noeuds: [] }), aide: await banc.aide(X) };
+      banc.avec.delete(X);
+      fait += 1;
+      progres({ parMode, fini: true }); // gardé tout de suite : un arrêt ne perd que le personnage en cours
     }
     return parMode;
   } finally {

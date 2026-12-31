@@ -55,7 +55,7 @@ self.onmessage = (e) => {
     } else if (type === "mode-conseils") { // le même chemin d'améliorations, pendant que les autres cœurs rejouent les 100 combats
       res = ameliorerEtage(data, data.res, data.profondeur === "approfondie" ? { n: 8, pasMax: 10, duree: 90000 } : { n: 4, pasMax: 6, duree: 9000 });
     } else if (type === "mode-donnees") {
-      donnees = data; // compte et ennemis gardés : les tâches « mode-rejouer » n'envoient que l'équipe
+      donnees = data.DATA ? data : { ...data, DATA: donnees.DATA }; // changer de saison n'envoie pas de nouveau les ennemis ; compte et ennemis gardés : les tâches « mode-rejouer » n'envoient que l'équipe
       res = true;
     } else if (type === "mode-eval") {
       if (data.avec) { // page Pulls : un personnage que le joueur n'a pas, avec ses effets de compte

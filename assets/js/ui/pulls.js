@@ -73,25 +73,43 @@ function absents() {
   return { miens, ids, rolls, nouveaux: Object.fromEntries(l.map((p) => [p.id, p])) };
 }
 const cleModes = () => combats().map((c) => c.saison.id).join();
-/** Calcul arrêté en route, pour les mêmes personnages et les mêmes saisons : il reprend où il en était. */
-const aReprendre = () => !!R && !R.fini && R.methode === METHODE && R.cle === cleModes() && R.sig === signature();
+/** Résultats encore bons : mêmes personnages, mêmes saisons. Un calcul arrêté reprend où il en était, et les autres personnages s'y ajoutent. */
+const aJour = () => !!R && R.methode === METHODE && R.cle === cleModes() && R.sig === signature();
+const aReprendre = () => aJour() && !R.fini;
 const signature = () => empreinte(JSON.stringify(ctx.compte.data.personnages));
 function relire() { if (R) return; try { const x = JSON.parse(localStorage.getItem(CLE) || "null"); if (x && x.parMode) R = x; } catch { /* rien de gardé */ } }
 
 /* ---------------------------------- calcul ---------------------------------- */
 
-async function lancer() {
-  const { miens, rolls, nouveaux } = absents(), sig = signature(), stop = new AbortController(), T = (tache = { part: 0, mode: "chaos", id: null, stop });
+/** Équipes du compte de chaque saison, gardées dans le cache du navigateur : une reprise ne les rejoue pas. Une mise à jour du site vide ce cache. */
+const memoire = (sig) => {
+  const url = (cle) => `pulls/${METHODE}/${sig}/${cle}`, ouvrir = () => caches.open("pulls");
+  return {
+    lire: async (cle) => { try { const r = await (await ouvrir()).match(url(cle)); return r ? await r.json() : null; } catch { return null; } },
+    garder: async (cle, v) => { try { await (await ouvrir()).put(url(cle), new Response(JSON.stringify(v))); } catch { /* sans cache : elles seront rejouées */ } },
+    vider: () => globalThis.caches && caches.delete("pulls").catch(() => {}),
+  };
+};
+
+/** En bannière ou annoncé, et à tirer : un personnage offert viendra de toute façon. */
+const aTirer = (id) => ["ici", "annonce"].includes(dispo(id)) && !(D.B.get(id) || {}).offert;
+
+/** `large` : tous les personnages absents ; sinon ceux à tirer en ce moment. */
+async function lancer(large) {
+  const { miens, rolls, nouveaux: tous } = absents(), nouveaux = large ? tous : Object.fromEntries(Object.entries(tous).filter(([, p]) => aTirer(p.gameId))), sig = signature(), stop = new AbortController(), T = (tache = { part: 0, mode: "chaos", id: null, stop });
   const kits = Object.fromEntries(Object.values(nouveaux).map((p) => [p.id, p.gameId]));
-  const garder = (parMode, fini) => { R = { methode: METHODE, sig, cle, date: Date.now(), rolls, kits, parMode, fini }; try { localStorage.setItem(CLE, JSON.stringify(R)); } catch { /* place insuffisante : gardé pour cette visite */ } };
-  const cle = cleModes(), deja = aReprendre() ? R.parMode : {};
+  const garder = (parMode, fini) => { R = { methode: METHODE, large, sig, cle, date: Date.now(), rolls, kits, parMode, fini }; try { localStorage.setItem(CLE, JSON.stringify(R)); } catch { /* place insuffisante : gardé pour cette visite */ } };
+  const cle = cleModes(), deja = aJour() ? R.parMode : {};
+  const mem = memoire(empreinte(`${sig}|${cle}`)), ecran = await (navigator.wakeLock ? navigator.wakeLock.request("screen").catch(() => null) : null); // téléphone : l'écran éteint arrête le calcul
+  if (!Object.keys(deja).length) await mem.vider();
   rendre(true);
   try {
     const [DATA, prydwen, synergies] = await Promise.all([donneesCombat(ctx.compte), charger("data/reference/prydwen.json").catch(() => null), charger("data/modes/synergies.json").catch(() => null)]);
     const attaquants = Object.entries(miens).filter(([id, p]) => { const j = D.P[idPerso(p) || p.gameId]; return j && role({ id: p.kit || id, voie: j.voie }) === "attaquant"; }).map(([id]) => id);
     const modes = combats().map((c) => ({ ...c, forces: forcesMode(c.mode, prydwen), equipes: equipesDuCompte(ctx.compte, c.mode, c.saison.id) }));
-    const parMode = await chercherPulls({ modes, personnages: miens, nouveaux, attaquants, DATA, synergies, equipesRef: (prydwen && prydwen.equipes) || {}, signal: stop.signal, deja }, (p) => {
+    const parMode = await chercherPulls({ modes, personnages: miens, nouveaux, attaquants, DATA, synergies, equipesRef: (prydwen && prydwen.equipes) || {}, signal: stop.signal, deja, priorites: Object.keys(nouveaux).filter((x) => aTirer(kits[x])), memoire: mem }, (p) => {
       Object.assign(T, p);
+      if (T.part !== undefined) T.depuis ||= { part: T.part, a: Date.now() };
       if (p.fini) garder(p.parMode, false);
       if (A.page !== "pulls") return;
       if (p.fini) rendre(true);
@@ -102,13 +120,21 @@ async function lancer() {
   } catch (e) {
     if (e.name !== "AbortError") dit(`Calcul impossible : ${e.message}`);
   }
+  if (ecran) ecran.release();
   tache = null;
   if (A.page === "pulls") rendre(true);
 }
 
 /* ---------------------------------- écran ---------------------------------- */
 
-const avance = () => `<b>${p100(tache.part)}</b> ${t(NOMS[tache.mode])} ${tache.saison || ""}${tache.id ? ` · ${nom(absentsKits()[tache.id])}` : ` · ${t("tes équipes actuelles")}`}`;
+/** Temps restant, d'après l'avancée depuis le lancement ; rien avant la première minute. */
+function reste() {
+  const { part, a } = tache.depuis || {}, fait = tache.part - part, ms = Date.now() - a;
+  if (!(fait > 0.005) || ms < 60000) return t("Temps restant : estimation dans une minute.");
+  const min = Math.max(1, Math.round((ms / fait) * (1 - tache.part) / 60000));
+  return t(min < 60 ? `Encore environ ${min} min.` : `Encore environ ${Math.floor(min / 60)} h ${min % 60} min.`);
+}
+const avance = () => `<b>${p100(tache.part)}</b> ${t(NOMS[tache.mode])} ${tache.saison || ""}${tache.id ? ` · ${nom(absentsKits()[tache.id])}` : ` · ${t("tes équipes actuelles")}`}<br><small>${reste()}</small>`;
 let kitsVus = null;
 const absentsKits = () => (kitsVus ||= Object.fromEntries(Object.values(equiper({})).map((p) => [p.id, p.gameId])));
 
@@ -129,34 +155,35 @@ function pourquoi(x) {
   const att = x.aide.filter(([, v]) => v >= 0.05).slice(0, 3).map(([id]) => te((ctx.compte.personnages[id] || {}).nom || id)), n = equipes(x);
   return `${!x.g ? t(x.note ? "Pas de gain net dans les saisons en cours, mais utile dans celles d'avant" : "Pas de gain net dans tes meilleures équipes") : `${t(n > 1 ? `Dans ${n} de tes meilleures équipes` : "Dans une de tes meilleures équipes")}, ${t(`combats ${p100(x.g)} plus courts aujourd'hui`)}`}${x.aidees.length ? `. ${aidees(x)}${att.length ? ` (${att.join(", ")})` : ""}` : ""}`;
 }
-const ligne = (x) => { const id = R.kits[x.id]; return `<button data-pp="${x.id}"><b class="pla">${x.note ? x.place : "–"}</b>${img(portrait(id), "", `r${D.P[id].rarete}`, true)}<span><b>${nom(id)} ${puce(id)}</b><small>${pourquoi(x)}</small></span><strong>${points(x)}<small>${t("points")}</small>${provisoire(x.id) ? `<small>${t("provisoire")}</small>` : ""}</strong></button>`; };
+const ligne = (x, _, l) => { const id = R.kits[x.id]; return `<button data-pp="${x.id}"><b class="pla">${!x.note ? "–" : `${l.some((y) => y !== x && y.place === x.place) ? "=" : ""}${x.place}`}</b>${img(portrait(id), "", `r${D.P[id].rarete}`, true)}<span><b>${nom(id)} ${puce(id)}</b><small>${pourquoi(x)}</small></span><strong>${points(x)}<small>${t("points")}</small>${provisoire(x.id) ? `<small>${t("provisoire")}</small>` : ""}</strong></button>`; };
 
-/** « 3 saisons finies sur 16 » */
-const avancees = () => { const n = Object.keys(R.kits).length; return t(`${Object.values(R.parMode).filter((r) => Object.keys(r).length >= n).length} saisons finies sur ${R.cle.split(",").length}`); };
+const tirables = () => Object.keys(R.kits).filter((x) => aTirer(R.kits[x]));
+const faits = () => { const p = tirables(); return classer(R.parMode, Object.keys(R.kits), p.length ? p : undefined).filter((x) => D.P[R.kits[x.id]]); };
 function classement() {
-  const tous = classer(R.parMode, Object.keys(R.kits)).filter((x) => D.P[R.kits[x.id]]), tenu = (x) => { const d = dispo(R.kits[x.id]); return V.f === "tous" || (V.f === "ici" ? d === "ici" : d === "annonce"); };
-  const l = tous.filter(tenu), utiles = l.filter((x) => x.note), nuls = l.filter((x) => !x.note), choix = tous.find((x) => x.note && ["ici", "annonce"].includes(dispo(R.kits[x.id])));
-  const exAequo = choix ? tous.filter((x) => x !== choix && x.place === choix.place && ["ici", "annonce"].includes(dispo(R.kits[x.id]))) : [];
-  const tete = choix ? (() => { const id = R.kits[choix.id]; return `<button class="puh" data-pp="${choix.id}">${img(portrait(id))}<span><small>${t(R.fini ? "Le meilleur choix, parmi les bannières en cours et annoncées" : "Le meilleur pour l'instant : le calcul n'est pas fini")}</small><b>${nom(id)}</b>${pourquoi(choix)}.${exAequo.length ? ` ${t("Presque à égalité :")} ${exAequo.map((x) => nom(R.kits[x.id])).join(", ")}.` : ""}<small>${dates(id)}</small></span></button>`; })()
-    : !R.fini ? "" : `<p class="pun">${t("Aucun personnage en bannière ou annoncé n'améliore tes meilleures équipes. Garde tes sauts !")}</p>`;
+  const tous = faits(), tenu = (x) => { const d = dispo(R.kits[x.id]); return V.f === "tous" || (V.f === "ici" ? d === "ici" : d === "annonce"); };
+  const l = tous.filter(tenu), utiles = l.filter((x) => x.note), nuls = l.filter((x) => !x.note), choix = tous.find((x) => x.note && aTirer(R.kits[x.id]));
+  const finies = R.fini || tirables().every((x) => Object.values(R.parMode).every((m) => m[x])); // toutes les bannières jouées : la réponse est là
+  const exAequo = choix ? tous.filter((x) => x !== choix && x.place === choix.place && aTirer(R.kits[x.id])) : [];
+  const tete = choix ? (() => { const id = R.kits[choix.id]; return `<button class="puh" data-pp="${choix.id}">${img(portrait(id))}<span><small>${t(finies ? "Le meilleur choix, parmi les bannières en cours et annoncées" : "Le meilleur pour l'instant : le calcul n'est pas fini")}</small><b>${nom(id)}</b>${pourquoi(choix)}.${exAequo.length ? ` ${t("Presque à égalité :")} ${exAequo.map((x) => nom(R.kits[x.id])).join(", ")}.` : ""}<small>${dates(id)}</small></span></button>`; })()
+    : !finies ? "" : `<p class="pun">${t("Aucun personnage en bannière ou annoncé n'améliore tes meilleures équipes. Garde tes sauts !")}</p>`;
   const vieux = R.sig !== signature(), ancien = R.methode !== METHODE;
   return `${tete}
 <div class="ong">${[["tous", "Tous"], ["ici", "En bannière"], ["annonce", "Annoncés"]].map(([k, n]) => `<button data-pf="${k}" aria-pressed="${V.f === k}">${t(n)}</button>`).join("")}</div>
-<p class="q">${t("Les points comptent le temps gagné par ton compte et par chaque équipe améliorée, en moyenne sur les saisons en cours et les trois d'avant. Même numéro : trop proches pour les départager.")}</p>
+<p class="q">${t("Les points comptent le temps gagné par ton compte et par chaque équipe améliorée, en moyenne sur les saisons en cours et les trois d'avant. Un = devant le numéro : à égalité, l'écart est trop petit pour les départager.")}</p>
 <div class="lgn pul">${utiles.map(ligne).join("") || `<p class="vid0">${t("Aucun ici n'améliore tes meilleures équipes.")}</p>`}</div>
 ${nuls.length ? `<details class="tlx"${V.plus ? " open" : ""}><summary>${t(`${nuls.length} personnages n'améliorent pas tes meilleures équipes, ou trop peu pour le dire`)}</summary><div class="lgn pul">${nuls.map(ligne).join("")}</div></details>` : ""}
-<p class="q">${t(`Calcul du ${new Date(R.date).toLocaleDateString(LOCALE)}.`)} ${R.fini ? "" : `<b>${t("Pas encore fini.")}</b> ${avancees()}.`} ${ancien ? `<b>${t("La méthode a changé depuis : relance le calcul.")}</b> ` : vieux ? `<b>${t("Tes personnages ont changé depuis : relance le calcul.")}</b> ` : ""}<button class="lien" data-pm>${t("Comment c'est calculé")}</button></p>`;
+<p class="q">${t(`Calcul du ${new Date(R.date).toLocaleDateString(LOCALE)}.`)} ${R.fini ? "" : `<b>${t("Pas encore fini.")}</b> ${t(finies ? `${tous.length} personnages sur ${Object.keys(R.kits).length}.` : `${tous.length ? Object.keys(tous[0].saisons).length : 0} saisons sur ${Object.keys(R.parMode).length} : l'ordre peut encore changer.`)}`} ${ancien ? `<b>${t("La méthode a changé depuis : relance le calcul.")}</b> ` : vieux ? `<b>${t("Tes personnages ont changé depuis : relance le calcul.")}</b> ` : ""}<button class="lien" data-pm>${t("Comment c'est calculé")}</button></p>`;
 }
 
 function page() {
   const miens = new Set(ctx.compte.listePersos().map((p) => String(idPerso(p) || p.gameId))), vide = !miens.size;
-  const action = tache ? `<div class="puc"><p data-avance aria-live="off">${avance()}</p><div class="bar"><i style="width:${tache.part * 100}%"></i></div><p class="q">${t("Tu peux changer de page, le calcul continue. Garde le site ouvert.")}</p><button class="sec" data-ps>${t("Arrêter")}</button></div>`
+  const action = tache ? `<div class="puc"><p data-avance aria-live="off">${avance()}</p><div class="bar"><i style="width:${tache.part * 100}%"></i></div><p class="q">${t("Tu peux changer de page, le calcul continue. Garde le site ouvert. Sur téléphone, garde l'écran allumé : le calcul se met en pause sinon.")}</p><button class="sec" data-ps>${t("Arrêter")}</button></div>`
     : vide ? `<button class="go" data-pi>${t("Importer mes personnages")}</button>`
-      : `<button class="${R && !aReprendre() ? "sec" : "go"}" data-pl>${t(aReprendre() ? "Reprendre le calcul" : R ? "Relancer le calcul" : "Calculer pour mon compte")}</button>`;
+      : `<button class="${R && !aReprendre() ? "sec" : "go"}" data-pl="${aReprendre() && R.large ? 1 : ""}">${t(aReprendre() ? "Reprendre le calcul" : R ? "Relancer le calcul" : "Calculer pour les bannières")}</button>${aJour() && R.fini && !R.large ? ` <button class="go" data-pl="1">${t("Calculer aussi les autres personnages")}</button>` : ""}`;
   return `<div class="inf tls pus"><div class="tet"><button class="ret" data-na="base" aria-label="${t("Retour")}">‹</button><h2>${t("Pulls et personnages à venir")}</h2></div>
 ${bannieres(miens)}
 <h3 class="put">${t("Qui améliore le plus ton compte ?")}</h3>
-${R && !vide ? "" : `<p class="tli">${t("Le site rejoue tes combats sans puis avec chaque personnage que tu n'as pas, dans les 4 modes, sur les saisons en cours et les trois d'avant. Il compte aussi combien de tes équipes chacun améliorerait.")} ${vide ? "" : t("Compte environ un quart d'heure sur ordinateur, bien plus sur téléphone. Tu peux l'arrêter et le reprendre.")}</p>`}
+${R && !vide ? "" : `<p class="tli">${t("Le site rejoue tes combats sans puis avec chaque personnage que tu n'as pas, dans les 4 modes, sur les saisons en cours et les trois d'avant. Il compte aussi combien de tes équipes chacun améliorerait.")} ${vide ? "" : t("Les personnages en bannière d'abord, les autres si tu le demandes. Tu peux l'arrêter et le reprendre.")}</p>`}
 ${action}${R && !vide ? classement() : ""}
 <p class="q">${t(`Bannières vérifiées le ${new Date(D.maj).toLocaleDateString(LOCALE)}, heures du serveur Europe.`)}</p></div>`;
 }
@@ -194,7 +221,8 @@ ${g.filter(([, y]) => y.g >= 0.005).map(([m, y]) => `<h4>${t(NOMS[m])}</h4>${y.n
 }
 function ficheBanniere(id) {
   const b = D.B.get(id), k = R && Object.keys(R.kits).find((x) => R.kits[x] === id);
-  if (k) return fiche(classer(R.parMode, Object.keys(R.kits)).find((x) => x.id === k));
+  const x = k && faits().find((y) => y.id === k);
+  if (x) return fiche(x);
   const miens = ctx.compte.listePersos().some((p) => String(idPerso(p) || p.gameId) === id);
   ouvre(`<div class="dc">${D.P[id] ? img(portrait(id)) : ""}<div><h3>${nom(id)}</h3><p>${puce(id)}</p><p>${dates(id)}</p></div></div><p>${miens ? t("Tu as déjà ce personnage.") : b.type === "beta" ? id === "8011" ? t("Tout le monde l'aura : cette Voie du Pionnier est gratuite.") : t("Lance le calcul pour voir son gain, provisoire tant que la bêta dure.") : t("Lance le calcul pour savoir ce qu'il apporte à ton compte.")}</p><p class="q"><a href="${esc(b.source)}" target="_blank" rel="noopener">${t("Source")}</a></p>`);
 }
@@ -205,7 +233,7 @@ function methode() {
 <li><b>${t("Tes équipes sont refaites en entier.")}</b> ${t("Personne ne joue deux fois. Si le nouveau libère un bon soutien pour une autre équipe, cela compte aussi.")}</li>
 <li><b>${t("Des combats neufs départagent.")}</b> ${t("Les deux versions de ton compte jouent les mêmes combats, en auto-combat. Le temps gagné par ton compte donne les premiers points : 1 % de temps en moins, 1 point.")}</li>
 <li><b>${t("Chaque équipe améliorée compte.")}</b> ${t("Le même calcul est fait pour chacun de tes 12 meilleurs attaquants, équipe par équipe. Un personnage utile à trois équipes différentes marque donc des points trois fois. Deux attaquants de la même équipe ne comptent qu'une fois.")}</li>
-<li><b>${t("Quatre saisons par mode, pas une.")}</b> ${t("Un personnage fort seulement contre les ennemis du moment perd des points. Sur des comptes tirés au sort et rejoués pendant un an de saisons passées, ce classement annonce mieux l'utilité de l'année suivante que le gain du jour seul.")}</li>
+<li><b>${t("Quatre saisons par mode, pas une.")}</b> ${t("Un personnage fort seulement contre les ennemis du moment perd des points. Sur des comptes tirés au sort et rejoués pendant un an de saisons passées, ce classement annonce mieux l'utilité de l'année suivante que le gain du jour seul. L'essai reste petit : 8 comptes, tous les personnages en E0.")}</li>
 <li><b>${t("Aucun bonus de rôle.")}</b> ${t("Attaquants, soutiens et soigneurs suivent la même règle. Un soutien à 0 n'est pas mauvais : à E0, il ne fait pas mieux que ceux que tu as déjà.")}</li>
 <li><b>${t("Un équipement comme le tien.")}</b> ${t(`Niveau 80, E0 pour un 5★ et E6 pour un 4★, un cône facile à avoir, et des reliques de la qualité des tiennes.${R ? ` Ici : ${R.rolls} améliorations utiles.` : ""}`)}</li>
 <li><b>${t("Ce que le calcul ne dit pas.")}</b> ${t("Un seul personnage est ajouté à la fois, sans son cône signature. Les personnages qui sortiront plus tard ne sont pas connus : c'est une prévision, pas une certitude.")}</li></ul>`, { large: true });
@@ -214,13 +242,13 @@ function methode() {
 surRetour(() => { if (A.page !== "pulls" || A.pc) return false; el("ec").querySelector(".ret").click(); return true; });
 surClic((b, d) => {
   if (A.page !== "pulls") return false;
-  if ("pl" in d) { if (!tache) lancer(); }
+  if ("pl" in d) { if (!tache) { if (!d.pl && aJour() && R.fini) R = null; lancer(!!d.pl); } }
   else if ("ps" in d) tache && tache.stop.abort();
   else if ("pi" in d) ctx.aller("reglages");
   else if ("pr" in d) rendrePulls(ctx);
   else if ("pm" in d) methode();
   else if (d.pf) { V.f = d.pf; rendre(true); }
-  else if (d.pp) fiche(classer(R.parMode, Object.keys(R.kits)).find((x) => x.id === d.pp));
+  else if (d.pp) fiche(faits().find((x) => x.id === d.pp));
   else if (d.pb) ficheBanniere(d.pb);
   else return false;
   return true;
