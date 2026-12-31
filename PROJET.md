@@ -3150,6 +3150,7 @@ Interface : choix de la version sur une ligne au téléphone, partie « Au fil d
 - Ruan Mei (Tonalité, zone), Robin (compétence), Tribbie (Révélation, zone) : la durée baisse au DÉBUT de leur tour, avant l'ultime (textes officiels ; `LifeStepMoment: ModifierPhase1End`). En auto, l'IA ne relance la compétence que si l'effet a disparu (`Mul10_Common_CheckCasterBuff`) : tous les 3 tours et non tous les 2.
 - Louve d'argent : DÉF réduite et RÉS à tous les types réduite décomptées au début du tour de l'ennemi (`MALUS_DEBUT`).
 - Les effets `ModifierPhase1End` des autres personnages ont été comparés au moteur : déjà conformes, sauf la technique d'Himeko (DGT de feu subis), corrigée aussi.
+- Pas encore vérifié sur une vidéo.
 - Records des deux comptes rejoués avant et après (200 combats par nœud) : aucun record ne devient inatteignable. 8 tests ajoutés, 6 échouent sur l'ancienne version.
 - Mars 7 Chasse : kit relu, conforme ; sa note basse vient de la tier list, qui la juge sur ses seuls DGT. Records d'Achéron en Pure fiction : dans la dispersion normale des combats (1 000 combats).
 - Règles « approche » restantes (27) : toutes attendent une valeur absente des fichiers du jeu, donc une vidéo.

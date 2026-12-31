@@ -2,14 +2,14 @@
   "version": "1.245.1",
   "date": "2026-12-31",
   "notes": [
-    "Ruan Mei, Robin et Tribbie jouent maintenant leur compétence tous les 3 tours en auto-combat, comme dans le jeu, et non tous les 2. Leurs effets perdent un tour au début de leur tour : la zone de Ruan Mei et de Tribbie dure donc ses 2 tours complets. Les malus de Louve d'argent (DÉF et RÉS) finissent au début du tour de l'ennemi."
+    "Ruan Mei, Robin et Tribbie jouent maintenant leur compétence tous les 3 tours en auto-combat, comme dans le jeu, et non tous les 2. Leurs effets perdent un tour au début de leur tour : la zone de Ruan Mei et de Tribbie dure donc ses 2 tours complets. Les malus de Louve d'argent (DÉF et RÉS) finissent au début du tour de l'ennemi. Règles lues dans les textes et les fichiers du jeu, pas encore vérifiées sur une vidéo."
   ],
   "historique": [
     {
       "version": "1.245.1",
       "date": "2026-12-31",
       "notes": [
-        "Ruan Mei, Robin et Tribbie jouent maintenant leur compétence tous les 3 tours en auto-combat, comme dans le jeu, et non tous les 2. Leurs effets perdent un tour au début de leur tour : la zone de Ruan Mei et de Tribbie dure donc ses 2 tours complets. Les malus de Louve d'argent (DÉF et RÉS) finissent au début du tour de l'ennemi."
+        "Ruan Mei, Robin et Tribbie jouent maintenant leur compétence tous les 3 tours en auto-combat, comme dans le jeu, et non tous les 2. Leurs effets perdent un tour au début de leur tour : la zone de Ruan Mei et de Tribbie dure donc ses 2 tours complets. Les malus de Louve d'argent (DÉF et RÉS) finissent au début du tour de l'ennemi. Règles lues dans les textes et les fichiers du jeu, pas encore vérifiées sur une vidéo."
       ]
     },
     {
