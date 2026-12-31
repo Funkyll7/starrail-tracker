@@ -51,17 +51,16 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
+      max-parallel: 18
       matrix:
+        version: ['4.7', '4.6', '4.5']
         part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/download-artifact@v4
-        with: { path: avant, merge-multiple: true, pattern: "d-*", run-id: "52861112974", github-token: "${{ github.token }}" }
-      - run: |
-          mkdir -p calcul
-          for f in avant/e-chaos-* avant/e-fiction-* avant/e-ombre-*; do grep -q '"role":"attaquant"' "$f" || cp "$f" calcul/; done
+        with: { path: avant, merge-multiple: true, pattern: "d-*", run-id: "52880436567", github-token: "${{ github.token }}" }
       - run: node tools/tierlist/calculer.mjs calcul
         env: { AVANT: avant, PART: "${{ matrix.part }}/18" }
       - if: always()

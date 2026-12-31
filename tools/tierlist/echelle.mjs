@@ -24,7 +24,7 @@ const VIVIER = {};
 if (process.env.AVANT) {
   for (const f of readdirSync(process.env.AVANT).filter((f) => f.startsWith("e-"))) {
     const u = JSON.parse(readFileSync(`${process.env.AVANT}/${f}`));
-    for (const [pal, l] of Object.entries(u.lignes)) for (const e of u.role === "attaquant" ? [l] : Object.values(l).flatMap((z) => [z.avec, z.sans])) for (const a of e.m) if (role(B.P[a]) === "attaquant") (VIVIER[`${pal} ${a}`] ||= []).push({ m: e.m, t: e.brut + (u.mode === mode ? 0 : 1e6) });
+    for (const [pal, l] of Object.entries(u.lignes)) for (const e of u.role === "attaquant" ? [l] : Object.values(l).flatMap((z) => [z.avec, z.sans])) if (e.m.every((x) => B.P[x])) for (const a of e.m) if (role(B.P[a]) === "attaquant") (VIVIER[`${pal} ${a}`] ||= []).push({ m: e.m, t: e.brut + (u.mode === mode ? 0 : 1e6) });
   }
   for (const [k, l] of Object.entries(VIVIER)) VIVIER[k] = [...new Map(l.sort((x, y) => x.t - y.t).map((e) => [cle(e.m), e.m]).reverse()).values()].reverse();
 }

@@ -20,8 +20,8 @@ export const RANGS = ["S", "A", "B", "C", "D", "E"];
 export const SEUILS = { global: [0.85, 0.7, 0.55, 0.4, 0.25], attaquant: [2, 1.5, 1.15, 0.85, 0.6], allie: [0.7, 0.85, 0.95, 1.08, 1.25] };
 const f = (v, k) => (k === "global" ? v : Math.log(v));
 export const rang = (v, k) => { const i = SEUILS[k].findIndex((s) => (k === "allie" ? v <= s : v >= s)); return RANGS[i < 0 ? 5 : i]; };
-/** Doute connu : phainon et robin font mieux à la main. */
-const connus = (x) => [["phainon", "robin"].includes(x) && "main"].filter(Boolean);
+/** Doutes connus : phainon et robin font mieux à la main ; march et ruanmei, rang loin de l'avis des joueurs, cause non établie. */
+const connus = (x) => [["phainon", "robin"].includes(x) && "main", ["march", "ruanmei"].includes(x) && "ecart"].filter(Boolean);
 /** Vrai si l'incertitude suffit à lui faire passer une limite de rang. */
 const serre = (v, e, k) => SEUILS[k].some((c) => Math.abs(f(v, k) - f(c, k)) < e);
 const ar = (x, d = 3) => Math.round(x * 10 ** d) / 10 ** d;

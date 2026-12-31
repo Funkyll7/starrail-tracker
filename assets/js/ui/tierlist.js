@@ -17,6 +17,7 @@ const FAIBLESSE = { oui: "Ennemis faibles à son élément", non: "Ennemis pas f
 const RANGS = ["S", "A", "B", "C", "D", "E"];
 /** Pourquoi un rang est incertain : codes posés par tools/tierlist/publier.mjs. */
 const DOUTES = {
+  ecart: "Notre rang est loin de l'avis des joueurs, et on cherche encore pourquoi.",
   limite: "Il est juste à la limite du rang voisin.",
   main: "Joué à la main, Phaénon ou Robin fait mieux qu'en auto-combat. Ici, tout est joué en auto.",
   boss: "Une règle d'un des boss est encore approchée, et sans ce combat son rang changerait.",
@@ -54,7 +55,7 @@ function explication(l) {
   const etapes = [
     `<b>${t("Chacun joue dans des équipes faites pour lui.")}</b> ${t("Elles viennent des équipes conseillées par le guide officiel du jeu. Luciole ne joue donc qu'en équipe de Rupture.")}`,
     `<b>${t("Trois équipes, de la plus chère à la plus F2P.")}</b> ${t("Équipe de rêve : des 5★ limités avec leur cône. Équipe moyenne : un seul partenaire 5★ limité. Équipe F2P : aucun partenaire 5★ limité. Seulement des 4★, des 5★ de la bannière permanente, le Pionnier et Astra Yao, offerte à tous en 4.8.")}`,
-    att ? t("À chaque palier, le simulateur essaie des dizaines d'équipes et garde celle où il fait le plus de dégâts. Les dégâts de ses soutiens ne comptent pas : sinon, une bonne équipe porterait n'importe qui.") : t("À chaque palier, on compare la meilleure équipe avec lui et la meilleure équipe sans lui, chez les attaquants pour qui il est fait."),
+    att ? t("À chaque palier, le simulateur essaie des dizaines d'équipes et garde la meilleure pour lui. Seuls comptent ses dégâts et ceux de l'allié de son style (Rupture, Allégresse ou dégâts continus) : sinon, une bonne équipe porterait n'importe qui.") : t("À chaque palier, on compare la meilleure équipe avec lui et la meilleure équipe sans lui, chez les attaquants pour qui il est fait."),
     G ? t(`Chaque équipe joue ${n} combats dans les 4 modes, en auto-combat. À chaque fois, on regarde combien des autres il bat, puis on fait la moyenne.`)
       : t(`Chaque équipe joue ${T.modes[V.m].combats.length} combats de ce mode en auto-combat. On fait la moyenne des trois équipes.`),
     t("Au dernier étage, en auto et sans eidolon, presque toutes les équipes F2P échouent : c'est normal, ce n'est pas une erreur. On compte alors les cycles qu'il aurait fallu pour gagner, et ils changent beaucoup d'un personnage à l'autre."),
