@@ -3,7 +3,8 @@
  *   node tools/tierlist/echelle.mjs <mode> <perso[@ex]> <sortie.json>
  *   AVANT=<dossier d'un premier calcul> : repart aussi des meilleures équipes trouvées par tous les autres calculs (seconde passe).
  *
- * Attaquant : à chaque palier, sa meilleure équipe sensée ; son temps, sans les DGT d'un éventuel second attaquant.
+ * Attaquant : à chaque palier, l'équipe sensée où il fait lui-même le plus de DGT ; son temps est celui qu'il faudrait avec ses seuls DGT
+ *   et ceux de l'allié de son style. Sans cela, Tribbie, Hyacine ou Robin • Estivaria portent n'importe qui (Arlan : 12 % des DGT de son équipe).
  * Allié : à chaque palier, avec chacun des attaquants pour lesquels il est fait, la meilleure équipe avec lui et la meilleure sans lui.
  * Recherche : montée de colline depuis les équipes du guide ; à chaque place tous les alliés permis jouent quelques combats,
  * les meilleurs jouent tous les combats, et les finalistes rejouent sur des graines neuves.
@@ -31,23 +32,26 @@ if (process.env.AVANT) {
 /** Ils font rejouer l'attaquant aussitôt : plus rapides que lui, ils passeraient juste avant et l'avance serait perdue. On les règle donc un peu plus lents
  *  que lui, comme le font les joueurs (Sunday et Jingliu : 7,9 tours de Jingliu pour 100 AV au lieu de 4,4). */
 const AVANCEURS = ["sunday", "bronya"];
-/** Joue l'équipe ; avec `seul`, les DGT des autres attaquants ne comptent pas : le temps est celui qu'il faudrait sans eux. */
+/** Joue l'équipe. Avec `seul`, seuls ses DGT et ceux de l'allié de son style comptent : `net` est le temps qu'il faudrait avec eux seuls, combat par combat. */
 function note(m, noeuds, o, seul) {
   for (const x of AVANCEURS) if (m.includes(x)) {
     const p = COMPTES[B.P[x].cone.s > 1 ? "accessible" : "guide"][x];
     B.args.personnages = B.P = { ...B.P, [x]: { ...p, stats: { ...p.stats, spd: Math.min(p.stats.spd, B.P[m[0]].stats.spd - 4) } } };
   }
-  const autre = (x) => x !== seul && B.P[x] && role(B.P[x]) === "attaquant" && !duStyle(B.P, seul, x), intrus = seul && m.some(autre);
-  if (intrus) globalThis.SOURCES = {};
-  const e = B.note(m, noeuds, o);
-  e.part = 0;
-  if (intrus) {
-    let tot = 0, eux = 0;
-    for (const [k, x] of Object.entries(globalThis.SOURCES)) { const q = k.split(" | ")[0]; tot += x.d; if (autre(q)) eux += x.d; }
+  const parts = [];
+  if (seul) B.jouer = (...a) => {
+    globalThis.SOURCES = {};
+    const r = Banc.prototype.jouer.apply(B, a);
+    let tot = 0, sien = 0;
+    for (const [k, x] of Object.entries(globalThis.SOURCES)) { const q = k.split(" | ")[0]; tot += x.d; if (q === seul || (B.P[q] && duStyle(B.P, seul, q))) sien += x.d; }
     globalThis.SOURCES = null;
-    e.part = tot ? eux / tot : 0;
-  }
-  e.net = e.temps / Math.max(0.05, 1 - e.part);
+    parts.push(Math.max(0.03, tot ? sien / tot : 1));
+    return r;
+  };
+  const e = B.note(m, noeuds, o);
+  delete B.jouer;
+  e.nets = e.parNoeud.map((t, i) => t / (seul ? parts[i] : 1));
+  e.net = geo(e.nets);
   return e;
 }
 /** La meilleure équipe sensée de l'attaquant `a` au palier `pal`, avec `sujet` (ou sans lui : `banni`). */
@@ -90,7 +94,7 @@ function chercher(a, pal, sujet, banni) {
         const e = cribles.get(k); vus.set(q[s], Math.min(vus.get(q[s]) || Infinity, e.net));
         return e;
       }).sort((x, y) => x.net - y.net);
-      const ref = geo(CRIBLE.map((k) => cur.parNoeud[k])) / Math.max(0.05, 1 - cur.part);
+      const ref = geo(CRIBLE.map((k) => cur.nets[k]));
       for (const e of l.slice(0, 3)) {
         if (e.net > ref * 1.15) break;
         const q = jouer(e.m, cur);
@@ -101,8 +105,8 @@ function chercher(a, pal, sujet, banni) {
     if (!mieux) break;
   }
   const duel = [...complets.values()].sort((x, y) => x.net - y.net).slice(0, 3).map((e) => note(e.m, TOUS, { n: 4, deb: 200, choix: e.choix }, seul)).sort((x, y) => x.net - y.net)[0];
-  const c = duel.d.flatMap((x) => x.l), f = Math.max(0.05, 1 - duel.part);
-  return { m: duel.m, t: Math.round(duel.net), brut: Math.round(duel.temps), n: duel.parNoeud.map((x) => Math.round(x / f)), part: Math.round(duel.part * 100) / 100, vic: c.reduce((s, x) => s + (x.v ? 1 : 0), 0) / c.length, p: Math.round(c.reduce((s, x) => s + (x.p || 0), 0) / c.length) };
+  const c = duel.d.flatMap((x) => x.l);
+  return { m: duel.m, t: Math.round(duel.net), brut: Math.round(duel.temps), n: duel.nets.map(Math.round), part: Math.round((duel.temps / duel.net) * 100) / 100, vic: c.reduce((s, x) => s + (x.v ? 1 : 0), 0) / c.length, p: Math.round(c.reduce((s, x) => s + (x.p || 0), 0) / c.length) };
 }
 const lignes = {};
 for (const pal of Object.keys(PALIERS)) {
@@ -114,5 +118,5 @@ for (const pal of Object.keys(PALIERS)) {
   }
 }
 writeFileSync(sortie, JSON.stringify({ mode, x: X, ex: !!ex, role: R, lignes, combats: B.combats, s: Math.round((Date.now() - t0) / 1000) }));
-const dit = (e) => `${e.t} ${e.m.slice(1).join("+")}${e.part ? ` (-${Math.round(e.part * 100)} %)` : ""}`;
+const dit = (e) => `${e.t} ${e.m.slice(1).join("+")}${e.part < 1 ? ` (${Math.round(e.part * 100)} % des DGT)` : ""}`;
 console.log(mode, brut, Object.entries(lignes).map(([k, l]) => `\n  ${k} : ` + (R === "attaquant" ? dit(l) : Object.entries(l).map(([a, z]) => `${a} ${dit(z.avec)} | sans ${dit(z.sans)}`).join("\n      "))).join(""), `\n  ${B.combats} combats ${Math.round((Date.now() - t0) / 1000)} s`);

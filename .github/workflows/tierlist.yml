@@ -4,6 +4,9 @@
 name: Calculer la tier list
 
 on:
+  push:
+    branches: [claude/project-thread-gqptrf]
+    paths: [.github/workflows/tierlist.yml]
   workflow_dispatch:
     inputs:
       version: { description: "Version du jeu (clé de VERSIONS dans tools/tierlist/combats.mjs) ; vide : la plus récente", required: false }
@@ -23,6 +26,7 @@ env:
 
 jobs:
   combats:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -43,7 +47,6 @@ jobs:
         with: { name: "c-${{ matrix.part }}", path: calcul, retention-days: 7 }
   # Seconde passe : chaque calcul repart aussi des meilleures équipes trouvées par tous les autres.
   affiner:
-    needs: combats
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -55,13 +58,17 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/download-artifact@v4
-        with: { path: avant, merge-multiple: true, pattern: "c-*" }
+        with: { path: avant, merge-multiple: true, pattern: "d-*", run-id: "52861112974", github-token: "${{ github.token }}" }
+      - run: |
+          mkdir -p calcul
+          for f in avant/e-chaos-* avant/e-fiction-* avant/e-ombre-*; do grep -q '"role":"attaquant"' "$f" || cp "$f" calcul/; done
       - run: node tools/tierlist/calculer.mjs calcul
         env: { AVANT: avant, PART: "${{ matrix.part }}/18" }
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "d-${{ matrix.part }}", path: calcul, retention-days: 7 }
   publier:
+    if: false
     needs: affiner
     runs-on: ubuntu-latest
     steps:
