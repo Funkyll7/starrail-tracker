@@ -1,8 +1,8 @@
 {
  "id": "5024014",
  "nom": "Béatitude suprême inversée : Archilotus malfaisant",
- "groupe": "Fiction pure — saison actuelle 2028",
- "sous": "aussi chaos 1034, Arbitrage (5024010)",
+ "groupe": "Pure fiction — saison actuelle 2028",
+ "sous": "aussi chaos 1034, Arbitre de l'instable (5024010)",
  "maj": "2026-12-24",
  "resume": "Béatitude suprême inversée : Archilotus malfaisant : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
@@ -39,7 +39,7 @@
    "groupe": "Coups",
    "titre": "Dispersion malfaisante",
    "jeu": "Inflige des DGT de foudre à plusieurs personnages alliés aléatoires et applique l'effet Bonheur. Lorsque le nombre de cumuls de Bonheur atteint #2[i] à la fin d'un tour, la cible devient une Marionnette du bonheur. Si le nombre de cumuls de Bonheur tombe à 0, dissipe l'effet et le remplace par Scission inversée. Paramètres du jeu [2, 6, 3, 2, 2, 0.25, 0.75, 0.8, 2, 2] ; élément light ; cible aleatoire ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "200 % de l'ATQ sur 2 personnages en phase 1, 4 ensuite et en Fiction pure (ceux qui ne sont pas des Marionnettes d'abord, sans les mnémesprits), puis 2 cumuls de Bonheur pour 3 tours (8 au plus). Le porteur gagne 2 cumuls au début de son tour, qui fait aussi venir jusqu'à 2 Lotus (délais 25 % puis 75 %, 5 ennemis au plus) ; il en perd 1 après chacune de ses attaques et par ennemi abattu. À 0 : DGT CRIT +80 % pendant 2 tours, et aucune Marionnette pendant ce temps. À 6 en fin de tour : Marionnette du bonheur.",
+   "sim": "200 % de l'ATQ sur 2 personnages en phase 1, 4 ensuite et en Pure fiction (ceux qui ne sont pas des Marionnettes d'abord, sans les mnémesprits), puis 2 cumuls de Bonheur pour 3 tours (8 au plus). Le porteur gagne 2 cumuls au début de son tour, qui fait aussi venir jusqu'à 2 Lotus (délais 25 % puis 75 %, 5 ennemis au plus) ; il en perd 1 après chacune de ses attaques et par ennemi abattu. À 0 : DGT CRIT +80 % pendant 2 tours, et aucune Marionnette pendant ce temps. À 6 en fin de tour : Marionnette du bonheur.",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"

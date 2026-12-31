@@ -40,9 +40,9 @@
       "groupe": "Compétences",
       "titre": "Compétence — Redéploiement de combat",
       "jeu": "Dissipe un malus d'un allié, il agit immédiatement, DGT +66 % (72,6 % à E5) pendant 1 tour. +30 énergie. Sur elle-même, pas d'action immédiate.",
-      "sim": "turn : dépense 1 PC, cible = DPS prioritaire (PRIORITE_DPS), av = 0, g.bron = 1 (2 à E6), +66 % de DGT pour cette cible, +30 énergie.",
+      "sim": "turn : dépense 1 PC, cible tirée au hasard, poids = puissance de combat × étiquette DamageCarry au carré (cibleSoutien), av = 0, g.bron = 1 (2 à E6), +66 % de DGT pour cette cible, +30 énergie. 1 malus de la cible est dissipé (ajouté le 2026-12-30).",
       "statut": "exact",
-      "note": "Choix de la cible par priorité de DPS : règle du simulateur.",
+      "note": "Choix de la cible en auto-combat : règle des fichiers du jeu (Base_Common_CompareDPTWithDamageCarry).",
       "source": "texte du jeu 110102",
       "params": [
         {
@@ -63,7 +63,8 @@
           "defaut": 30,
           "unite": "énergie"
         }
-      ]
+      ],
+      "maj": "2026-12-30"
     },
     {
       "cle": "ult",
@@ -259,6 +260,16 @@
       "sim": "Stats du compte (défaut 131).",
       "statut": "info",
       "source": "persos.json"
+    },
+    {
+      "cle": "auto-allie",
+      "groupe": "Particularités",
+      "titre": "Auto-combat : allié visé",
+      "jeu": "En auto, le jeu tire l'allié au hasard, selon sa puissance de combat et le carré de son étiquette d'attaquant.",
+      "sim": "battle.js cibleSoutien : la même règle. Reste approché : la valeur de l'étiquette d'attaquant, absente des fichiers et supposée à 100 pour les persos jamais vus en auto.",
+      "statut": "approche",
+      "source": "Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar/Avatar_Bronya_00_ComplexSkillAI.json",
+      "maj": "2026-12-30"
     }
   ]
 }

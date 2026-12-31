@@ -1,10 +1,10 @@
 {
  "id": "101302028",
  "nom": "Automate loup",
- "groupe": "Fiction pure — Néologisme nébuleux",
- "sous": "Apparaît dans : Fiction pure « Chaos perfide » ; Fiction pure « Prose fictive » ; Fiction pure « Néologisme nébuleux ».",
+ "groupe": "Pure fiction — Néologisme nébuleux",
+ "sous": "Apparaît dans : Pure fiction « Chaos perfide » ; Pure fiction « Prose fictive » ; Pure fiction « Néologisme nébuleux ».",
  "maj": "2026-12-24",
- "resume": "élite (niveaux 55, 75, 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W1_Mecha04_00_AI.json). 4 capacités. Bilan de la fiche : 1 exact, 5 approché, 0 absent, 0 faux.",
+ "resume": "élite (niveaux 55, 75, 85) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_W1_Mecha04_00_AI.json). 4 capacités. Bilan de la fiche : 1 exact, 5 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

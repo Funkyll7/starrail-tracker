@@ -1,8 +1,8 @@
 {
  "id": "100401012",
  "nom": "Cocolia",
- "groupe": "Fiction pure — saison actuelle 2028",
- "sous": "aussi chaos, Arbitrage (Le retour de la légion)",
+ "groupe": "Pure fiction — saison actuelle 2028",
+ "sous": "aussi chaos, Arbitre de l'instable (Le retour de la légion)",
  "maj": "2026-12-24",
  "resume": "Cocolia : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [

@@ -1,10 +1,10 @@
 {
  "id": "3004012",
  "nom": "Représentation du passé, présent et de l'éternel",
- "groupe": "Mémoire du chaos — Brèche dans la digue",
- "sous": "Apparaît dans : Arbitrage d'anomalie « Phase finale omnitronique » ; Mémoire du chaos « Brèche dans la digue ».",
+ "groupe": "Mémoire du Chaos — Brèche dans la digue",
+ "sous": "Apparaît dans : Arbitre de l'instable « Phase finale omnitronique » ; Mémoire du Chaos « Brèche dans la digue ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 92, 95) présent dans Arbitrage d'anomalie, Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W3_FigureBoss_00_AI.json). 5 capacités. Bilan de la fiche : 2 exact, 0 approché, 4 absent, 0 faux.",
+ "resume": "petit boss (niveaux 92, 95) présent dans Arbitre de l'instable, Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_W3_FigureBoss_00_AI.json). 5 capacités. Bilan de la fiche : 2 exact, 0 approché, 4 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -29,10 +29,10 @@
    "groupe": "Coups",
    "titre": "Unité de l'Ordre",
    "jeu": "« Unité de l'Ordre » (Skill04, phases 1/2, recharge 1, délai initial 1) — La « Représentation du passé, présent et de l'éternel » partage ses PV avec toutes les Marionnettes de l'Ordre pendant le combat. Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-300401202",

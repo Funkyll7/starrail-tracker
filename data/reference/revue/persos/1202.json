@@ -69,9 +69,9 @@
       "groupe": "Compétences",
       "titre": "Ultime — Bienveillance des nuages",
       "jeu": "Coût 130. Régénère 50 énergie à un allié et augmente ses DGT de 50% pendant 2 tours. Énergie +5.",
-      "sim": "tingUlt : énergie remise à 5 ; +50 énergie à la cible (divisé par 1 + RÉG pour ne pas être amplifié), buffs.tingUlt = 2 : DGT +50% (~1074).",
+      "sim": "tingUlt : énergie remise à 5 ; +50 énergie à la cible (divisé par 1 + RÉG pour ne pas être amplifié), buffs.tingUlt = 2 : DGT +50% (~1074). Allié choisi en auto : tirage au hasard pondéré par la puissance et l'étiquette d'attaquant ; Achéron, Castorice et Feixiao, étiquetés sans besoin d'énergie, ne sont jamais choisis tant qu'un autre allié est là.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 120203",
+      "source": "texte du jeu + AvatarSkillConfig 120203 ; Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar/Avatar_Tingyun_00_ComplexSkillAI.json (Skill03) ; joueur en auto : miyoushe.com 65185826 (Gallagher plutôt qu'Achéron)",
       "params": [
         {
           "cle": "ult.energie",
@@ -91,7 +91,8 @@
           "defaut": 2,
           "unite": "tours"
         }
-      ]
+      ],
+      "maj": "2026-12-30"
     },
     {
       "cle": "talent",
@@ -294,6 +295,16 @@
       "sim": "sundayTarget : premier DPS selon PRIORITE_DPS, sinon un allié de rôle dps.",
       "statut": "info",
       "source": "code"
+    },
+    {
+      "cle": "choix-cible",
+      "groupe": "Particularités",
+      "titre": "Auto-combat : allié visé",
+      "jeu": "En manuel, le joueur choisit. En auto, pour la compétence, le jeu tire l'allié au hasard : poids = puissance de combat × (étiquette DamageCarry) au carré × étiquette DamageNeedAttack (0,1 pour un perso qui ne l'a pas). Pour l'ultime, le même tirage sans la seconde étiquette.",
+      "sim": "battle.js TIRAGE_TINGYUN et cibleSoutien : la même règle. Blade, Mydei, Castorice ou Louve d'argent LV.999, qui n'ont pas l'étiquette DamageNeedAttack, reçoivent donc rarement sa compétence. Reste approché : la valeur des étiquettes, absente des fichiers. À égalité, l'allié le plus à droite : récit de joueurs seulement.",
+      "statut": "approche",
+      "source": "Avatar_Tingyun_00_ComplexSkillAI (Base_Tingyun_CompareDPT, Base_Common_BaseTypeFactor), AITagList des fichiers ConfigCharacter ; formule de puissance : honkai-star-rail.fandom.com/wiki/Auto-Battle",
+      "maj": "2026-12-30"
     }
   ]
 }

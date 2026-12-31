@@ -199,8 +199,8 @@
       "groupe": "Traces",
       "titre": "A4 — Naïveté",
       "jeu": "RÉS aux contrôles +35 %.",
-      "sim": "Codée (RC.hook = [2, 0.35], battle.js ~l.129) mais sans effet : le boss n'inflige aucun contrôle.",
-      "statut": "info",
+      "sim": "RC.hook = [2, 0,35] : chance réelle × (1 − 35 %) pour les malus de contrôle posés par un ennemi (malusAllie).",
+      "statut": "exact",
       "source": "RAISON_SANS_EFFET"
     },
     {

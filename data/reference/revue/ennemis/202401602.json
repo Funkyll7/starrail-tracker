@@ -1,10 +1,10 @@
 {
  "id": "202401602",
  "nom": "Immortel crépusculaire",
- "groupe": "Ombre apocalyptique — Loup céleste",
- "sous": "Apparaît dans : Ombre apocalyptique « Loup céleste ».",
+ "groupe": "Fantômes de l'apocalypse — Loup céleste",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Loup céleste ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 70) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W2_Xuanlu_00_AI_IF.json). 19 capacités. Bilan de la fiche : 4 exact, 5 approché, 7 absent, 0 faux.",
+ "resume": "petit boss (niveau 70) présent dans Fantômes de l'apocalypse. Joue ses capacités selon son fichier d'IA (Monster_W2_Xuanlu_00_AI_IF.json). 19 capacités. Bilan de la fiche : 4 exact, 5 approché, 7 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -110,10 +110,10 @@
    "groupe": "Passifs et phases",
    "titre": "Aux cieux nous demeurons",
    "jeu": "« Aux cieux nous demeurons » (SkillP01, phase 1, recharge 1, délai initial 1) — Au début du combat, invoque des Abominations de l'Abondance et une Branche de l'Arbre d'ambroisie.\\nLorsqu'une invocation est éliminée, inflige des DGT réels mineurs à cette unité, réduit légèrement sa robustesse, puis invoque immédiatement de nouvelles Abominations de l'Abondance ou une nouvelle Branche de l'Arbre d'ambroisie. Paramètres du jeu : [0, 0.5, 0.75, 0.25, 0.25, 0.5, 0, 0.75, 60, 0.008, 480, 0.08, 0.5].",
-   "sim": "Invocations du début [Vent hivernal, Balistaire, boss, Balistaire, Soldat mara], délais 0,25 / 0 / 0,5 / 0,75 ; chaque mort : DGT réels de 0,8 % des PV max et 60 de robustesse (Bras droit : 8 % et 480), même si la robustesse est protégée, puis réinvocation en fin d'action jusqu'à 4 invocations (3 Abominations puis 1 Branche ; la suite des Branches est écrite dans les fichiers). Seule limite : le départ de la suite Balistaire, Soldat mara, Balistaire manque dans les fichiers (pris au premier).",
-   "statut": "approche",
-   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
-   "maj": "2026-12-24"
+   "sim": "Invocations du début [Vent hivernal, Balistaire, boss, Balistaire, Soldat mara], délais 0,25 / 0 / 0,5 / 0,75 ; chaque mort : DGT réels de 0,8 % des PV max et 60 de robustesse (Bras droit : 8 % et 480), même si la robustesse est protégée, puis réinvocation en fin d'action jusqu'à 4 invocations (3 Abominations puis 1 Branche ; la suite des Branches est écrite dans les fichiers). Ordre des réinvocations relu sur un combat filmé : Balistaire, Soldat mara, Balistaire, Branche, comme ici. Départ au premier rang vu sur deux combats filmés. Quand plusieurs invocations meurent d'un coup, la première revenue prend la place de la dernière tombée.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu ; vidéo https://www.bilibili.com/video/BV1H62pzTE9V (p6 et p7)",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-202401611",
@@ -157,10 +157,10 @@
    "groupe": "Passifs et phases",
    "titre": "SkillEX02",
    "jeu": "« SkillEX02 » (SkillEX02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "sim": "Sans effet en combat : dans les fichiers du jeu, elle ne pose rien, vaut 0 ou n'est jamais lue.",
+   "statut": "exact",
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-202401616",
@@ -185,7 +185,7 @@
    "groupe": "Passifs et phases",
    "titre": "SkillEX05",
    "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
-   "sim": "Frénésie des boss de l'Ombre, commune à tous (bossOmbre).",
+   "sim": "Frénésie des boss des Fantômes de l'apocalypse, commune à tous (bossOmbre).",
    "statut": "exact",
    "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
   },

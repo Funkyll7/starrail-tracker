@@ -1,10 +1,10 @@
 {
  "id": "401501101",
  "nom": "Avatar du ciel radiant et sublime",
- "groupe": "Arbitrage d'anomalie — Royaume illusoire du Soleil ardent",
- "sous": "Apparaît dans : Arbitrage d'anomalie « Royaume illusoire du Soleil ardent ».",
+ "groupe": "Arbitre de l'instable — Royaume illusoire du Soleil ardent",
+ "sous": "Apparaît dans : Arbitre de l'instable « Royaume illusoire du Soleil ardent ».",
  "maj": "2026-12-24",
- "resume": "boss (niveaux 100, 120) présent dans Arbitrage d'anomalie. Joue ses capacités selon son fichier d'IA (Monster_W4_DawnsEye_00_AI.json). 24 capacités. Bilan de la fiche : 6 exact, 7 approché, 9 absent, 0 faux.",
+ "resume": "boss (niveaux 100, 120) présent dans Arbitre de l'instable. Joue ses capacités selon son fichier d'IA (Monster_W4_DawnsEye_00_AI.json). 24 capacités. Bilan de la fiche : 6 exact, 7 approché, 9 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -147,10 +147,10 @@
    "groupe": "Passifs et phases",
    "titre": "SkillP03",
    "jeu": "« SkillP03 » (SkillP03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.75, 1.25, 0.25, 0.75].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-401501114",
@@ -167,10 +167,10 @@
    "groupe": "Passifs et phases",
    "titre": "SkillP05",
    "jeu": "« SkillP05 » (SkillP05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0, 40, 0.3, 1].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-401501116",
@@ -225,10 +225,10 @@
    "groupe": "Coups",
    "titre": "Marée noire",
    "jeu": "« Marée noire » (SkillP07, phase 3, recharge 1, délai initial 1) — Ajoute la Marée noire à l'ordre d'action. Chaque fois que la Marée noire agit, applique Putréfaction à toutes les cibles. La valeur de Putréfaction est cumulable. Lorsqu'une cible subit un coup fatal, elle entre dans l'état Corrosion des marées. Lorsque toutes les cibles sont dans l'état Corrosion des marées ou à terre, le combat se termine par une défaite. Paramètres du jeu : [300, 1, 30, 0.8, 130, 150].",
-   "sim": "La Marée noire agit à part (VIT [4], première action à [3] de jauge) : chaque allié reçoit une Putréfaction de [1] × ATQ du boss, soit autant de PV max bloqués, cumulable et non dissipable. Reste à confirmer : le facteur MDF_DamageRatio de ce blocage manque dans les fichiers extraits, il est pris à 1.",
-   "statut": "approche",
-   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
-   "maj": "2026-12-24"
+   "sim": "La Marée noire agit à part (VIT [4], première action à [3] de jauge) : chaque allié reçoit une Putréfaction de [1] × ATQ du boss, soit autant de PV max bloqués, cumulable et non dissipable. Facteur 1 relu sur un combat filmé : 641 PV max bloqués par vague pour 641 d'ATQ du boss.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu ; vidéo https://www.bilibili.com/video/BV1ie1hB8E1t (12:36 à 12:57)",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-401501122",
@@ -245,20 +245,20 @@
    "groupe": "Passifs et phases",
    "titre": "SkillP08",
    "jeu": "« SkillP08 » (SkillP08, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [4, 1, 2, 0, 0, 4].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-401501124",
    "groupe": "Passifs et phases",
    "titre": "SkillP10",
    "jeu": "« SkillP10 » (SkillP10, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 0.5, 20, 0, 0, 40].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   }
  ],
  "genere": true

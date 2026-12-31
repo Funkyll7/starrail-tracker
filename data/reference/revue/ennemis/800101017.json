@@ -1,10 +1,10 @@
 {
  "id": "800101017",
  "nom": "Engeance de flammes",
- "groupe": "Fiction pure — Chaos perfide",
- "sous": "Apparaît dans : Fiction pure « Chaos perfide ».",
+ "groupe": "Pure fiction — Chaos perfide",
+ "sous": "Apparaît dans : Pure fiction « Chaos perfide ».",
  "maj": "2026-12-24",
- "resume": "sbire (niveau 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 1 capacité. Bilan de la fiche : 2 exact, 1 approché, 0 absent, 0 faux.",
+ "resume": "sbire (niveau 85) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 1 capacité. Bilan de la fiche : 2 exact, 1 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

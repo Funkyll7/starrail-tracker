@@ -2,7 +2,7 @@
  * reglages.js — outils de la page Compte : étoiles HoYoLAB, version du site, extension, calage du boss (admin).
  */
 
-import { h, vider, toast, nb, dialogue } from "../core/dom.js";
+import { h, vider, toast, nb } from "../core/dom.js";
 import { APP_VERSION } from "../config.js";
 import { miseAJour, comparerVersions, notesEntre } from "../core/maj.js";
 import { listeNotes } from "./maj.js";
@@ -19,15 +19,21 @@ export async function importerEtoilesJeu(nuage, compte) {
   const lire = (f) => fetch(f).then((x) => x.json());
   const [chaos, fiction, ombre, arbitrage] = await Promise.all(["chaos", "fiction", "ombre", "arbitrage"].map((m) => lire(`data/modes/${m}.json`).catch(() => [])));
   const saisons = { chaos, fiction, ombre, arbitrage };
-  const noms = { chaos: "Mémoire du chaos", fiction: "Fiction pure", ombre: "Fantômes", arbitrage: "Arbitrage" };
+  const noms = { chaos: "Mémoire du Chaos", fiction: "Pure fiction", ombre: "Fantômes", arbitrage: "Arbitre de l'instable" };
   const bilan = [], erreurs = [];
   let total = 0;
   const voies = {};
+  // Les quatre modes en même temps (dans un mode, une saison après l'autre) ; une demande refusée est refaite seule, à son tour.
+  const demander = (quoi, ancien) => nuage.hoyolab({ action: "lire", quoi, ancien });
+  const lus = Object.fromEntries(Object.keys(saisons).map((mode) => {
+    const cours = demander(mode, false).catch(() => null);
+    return [mode, [cours, cours.then(() => demander(mode, true)).catch(() => null)]];
+  }));
   for (const mode of ["chaos", "fiction", "ombre", "arbitrage"]) {
     let n = 0, et = 0, st = 0;
     for (const ancien of [false, true]) {
       try {
-        const r = await nuage.hoyolab({ action: "lire", quoi: mode, ancien });
+        const r = (await lus[mode][+ancien]) || (await demander(mode, ancien));
         voiesDesRecords(r.data, voies); // eidolons des Voies jouées dans les records
         const entrees = etoilesDepuisHoyolab(mode, r.data, saisons[mode]);
         // Trace courte de la réponse (sans aucun identifiant) : permet de voir dans un export pourquoi une étoile manque.
@@ -85,46 +91,6 @@ export function carteVersion() {
   rendre();
   if (!miseAJour.distante) miseAJour.verifier().then(rendre);
   return carte;
-}
-
-/** Navigateur du joueur, pour l'adresse de sa page d'extensions. */
-function navigateur() {
-  const ua = navigator.userAgent;
-  if (/Firefox\//.test(ua)) return { firefox: true };
-  if (/OPR\//.test(ua)) return { nom: /OPRGX|Opera GX/i.test(ua + JSON.stringify((navigator.userAgentData || {}).brands || [])) ? "Opera GX" : "Opera", page: "opera://extensions" };
-  if (/Edg\//.test(ua)) return { nom: "Edge", page: "edge://extensions" };
-  if (navigator.brave) return { nom: "Brave", page: "brave://extensions" };
-  return { nom: "Chrome", page: "chrome://extensions" };
-}
-
-/** Fenêtre ouverte au téléchargement : les étapes d'installation pour CE navigateur (Firefox passe par le magasin de Mozilla). */
-function popupInstallation() {
-  const nav = navigateur();
-  const copier = h("button", { type: "button", class: "btn btn-mini", onclick: async () => {
-    try { await navigator.clipboard.writeText(nav.page); copier.textContent = trad("Copié ✓"); } catch { copier.textContent = trad("Copie impossible"); }
-  } }, "Copier");
-  const etape = (n, titre, ...texte) => h("li", { class: "etape" }, h("span", { class: "etape-num" }, String(n)), h("div", {}, h("b", {}, titre), ...texte));
-  const etapes = [
-    etape(1, "Décompresse le fichier", h("p", {}, "Dans un dossier que tu gardes (par exemple Documents\\Layrical-extension) : l'extension en a besoin.")),
-    etape(2, `Ouvre la page des extensions de ${nav.nom}`, h("p", {}, "Colle cette adresse dans la barre d'adresse :"), h("div", { class: "adresse" }, h("code", {}, nav.page), copier)),
-    etape(3, "Active le mode développeur", h("p", {}, "L'interrupteur « Mode développeur », en haut de la page.")),
-    etape(4, "Charge l'extension", h("p", {}, "« Charger l'extension non empaquetée », puis choisis le dossier décompressé. " + nav.nom + " indique qu'elle peut lire tes données sur hoyolab.com : c'est son seul rôle.")),
-    etape(5, "Lie ton compte", h("p", {}, "Connecte-toi sur www.hoyolab.com, puis recharge Layrical : le bouton « Lier avec l'extension » apparaît dans Compte.")),
-  ];
-  dialogue("Installer l'extension Layrical", h("div", { class: "popup-installation" },
-    h("p", { class: "aide" }, "Le téléchargement a commencé. Ensuite :"),
-    h("ol", { class: "etapes" }, etapes)),
-    [h("button", { class: "btn btn-primaire", value: "ok" }, "Compris")]);
-}
-
-/** Firefox : page de l'extension chez Mozilla (mises à jour automatiques). Ailleurs : fichier à charger soi-même, avec les étapes. */
-export function telechargerExtension() {
-  if (navigateur().firefox) return void window.open("https://addons.mozilla.org/firefox/addon/layrical/", "_blank", "noopener");
-  const a = h("a", { href: "assets/extension/layrical-extension-chrome.zip", download: "layrical-extension.zip" });
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(popupInstallation, 150);
 }
 
 /** Message au pont de l'extension Layrical (extension/pont.js) ; réponse ou erreur après 20 s. */

@@ -1,10 +1,10 @@
 {
  "id": "5014023",
  "nom": "Roi Pom-Pom en alliage",
- "groupe": "Fiction pure — Mots imaginaires",
- "sous": "Apparaît dans : Fiction pure « Affaire fictive » ; Fiction pure « Mots imaginaires ».",
+ "groupe": "Pure fiction — Mots imaginaires",
+ "sous": "Apparaît dans : Pure fiction « Affaire fictive » ; Pure fiction « Mots imaginaires ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W5_Pam_00_AI_FantasticStory.json). 7 capacités. Bilan de la fiche : 4 exact, 3 approché, 2 absent, 0 faux.",
+ "resume": "petit boss (niveau 85) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_W5_Pam_00_AI_FantasticStory.json). 7 capacités. Bilan de la fiche : 4 exact, 3 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -87,7 +87,7 @@
    "groupe": "Passifs et phases",
    "titre": "Révolte des autolaveuses",
    "jeu": "« Révolte des autolaveuses » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Au début du combat, invoque un Pommy en alliage pour les alliés. Chaque fois que les alliés obtiennent 1 point de Panache, le Pommy en alliage accumule 1 charge. Lorsqu'il atteint #1[i] charges, il peut utiliser une ATQ normale renforcée pour retirer 1 cumul d'Antibactérien durable au Roi Pom-Pom en alliage. Le Pommy en alliage ne peut être ciblé par aucun des deux camps. Élément : quantique. Cible : —. Paramètres du jeu : [20, 0.55, 0, 10, 0.6, 0.8] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "En Fiction pure, le Pommy allié est là dès l'entrée en combat, à 140 de VIT ; pas de Responsable du protocole. 20 Panaches gagnés lui donnent une frappe renforcée qui retire un cumul d'Antibactérien.",
+   "sim": "En Pure fiction, le Pommy allié est là dès l'entrée en combat, à 140 de VIT ; pas de Responsable du protocole. 20 Panaches gagnés lui donnent une frappe renforcée qui retire un cumul d'Antibactérien.",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"

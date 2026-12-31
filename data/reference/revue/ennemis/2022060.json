@@ -1,10 +1,10 @@
 {
  "id": "2022060",
  "nom": "Balistaire des Disciples du Sanctus Medicus",
- "groupe": "Fiction pure — Quand le mensonge devient vérité",
- "sous": "Apparaît dans : Fiction pure « Collection épique » ; Fiction pure « Roman sans texte » ; Fiction pure « Récit d'un monde virtuel » ; Fiction pure « Concepts illusoires » ; Fiction pure « Quand le mensonge devient vérité » ….",
+ "groupe": "Pure fiction — Quand le mensonge devient vérité",
+ "sous": "Apparaît dans : Pure fiction « Collection épique » ; Pure fiction « Roman sans texte » ; Pure fiction « Récit d'un monde virtuel » ; Pure fiction « Concepts illusoires » ; Pure fiction « Quand le mensonge devient vérité » ….",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 55, 60, 65, 68, 72, 73, 75, 78, 80, 82, 83, 85, 88, 90) présent dans Mémoire du chaos, Donjons (échos, boss de monde), Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 1 capacité. Bilan de la fiche : 2 exact, 1 approché, 0 absent, 0 faux.",
+ "resume": "sbire (niveaux 55, 60, 65, 68, 72, 73, 75, 78, 80, 82, 83, 85, 88, 90) présent dans Mémoire du Chaos, Donjons (échos, boss de monde), Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 1 capacité. Bilan de la fiche : 2 exact, 1 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

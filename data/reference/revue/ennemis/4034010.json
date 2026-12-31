@@ -1,8 +1,8 @@
 {
  "id": "4034010",
  "nom": "Voleur de flammes de la lame des ténèbres",
- "groupe": "Mémoire du chaos — saison actuelle 1037",
- "sous": "aussi Fiction 2028 (4034014), Arbitrage",
+ "groupe": "Mémoire du Chaos — saison actuelle 1037",
+ "sous": "aussi Pure fiction 2028 (4034014), Arbitre de l'instable",
  "maj": "2026-12-24",
  "resume": "Ses coups physiques n'ont pas de DamageType dans la table : le simulateur les filtre et le Voleur n'attaque jamais en mode rencontre.",
  "capacites": [

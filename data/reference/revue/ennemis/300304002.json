@@ -1,10 +1,10 @@
 {
  "id": "300304002",
  "nom": "« Futur harmonieux »",
- "groupe": "Fiction pure — Analyse narrative",
- "sous": "Apparaît dans : Fiction pure « Analyse narrative ».",
+ "groupe": "Pure fiction — Analyse narrative",
+ "sous": "Apparaît dans : Pure fiction « Analyse narrative ».",
  "maj": "2026-12-24",
- "resume": "élite (niveaux 55, 75) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W3_Figure_00_AI_Solo.json). 7 capacités. Bilan de la fiche : 4 exact, 1 approché, 3 absent, 0 faux.",
+ "resume": "élite (niveaux 55, 75) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_W3_Figure_00_AI_Solo.json). 7 capacités. Bilan de la fiche : 4 exact, 1 approché, 3 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -77,10 +77,10 @@
    "groupe": "Passifs et phases",
    "titre": "PassiveSkillInitiate",
    "jeu": "« PassiveSkillInitiate » (PassiveSkillInitiate, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-300304007",

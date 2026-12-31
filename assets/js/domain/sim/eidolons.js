@@ -154,8 +154,8 @@ export function effetsGeneriques(id, eid) {
 
 /**
  * Ce que la simulation fait de chaque eidolon d'un perso : « exact » (kit écrit à la
- * main ou niveau de compétence), « approché » (effet chiffré lu dans le texte, conditions
- * supposées remplies) ou « non modélisé ». Sert à l'affichage.
+ * main ou niveau de compétence), « approché » (effet chiffré lu dans le texte : seulement
+ * pour un perso ajouté avant son kit ; aucun aujourd'hui) ou « non modélisé ». Sert à l'affichage.
  */
 export function couvertureEidolons(id, kitMain) {
   const out = {};

@@ -1,10 +1,10 @@
 {
  "id": "203401401",
  "nom": "Seigneur loup de la tempête",
- "groupe": "Ombre apocalyptique — Mukhtar guerrier lupin",
- "sous": "Apparaît dans : Ombre apocalyptique « Seigneur de guerre des sauterelles » ; Ombre apocalyptique « Mukhtar guerrier lupin ».",
+ "groupe": "Fantômes de l'apocalypse — Mukhtar guerrier lupin",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Seigneur de guerre des sauterelles » ; Fantômes de l'apocalypse « Mukhtar guerrier lupin ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 60) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W2_LycanKing_00_AI_IF.json). 14 capacités. Bilan de la fiche : 6 exact, 2 approché, 3 absent, 0 faux.",
+ "resume": "petit boss (niveau 60) présent dans Fantômes de l'apocalypse. Joue ses capacités selon son fichier d'IA (Monster_W2_LycanKing_00_AI_IF.json). 14 capacités. Bilan de la fiche : 6 exact, 2 approché, 3 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -105,60 +105,60 @@
    "groupe": "Coups",
    "titre": "Mode un contre un",
    "jeu": "« Mode un contre un » (Skill08, phases 1/2, recharge 1, délai initial 1) — Entre dans le Mode un contre un, ce qui augmente les DGT infligés par Hoolay. Les alliés peuvent sélectionner un personnage et son invocation pour entrer dans le Mode un contre un. Après la sélection, l'allié désigné subit des DGT de foudre, et l'état Retrait est appliqué aux autres alliés et unités de l'équipe de Hoolay jusqu'à ce que la Colère soit épuisée. Lorsque l'allié choisi entre dans le Mode un contre un, son équipe récupère des points de compétence, et ses PV max et son ATQ augmentent en fonction du total des PV max et de l'ATQ de tous les personnages alliés tout en activant l'effet Sang bouillonnant. Hoolay gagne alors Ardeur guerrière en fonction du nombre de cumuls de Sang bouillonnant. Les cumuls de Sang bouillonnant de tous les personnages alliés sont supprimés à la fin du Mode un contre un. Élément : foudre. Cible : toute l'équipe. Paramètres du jeu : [2, 0.15, 5, 5, 0.05, 0.05] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "Tout est joué (ennemis-propres.js, duelDebut à duelFin) : un personnage et son invocation restent seuls face à Hoolay, avec les PV max et l'ATQ de toute l'équipe, +PC, cumuls de Sang bouillonnant (soin, robustesse, DGT et effet de Rupture), autres unités retirées et figées, fin quand la Colère est épuisée. Seule limite : la puissance de combat, qui pondère le tirage du personnage dans le jeu, n'est écrite dans aucun fichier ; elle est prise égale pour tous, un porteur de dégâts comptant double.",
+   "sim": "Tout est joué (ennemis-propres.js, duelDebut à duelFin) : un personnage et son invocation restent seuls face à Hoolay, avec les PV max et l'ATQ de toute l'équipe, +PC, cumuls de Sang bouillonnant (soin, robustesse, DGT et effet de Rupture), autres unités retirées et figées, fin quand la Colère est épuisée. Le personnage est tiré au hasard, comme en auto-combat : son poids est sa puissance de combat (VIT/100 × ATQ × (1 + TC × DGT CRIT)) multipliée par le carré de son étiquette DamageCarry. En vidéo, l'élu change d'un duel à l'autre avec la même équipe : le choix est bien tiré au hasard, ce n'est ni toujours le plus fort ni toujours le premier de l'équipe. Étiquettes relevées en auto-combat : 100 pour Louve d'argent LV.999, Evanescia, Luciole, Aventurine • Croisette, Lame • Mortenax et Saber ; 10 au plus pour Aha, Sparxie, Ashveil, Dahlia, Hyacine et Perle, jamais élus face à eux, et pour Hysilens et Cygne noir, qui passent après Kafka ; Gilgamesh passe à 10 avec Saber. Archer vaut 100, ou 10 quand Rin a assez de gemmes ; Anaxa vaut 100, ou 1 avec un autre perso de l'Érudition ; Achéron et Welt ont le même rang. Des joueurs ont aussi vu élire en auto Kafka, Castorice, Évernuit, Lame, Feixiao, Clara et Rappa. Reste approché : l'étiquette des attaquants jamais vus en auto-combat, absente des fichiers et supposée à 100.",
    "statut": "approche",
-   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
-   "maj": "2026-12-24"
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu ; formule de puissance : honkai-star-rail.fandom.com/wiki/Auto-Battle ; vidéo https://www.bilibili.com/video/BV1a2HW61Ez2 (p8, p9) ; étiquettes : https://www.bilibili.com/video/BV1H62pzTE9V (p1, p8, p9), https://www.bilibili.com/video/BV1RoHR6MEae (p26 à p29), https://www.bilibili.com/video/BV1W7t469ESf (p6), https://www.bilibili.com/video/BV1AMo6BbEtT (p2, p3), https://www.bilibili.com/video/BV1W1b46tEXC, https://www.bilibili.com/video/BV1dCYnzJE2Q et https://www.bilibili.com/video/BV1a2HW61Ez2 (p8, p9) ; Kafka avant Hysilens et Cygne noir : arca.live/b/hkstarrail/153155183, hoyolab.com/article/43807055, playing-games.com/963354 et wikiwiki.jp/star-rail (page Kafka) ; Archer, Rin et Anaxa : Avatar_TohsakaRin_00_Ability et Avatar_Anaxa_00_Ability ; Achéron et Welt : forum.gamer.com.tw/C.php?bsn=72822&snA=6994",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-203401410",
    "groupe": "Passifs et phases",
    "titre": "SkillEX01",
    "jeu": "« SkillEX01 » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1, 1.5].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-203401411",
    "groupe": "Passifs et phases",
    "titre": "SkillEX02",
    "jeu": "« SkillEX02 » (SkillEX02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "sim": "Sans effet en combat : dans les fichiers du jeu, elle ne pose rien, vaut 0 ou n'est jamais lue.",
+   "statut": "exact",
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-203401412",
    "groupe": "Passifs et phases",
    "titre": "SkillEX03",
    "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-203401413",
    "groupe": "Passifs et phases",
    "titre": "SkillEX04",
    "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.15].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-203401414",
    "groupe": "Passifs et phases",
    "titre": "SkillEX05",
    "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   }
  ],
  "genere": true

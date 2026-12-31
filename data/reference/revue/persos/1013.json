@@ -173,8 +173,8 @@
       "groupe": "Traces",
       "titre": "A4 — Marionnette",
       "jeu": "Résistance aux malus de contrôle +35 %.",
-      "sim": "Aucun effet dans le simulateur (le boss ne contrôle pas les alliés).",
-      "statut": "info",
+      "sim": "RC.herta = [2, 0,35] : chance réelle × (1 − 35 %) pour les malus de contrôle posés par un ennemi (malusAllie).",
+      "statut": "exact",
       "source": "texte du jeu"
     },
     {
@@ -298,7 +298,7 @@
       "jeu": "Énergie max 110. ATQ normale +20, compétence +30, ultime +5, suivi +5.",
       "sim": "Départ à 50 % du maximum. ATQ normale +20, compétence +30, ultime +5 après avoir vidé la jauge ; énergie de chaque attaque ennemie reçue selon l'attaque ; +10 par ennemi éliminé. Suivi +5.",
       "statut": "exact",
-      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Fiction pure) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
+      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Pure fiction) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
       "maj": "2026-12-25"
     },
     {

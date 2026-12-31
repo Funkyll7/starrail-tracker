@@ -1,7 +1,7 @@
 /**
  * base.js — onglet « Base » : les données du jeu 4.7, consultables.
  *
- *   Modes PvE   Mémoire du chaos, Fiction pure, Ombre apocalyptique, Arbitrage d'anomalie,
+ *   Modes PvE   Mémoire du Chaos, Pure fiction, Fantômes de l'apocalypse, Arbitre de l'instable,
  *               donjons : saisons, étages, buffs, objectifs, ennemis avec leurs stats
  *               (data/modes/*.json, générés par tools/extraire_modes.py).
  *   Persos      les 101 persos : compétences, traces, eidolons, et ce que la simulation en fait.
@@ -14,7 +14,7 @@
 import { imgPerso, imgCone, imgSet, imgElement, imgVoie, rarete, urlMonstre } from "./images.js";
 import { h, vider, nb } from "../core/dom.js";
 import { pastilleElement, etoiles, genre, libelleMineure } from "./commun.js";
-import { KIT_PAR_ID_PUBLIC, kitSimule, NOM_KIT } from "../domain/sim/profils.js";
+import { KIT_PAR_ID_PUBLIC, kitSimule, NOM_KIT, repondA } from "../domain/sim/profils.js";
 import { CONES, aS } from "../domain/sim/catalogue-cones.js";
 import { CAVERNES, PLANAIRES, TYPES_2P } from "../domain/sim/sets.js";
 import { CONES_JEU, SETS_JEU } from "../domain/sim/equipement-jeu.js";
@@ -283,7 +283,7 @@ export function nomPerso(p) {
   return `${Number(p.id) % 2 ? "Pionnier" : "Pionnière"} (${VOIES[p.voie] || p.voie})`;
 }
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const passe = (x) => (!etat.voie || x.voie === etat.voie || x.voie === VOIES[etat.voie]) && (!etat.filtre || norm(`${x.nom} ${x.nomEn} ${x.id && /\{NICKNAME\}/.test(x.nom) ? nomPerso(x) : ""}`).includes(norm(etat.filtre)));
+const passe = (x) => (!etat.voie || x.voie === etat.voie || x.voie === VOIES[etat.voie]) && (!etat.filtre || norm(`${x.nom} ${x.nomEn} ${x.id && /\{NICKNAME\}/.test(x.nom) ? nomPerso(x) : ""}`).includes(norm(etat.filtre)) || repondA({ ...x, gameId: x.id }, etat.filtre));
 
 async function rendrePersosJeu(ctx, corps) {
   const { persos } = await charger("data/reference/persos.json");
@@ -342,6 +342,9 @@ const NOMS_EFFETS = {
   brkFeu: "effet de Rupture contre une cible faible au feu",
   brulureTouche: "DGT de la Brûlure posée quand le porteur est touché",
   cdApresUlt: "DGT CRIT après l'ultime",
+  bouclierDonne: "boucliers accordés",
+  soinRecu: "soins reçus",
+  energieMortDot: "énergie par ennemi éliminé sous ses dégâts sur la durée",
   cdBouclierEquipe: "DGT CRIT de l'équipe sous bouclier",
   cdDeuxFaibles: "DGT CRIT après avoir touché deux cibles faibles",
   cdSiPv: "DGT CRIT si les PV max suffisent",

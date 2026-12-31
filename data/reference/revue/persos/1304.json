@@ -93,7 +93,7 @@
       "groupe": "Compétences",
       "titre": "Talent — Visé juste (ATQ de suivi)",
       "jeu": "Tout allié sous Mise renforcée gagne 50 % de RÉS aux effets ; chaque fois qu'il est attaqué, Aventurine gagne 1 Pari aveugle. Sous Mise renforcée, Aventurine résiste à un contrôle tous les 2 tours et gagne 1 Pari de plus quand il est attaqué. À 7 Paris, il les dépense tous et lance une ATQ de suivi de 7 frappes de 25 % de sa DÉF (niv. 10/10 ; 31,25 % au niv. 15 avec E5) sur un ennemi au hasard à chaque frappe. Maximum 10 Paris. Énergie : 1. Robustesse : 3 par frappe.",
-      "sim": "apresAttaqueEnnemie : +1 Pari par attaque subie par un allié qui avait une Mise renforcée avant l'attaque (+2 pour Aventurine) ; ATQ de suivi (avContre) dès 7, plafond 10, surplus conservé.",
+      "sim": "apresAttaqueEnnemie : +1 Pari par attaque subie par un allié qui avait une Mise renforcée avant l'attaque (+2 pour Aventurine) ; ATQ de suivi (avContre) dès 7, plafond 10, surplus conservé. Sous Mise renforcée : RÉS aux effets +50 % pour l'allié, et Aventurine annule un contrôle, puis 2 tours de recharge (ajouté le 2026-12-30).",
       "statut": "exact",
       "source": "texte du jeu + AvatarSkillConfig 130404 ; Avatar_Aventurine_00_Ability.json",
       "params": [

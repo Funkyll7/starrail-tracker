@@ -1,10 +1,10 @@
 {
  "id": "302401302",
  "nom": "Chevalier d'argent de la galanterie vertueuse",
- "groupe": "Ombre apocalyptique — Cavalier d'avant-garde",
- "sous": "Apparaît dans : Ombre apocalyptique « Chevaliers cyclone » ; Ombre apocalyptique « Cavalier primate » ; Ombre apocalyptique « Cavalier d'avant-garde ».",
+ "groupe": "Fantômes de l'apocalypse — Cavalier d'avant-garde",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Chevaliers cyclone » ; Fantômes de l'apocalypse « Cavalier primate » ; Fantômes de l'apocalypse « Cavalier d'avant-garde ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 70) présent dans Ombre apocalyptique. Modélisé à la main dans boss.json. 25 capacités. Bilan de la fiche : 1 exact, 26 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveaux 70) présent dans Fantômes de l'apocalypse. Modélisé à la main dans boss.json. 25 capacités. Bilan de la fiche : 1 exact, 26 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -60,7 +60,7 @@
    "groupe": "Passifs et phases",
    "titre": "Skill04",
    "jeu": "« Skill04 » (Skill04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [3].",
-   "sim": "Jamais lancée : ni l'IA ni une autre capacité du Chevalier de l'Ombre ne l'appelle.",
+   "sim": "Jamais lancée : ni l'IA ni une autre capacité du Chevalier des Fantômes de l'apocalypse ne l'appelle.",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"
@@ -100,7 +100,7 @@
    "groupe": "Passifs et phases",
    "titre": "Skill08",
    "jeu": "« Skill08 » (Skill08, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [1.5].",
-   "sim": "Jamais lancée : ni l'IA ni une autre capacité du Chevalier de l'Ombre ne l'appelle.",
+   "sim": "Jamais lancée : ni l'IA ni une autre capacité du Chevalier des Fantômes de l'apocalypse ne l'appelle.",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"
@@ -110,7 +110,7 @@
    "groupe": "Passifs et phases",
    "titre": "SkillP01",
    "jeu": "« SkillP01 » (SkillP01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.12].",
-   "sim": "Paramètre lu par aucune aptitude du Chevalier de l'Ombre : sans effet.",
+   "sim": "Paramètre lu par aucune aptitude du Chevalier des Fantômes de l'apocalypse : sans effet.",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"

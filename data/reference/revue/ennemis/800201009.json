@@ -1,10 +1,10 @@
 {
  "id": "800201009",
  "nom": "Tisseuse imaginaire",
- "groupe": "Fiction pure — Pentamètre iambique",
- "sous": "Apparaît dans : Fiction pure « Prophétie autoréalisatrice » ; Fiction pure « Pentamètre iambique ».",
+ "groupe": "Pure fiction — Pentamètre iambique",
+ "sous": "Apparaît dans : Pure fiction « Prophétie autoréalisatrice » ; Pure fiction « Pentamètre iambique ».",
  "maj": "2026-12-24",
- "resume": "sbire (niveau 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_XP_Minion02_00_AI.json). 4 capacités. Bilan de la fiche : 3 exact, 2 approché, 1 absent, 0 faux.",
+ "resume": "sbire (niveau 85) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_XP_Minion02_00_AI.json). 4 capacités. Bilan de la fiche : 3 exact, 2 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

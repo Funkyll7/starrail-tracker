@@ -1,10 +1,10 @@
 {
  "id": "406401201",
  "nom": "Juge du gouffre des égarés",
- "groupe": "Ombre apocalyptique — Domination de l'oubli",
- "sous": "Apparaît dans : Ombre apocalyptique « Tempête de l'oubli » ; Ombre apocalyptique « Domination de l'oubli ».",
+ "groupe": "Fantômes de l'apocalypse — Domination de l'oubli",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Tempête de l'oubli » ; Fantômes de l'apocalypse « Domination de l'oubli ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 60) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W4_Serpent_01_AI.json). 16 capacités. Bilan de la fiche : 1 exact, 6 approché, 6 absent, 0 faux.",
+ "resume": "petit boss (niveau 60) présent dans Fantômes de l'apocalypse. Joue ses capacités selon son fichier d'IA (Monster_W4_Serpent_01_AI.json). 16 capacités. Bilan de la fiche : 1 exact, 6 approché, 6 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -130,50 +130,50 @@
    "groupe": "Passifs et phases",
    "titre": "SkillEX01",
    "jeu": "« SkillEX01 » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1, 1.5].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-406401214",
    "groupe": "Passifs et phases",
    "titre": "SkillEX02",
    "jeu": "« SkillEX02 » (SkillEX02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "sim": "Sans effet en combat : dans les fichiers du jeu, elle ne pose rien, vaut 0 ou n'est jamais lue.",
+   "statut": "exact",
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-406401215",
    "groupe": "Passifs et phases",
    "titre": "SkillEX03",
    "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [2].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-406401216",
    "groupe": "Passifs et phases",
    "titre": "SkillEX04",
    "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.04, 0.04].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-406401217",
    "groupe": "Passifs et phases",
    "titre": "SkillEX05",
    "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-406401210",

@@ -81,10 +81,10 @@
       "groupe": "Compétences",
       "titre": "Ultime — Final en beauté",
       "jeu": "Gagne du Panache, accorde à l'allié d'Allégresse le plus fort (ou avance l'action d'un autre allié de 50 %) +Banger, DGT CRIT +50 % pendant 3 tours, puis lui fait lancer une comicompétence. Énergie max 160.",
-      "sim": "mcElaUlt : Panache, mcCd 3 tours, gainCB, comiComp(20) ou fwd 0,5, A2 : +1 PC.",
+      "sim": "mcElaUlt : Panache, mcCd 3 tours, gainCB, comiComp(20) ou fwd 0,5, A2 : +1 PC. Contrôles de la cible dissipés (ajouté le 2026-12-30). Allié choisi en auto : Aiôn ★ Aha pendant son Ascension, sinon un attaquant principal de l'Allégresse, puis un autre perso de l'Allégresse, puis un attaquant principal.",
       "statut": "exact",
       "note": "Ascension : +30 % de DGT CRIT sur tous les alliés. Corrigé le 2026-12-15 : valeurs passées en paramètres.",
-      "source": "AvatarSkillConfig 801003",
+      "source": "AvatarSkillConfig 801003 ; Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar/Avatar_PlayerBoy_40_ComplexSkillAI.json ; joueur en auto : miyoushe.com 79577630",
       "params": [
         {
           "cle": "ult.cumuls",
@@ -128,7 +128,8 @@
           "defaut": 0.3,
           "unite": "× DGT CRIT"
         }
-      ]
+      ],
+      "maj": "2026-12-30"
     },
     {
       "cle": "talent",
@@ -376,6 +377,16 @@
       "sim": "Table des VIT : 106.",
       "statut": "exact",
       "source": "texte du jeu"
+    },
+    {
+      "cle": "auto-allie",
+      "groupe": "Particularités",
+      "titre": "Auto-combat : allié visé",
+      "jeu": "En auto, le jeu note chaque allié selon son étiquette d'attaquant et sa Voie, l'Allégresse d'abord.",
+      "sim": "battle.js mcElaUlt : les mêmes notes. À égalité, la plus grande ATQ, supposée. Reste approché : la valeur de l'étiquette d'attaquant, absente des fichiers et supposée à 100 pour les persos jamais vus en auto.",
+      "statut": "approche",
+      "source": "Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar/Avatar_PlayerBoy_40_ComplexSkillAI.json",
+      "maj": "2026-12-30"
     }
   ]
 }

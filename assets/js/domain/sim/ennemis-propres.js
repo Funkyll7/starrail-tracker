@@ -66,6 +66,8 @@ function finNihilite(s, e) { demarque(s, NIHILITE, e); if (s.g.verrouTous && s.g
 
 const rancune = (s, e, c, a) => poserMalusEnnemi(s, e, a, { type: "rancune", elem: "fire", controle: true, chance: c.params[1], tours: c.params[2], v: 2 });
 export const PROPRES = {
+  get "Monster_W3_TV_01_AI.json"() { return MIROIR; },
+  get "Monster_XP_Minion04_01_AI.json"() { return FUYARD; },
   get "Monster_W5_AsatPramad_00_AI.json"() { return ASAT; },
   get "Monster_W4_DawnsEye_00_AI.json"() { return OEIL; },
   get "Monster_W2_Huanlong_00_AI_IF.json"() { return HUANLONG; },
@@ -108,6 +110,8 @@ export const PROPRES = {
   get "Monster_W1_CocoliaP2_00_IF_AI.json"() { return COCOLIA2; },
   get "Monster_W1_Gepard_00_AI.json"() { return GEPARD; },
   get "Monster_W1_Gepard_00_IF_04_AI.json"() { return GEPARD_IF; },
+  get "Monster_W1_Mecha03_00_AI.json"() { return GRIZZLY; },
+  get "Monster_W1_Mecha03_00_AI_Pingshu.json"() { return GRIZZLY; },
   get "Monster_W1_Svarog_00_AI.json"() { return SVAROG; },
   get "Monster_W1_SvarogPart_00_AI.json"() { return BRAS_SVAROG; },
   get "Monster_AML_Minion04_00_AI.json"() { return ELIMINATEUR; },
@@ -185,6 +189,7 @@ export const PROPRES = {
   get "Monster_W4_FireProwler_00_AI_IF.json"() { return VOLEUR_IF; },
   get "Monster_W4_FireProwler_01_AI_IF.json"() { return RECEPTACLE_IF; },
   get "Monster_W2_Argenti_00_AI.json"() { return ARGENTI; },
+  get "Monster_W2_Argenti_00_AI_Pingshu.json"() { return ARGENTI; },
   // Rôdeur brûlant : seule la variante 1023011 remet son compteur à 1 à la Rupture (OnBeingBreak).
   // Skill01 : ATQ et VIT en plus jusqu'à la Rupture ; Skill02 : DGT en plus sur les cibles sous Brûlure, qui la perdent (1023011 : tous brûlent ensuite).
   "Monster_W1_Mecha04_01_AI.json": {
@@ -412,7 +417,7 @@ const JUGE = {
       if (!e.jugeIF) return false;
       noterRetard(e, c);
       if (s.enc.champ.filter((x) => x.alive).length < 5) for (const d of [c.params[0], c.params[3], c.params[0], c.params[3]]) {
-        const x = s.enc.invoquerCle((e.d.invocVar || {}).SummonID || (e.d.invocations || [])[0], e);
+        const x = s.enc.invoquerCle((e.d.invocVar || {}).SummonID || (e.d.invocations || [])[0], e, "KeepOnEdge");
         if (x) x.av = (d * 10000) / x.spd;
       }
       jugeEssaim(s, e);
@@ -684,7 +689,7 @@ function vfiVide(s, e, l = vfiInvocs(s, e)) { // ForceKill sous IF_DuringSkill :
   s.enc.champ = s.enc.champ.filter((x) => !l.includes(x));
 }
 function vfiInvoque(s, e, type) {
-  const x = s.enc.invoquerCle((e.d.invocVar || {})[`SummonID_${type}`], e);
+  const x = s.enc.invoquerCle((e.d.invocVar || {})[`SummonID_${type}`], e, type === 3 || !vfiInvocs(s, e, type).length ? "First" : "Last");
   if (x) { x.vfi = type; x.lie = true; }
   return x;
 }
@@ -959,7 +964,7 @@ function lysisgenese(s, e) {
   const cle = (e.d.invocations || [])[0];
   if (!cle || s.enc.champ.filter((x) => x.alive).length >= 6) return;
   for (let i = 0; i < 2; i++) {
-    const g = s.enc.invoquerCle(cle, e);
+    const g = s.enc.invoquerCle(cle, e, "KeepOnEdge");
     if (!g) break;
     if (e.phase >= 2) g.av *= 0.5;
     (g.iaMods ||= new Set()).add(FAIM);
@@ -1156,7 +1161,7 @@ const POMPOM = {
     (s.enc.jetons ||= []).push({ jeton: true, nom: "Responsable du protocole", spd: 120, av: (P[1] * 10000) / 120, actif: () => e.alive, agir() {
       const n = s.enc.champ.filter((x) => x.alive && !x.horsPlace).length;
       for (const q of n < 4 ? [0.25, 0.75] : n === 4 ? [0.25] : []) {
-        const r = s.enc.invoquerCle((e.d.invocations || [])[0], e);
+        const r = s.enc.invoquerCle((e.d.invocations || [])[0], e, "KeepOnEdge");
         if (r) r.av = (q * 10000) / r.spd;
       }
       if (!e.pomme.ne) pommyNe(s, e, 110);
@@ -1374,6 +1379,21 @@ const KAFKA = {
     };
   },
 };
+/** Automate grizzly (Monster_W1_Mecha03_00_Ability). Ordre d'enragement : Provocation, chance [0], [1] tours ; Rupture pendant Ordre de surcombustion
+ *  (Monster_Mecha03_00_BreakResetCharge) : la charge recommence (AIFlag 4). */
+const GRIZZLY = {
+  caps: {
+    Skill04(s, e, c) {
+      noterRetard(e, c);
+      for (const a of s.cibles()) if (a.alive) {
+        retirerMalus(a, (m) => m.type !== "provocation" || m.src !== e);
+        poserMalusEnnemi(s, e, a, { type: "provocation", chance: c.params[0], tours: c.params[1] });
+      }
+      return true;
+    },
+  },
+  rupture(s, e) { if ((e.fx || []).some((x) => x.mod === "W1_Mecha02_AttackBuff") && e.iaEtat) e.iaEtat.vars.AIFlag = 4; },
+};
 function cruaute(s, b, a) {
   const c = cap(s, b, "Skill06");
   if (!c || !b.alive || !libre(b) || !a.alive) return;
@@ -1522,6 +1542,7 @@ const GLACE_IF = {
     Skill01(s, e, c) {
       noterRetard(e, c);
       const p = c.params, a = s.cibleBoss(s.cibles());
+      if (!a) return true; // plus aucun allié vivant
       attaqueEnnemie(s, e, { ...c, texte: "", malus: [], surCibles: [a], params: [enFolie(e) ? p[1] + (gele(a) ? p[4] : 0) : p[0]] });
       return true;
     },
@@ -1670,7 +1691,7 @@ function endormir(s, e, a) {
   if (a.khaslana) { phFin(s, a, 0, true); a.hp = 1; a.parti = true; } // la transformation s'arrête, l'équipe revient
   for (const x of s.extra || []) if (x.owner === a && !x.mem) x.parti = true; // GetBattleEvent : VIT 0
   s.say(`${a.name} : Sommeil mortel (${e.nom})`);
-  const x = s.enc.invoquerCle((e.d.invocations || [])[0], e);
+  const x = s.enc.invoquerCle((e.d.invocations || [])[0], e, "Bord");
   if (x) { x.av = Infinity; x.dormeur = a; x.lie = true; x.barres = cap(s, x, "SkillP01").params[0]; }
   if (!s.allies.some((y) => y.alive && !y.parti && !y.mem)) { // toutes les cibles endormies ou à terre : défaite
     for (const y of s.allies) y.alive = false;
@@ -1869,6 +1890,36 @@ export function propreDe(e) {
   const k = (e.d.competences || []).map((id) => String(id).split("v")[0]).find((id) => PAR_CAPACITE[id]);
   return (e.propre = PROPRES[ia(e)] || (k && PAR_CAPACITE[k]) || STATUES[e.d.id] || null);
 }
+/* --- Projection dans le miroir (Monster_W3_TV_01_Ability, MonsterRandomPool 1) : elle agit dès le début (SetActionDelay 0) et devient un ennemi tiré au
+ * hasard : élite à Skill01[0] de chances s'il n'y a pas déjà une élite copiée en vie, sinon un petit. Il garde les PV, les stats, les faiblesses et les malus
+ * de la Projection (Monster_FormChange : InheritAllProperties, InheritSummonerWeakness, InfectModifier) et attend une jauge pleine. */
+const MIROIR_ELITES = [1013020, 1023010, 2013020, 2023020, 2023030, 3003010, 8003010, 8003020, 8003030, 8003050, 8013010];
+const MIROIR_PETITS = [1012020, 1002040, 1002030, 1012010, 2002010, 2002030, 2022060, 2012010, 3002010, 3001020, 3002040, 3001010, 8001030, 8002010, 8012030, 8032020];
+const MIROIR = {
+  debut(s, e) { e.av = 0; },
+  caps: {
+    Skill01(s, e, c) {
+      const enc = s.enc, E = enc.cfg.ennemis, elite = !enc.champ.some((x) => x.alive && x.copieElite) && s.rand() < c.params[0];
+      const id = s.choice(elite ? MIROIR_ELITES : MIROIR_PETITS), cle = Object.keys(E).find((k) => k.startsWith(`${id}@`));
+      const { niveau, pv, atq, def, vit, robustesse, faiblesses, res, resEffets } = e.d;
+      const x = enc.creer({ d: { ...E[cle], niveau, pv, atq, def, vit, robustesse, faiblesses, res, resEffets }, cle }, true);
+      Object.assign(x, { copieElite: elite, hp: x.max * (e.hp / e.max), tough: e.tough, faibles: e.faibles, malus: e.malus, av: 10000 / x.spd });
+      if (e.fx) (x.fx ||= []).push(...e.fx);
+      for (const d of Object.values(s.dotsBrut || s.dots)) if (d.ennemi === e) d.ennemi = x;
+      enc.champ.splice(enc.champ.indexOf(e), 1, x);
+      if (enc.cible === e) enc.cible = x;
+      e.alive = false;
+      s.say(`${e.nom} devient ${x.nom}`);
+      return true;
+    },
+  },
+};
+/* --- Magoret séquenceur (Monster_XP_Minion04_01_Ability) : effrayé, il panique, puis s'enfuit à sa 3e action (EscapeFromBattle, sans élimination). */
+const FUYARD = {
+  caps: {
+    Skill03(s, e, c) { s.say(`${e.nom} : ${c.nom}`); s.enc.fuite(e); return true; },
+  },
+};
 export function jouerPropre(s, e, c) { const p = propreDe(e); return !!(p && p.caps && p.caps[c.cle] && p.caps[c.cle](s, e, c)); }
 export function avantPropre(s, e, c, live) { const p = propreDe(e); if (p && p.avant) p.avant(s, e, c, live); }
 export function apresPropre(s, e, c, cibles) {
@@ -1916,7 +1967,7 @@ export function ajusterPropre(s, e, c) { const p = propreDe(e); return p && p.av
 export function dotPropre(s, e) { const p = propreDe(e); if (p && p.dot) p.dot(s, e); }
 export function debutTourPropre(s, e) {
   if (e.saignCamp) { // Monster_W2_Beast01_03_Bleed, OnPhase1
-    for (const x of e.saignCamp) if (e.alive) { s.enc.blesser(e, dgtCamp(s.enc, x.src, e, x.part, "phys"), false, true); x.tours -= 1; }
+    for (const x of e.saignCamp) if (e.alive) { s.enc.blesser(e, dgtCamp(s.enc, x.src, e, x.part, x.elem || "phys"), false, true); x.tours -= 1; }
     e.saignCamp = e.saignCamp.filter((x) => x.tours > 0);
     if (!e.alive) return;
   }
@@ -2110,7 +2161,7 @@ const estLoupDe = (s, e) => s.enc.champ.filter((x) => x.alive && x.invocateur ==
 function duelLoups(s, e) {
   const p = cap(s, e, "SkillP03").params, n = estLoupDe(s, e).length;
   for (let i = n; i < 2; i++) {
-    const x = s.enc.invoquerCle((e.d.invocations || [])[s.rand() < 0.75 ? 0 : 1], e);
+    const x = s.enc.invoquerCle((e.d.invocations || [])[s.rand() < 0.75 ? 0 : 1], e, i ? "Last" : "First");
     if (!x) break;
     x.av = (p[1 + i - n] * 10000) / x.spd;
     if (e.duel) duelFige(x, true);
@@ -2852,7 +2903,7 @@ export function bonheurDebut(s, u) {
   const p = cap(s, e, "Skill04").params;
   if (!marionnette(u)) bonheur(s, u, p[3]);
   for (let i = 0; i < p[4]; i++) {
-    const x = s.enc.champ.filter((y) => y.alive).length < 5 && s.enc.invoquerCle((e.d.invocations || [])[0], e);
+    const x = s.enc.champ.filter((y) => y.alive).length < 5 && s.enc.invoquerCle((e.d.invocations || [])[0], e, "KeepOnEdge");
     if (!x) break;
     x.av = ((i ? p[6] : p[5]) * 10000) / x.spd;
   }
@@ -2991,7 +3042,7 @@ const LOYAUTE = {
 /* --- Roi de l'Essaim Skaracabaz (Monster_SW_Boss_01) et Essaim couvre-cieux (…_IF, Ombre). Invocations : [0] Aiguillon perforant, [1] Aiguillon inférieur,
  * du côté du boss (LocationType First s'il est dans la moitié gauche, Last sinon), jamais au-delà de 5 ennemis. */
 function skaraInvoque(s, e, i, delai) {
-  const x = s.enc.invoquerCle((e.d.invocations || [])[i], e);
+  const x = s.enc.invoquerCle((e.d.invocations || [])[i], e, "Bord");
   if (!x) return null;
   x.av = (delai * 10000) / x.spd;
   const k = e.skara;
@@ -3578,7 +3629,7 @@ const YANQING = {
       if (vieilles.length) tuerEnnemis(s, e, vieilles);
       if (!(e.fx || []).some((x) => x.mod === FORMATION)) { (e.fx ||= []).push({ mod: FORMATION, prop: "SpeedDelta", v: c.params[0], n: 1, src: e }); changerVit(e, c.params[0]); }
       s.say(`${e.nom} : ${c.nom}`);
-      const [a, b] = e.d.invocations, l = [a, a, b, b].map((cle) => s.enc.invoquerCle(cle, e)).filter(Boolean);
+      const [a, b] = e.d.invocations, l = [a, a, b, b].map((cle, i) => s.enc.invoquerCle(cle, e, ["BeforeCaster", "AfterCaster", "First", "Last"][i])).filter(Boolean);
       const el = ["wind", "light", "imag"], k = Math.floor(s.rand() * 3), faibles = [el[k], el[(k + 1) % 3], el[(k + 2) % 3], el[(k + 2) % 3]];
       l.forEach((x, i) => { x.av = i < 2 ? 0 : 5000 / x.spd; const j = Math.floor(s.rand() * faibles.length); x.faibles = new Set(faibles.splice(j, 1)); });
       e.formationN = l.length;
@@ -3780,7 +3831,7 @@ const COCO_LANCE = {
 const cocoLances = (s, e) => s.enc.champ.filter((x) => x.alive && x.invocateur === e && x.cocoLance);
 const cocoCompte = (s, e) => varsIA(e, { SummonCount: cocoLances(s, e).length });
 function cocoInvoque(s, e, cle, part) {
-  const x = s.enc.invoquerCle(cle, e);
+  const x = s.enc.invoquerCle(cle, e, cocoLances(s, e).length % 2 ? "Last" : "First");
   if (!x) return;
   x.cocoLance = true;
   x.av = (part * 10000) / x.spd;
@@ -4896,7 +4947,7 @@ const KARMA = {
   debut(s, e) {
     if (e.kar) return;
     const b = s.enc.cfg.ennemis[e.d.invocations[0]], p = cap(s, e, "PassiveSkill02").params;
-    e.kar = { p: [], max: b.robustesse, rob: b.robustesse, brise: false, nu: false, tc: undefined, ultra: null };
+    e.kar = { p: [], max: b.robustesse, rob: b.robustesse, brise: false, nu: false, tc: 2, ultra: null }; // compteur affiché à côté du boss : 2 au départ dans les 6 combats filmés
     e.kar.p = b.invocations.map((cle, i) => {
       const x = s.enc.creer({ d: s.enc.cfg.ennemis[cle], cle }, true);
       Object.assign(x, { invocateur: e, partageAvec: e, karRang: i, propre: KAR_MEMBRE, frais: true });
@@ -4912,7 +4963,7 @@ const KARMA = {
     e.intouchable = false;
     karPrepare(s, e);
   },
-  finTour(s, e) { karTours(s, e, (e.kar.tc ?? 0) - 1); },
+  finTour(s, e) { karTours(s, e, e.kar.tc - 1); },
   rupture(s, e) { karEvenements(s, e); karBris(s, e); },
   phase(s, e) {
     karEvenements(s, e);
@@ -4958,7 +5009,7 @@ const KARMA = {
     },
     Skill09(s, e, c) {
       noterRetard(e, c);
-      const l = karVivants(s).filter((a) => !a.parti), a = l.find((x) => !PORTEURS.has(x.name)) || l[0]; // BattleEvent20023_Pick : DamageCarry en dernier
+      const l = karVivants(s).filter((a) => !a.parti), a = l.findLast((x) => !PORTEURS.has(x.name)) || l[l.length - 1]; // BattleEvent20023_Pick : DamageCarry en dernier ; à égalité, le dernier de l'équipe (7 combats filmés, BV1W7t469ESf p3 à p5)
       if (!a) return true;
       karFrappe(s, e, c, { cible: "unique", surCibles: [a], params: [c.params[0]] });
       e.kar.tc = 4;
@@ -5203,7 +5254,7 @@ function amlMoitie(s, x, c) {
  * points, retire PassiveSkill01[0] de robustesse au boss (même protégé) et PassiveSkill01[1] de ses PV max. Suites de points : SummonScoreSequence.
  * SummonCountNumber et StartScore ne sont écrits que pour la phase 2 (1 et 9) ; en phase 1 leur valeur par défaut n'est pas dans l'extraction :
  * 1 est imposé par « jusqu'à 6 » (SkillP03) et la suite de six valeurs ; 8 par le total de 88 points relevé en jeu une fois les six vaincus
- * (gamersky.com/handbook/202409/1817522.shtml : « une phase, 2 à la fois, 88 points au plus »), moins les 80 de la suite. */
+ * (gamersky.com/handbook/202409/1817522.shtml : « une phase, 2 à la fois, 88 points au plus »), moins les 80 de la suite, confirmé par le wiki Fandom (Daring_Diceroller, Gameplay Notes : 8 puis 9). */
 const AVT_SUITE = { 1: [7, 12, 5, 34, 18, 4], 2: [5, 10, 30, 75, 8, 22, 8, 25, 12] };
 const AVT_DEF = "MMonster_W3_Aventurine_00_IF_Defence", AVT_PROT = "MMonster_W3_Aventurine_00_IF_Defence_Protect", AVT_SCORE = "MMonster_W3_Aventurine_00_IF_Score_Light";
 const avtDes = (s, e) => s.enc.champ.filter((x) => x.alive && x.invocateur === e && x.avtPts !== undefined);

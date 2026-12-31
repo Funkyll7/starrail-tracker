@@ -1,10 +1,10 @@
 {
  "id": "802401106",
  "nom": "Aiguillon cinglant de l'Essaim",
- "groupe": "Mémoire du chaos — Loi du plus fort",
- "sous": "Apparaît dans : Mémoire du chaos « Chaos à bord » ; Mémoire du chaos « Loi du plus fort ».",
+ "groupe": "Mémoire du Chaos — Loi du plus fort",
+ "sous": "Apparaît dans : Mémoire du Chaos « Chaos à bord » ; Mémoire du Chaos « Loi du plus fort ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 92, 95) présent dans Mémoire du chaos. Modélisé à la main dans boss.json. 11 capacités. Bilan de la fiche : 1 exact, 12 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveaux 92, 95) présent dans Mémoire du Chaos. Modélisé à la main dans boss.json. 11 capacités. Bilan de la fiche : 1 exact, 12 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

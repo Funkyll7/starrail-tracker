@@ -1,10 +1,10 @@
 {
  "id": "1003010",
  "nom": "Lieutenant de la crinière d'argent",
- "groupe": "Mémoire du chaos — saison actuelle",
- "sous": "Mémoire du chaos « Écho des ténèbres » : étage 1 (68) moitié 1 vague 1, étage 1 (68) moitié 1 vague 2, étage 11 (92) moitié 2 vague 1, étage 5 (78) moitié 2 vague 1, étage 5 (78) moitié 2 vague 2",
+ "groupe": "Mémoire du Chaos — saison actuelle",
+ "sous": "Mémoire du Chaos « Écho des ténèbres » : étage 1 (68) moitié 1 vague 1, étage 1 (68) moitié 1 vague 2, étage 11 (92) moitié 2 vague 1, étage 5 (78) moitié 2 vague 1, étage 5 (78) moitié 2 vague 2",
  "maj": "2026-12-24",
- "resume": "Élite (niveaux 68, 78, 92) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Assaut » → « Transperçage ». Bilan de la fiche : 3 exact, 2 approché, 3 absent, 0 faux.",
+ "resume": "Élite (niveaux 68, 78, 92) présent dans : Mémoire du Chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Assaut » → « Transperçage ». Bilan de la fiche : 3 exact, 2 approché, 3 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -67,7 +67,7 @@
    "cle": "apparition",
    "groupe": "Particularités",
    "titre": "Où il apparaît (saisons actuelles)",
-   "jeu": "Mémoire du chaos « Écho des ténèbres » : étage 1 (68) moitié 1 vague 1, étage 1 (68) moitié 1 vague 2, étage 11 (92) moitié 2 vague 1, étage 5 (78) moitié 2 vague 1, étage 5 (78) moitié 2 vague 2.",
+   "jeu": "Mémoire du Chaos « Écho des ténèbres » : étage 1 (68) moitié 1 vague 1, étage 1 (68) moitié 1 vague 2, étage 11 (92) moitié 2 vague 1, étage 5 (78) moitié 2 vague 1, étage 5 (78) moitié 2 vague 2.",
    "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
    "statut": "info",
    "source": "data/modes/*.json"

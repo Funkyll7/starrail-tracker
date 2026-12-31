@@ -20,7 +20,7 @@ const pct = (x) => `${Math.round(x * 1000) / 10} %`.replace(".", ",");
 const nb = (x) => String(Math.round(x * 10) / 10).replace(".", ",");
 
 // ── apparitions dans les modes ──────────────────────────────────────────────
-const MODES = [["chaos", "Mémoire du chaos"], ["fiction", "Fiction pure"], ["ombre", "Ombre apocalyptique"], ["arbitrage", "Arbitrage d'anomalie"], ["donjons", "Donjons (échos, boss de monde)"]];
+const MODES = [["chaos", "Mémoire du Chaos"], ["fiction", "Pure fiction"], ["ombre", "Fantômes de l'apocalypse"], ["arbitrage", "Arbitre de l'instable"], ["donjons", "Donjons (échos, boss de monde)"]];
 const apparitions = new Map(); // idMonstre -> [{mode, saison, rang(ordre), date}]
 function collecte(o, ctx, out) {
   if (typeof o === "string") { const m = /^(\d+)@/.exec(o); if (m) out.add(m[1]); return; }

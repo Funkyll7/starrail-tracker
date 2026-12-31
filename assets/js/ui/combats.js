@@ -5,7 +5,7 @@
  */
 import { t, EN, dictionnaire } from "../core/langue.js";
 import { charger } from "./base.js";
-import { urlJeu, urlMonstre, urlPerso, idPerso } from "./images.js";
+import { urlJeu, urlMonstre, urlPerso, idPerso, ordreJeu } from "./images.js";
 import { A, el, esc, te, nb, pct, par, img, bouge, suite, MONTE, SAUTE, RM, pilules, pose, morph, anim, ouvre, ferme, dit, peindre, surClic, surRetour } from "./coque.js";
 import { animer, eclat } from "./effets.js";
 import { chercher, annuler, enCours, ranger, resultat, surProgres, oublierRecherches } from "./recherche.js";
@@ -15,11 +15,11 @@ import { cleNiveau } from "../domain/performances.js";
 import { moitiesDe, objectifsDe, objectifsEtage } from "../domain/sim/modes.js";
 import { guideDe, guideUtile, ecartsGuide } from "../domain/sim/builds.js";
 import { coneParIdJeu, coneParId } from "../domain/sim/catalogue-cones.js";
-import { niveauSim } from "../domain/sim/profils.js";
+import { niveauSim, repondA } from "../domain/sim/profils.js";
 import { personneDe } from "../domain/groupes.js";
 import { importer, lier } from "./liaison.js";
 
-const NOMS = { chaos: "Salle de l'oubli", fiction: "Fiction pure", ombre: "Fantômes de l'apocalypse", arbitrage: "Arbitrage d'anomalie" };
+const NOMS = { chaos: "Salle oubliée", fiction: "Pure fiction", ombre: "Fantômes de l'apocalypse", arbitrage: "Arbitre de l'instable" };
 const FICHIERS = { chaos: "chaos.json", fiction: "fiction.json", ombre: "ombre.json", arbitrage: "arbitrage.json" };
 /** Dessin des étages : colonnes sur téléphone / grand écran, hauteur, filtre. */
 const FORMES = {
@@ -216,7 +216,7 @@ function equipes() {
     const e = l[k] ? teteDe(l[k].moitie) : null, b = voirRecord ? q.bonus : q.bonus && q.bonus.nom;
     const v = voirRecord ? (Number.isFinite(q.valeur) ? total(q.valeur) : "") : x && x.noeuds[k] ? (!points() && x.noeuds[k].victoire < 0.5 ? t("perdu") : total(x.noeuds[k].med))
       : q.resultat ? (points() ? total(q.resultat.points.med) : q.resultat.victoire < 0.5 ? t("perdu") : total(q.resultat.cycles.med)) : "";
-    return `<section class="eq"><h3><div>${seul ? t("Ton équipe") : t(`Équipe ${k + 1}`)} ${t("contre")} ${te(e ? e.nom : "?")}${b ? `<small>${t("Bénédiction :")} ${te(b)}</small>` : ""}</div>${v ? `<span>${v}</span>` : ""}</h3><div class="per">${(voirRecord ? q.ids : q.membres).map((id) => {
+    return `<section class="eq"><h3><div>${seul ? t("Ton équipe") : t(`Équipe ${k + 1}`)} ${t("contre")} ${te(e ? e.nom : "?")}${b ? `<small>${t(voirRecord ? "Bénédiction :" : "Bénédiction à choisir :")} ${te(b)}</small>` : ""}</div>${v ? `<span>${v}</span>` : ""}</h3><div class="per">${(voirRecord ? q.ids : q.membres).map((id) => {
       const m = membre(id, voirRecord);
       const g = !voirRecord && r && (prevu(id) || (moinsBien(id) && { id: "guide" }));
       const deux = !voirRecord && deuxFacons(id), eti = (quoi, c, nom) => `<button data-eti="${quoi}" data-ei="${k},${esc(id)}" aria-label="${esc(m.nom)}, ${t(nom)}"><u class="${c}">${t(nom)}</u></button>`;
@@ -603,7 +603,7 @@ function composer(garde) {
   if (!V.place) { for (let k = 0; k < c.length && !V.place; k++) { const j = c[k].indexOf(null); if (j >= 0) V.place = [k, j]; } }
   const plein = c.every((e) => e.every(Boolean));
   const y = el("dlg").querySelector(".ros") ? el("dlg").querySelector(".ros").scrollTop : 0;
-  const persos = ctx.compte.listePersos().filter((p) => niveauSim(p));
+  const persos = ctx.compte.listePersos().filter((p) => niveauSim(p)).sort(ordreJeu);
   ouvre(`<h3>${t("Choisir mes équipes")}</h3><div class="cpo">${c.map((e, k) => `<div><b>${l.length > 1 ? t(`Équipe ${k + 1}`) : t("Ton équipe")}</b>${e.map((id, j) => { const m = id && membre(id); return `<button data-pl="${k},${j}" aria-pressed="${!!V.place && V.place[0] === k && V.place[1] === j}" aria-label="${m ? `${t("Retirer")} ${esc(m.nom)}` : t("Place libre")}">${m ? img(m.src) : "+"}</button>`; }).join("")}</div>`).join("")}</div>
 ${plein ? "" : `<input class="plq" id="roq" type="search" value="${esc(V.rq || "")}" placeholder="${t("Nom du personnage")}" aria-label="${t("Nom du personnage")}"><div class="ros">${persos.map((p) => { const m = membre(p.id); return `<button data-ch="${esc(p.id)}" ${pris.has(p.id) || gens.has(personneDe(p)) ? "disabled" : ""}>${img(m.src)}<span>${esc(m.nom)}${Number(m.gid) >= 8000 && Number(m.gid) < 9000 && p.voie ? `<small>${t(p.voie)}</small>` : ""}</span></button>`; }).join("")}</div>`}
 <div class="cpb">${R && !plein ? `<button class="lien" data-rj>${t("Reprendre mes équipes en jeu")}</button>` : ""}${trouve() && !plein ? `<button class="lien" data-rt>${t("Reprendre les équipes trouvées")}</button>` : ""}${pris.size ? `<button class="lien" data-vi>${t("Tout enlever")}</button>` : ""}</div>
@@ -615,7 +615,7 @@ ${plein ? `<button class="go" data-te>${t("Jouer 100 combats")}</button>` : ""}`
 const plat = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 function filtrerRoster() {
   const q = plat(V.rq || "");
-  for (const b of el("dlg").querySelectorAll(".ros button")) b.hidden = !plat(b.textContent).includes(q);
+  for (const b of el("dlg").querySelectorAll(".ros button")) b.hidden = !plat(b.textContent).includes(q) && !repondA(ctx.compte.personnages[b.dataset.ch], q);
 }
 document.addEventListener("input", (ev) => { if (ev.target.id === "roq") { V.rq = ev.target.value; filtrerRoster(); } });
 /** Étoiles obtenues en jeu, corrigées à la main (mémoires permanentes, ou import absent). */
@@ -629,6 +629,7 @@ const F = { cyc: expliqueCycle, chg: tousChangements, sta: () => stats(), cal: c
 
 const situer = () => { ctx.dernierMode = V.m; ctx.situer(V.e === "home" ? "accueil" : `mode-${V.m}`); };
 function allerMode(m) {
+  if (!D) { ctx.aller(`mode-${m}`); return; } // accueil affiché avant la fin des lectures
   V.m = m; V.d = "normal"; V.e = "avant";
   if (m !== "chaos") V.mem = 0;
   placer();
@@ -666,7 +667,7 @@ surClic((b, d) => {
   else if (d.m) allerMode(d.m);
   else if (d.me) { V.mem = +d.me; V.n = null; placer(); vue(); }
   else if ("ho" in d) allerMode(V.m);
-  else if ("ex" in d) exemple();
+  else if ("ex" in d) donnees().then(exemple, () => dit(t("Impossible de charger les données. Vérifie ta connexion.")));
   else if ("im" in d) importer(ctx);
   else if ("hy" in d) lier(ctx);
   else if ("go" in d) lancer();
@@ -750,9 +751,11 @@ async function donnees() {
 export async function rendreCombats(c, mode, doux = false) {
   ctx = c;
   if (!D) {
-    if (!el("ec").innerHTML) peindre({ html: `<div class="att" role="status">${t("Chargement…")}</div>` });
+    // L'accueil d'un nouveau joueur ne montre aucune donnée du jeu : affiché tout de suite, le reste se lit derrière.
+    if (!mode && vide()) { V.e = "home"; vue(doux); donnees().then(placer, () => {}); return; }
+    if (!el("ec").innerHTML || V.e === "home") peindre({ html: `<div class="att" role="status">${t("Chargement…")}</div>` });
     try { await donnees(); } catch (e) { peindre({ html: `<div class="inv"><p>${t("Impossible de charger les données. Vérifie ta connexion.")}</p></div>` }); return; }
-    if (A.page !== "combats") return;
+    if (A.page !== "combats" || (mode && ctx.onglet !== `mode-${mode}`)) return; // parti ailleurs pendant la lecture
     if (mode) reprendrePlace(mode);
   }
   if (!mode) V.e = "home";

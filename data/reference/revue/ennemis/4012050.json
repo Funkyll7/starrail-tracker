@@ -1,10 +1,10 @@
 {
  "id": "4012050",
  "nom": "Bartholos le « Pickpo-spectre »",
- "groupe": "Mémoire du chaos — Le devoir d'agir",
- "sous": "Apparaît dans : Mémoire du chaos « Dilemme du parieur » ; Mémoire du chaos « Pilier de la genèse » ; Mémoire du chaos « Erreur de catégorie » ; Mémoire du chaos « Cybermystère » ; Mémoire du chaos « Le devoir d'agir ».",
+ "groupe": "Mémoire du Chaos — Le devoir d'agir",
+ "sous": "Apparaît dans : Mémoire du Chaos « Dilemme du parieur » ; Mémoire du Chaos « Pilier de la genèse » ; Mémoire du Chaos « Erreur de catégorie » ; Mémoire du Chaos « Cybermystère » ; Mémoire du Chaos « Le devoir d'agir ».",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 70, 75, 82, 88, 92) présent dans Mémoire du chaos. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 4 capacités. Bilan de la fiche : 1 exact, 1 approché, 4 absent, 0 faux.",
+ "resume": "sbire (niveaux 70, 75, 82, 88, 92) présent dans Mémoire du Chaos. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 4 capacités. Bilan de la fiche : 1 exact, 1 approché, 4 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

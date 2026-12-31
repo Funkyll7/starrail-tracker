@@ -95,7 +95,6 @@ function sansArticle(nom) {
   return String(nom || "").replace(/^(La |Le |L'|L’)/, "").trim();
 }
 
-const NOM_PAR_KIT = new Set(["rmc", "march7p", "march", "mcdestru", "mcpreserv", "mcharmo", "mcelation"]);
 
 /** Un personnage Mihomo → entrée de compte.personnages (sans `maj`). */
 export function convertirPerso(c) {
@@ -141,8 +140,8 @@ export function convertirPerso(c) {
 
   const traces = tracesImportees(gameId, c.skill_trees);
   const niveauxComp = niveauxImportes(gameId, c.skills, Number(c.rank) || 0);
-  // Même nom en jeu pour plusieurs persos (March 7th ×2, Pionnier = pseudo du joueur) : nom du kit, qui précise la Voie.
-  const nomAffiche = NOM_PAR_KIT.has(kit) ? NOM_KIT[kit] : c.name;
+  // Nom français officiel, quelle que soit la langue du compte HoYoLAB ; il précise la Voie de March 7th et du Pionnier (= pseudo du joueur).
+  const nomAffiche = NOM_KIT[kit] || c.name;
   return {
     id: kit || cle(nomAffiche),
     gameId,

@@ -22,7 +22,7 @@
    "jeu": "Fichier d'IA du jeu : Monster_W2_Huanlong_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Decision01 (score 0.5) — AIFlag == 1 ET phase == 1 : utilise « Claquement de doigts : Formation éolienne » || Decision02 (score 0.5) — AIFlag == 2 ET phase == 1 : si nombre d'unités (CasterSummonedMinions) >= 2 : utilise « Entrelacement de racines » sinon utilise « Floraison bourgeonnante » || Decision03 (score 0.5) — AIFlag == 3 ET phase == 1 : utilise « Balayage de purification » || Decision04 (score 0.5) — AIFlag == 4 ET phase == 1 : utilise « Entrelacement de racines » || Decision05 (score 0.5) — AIFlag == 5 ET phase == 1 : si nombre d'unités (CasterSummonedMinions) >= 2 : utilise « Entrelacement de racines » sinon utilise « Floraison bourgeonnante » || Decision06 (score 0.5) — AIFlag == 6 ET phase == 1 : si modificateur « OneMore » présent (Caster) : utilise « Entrelacement de racines » sinon utilise « Claquement de doigts : Formation éolienne » || Decision07 (score 0.5) — AIFlag == 7 ET phase == 1 : utilise « Balayage de purification » || Decision08 (score 0.5) — AIFlag == 8 ET phase == 1 : si modificateur « OneMore » présent (Caster) : utilise « Balayage de purification » sinon utilise « Claquement de doigts : Formation éolienne » || Decision09 (score 0.5) — AIFlag == 9 ET phase == 1 : utilise « Entrelacement de racines » || Decision10 (score 0.5) — AIFlag == 10 ET phase == 1 : si modificateur « OneMore » présent (Caster) : utilise « Entrelacement de racines » sinon utilise « Claquement de doigts : Formation éolienne » || Decision01 (score 0.5) — AIFlag == 1 ET phase == 2 : utilise « Chute d'étoile, larme de lune » || Decision02 (score 0.5) — AIFlag == 2 ET phase == 2 : utilise « Claquement de doigts : Tonnerre rugissant » || … (17 autres décisions)",
    "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   },
   {
@@ -88,7 +88,7 @@
    "jeu": "« L'heure des comptes approche » (Skill07, phase 2, recharge 1, délai initial 1) — Verrouille une cible et fait fleurir le Lotus de la Destruction. Au même moment, dissipe l'effet Faiblesse protégée du Lotus de la Destruction. Le Lotus de la Destruction utilise Ravage lors de sa prochaine action. Paramètres du jeu : [1].",
    "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   },
   {
@@ -96,10 +96,10 @@
    "groupe": "Passifs et phases",
    "titre": "Skill08",
    "jeu": "« Skill08 » (Skill08, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Cet ennemi n'apparaît dans aucun des quatre modes simulés.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-801502109",
@@ -136,7 +136,7 @@
    "jeu": "« Floraison bourgeonnante » (Skill12, phase 3, recharge 1, délai initial 1) — Invoque le Lotus de l'Abondance. Paramètres du jeu : [0.5, 1].",
    "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   },
   {
@@ -146,7 +146,7 @@
    "jeu": "« L'heure des comptes approche » (Skill13, phase 3, recharge 1, délai initial 1) — Verrouille une cible et fait fleurir le Lotus de la Destruction. Au même moment, dissipe l'effet Faiblesse protégée du Lotus de la Destruction. Le Lotus de la Destruction utilise Ravage lors de sa prochaine action. Paramètres du jeu : [1].",
    "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   },
   {

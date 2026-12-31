@@ -1,7 +1,7 @@
 {
  "id": "100402014",
  "nom": "Gepard",
- "groupe": "Fiction pure — saison actuelle 2028",
+ "groupe": "Pure fiction — saison actuelle 2028",
  "sous": "aussi chaos, Apocalypse 3018",
  "maj": "2026-12-24",
  "resume": "Gepard : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",

@@ -1,10 +1,10 @@
 {
  "id": "8032010",
  "nom": "Agent de terrain",
- "groupe": "Fiction pure — Genèse des zones",
- "sous": "Apparaît dans : Fiction pure « Diffamation » ; Mémoire du chaos « Conflit de la Création » ; Fiction pure « Quand le mensonge devient vérité » ; Fiction pure « Affaire fictive » ; Fiction pure « Genèse des zones » ….",
+ "groupe": "Pure fiction — Genèse des zones",
+ "sous": "Apparaît dans : Pure fiction « Diffamation » ; Mémoire du Chaos « Conflit de la Création » ; Pure fiction « Quand le mensonge devient vérité » ; Pure fiction « Affaire fictive » ; Pure fiction « Genèse des zones » ….",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 55, 65, 68, 70, 73, 75, 78, 80, 82, 85, 88, 90, 92, 95) présent dans Donjons (échos, boss de monde), Mémoire du chaos, Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 1 approché, 1 absent, 0 faux.",
+ "resume": "sbire (niveaux 55, 65, 68, 70, 73, 75, 78, 80, 82, 85, 88, 90, 92, 95) présent dans Donjons (échos, boss de monde), Mémoire du Chaos, Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 1 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -49,10 +49,10 @@
    "groupe": "Passifs et phases",
    "titre": "PassiveSkill02",
    "jeu": "« PassiveSkill02 » (PassiveSkill02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   }
  ],
  "genere": true

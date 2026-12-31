@@ -23,7 +23,7 @@ import { lireConfig, effetsConfig, statsConfig, VIT_BASE } from "./sets.js";
 import { trouverCone, coneParId, coneParIdJeu, aS } from "./catalogue-cones.js";
 import { CROISSANCE_PERSOS, CROISSANCE_CONES } from "./croissance-jeu.js";
 import { KITS_AUTO } from "./kits-auto.js";
-import { TRACES_JEU } from "./traces-jeu.js";
+import { TRACES_JEU, tracesDe } from "./traces-jeu.js";
 import { ID_KIT } from "./eidolons.js";
 
 /** Normalise un nom : minuscules, sans accents ni ponctuation. */
@@ -40,13 +40,13 @@ export function cle(nom) {
  * Correspondance EXACTE : « Robin » n'est pas « Robin • Summeretto ».
  */
 const KIT_PAR_NOM = {
-  castorice: "castorice", tribbie: "tribbie", luocha: "luocha", sunday: "sunday", ruanmei: "ruanmei",
+  castorice: "castorice", tribbie: "tribbie", luocha: "luocha", sunday: "sunday", dimanche: "sunday", ruanmei: "ruanmei",
   gallagher: "gallagher", aventurine: "aventurine", robin: "robin", feixiao: "feixiao", moze: "moze",
   acheron: "acheron", jiaoqiu: "jiaoqiu", pela: "pela", cygnenoir: "blackswan", blackswan: "blackswan",
   lagrandeherta: "theherta", theherta: "theherta", himeko: "himeko",
   pionniersouvenir: "rmc", pionnieresouvenir: "rmc",
-  bronya: "bronya", luciole: "luciole", firefly: "luciole", sam: "luciole", kafka: "kafka", seele: "seele", clara: "clara", archer: "archer", hysilens: "hysilens", danhengpermansorterrae: "danhengpt", phainon: "phainon", phaenon: "phainon", khaslana: "phainon", fuxuan: "fuxuan", hanya: "hanya", bailu: "bailu", gepard: "gepard", luka: "luka", rintohsaka: "rin", rin: "rin", gilgamesh: "gilgamesh", ellen: "ellen", ellenjoe: "ellen", astrayao: "astrayao", himekonova: "himekonova", robinestivaria: "robinest", march7th: "march7p", march7thpreservation: "march7p", pionnierdestruction: "mcdestru", pionnieredestruction: "mcdestru", pionnierpreservation: "mcpreserv", pionnierepreservation: "mcpreserv", pionnierharmonie: "mcharmo", pionnereharmonie: "mcharmo", pionnierealharmonie: "mcharmo", pionnierepharmonie: "mcharmo", pionniereharmonie: "mcharmo", blademortenax: "bladem", cipher: "cipher", hyacine: "hyacine", cerydra: "cerydra", nocterna: "nocterna", cyrene: "cyrene", ashveil: "ashveil", louvedargent: "silverwolf", silverwolf: "silverwolf", lefossoyeur: "boothill", boothill: "boothill", rappa: "rappa", ledahlia: "dahlia", dahlia: "dahlia", mydei: "mydei", anaxa: "anaxa", peregrine: "fugue", fugue: "fugue", argenti: "argenti", drratio: "ratio", ratio: "ratio", sparkle: "sparkle", micha: "micha", misha: "micha", jade: "jade", blade: "blade", yukong: "yukong", jingliu: "jingliu", huohuo: "huohuo", yunli: "yunli", lingsha: "lingsha", herta: "herta", saber: "saber", topazetcompti: "topaz", topaz: "topaz", topaznumby: "topaz", jingyuan: "jingyuan", hook: "hook", natasha: "natasha", guinaifen: "guinaifen", sampo: "sampo", serval: "serval", asta: "asta", tingyun: "tingyun", lynx: "lynx", aglaea: "aglaea", aglae: "aglaea", danhengimbibitorlunae: "dhil", dhil: "dhil", yanqing: "yanqing", welt: "welt", march7thimaginaire: "march", march7thchasse: "march", qingque: "qingque", sushang: "sushang", arlan: "arlan", danheng: "danheng", xueyi: "xueyi",
-  sparxie: "sparxie", yaoguang: "yaoguang", perle: "perle", pearl: "perle", evanescia: "evanescia", louvedargentniv999: "sw999", silverwolflv999: "sw999", aionaha: "aion", aha: "aion", aventurinecroisette: "avw", aventurinewaveflair: "avw", pionnierallegresse: "mcelation", pionnierealegresse: "mcelation", pionniereallegresse: "mcelation",
+  bronya: "bronya", luciole: "luciole", firefly: "luciole", sam: "luciole", kafka: "kafka", seele: "seele", clara: "clara", archer: "archer", hysilens: "hysilens", danhengpermansorterrae: "danhengpt", phainon: "phainon", phaenon: "phainon", khaslana: "phainon", fuxuan: "fuxuan", hanya: "hanya", bailu: "bailu", gepard: "gepard", luka: "luka", rintohsaka: "rin", rin: "rin", gilgamesh: "gilgamesh", ellen: "ellen", ellenjoe: "ellen", astrayao: "astrayao", himekonova: "himekonova", robinestivaria: "robinest", robinsummeretto: "robinest", march7th: "march7p", march7thpreservation: "march7p", pionnierdestruction: "mcdestru", pionnieredestruction: "mcdestru", pionnierpreservation: "mcpreserv", pionnierepreservation: "mcpreserv", pionnierharmonie: "mcharmo", pionnereharmonie: "mcharmo", pionnierealharmonie: "mcharmo", pionnierepharmonie: "mcharmo", pionniereharmonie: "mcharmo", blademortenax: "bladem", mortenaxblade: "bladem", cipher: "cipher", hyacine: "hyacine", cerydra: "cerydra", nocterna: "nocterna", evernight: "nocterna", cyrene: "cyrene", ashveil: "ashveil", louvedargent: "silverwolf", silverwolf: "silverwolf", lefossoyeur: "boothill", boothill: "boothill", rappa: "rappa", ledahlia: "dahlia", thedahlia: "dahlia", dahlia: "dahlia", mydei: "mydei", anaxa: "anaxa", peregrine: "fugue", fugue: "fugue", argenti: "argenti", drratio: "ratio", ratio: "ratio", sparkle: "sparkle", hanabi: "sparkle", micha: "micha", misha: "micha", jade: "jade", blade: "blade", yukong: "yukong", jingliu: "jingliu", huohuo: "huohuo", fuofuo: "huohuo", yunli: "yunli", lingsha: "lingsha", herta: "herta", saber: "saber", topazetcompti: "topaz", topaz: "topaz", topaznumby: "topaz", jingyuan: "jingyuan", hook: "hook", natasha: "natasha", guinaifen: "guinaifen", sampo: "sampo", serval: "serval", asta: "asta", tingyun: "tingyun", lynx: "lynx", aglaea: "aglaea", aglae: "aglaea", danhengimbibitorlunae: "dhil", dhil: "dhil", yanqing: "yanqing", welt: "welt", march7thimaginaire: "march", march7thchasse: "march", qingque: "qingque", sushang: "sushang", arlan: "arlan", danheng: "danheng", xueyi: "xueyi",
+  sparxie: "sparxie", yaoguang: "yaoguang", perle: "perle", pearl: "perle", evanescia: "evanescia", louvedargentniv999: "sw999", silverwolflv999: "sw999", aionaha: "aion", aeonaha: "aion", aha: "aion", aventurinecroisette: "avw", aventurinewaveflair: "avw", pionnierallegresse: "mcelation", pionnierealegresse: "mcelation", pionniereallegresse: "mcelation",
 };
 
 /** Identifiants du jeu (Mihomo `id`) → kit, en secours du nom. */
@@ -62,7 +62,7 @@ const KIT_PAR_ID = {
 /** Noms du compte qui ne correspondent pas au nom du jeu. */
 const ALIAS_JEU = {
   aha: "1511", phainon: "1408", aglaea: "1402", silverwolflv999: "1506", louvedargentniv999: "1506",
-  march7thimaginaire: "1224", march7thimaginary: "1224", pionnieresouvenir: "8008", pionniersouvenir: "8008",
+  march7thimaginaire: "1224", march7thimaginary: "1224", march7thchasse: "1224", pionnieresouvenir: "8008", pionniersouvenir: "8008",
 };
 const PAR_NOM_JEU = {};
 for (const k of Object.values(KITS_AUTO)) PAR_NOM_JEU[cle(k.nom)] = PAR_NOM_JEU[cle(k.nom)] || k.id;
@@ -102,13 +102,25 @@ export function kitPour({ nom, gameId }) {
 }
 
 export const NOM_KIT = {
-  bronya: "Bronya", luciole: "Luciole", kafka: "Kafka", seele: "Seele", clara: "Clara", archer: "Archer", hysilens: "Hysilens", danhengpt: "Dan Heng • PT", phainon: "Phaénon", fuxuan: "Fu Xuan", hanya: "Hanya", bailu: "Bailu", gepard: "Gepard", luka: "Luka", rin: "Rin Tohsaka", gilgamesh: "Gilgamesh", ellen: "Ellen", astrayao: "Astra Yao", himekonova: "Himeko • Nova", robinest: "Robin • Estivaria", march7p: "March 7th (Préservation)", mcdestru: "Pionnier (Destruction)", mcpreserv: "Pionnier (Préservation)", mcharmo: "Pionnier (Harmonie)", bladem: "Blade Mortenax", cipher: "Cipher", hyacine: "Hyacine", cerydra: "Cérydra", nocterna: "Nocterna", cyrene: "Cyrène", ashveil: "Ashveil", silverwolf: "Louve d\'argent", boothill: "Le Fossoyeur (Boothill)", rappa: "Rappa", dahlia: "Le Dahlia", mydei: "Mydei", anaxa: "Anaxa", fugue: "Pérégrine (Fugue)", argenti: "Argenti", ratio: "Dr Ratio", sparkle: "Sparkle", micha: "Micha", jade: "Jade", blade: "Blade", yukong: "Yukong", jingliu: "Jingliu", huohuo: "Huohuo", yunli: "Yunli", lingsha: "Lingsha", herta: "Herta", saber: "Saber", topaz: "Topaz et Compti", jingyuan: "Jing Yuan", hook: "Hook", natasha: "Natasha", guinaifen: "Guinaifen", sampo: "Sampo", serval: "Serval", asta: "Asta", tingyun: "Tingyun", lynx: "Lynx", aglaea: "Aglaé", dhil: "Dan Heng • IL", yanqing: "Yanqing", welt: "Welt", march: "March 7th (Chasse)", qingque: "Qingque", sushang: "Sushang", arlan: "Arlan", danheng: "Dan Heng", xueyi: "Xueyi",
+  bronya: "Bronya", luciole: "Luciole", kafka: "Kafka", seele: "Seele", clara: "Clara", archer: "Archer", hysilens: "Hysilens", danhengpt: "Dan Heng • Permansor Terrae", phainon: "Phaénon", fuxuan: "Fu Xuan", hanya: "Hanya", bailu: "Bailu", gepard: "Gepard", luka: "Luka", rin: "Rin Tohsaka", gilgamesh: "Gilgamesh", ellen: "Ellen", astrayao: "Astra Yao", himekonova: "Himeko • Nova", robinest: "Robin • Estivaria", march7p: "March 7th (Préservation)", mcdestru: "Pionnier (Destruction)", mcpreserv: "Pionnier (Préservation)", mcharmo: "Pionnier (Harmonie)", bladem: "Blade Mortenax", cipher: "Cipher", hyacine: "Hyacine", cerydra: "Cérydra", nocterna: "Nocterna", cyrene: "Cyrène", ashveil: "Ashveil", silverwolf: "Louve d\'argent", boothill: "Le Fossoyeur", rappa: "Rappa", dahlia: "Le Dahlia", mydei: "Mydei", anaxa: "Anaxa", fugue: "Pérégrine", argenti: "Argenti", ratio: "Dr Ratio", sparkle: "Sparkle", micha: "Micha", jade: "Jade", blade: "Blade", yukong: "Yukong", jingliu: "Jingliu", huohuo: "Huohuo", yunli: "Yunli", lingsha: "Lingsha", herta: "Herta", saber: "Saber", topaz: "Topaz et Compti", jingyuan: "Jing Yuan", hook: "Hook", natasha: "Natasha", guinaifen: "Guinaifen", sampo: "Sampo", serval: "Serval", asta: "Asta", tingyun: "Tingyun", lynx: "Lynx", aglaea: "Aglaé", dhil: "Dan Heng • Imbibitor Lunae", yanqing: "Yanqing", welt: "Welt", march: "March 7th (Chasse)", qingque: "Qingque", sushang: "Sushang", arlan: "Arlan", danheng: "Dan Heng", xueyi: "Xueyi",
   sparxie: "Sparxie", yaoguang: "Yao Guang", perle: "Perle", evanescia: "Evanescia", sw999: "Louve d'argent Niv. 999", aion: "Aiôn ★ Aha", avw: "Aventurine • Croisette", mcelation: "Pionnier·ère (Allégresse)",
   castorice: "Castorice", rmc: "Pionnier·ère Souvenir", tribbie: "Tribbie", luocha: "Luocha", sunday: "Sunday",
   ruanmei: "Ruan Mei", gallagher: "Gallagher", aventurine: "Aventurine", robin: "Robin", feixiao: "Feixiao",
-  moze: "Moze", acheron: "Acheron", jiaoqiu: "Jiaoqiu", pela: "Pela", blackswan: "Cygne noir",
+  moze: "Moze", acheron: "Achéron", jiaoqiu: "Jiaoqiu", pela: "Pela", blackswan: "Cygne noir",
   theherta: "La Grande Herta", himeko: "Himeko",
 };
+
+/** Nom français officiel d'une fiche : un ancien nom ou un nom anglais enregistré est corrigé à l'affichage, un nom choisi par le joueur est gardé. */
+export function nomOfficiel(p) {
+  const connu = KIT_PAR_NOM[cle(p.nom)];
+  return (connu && NOM_KIT[KIT_PAR_ID[p.gameId] || connu]) || p.nom;
+}
+
+/** Le perso répond-il à cette recherche ? Nom affiché, nom anglais ou ancien nom du site (« Dimanche »). */
+export function repondA(perso, texte) {
+  const q = cle(texte), k = perso.kit || kitPour(perso);
+  return q !== "" && (cle(perso.nom).includes(q) || Object.keys(KIT_PAR_NOM).some((n) => KIT_PAR_NOM[n] === k && n.includes(q)));
+}
 
 export function kitSimule(kit) {
   return Boolean(kit && KITS_SIMULES[kit] && DEFAUTS[kit]);
@@ -377,7 +389,7 @@ export function mineureActive(traces, cle) {
 const ELEM_TRACE = { phys: "dmg_physical", fire: "dmg_fire", ice: "dmg_ice", lightning: "dmg_lightning", wind: "dmg_wind", quantum: "dmg_quantum", imag: "dmg_imaginary" };
 export function ajusterMineures(perso, stats, traces) {
   const id = String(perso.gameId || ID_KIT[perso.kit || kitPour(perso)] || "");
-  const noeuds = (TRACES_JEU[id] || {}).noeuds || [];
+  const noeuds = tracesDe(id, perso).noeuds || [];
   const b = perso.base || {};
   const s = { ...stats };
   const plus = (k, v) => { if (Number.isFinite(s[k]) && v) s[k] += v; };

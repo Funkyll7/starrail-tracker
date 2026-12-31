@@ -44,7 +44,7 @@ export const TYPES_2P = {
   heal: { nom: "Soins +10 %", stats: { heal: 10 }, ex: "Vagabond foulenuage" },
   def: { nom: "DÉF +15 %", stats: { def_pct: 15 }, ex: "Chevalier du palais…" },
   malus: { nom: "DGT +12 % contre un ennemi sous malus", stats: {}, effets: [{ t: "dmg", v: 0.12, si: "malus" }], ex: "Exploratrice des abîmes" },
-  bouclier: { nom: "Boucliers accordés +10 %", stats: {}, effets: [], ex: "Ermite des étoiles" },
+  bouclier: { nom: "Boucliers accordés +10 %", stats: {}, effets: [{ t: "bouclierDonne", v: 0.1 }], ex: "Ermite des étoiles" },
 };
 
 /**
@@ -86,7 +86,7 @@ export const CAVERNES = [
     quatre: { stats: { cr: 4 }, effets: [{ t: "cd", v: 0.08, si: "deuxMalus" }, { t: "cd", v: 0.04, si: "troisMalus" }, { t: "cd", v: 0.08, si: "malusPose2" }, { t: "cd", v: 0.04, si: "malusPose3" }, { t: "cr", v: 0.04, si: "malusPose" }] }, pour: ["acheron", "blackswan", "kafka"],
     aide: "2p DGT +12 % contre un ennemi sous malus ; 4p CRIT +4 % (panneau), DGT CRIT +8 / 12 % contre au moins 2 / 3 malus, doublés 1 tour quand le porteur pose un malus" },
   { id: "recluse", nom: "Ermite des étoiles", motif: /ermite|recluse/, deux: "bouclier",
-    quatre: { effets: [{ t: "cdBouclierEquipe", v: 0.15 }] }, pour: ["danhengpt", "aventurine", "gepard"],
+    quatre: { effets: [{ t: "bouclierDonne", v: 0.12 }, { t: "cdBouclierEquipe", v: 0.15 }] }, pour: ["danhengpt", "aventurine", "gepard"],
     aide: "boucliers +10 / +12 % ; alliés sous bouclier : DGT CRIT +15 %" },
   { id: "ironcav", nom: "Brigade de fer à l'assaut du fléau", motif: /brigade de fer|iron cavalry/, deux: "brk",
     quatre: { effets: [{ t: "cavalerie", v: 1 }] }, pour: ["luciole", "gallagher", "ruanmei"],
@@ -129,7 +129,7 @@ export const PLANAIRES = [
 
 /*
  * Tous les autres sets du jeu (64 en 4.7), générés depuis ses données (equipement-jeu.js) :
- * bonus 2p / 4p du panneau exacts, effets lus dans le texte, conditions supposées remplies.
+ * bonus 2p / 4p du panneau exacts, effets lus dans le texte, conditions suivies en combat (battle.js, appliquerEffets).
  * Les sets vérifiés ci-dessus gardent la priorité.
  */
 const ELEM_SET = { physical: "phys", fire: "fire", ice: "ice", lightning: "lightning", wind: "wind", quantum: "quantum", imaginary: "imag" };
@@ -160,15 +160,22 @@ const RELUS_ALLEGRESSE = {
   130: (e) => (e.t === "elation" ? [{ t: "oracleComi", v: e.v, piece: e.piece, relu: true }] : [e]),
   133: (e) => (e.t === "elation" ? [{ t: "actriceEla", v: e.v, piece: e.piece, relu: true }] : e.t === "cd" ? [{ t: "actriceCd", v: e.v, piece: e.piece, relu: true }] : [e]),
 };
+/* Effets absents de l'extraction, relus dans RelicAbility.json / Equip41.json (Ability51031, 53131, 53261). */
+const RELUS_MANQUANTS = {
+  103: [{ t: "bouclierDonne", v: 0.2, piece: 4, relu: true }],
+  106: [{ t: "dgtSubis", v: 0.08, piece: 2, relu: true }], // MRelic_106_Main2, AllDamageReduce
+  313: [{ t: "cdParMort", v: 0.04, piece: 2, relu: true }],
+  326: [{ t: "cdEquipeMort", v: 0.12, piece: 2, relu: true }],
+};
 for (const [id, brut] of Object.entries(SETS_JEU)) {
-  const j = RELUS_ALLEGRESSE[id] ? { ...brut, effets: brut.effets.flatMap(RELUS_ALLEGRESSE[id]) } : brut;
+  const j = { ...brut, effets: [...(RELUS_ALLEGRESSE[id] ? brut.effets.flatMap(RELUS_ALLEGRESSE[id]) : brut.effets), ...(RELUS_MANQUANTS[id] || [])] };
   const n1 = normal(j.nom), n2 = normal(j.nomEn);
   const liste = j.planaire ? PLANAIRES : CAVERNES;
   const deja = liste.find((x) => x.motif.test(n1) || x.motif.test(n2));
   if (deja) { deja.idJeu = id; continue; }
   const motif = new RegExp(`^(${echapper(j.nom.replace(/\{F#([^}]*)\}\{M#([^}]*)\}/, "$1"))}|${echapper(j.nom.replace(/\{F#([^}]*)\}\{M#([^}]*)\}/, "$2"))}|${echapper(j.nomEn)})$`);
   const nom = j.nom.replace(/\{F#([^}]*)\}\{M#([^}]*)\}/, "$1");
-  const aide = `${j.textes.join(" — ")} (effets lus dans le texte du jeu, conditions supposées remplies)`;
+  const aide = `${j.textes.join(" — ")} (effets du jeu, conditions suivies en combat)`;
   if (j.planaire) {
     PLANAIRES.push({ id: `j${id}`, idJeu: id, nom, motif, stats: j.deux, effets: j.effets, aide, auto: true });
   } else {

@@ -1,10 +1,10 @@
 {
  "id": "5014020",
  "nom": "Roi Pom-Pom en alliage",
- "groupe": "Mémoire du chaos — Écho des ténèbres",
- "sous": "Apparaît dans : Arbitrage d'anomalie « Rire fredonnant » ; Arbitrage d'anomalie « Retour aux sources » ; Mémoire du chaos « Tempête purificatrice » ; Mémoire du chaos « Le devoir d'agir » ; Mémoire du chaos « Écho des ténèbres » ….",
+ "groupe": "Mémoire du Chaos — Écho des ténèbres",
+ "sous": "Apparaît dans : Arbitre de l'instable « Rire fredonnant » ; Arbitre de l'instable « Retour aux sources » ; Mémoire du Chaos « Tempête purificatrice » ; Mémoire du Chaos « Le devoir d'agir » ; Mémoire du Chaos « Écho des ténèbres » ….",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 95, 100, 120) présent dans Arbitrage d'anomalie, Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W5_Pam_00_AI.json). 7 capacités. Bilan de la fiche : 4 exact, 3 approché, 2 absent, 0 faux.",
+ "resume": "petit boss (niveaux 95, 100, 120) présent dans Arbitre de l'instable, Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_W5_Pam_00_AI.json). 7 capacités. Bilan de la fiche : 4 exact, 3 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

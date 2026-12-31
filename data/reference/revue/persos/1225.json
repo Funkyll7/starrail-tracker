@@ -56,7 +56,7 @@
       "groupe": "Compétences",
       "titre": "Compétence — Félicité méritée",
       "jeu": "Donne Prière foxienne à un allié et met Pérégrine en Brûlure ardente 3 tours (−1 au début de chaque tour de Pérégrine). Prière : effet de Rupture de l'allié +30 % ; il peut retirer 50 % de la robustesse normale à un ennemi sans la faiblesse correspondante (pas cumulable avec une autre réduction qui ignore les faiblesses) ; quand il attaque, 100 % de chances de base de baisser la DÉF de la cible de 18 % pendant 2 tours. Prière sur la cible la plus récente seulement. Énergie +30, coût 1 PC.",
-      "sim": "Prière foxienne sur un allié (sundayTarget), Brûlure ardente 3 tours décomptés au début des tours de Pérégrine ; la Prière part avec elle. Le béni : effet de Rupture +30 % (DGT de rupture, rupture extrême, DoT de Rupture : effetRupture), moitié de la robustesse retirée sans la Faiblesse, DÉF −18 % 2 tours sur chaque ennemi attaqué, posée avant les DGT avec 100 % de chances de base.",
+      "sim": "Prière foxienne sur un allié (ciblePriere), Brûlure ardente 3 tours décomptés au début des tours de Pérégrine ; la Prière part avec elle. Le béni : effet de Rupture +30 % (DGT de rupture, rupture extrême, DoT de Rupture : effetRupture), moitié de la robustesse retirée sans la Faiblesse, DÉF −18 % 2 tours sur chaque ennemi attaqué, posée avant les DGT avec 100 % de chances de base.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-24 : en rencontre, l'effet de Rupture et la réduction de robustesse sans faiblesse n'étaient pas appliqués ; la DÉF baissait après l'attaque.",
       "source": "Avatar_Fugue_00_Skill02_Phase02 ; MAvatar_Fugue_00_BPSkill (BreakDamageAddedRatioBase, ForceStanceBreakRatio) ; MAvatar_Fugue_00_RedStance (OnBeforeBeingAttacked)",
@@ -85,7 +85,8 @@
           "defaut": 30,
           "unite": "énergie"
         }
-      ]
+      ],
+      "maj": "2026-12-30"
     },
     {
       "cle": "ult",
@@ -339,7 +340,7 @@
       "jeu": "Énergie max 130. ATQ normale +20, compétence +30, ultime +5.",
       "sim": "Départ à 50 % du maximum. ATQ normale +20, compétence +30, ultime +5 après avoir vidé la jauge ; énergie de chaque attaque ennemie reçue selon l'attaque ; +10 par ennemi éliminé.",
       "statut": "exact",
-      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Fiction pure) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
+      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Pure fiction) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
       "maj": "2026-12-25"
     },
     {
@@ -355,10 +356,11 @@
       "cle": "beni",
       "groupe": "Particularités",
       "titre": "Auto-combat : allié visé",
-      "jeu": "En manuel, le joueur choisit. En auto, le jeu multiplie la puissance de combat de chaque allié par son étiquette DamageCarry (fichiers ComplexSkillAI et AITagList).",
-      "sim": "battle.js etiquetteDPS / sundayTarget : même étiquette (Castorice 100, 10 avec son dragon ; Aglaé 1, 100 en Posture ; Gilgamesh 10 avec Saber ; Cyrène 10 à l'E6 ; perso sans étiquette 0). À étiquette égale, un ordre fixe remplace la puissance de combat, que l'export du jeu ne donne pas.",
-      "statut": "info",
-      "source": "battle.js KITS.fugue.turn"
+      "jeu": "En manuel, le joueur choisit. En auto, le jeu note l'effet de Rupture de chaque allié, et multiplie cette note par 10 s'il porte l'étiquette d'attaquant, par 0,1 sinon.",
+      "sim": "battle.js ciblePriere : l'allié au plus grand effet de Rupture, parmi ceux qui portent l'étiquette d'attaquant (note × 10 avec l'étiquette, × 0,1 sans).",
+      "statut": "exact",
+      "source": "Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar/Avatar_Fugue_00_ComplexSkillAI.json (BasepP_Fugue_Skill02_BreakDamage) ; joueur en auto : miyoushe.com 73722223 (Le Dahlia plutôt que Rappa)",
+      "maj": "2026-12-30"
     }
   ]
 }

@@ -1,10 +1,10 @@
 {
  "id": "3021030",
  "nom": "La Lance",
- "groupe": "Fiction pure — Récit d'un monde virtuel",
- "sous": "Apparaît dans : Fiction pure « Contes de l'oiseau captif » ; Fiction pure « Adage éculé » ; Fiction pure « Analyse narrative » ; Fiction pure « Pentamètre iambique » ; Fiction pure « Récit d'un monde virtuel ».",
+ "groupe": "Pure fiction — Récit d'un monde virtuel",
+ "sous": "Apparaît dans : Pure fiction « Contes de l'oiseau captif » ; Pure fiction « Adage éculé » ; Pure fiction « Analyse narrative » ; Pure fiction « Pentamètre iambique » ; Pure fiction « Récit d'un monde virtuel ».",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 73, 78, 85, 90, 95) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 2 capacités. Bilan de la fiche : 1 exact, 3 approché, 0 absent, 0 faux.",
+ "resume": "sbire (niveaux 73, 78, 85, 90, 95) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 2 capacités. Bilan de la fiche : 1 exact, 3 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

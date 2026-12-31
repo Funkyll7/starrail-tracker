@@ -1,10 +1,10 @@
 {
  "id": "2013010",
  "nom": "Gardien aurumaton",
- "groupe": "Mémoire du chaos — Singeries",
- "sous": "Apparaît dans : Mémoire du chaos « Loin de chez soi » ; Mémoire du chaos « Souffle de l'autre rive » ; Mémoire du chaos « Loup dévoreur de lune » ; Mémoire du chaos « Dilemme du parieur » ; Mémoire du chaos « Singeries » ….",
+ "groupe": "Mémoire du Chaos — Singeries",
+ "sous": "Apparaît dans : Mémoire du Chaos « Loin de chez soi » ; Mémoire du Chaos « Souffle de l'autre rive » ; Mémoire du Chaos « Loup dévoreur de lune » ; Mémoire du Chaos « Dilemme du parieur » ; Mémoire du Chaos « Singeries » ….",
  "maj": "2026-12-24",
- "resume": "élite (niveaux 60, 70, 73, 75, 78, 80, 82, 83, 85, 88, 90, 92, 95) présent dans Mémoire du chaos, Donjons (échos, boss de monde). Joue ses capacités selon son fichier d'IA (Monster_W2_Mecha03_00_AI.json). 4 capacités. Bilan de la fiche : 2 exact, 3 approché, 1 absent, 0 faux.",
+ "resume": "élite (niveaux 60, 70, 73, 75, 78, 80, 82, 83, 85, 88, 90, 92, 95) présent dans Mémoire du Chaos, Donjons (échos, boss de monde). Joue ses capacités selon son fichier d'IA (Monster_W2_Mecha03_00_AI.json). 4 capacités. Bilan de la fiche : 2 exact, 3 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

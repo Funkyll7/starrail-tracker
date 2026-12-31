@@ -1,15 +1,15 @@
 {
  "id": "fiction",
- "nom": "Fiction pure",
+ "nom": "Pure fiction",
  "maj": "2026-12-17",
- "resume": "Fiction pure « Fiction devenue réalité » (2028, type Fever, nœud 4 stellaire = 3 nœuds de 40 000 points au plus, 4 cycles chacun). Revue du 2026-12-17 contre les tables 4.7 : vagues, renforts (PV / ATQ de vague), valeur de Panache, Trêve (15 x 3,5, cible aléatoire à chaque instance), seuil et durée de la Ferveur (100 ; BattleEvent de 100 VA) lus dans les configs et passés à exact. Reste un écart global de DGT (F = 2,3 pour retrouver 91 640 points) non expliqué par une règle du mode. Mesure du 2026-12-18 (F = 1, 12 graines, script de calage Fiction pure) : sans PV de vague les trois équipes plafonnent à 40 000 ; avec +4 / +9 / +42 appliqués en ×(1 + PV) : 6 400 / 20 510 / 31 752 = 58 662 ; en ×(1 + 0,3 × PV) : 95 958 (24 000 / 31 958 / 40 000) pour 91 640 réels. Le déficit de ×2,3 se comporte donc comme une surestimation des PV de vague (×0,3 sur le bonus) plutôt que comme un déficit de DGT, mais la lecture de MFantasticStory_Wave_Ability_0001 (fichier absent du disque, non vérifiable hors ligne) doit confirmer le calcul de HPAddedRatio avant de changer le modèle.",
+ "resume": "Pure fiction « Fiction devenue réalité » (2028, type Fever, nœud 4 stellaire = 3 nœuds de 40 000 points au plus, 4 cycles chacun). Revue du 2026-12-17 contre les tables 4.7 : vagues, renforts (PV / ATQ de vague), valeur de Panache, Trêve (15 x 3,5, cible aléatoire à chaque instance), seuil et durée de la Ferveur (100 ; BattleEvent de 100 VA) lus dans les configs et passés à exact. Reste un écart global de DGT (F = 2,3 pour retrouver 91 640 points) non expliqué par une règle du mode. Mesure du 2026-12-18 (F = 1, 12 graines, script de calage Pure fiction) : sans PV de vague les trois équipes plafonnent à 40 000 ; avec +4 / +9 / +42 appliqués en ×(1 + PV) : 6 400 / 20 510 / 31 752 = 58 662 ; en ×(1 + 0,3 × PV) : 95 958 (24 000 / 31 958 / 40 000) pour 91 640 réels. Le déficit de ×2,3 se comporte donc comme une surestimation des PV de vague (×0,3 sur le bonus) plutôt que comme un déficit de DGT, mais la lecture de MFantasticStory_Wave_Ability_0001 (fichier absent du disque, non vérifiable hors ligne) doit confirmer le calcul de HPAddedRatio avant de changer le modèle.",
  "capacites": [
   {
    "cle": "cycles",
    "groupe": "Règles du mode",
    "titre": "Cycles et valeur d'action (AV)",
    "jeu": "Étages 1 et 2 : 5 cycles ; étages 3 et 4 et nœud supplémentaire : 4 cycles (TurnLimit de ChallengeStoryMazeExtra : 20281-20282 = 5, 20283-20284 = 4 ; le nœud 20285 n'a pas de ligne propre, 4 cycles selon allthings.how). 1er cycle de 150 AV, puis 100 AV par cycle : 450 AV au maximum pour 4 cycles. L'AV ne se remet pas à zéro au changement de vague.",
-   "sim": "modes.js simulerMoitie : limite = 150 + 100 × (cycles − 1) ; nœud supplémentaire : cycles = ceux de l'étage 4 (4). Rencontre : pas de remise à zéro entre vagues en Fiction pure (seulement en Mémoire du chaos).",
+   "sim": "modes.js simulerMoitie : limite = 150 + 100 × (cycles − 1) ; nœud supplémentaire : cycles = ceux de l'étage 4 (4). Rencontre : pas de remise à zéro entre vagues en Pure fiction (seulement en Mémoire du Chaos).",
    "statut": "exact",
    "source": "ChallengeStoryMazeExtra ; allthings.how (Domain Genesis IV)"
   },
@@ -38,7 +38,7 @@
    "groupe": "Règles du mode",
    "titre": "Niveau et PV des ennemis",
    "jeu": "Niveau 85 pour les 3 nœuds du nœud 4 stellaire (allthings : tous les ennemis stellaires niv. 85). PV = base du monstre × HPModifyRatio × HardLevelGroup 1 niv. 85 (PV ×188,26 ; ATQ ×33,75 ; DÉF ×5 ; VIT ×1,2) × groupe d'élite 57 (PV ×1, ATQ ×0,7). Exemples : Lectueuse 43 771, Hoplite 45 522, Pandarooporter 105 051, Agrégat fictif 87 543, élites et boss 1 444 452.",
-   "sim": "Lu tel quel dans data/modes/ennemis.json (extraire_modes.py). Pas de multiplicateur propre à la Fiction pure.",
+   "sim": "Lu tel quel dans data/modes/ennemis.json (extraire_modes.py). Pas de multiplicateur propre à la Pure fiction.",
    "statut": "exact",
    "source": "HardLevelGroup, EliteGroup 57, StageConfig"
   },
@@ -190,13 +190,76 @@
    "source": "FantasticStoryHard_Ability_7.json (BaseAbility_2260, PlusAbility_2261 / 2262 / 2264) ; MazeBuff 3031226 à 3031229, 3031359, 3031360, 3031362"
   },
   {
-   "cle": "saisons-anciennes",
+   "cle": "saison-cassure",
    "groupe": "Étages / nœuds",
-   "titre": "Saisons 2011 à 2026 et saison 2029",
-   "jeu": "Chaque saison « Fever » a ses propres règles de valeur de combat, de Trêve et de Ferveur. Les saisons 2011 à 2026 ne se jouent plus. Pour la 2029, qui débute le 11 janvier 2027, les fichiers 4.8 renvoient encore aux anciennes bénédictions 3031210 à 3031214.",
-   "sim": "Seul le tronc commun est joué : jauge de 100, +5 par ennemi éliminé, Ferveur de 100 VA avec DGT subis +50 %. Les bénédictions de ces saisons ne sont pas simulées.",
-   "statut": "info",
-   "source": "MazeBuff ; ChallengeStoryGroupConfig"
+   "titre": "Cassure : saisons 2013 et 2029",
+   "jeu": "ATQ normale ou ultime : +3 de valeur de combat par ennemi touché et 1 Cassure (3 au plus). Au début du tour de l'ennemi, ou quand il est éliminé, elle inflige 35 % des PV de l'événement de combat en DGT réels par cumul. À l'entrée en Ferveur : 30 % d'énergie pour tous, l'excédent est rendu après l'ultime. Pendant la Ferveur : DGT subis +50 % et 25 % par cumul aux ennemis adjacents. La saison 2029 débute le 11 janvier 2027 : les fichiers 4.8 lui donnent les bénédictions de la 2013.",
+   "sim": "saisonTouche, cassureEclate, saisonMort, saisonEnergie : les mêmes règles. Manifestation, Gnosis et Santé mentale jouées, avec leur gain de valeur de combat (2 par ennemi touché, 3 par Rupture, 2 par perte de PV ou attaque subie). Santé mentale coûte 20 % des PV actuels, et non des PV max comme le dit son texte.",
+   "statut": "exact",
+   "source": "FantasticStoryHard_Ability_4.json ; MazeBuff 3031211 à 3031214, 3031335 à 3031337"
+  },
+  {
+   "cle": "saison-competence",
+   "groupe": "Étages / nœuds",
+   "titre": "Compétence : saisons 2011, 2014, 2017 et 2020",
+   "jeu": "Compétence : +5 de valeur de combat par ennemi touché et 55 % des PV de l'événement de combat en DGT réels ; pendant la Ferveur, autant aux ennemis adjacents. À l'entrée en Ferveur, l'action de tous les alliés avance de 100 %.",
+   "sim": "saisonAttaque, saisonDebut : les mêmes règles, avec Air vide, Fausses promesses, Espoir creux, Révélation sacrée, Ballade, Euphonie et Symphonie solitaire.",
+   "statut": "exact",
+   "source": "FantasticStoryHard_Ability_2.json ; MazeBuff 3031201 à 3031204, 3031327 à 3031329, 3031338, 3031344 à 3031346"
+  },
+  {
+   "cle": "saison-retentissement",
+   "groupe": "Étages / nœuds",
+   "titre": "Retentissement : saisons 2012, 2015, 2018 et 2022",
+   "jeu": "Ultime : +5 de valeur de combat par ennemi touché. 1 Retentissement par ennemi éliminé, 2 pendant la Ferveur. À l'entrée en Ferveur, puis dès 10 cumuls, chaque cumul inflige 120 % des PV de l'événement de combat en DGT réels à un ennemi au hasard.",
+   "sim": "retentit, retentitSalve : les mêmes règles, avec Éclat, Universalité, Potentiel, Partition divine, Paradoxe, Réminiscence, Mémoire, Épiphanie, « Streets Abuzz » et Agitation.",
+   "statut": "exact",
+   "source": "FantasticStoryHard_Ability_3.json ; MazeBuff 3031206 à 3031209, 3031332 à 3031334, 3031339, 3031343, 3031347 à 3031349, 3031356, 3031357"
+  },
+  {
+   "cle": "saison-echo",
+   "groupe": "Étages / nœuds",
+   "titre": "Écho mystérieux : saisons 2016 et 2019",
+   "jeu": "Dégâts sur la durée de vent, 60 % des PV de l'événement de combat par cumul (10 au plus, 3 tours) : 1 cumul à l'entrée d'un ennemi et après son action, 5 à l'entrée en Ferveur, puis tous les dégâts sur la durée éclatent. +2 de valeur de combat par dégât sur la durée subi. Pendant la Ferveur, les ennemis subissent 50 % de DGT en plus, en infligent 35 % de moins et ont 50 % de VIT en plus.",
+   "sim": "echoPose, echoFrappe, saisonDgt : les mêmes règles, avec Exposition, Intertextualité, Mauvais emplacement, Tissu déchiré et Inscription au cinabre. L'événement de combat a le niveau de l'étape : 3 769 de dégâts pour 1 cumul, sur la vidéo comme dans la simulation (à 1 près).",
+   "statut": "exact",
+   "source": "FantasticStoryHard_Ability_5.json ; MazeBuff 3031216 à 3031219, 3031340 à 3031342, 3031350, 3031351 ; BattleEventConfig 31001 (HardLevel) ; vidéo bilibili.com/video/BV1TWUGBKEN6 (saison 2019, étage 4)"
+  },
+  {
+   "cle": "saison-suivi",
+   "groupe": "Étages / nœuds",
+   "titre": "ATQ de suivi : saison 2025",
+   "jeu": "ATQ de suivi : +8 de valeur de combat par ennemi touché. ATQ de suivi ou ultime : DGT additionnels de 80 % de l'ATQ et 40 % des PV max à chaque ennemi touché, doublés pendant la Ferveur et comptés comme une ATQ de suivi. À l'entrée en Ferveur : 20 % d'énergie pour tous.",
+   "sim": "saisonAttaque : les mêmes règles, avec Propos hostiles, Brillante tirade et Grande gueule.",
+   "statut": "exact",
+   "source": "FantasticStoryHard_Ability_7.json ; MazeBuff 3031231 à 3031234, 3031363 à 3031365"
+  },
+  {
+   "cle": "saison-panache",
+   "groupe": "Étages / nœuds",
+   "titre": "Panache : saisons 2021, 2023 et 2026",
+   "jeu": "Mêmes règles que la saison 2028.",
+   "sim": "Ferveur « aha », avec Diatribe (DGT de rupture subis +30 %, +1 Panache par attaque qui rompt, +5 de valeur de combat par Rupture) et Improvisation (dégâts sur la durée subis +50 %, +1 Panache par dégât sur la durée porté par un ennemi éliminé pendant la Ferveur).",
+   "statut": "exact",
+   "source": "FantasticStoryHard_Ability_6.json ; MazeBuff 3031221 à 3031224, 3031355, 3031358"
+  },
+  {
+   "cle": "saison-variation",
+   "groupe": "Étages / nœuds",
+   "titre": "Variation : saison 2024",
+   "jeu": "Mêmes règles que la saison 2027. Variation : 100 % de chances de base de réduire la DÉF de 3 % pendant 2 tours (10 cumuls) après une ATQ normale, une compétence ou un ultime.",
+   "sim": "feverMalusAttaque : la même règle, avec +2 de valeur de combat par attaque avant la Ferveur.",
+   "statut": "exact",
+   "source": "FantasticStoryHard_Ability_7.json ; MazeBuff 3031226 à 3031229, 3031361"
+  },
+  {
+   "cle": "saison-ravages",
+   "groupe": "Étages / nœuds",
+   "titre": "Ravages : saison 2020",
+   "jeu": "À l'entrée en Ferveur : 4 points de compétence, puis chaque ennemi subit la Rupture de chacune de ses faiblesses. DGT de rupture subis +50 %, +5 de valeur de combat par Rupture.",
+   "sim": "saisonDebut : la même règle. Chaque Rupture pose aussi son effet (Saignement, Gel…) à 150 % de chances de base. Les dégâts de rupture sont ceux du niveau de l'étape : l'auteur est l'événement de combat 31001, dont le niveau est vérifié sur vidéo (voir Écho mystérieux).",
+   "statut": "exact",
+   "source": "FantasticStoryHard_Ability_2.json ; MazeBuff 3031352 ; GlobalTaskListTemplate StanceBreak_* (SetDynamicValueByBreakBaseDamage) ; AvatarBreakDamage ; BattleEventConfig 31001 (HardLevel)"
   },
   {
    "cle": "ennemis-n1",

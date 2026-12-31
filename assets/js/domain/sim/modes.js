@@ -184,7 +184,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
     let best = null;
     // Inutile d'essayer « Fan » sans mnémesprit ni « Euphorie » sans perso de l'Allégresse (comidégâts).
     const ela = team.some((m) => MNEMESPRITS_ELA.has(m.kit));
-    const utile = (k) => (k === "toccata" || k === "fugato" ? true : k === "rythme" ? ela : k === "delire") || (k === "fan" ? team.some((m) => MNEMESPRITS.has(m.kit)) : team.some((m) => MNEMESPRITS_ELA.has(m.kit)));
+    const utile = (k) => (k === "ballade" || k === "cinabre" ? team.some((m) => MNEMESPRITS.has(m.kit)) : !["euphorie", "fan", "rythme"].includes(k)) || (k === "toccata" || k === "fugato" ? true : k === "rythme" ? ela : k === "delire") || (k === "fan" ? team.some((m) => MNEMESPRITS.has(m.kit)) : team.some((m) => MNEMESPRITS_ELA.has(m.kit)));
     const coupure0 = AV_COUPURE;
     try {
       for (const k of cles.filter(utile)) {
@@ -323,8 +323,14 @@ export function noteMoitie(mode, r) {
 }
 
 /** Fiction pure « Fever » : bénédictions au choix simulées, et règles de Ferveur de la saison (les autres saisons gardent le tronc commun). */
-const FEVER_CLES = { "Euphorie": "euphorie", "Délire": "delire", "Fan de devinettes": "fan", "Toccata": "toccata", "Fugato": "fugato", "Rythme enjoué": "rythme" };
-const FEVER_REGLES = { 2027: "malus", 2028: "aha" };
+export const FEVER_CLES = { "Euphorie": "euphorie", "Délire": "delire", "Fan de devinettes": "fan", "Toccata": "toccata", "Fugato": "fugato", "Rythme enjoué": "rythme",
+  "Air vide": "vide", "Fausses promesses": "promesses", "Espoir creux": "espoir", "Révélation sacrée": "revelation", "Ballade": "ballade", "Euphonie": "euphonie", "Symphonie solitaire": "symphonie", "Ravages": "ravages",
+  "Éclat": "eclat", "Universalité": "universalite", "Potentiel": "potentiel", "Partition divine": "partition", "Paradoxe": "paradoxe", "Réminiscence": "reminiscence", "Mémoire": "euphonie", "Épiphanie": "epiphanie",
+  "« Streets Abuzz »": "streets", "Agitation": "agitation", "Manifestation": "manifestation", "Gnosis": "gnosis", "Santé mentale": "sante", "Exposition": "exposition", "Intertextualité": "intertextualite",
+  "Mauvais emplacement": "emplacement", "Tissu déchiré": "tissu", "Inscription au cinabre": "cinabre", "Diatribe": "diatribe", "Improvisation": "improvisation", "Variation": "variation",
+  "Propos hostiles": "hostiles", "Brillante tirade": "brillante", "Grande gueule": "grande" };
+/** Famille de la saison : première bénédiction secondaire (BaseAddOn), MazeBuff. */
+const FEVER_REGLES = { 3031202: "comp", 3031207: "ret", 3031212: "cassure", 3031217: "echo", 3031222: "aha", 3031227: "malus", 3031232: "suivi" };
 /** Niveau de corruption (Corrosion de la Voracité) du niveau, avec ses règles ; null sinon. */
 /**
  * Aide d'Aha contre la Corrosion de la Voracité (événement 4.6, « Puissance des vœux ») : bonus de tous les alliés
@@ -355,7 +361,7 @@ const MNEMESPRITS = new Set(["rmc", "castorice", "aglaea", "hyacine", "cyrene", 
  * Bénédiction du Roi (Arbitrage, Échec et mat) : Joie suprême pour une équipe de l'Allégresse (≥ 2
  * persos), sinon Baiser de fin. Valeur par défaut seulement : simulerMoitie essaie toutes les
  * bénédictions simulées (Joie suprême, Baiser de fin, Le Marteau et l'Enclume ; saison 10 : Nuit d'extase,
- * Serment du navigateur ; Endocytose n'a pas d'effet : le Déséquilibre homéostasique n'est pas simulé).
+ * Serment du navigateur, Endocytose).
  */
 export function buffRoi(team, buffs) {
   const noms = (buffs || []).map((b) => b.nom);
@@ -384,7 +390,7 @@ export function moitiesDe(mode, saison, niv, difficulte = "normal") {
     if (difficulte === "stellaire" && niv.difficile) return [{ niv: { ...niv, ...niv.difficile, saisonId: saison.id, objectifs: niv.difficile.objectifs }, moitie: { vagues: niv.difficile.vagues } }];
     return [{ niv, moitie: { vagues: niv.vagues } }];
   }
-  if (mode === "fiction" && saison.type === "Fever") niv = { ...niv, fever: { buffs: saison.buffsAuChoix, regle: FEVER_REGLES[saison.id] || "commun" } };
+  if (mode === "fiction" && saison.type === "Fever") niv = { ...niv, fever: { buffs: saison.buffsAuChoix, regle: FEVER_REGLES[((saison.buffsSecondaires || [])[0] || {}).id] || "commun" } };
   const sup = difficulte === "stellaire" ? (saison.etages || []).find((e) => e.etage === 99) : null;
   // Ombre : une liste de 3 bénédictions au choix par nœud (nœud 1, nœud 2, nœud supplémentaire).
   const bn = (i) => (mode === "ombre" && Array.isArray((saison.buffsAuChoix || [])[i]) ? { buffsNoeud: saison.buffsAuChoix[i] } : {});
@@ -810,10 +816,23 @@ export function finirMode(args, equipesTrouvees, choix = []) {
     for (const [j, c] of equipes0.entries()) for (const id of c.membres) { const x = coneDe_(id, j === k ? null : hypos[j][id]); if (x) pris.set(x.id, (pris.get(x.id) || 0) + 1); }
     return [...pris].every(([id, n]) => n <= (stock.get(id) || 0));
   };
+  const finales = equipes0.map((c, k) => C.evaluer(c.membres, k, nFinal, hypos[k]));
+  const bases = choix.length ? equipes0.map((c, k) => C.evaluer(c.membres, k, nFinal, {})) : finales.slice();
+  const garder = (k) => { hypos[k] = {}; finales[k] = bases[k]; };
+  // Une équipe qui reprend ses cônes peut en libérer pour une autre : on recommence tant que quelque chose change.
+  for (let change = choix.length > 0; change;) {
+    change = false;
+    for (const k of equipes0.keys()) {
+      if (finales[k] === bases[k] || !(finales[k].note < bases[k].note || (args.sansSets && !gainNet(mode, bases[k].r, finales[k].r))) || !conesLibres(k)) continue;
+      garder(k);
+      change = true;
+    }
+  }
+  // Un cône pris à une équipe pour une autre doit rapporter plus qu'il ne coûte sur l'étage entier.
+  const somme = (l) => l.reduce((t, x) => t + x.note, 0);
+  if (somme(finales) < somme(bases)) for (const k of equipes0.keys()) garder(k);
   const equipes = equipes0.map((c, k) => {
-    let f = C.evaluer(c.membres, k, nFinal, hypos[k]);
-    const base = choix.length ? C.evaluer(c.membres, k, nFinal, {}) : f;
-    if ((f.note < base.note || (args.sansSets && !gainNet(mode, base.r, f.r))) && conesLibres(k)) { hypos[k] = {}; f = base; }
+    const f = finales[k], base = bases[k];
     const fever = parties[k].niv.fever ? (f.r && f.r.feverBuff) || buffFever(equipePourSim(c.membres, personnages).team) : null;
     const conesEq = Object.fromEntries(c.membres.map((id) => [id, coneDe_(id, hypos[k][id])]));
     const equipements = Object.fromEntries(c.membres.map((id) => {
@@ -826,11 +845,11 @@ export function finirMode(args, equipesTrouvees, choix = []) {
         sets: (hypos[k][id] && hypos[k][id].sets) || (personnages[id] && personnages[id].sets) || [],
       }];
     }));
-    // Bénédiction choisie (Fantômes : 1 parmi 3 par nœud ; Fiction pure Fever : 1 parmi 3), avec son texte du jeu.
+    // Bénédiction choisie (Fantômes : 1 parmi 3 par nœud ; Fiction pure Fever et Roi de l'Arbitrage : 1 parmi 3), avec son texte du jeu.
     const nivK = parties[k].niv;
-    const bonus = mode === "ombre" && f.r && f.r.buffOmbre && nivK.buffsNoeud ? nivK.buffsNoeud.find((b) => BUFFS_OMBRE[b.nom] === f.r.buffOmbre)
-      : fever && nivK.fever ? (nivK.fever.buffs || []).find((b) => FEVER_CLES[b.nom] === fever) : null;
     const roi = (f.r && f.r.buffRoi) || (parties[k].niv.buffsRoi ? buffRoi(equipePourSim(c.membres, personnages).team, parties[k].niv.buffsRoi) : "");
+    const bonus = mode === "ombre" && f.r && f.r.buffOmbre && nivK.buffsNoeud ? nivK.buffsNoeud.find((b) => BUFFS_OMBRE[b.nom] === f.r.buffOmbre)
+      : fever && nivK.fever ? (nivK.fever.buffs || []).find((b) => FEVER_CLES[b.nom] === fever) : (nivK.buffsRoi || []).find((b) => b.nom === roi);
     return {
       membres: c.membres, moitie: k + 1, supplementaire: !!parties[k].supplementaire, resultat: f.r, buffPF: fever, buffRoi: roi, buffOmbre: (f.r && f.r.buffOmbre) || null,
       bonus: bonus ? { nom: bonus.nom, texte: bonus.texte || "" } : null,

@@ -1,10 +1,10 @@
 {
  "id": "403202401",
  "nom": "Réceptacle d'anéantissement",
- "groupe": "Fiction pure — Récit subjectif",
- "sous": "Apparaît dans : Fiction pure « Régularité structurelle » ; Fiction pure « Récit subjectif ».",
+ "groupe": "Pure fiction — Récit subjectif",
+ "sous": "Apparaît dans : Pure fiction « Régularité structurelle » ; Pure fiction « Récit subjectif ».",
  "maj": "2026-12-24",
- "resume": "sbire (niveau 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 4 capacités. Bilan de la fiche : 1 exact, 3 approché, 1 absent, 0 faux.",
+ "resume": "sbire (niveau 85) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 4 capacités. Bilan de la fiche : 1 exact, 3 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -50,10 +50,10 @@
    "groupe": "Passifs et phases",
    "titre": "Priez pour moi",
    "jeu": "« Priez pour moi » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Résistance aux malus de contrôle. Paramètres du jeu : [1, 0.06].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-403202404",

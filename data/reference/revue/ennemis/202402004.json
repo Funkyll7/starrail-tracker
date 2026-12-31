@@ -1,10 +1,10 @@
 {
  "id": "202402004",
  "nom": "Cirrus",
- "groupe": "Fiction pure — Expression d'éloquence",
- "sous": "Apparaît dans : Fiction pure « Expression d'éloquence ».",
+ "groupe": "Pure fiction — Expression d'éloquence",
+ "sous": "Apparaît dans : Pure fiction « Expression d'éloquence ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 3 capacités. Bilan de la fiche : 1 exact, 1 approché, 1 absent, 0 faux.",
+ "resume": "petit boss (niveau 85) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 3 capacités. Bilan de la fiche : 1 exact, 1 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -30,19 +30,20 @@
    "groupe": "Passifs et phases",
    "titre": "Âme unique",
    "jeu": "« Âme unique » (SkillP01, phase 1, recharge 1, délai initial 1) — Ne peut être ni sélectionné ni attaqué directement. Perd des PV quand d'autres ennemis sont éliminés sur le champ de bataille. Paramètres du jeu : [0.1].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-202402002",
    "groupe": "Coups",
    "titre": "Coup de maître",
    "jeu": "« Coup de maître » (Skill01, phase 1, recharge 1, délai initial 1) — Permet à toutes les unités de l'équipe d'agir immédiatement. Paramètres du jeu : [0.15, 2, 5].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-202402003",

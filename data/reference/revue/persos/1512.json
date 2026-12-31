@@ -68,9 +68,9 @@
       "groupe": "Compétences",
       "titre": "Ultime — Immersion d'une rhapsodie bleue",
       "jeu": "Avance l'action d'un allié de 100 % (sauf Robin), lui rend 20 % de son énergie max et lui donne Invité d'honneur (2 tours, −1 au début de chacun de ses tours) : ses attaques (et celles de son mnémesprit) donnent +2 entrain à Robin, mais il ne peut plus avancer l'action des autres alliés. Utilisable aussi pendant la Liesse.",
-      "sim": "reUlt : cible = allié à la plus forte étiquette DamageCarry, av = 0, énergie + 0,2 × énergie max, inviteT = 2 propre à chaque allié ; +2 entrain par attaque ; ses avances d'action sur les autres alliés sont annulées.",
+      "sim": "reUlt, reCible : en auto, notes de l'IA du jeu additionnées : étiquette d'attaquant × 10, 200 pour l'élu d'un tirage pondéré par la puissance, 100 si l'énergie n'est pas pleine. Un allié sans énergie ordinaire (Castorice, Achéron, Feixiao, Phaénon, Cyrène, Louve d'argent LV.999, Aiôn ★ Aha) n'est jamais choisi tant qu'il en reste un autre. Action immédiate, 20 % de l'énergie max, Invité d'honneur 2 tours ; +2 entrain par attaque ; ses avances d'action sur les autres alliés sont annulées.",
       "statut": "exact",
-      "source": "MAvatar_RobinS_00_Skill03_SpecialGuest ; TAvatar_RobinS_00_ActionDelayWhiteList",
+      "source": "MAvatar_RobinS_00_Skill03_SpecialGuest ; TAvatar_RobinS_00_ActionDelayWhiteList ; Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar/Avatar_RobinS_00_ComplexSkillAI.json (Skill03) ; joueurs en auto : miyoushe.com 78209678, 77964242 et 77954035 (jamais Phaénon ni Cyrène), 79175284 (Évernuit plutôt que Hyacine), 79292578 et 80506588 (Lame • Mortenax plutôt qu'Achéron)",
       "params": [
         {
           "cle": "ult.energie",
@@ -84,14 +84,15 @@
           "defaut": 2,
           "unite": "tours"
         }
-      ]
+      ],
+      "maj": "2026-12-30"
     },
     {
       "cle": "talent",
       "groupe": "Compétences",
       "titre": "Talent — Survol des cieux",
       "jeu": "Gazouilleurs : PV max 70 % de ceux de Robin, VIT 180 % de la sienne. +1 entrain quand un allié attaque ou la 1re fois qu'un allié soigne / protège durant un tour (50 max). Avec Bassie : entrain ≥ 6 → Battrie, ≥ 12 → Paddie. Les trois sur scène : Liesse (immunité aux contrôles, zone : DÉF ignorée 15 % + 0,5 % par entrain, Robin ne joue plus).",
-      "sim": "reEntrain / reInvoque / reSoin : entrain (cap 50, 70 à E2), gaz.n 1→3, énergie +20 par invocation, Liesse : av 99999, DÉF ignorée 0,15 + 0,005 × entrain.",
+      "sim": "reEntrain / reInvoque / reSoin : entrain (cap 50, 70 à E2), gaz.n 1→3, énergie +20 par invocation, Liesse : av 99999, DÉF ignorée 0,15 + 0,005 × entrain. Contrôles dissipés à l'entrée en Liesse, puis immunité (ajouté le 2026-12-30).",
       "statut": "exact",
       "source": "AvatarSkillConfig 151204",
       "params": [
@@ -505,6 +506,16 @@
       "sim": "Table des VIT : 95.",
       "statut": "exact",
       "source": "texte du jeu"
+    },
+    {
+      "cle": "auto-allie",
+      "groupe": "Particularités",
+      "titre": "Auto-combat : allié visé",
+      "jeu": "En auto, l'ultime ignore les alliés sans énergie ordinaire tant qu'il en reste un autre, puis préfère l'attaquant principal.",
+      "sim": "battle.js reCible : la même règle. À égalité, l'allié le plus à droite : récit de joueurs seulement. Reste approché : la valeur de l'étiquette d'attaquant, absente des fichiers et supposée à 100 pour les persos jamais vus en auto.",
+      "statut": "approche",
+      "source": "Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar/Avatar_RobinS_00_ComplexSkillAI.json ; miyoushe.com 77906473 et 77773790 (à égalité, le plus à droite)",
+      "maj": "2026-12-30"
     }
   ]
 }

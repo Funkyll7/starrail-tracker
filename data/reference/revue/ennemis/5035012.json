@@ -50,7 +50,7 @@
    "jeu": "« Jeu de mains ! » (Skill03, phase 1, recharge 1, délai initial 1) — Invoque une Grande main du destin (serrée) et cache un personnage cible désigné à l'intérieur, ce qui l'empêche d'agir et d'être ciblé. Lors de la prochaine action, utilise Mort et vol à la tire sur cette cible. Éliminer la main qui retient la cible la libère, lui accorde du Panache et augmente la PÉN de RÉS à tous les types de tous les alliés, mais éliminer la mauvaise main inflige des DGT quantiques à toutes les cibles. Paramètres du jeu : [9, 20, 0.2, 2, 3, 0.01].",
    "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
    "statut": "info",
-   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "source": "data/modes (saisons du Chaos, de la Pure fiction, des Fantômes de l'apocalypse et de l'Arbitre de l'instable)",
    "maj": "2026-12-25"
   },
   {
@@ -95,7 +95,7 @@
    "groupe": "Coups",
    "titre": "Amuse-bouche divin",
    "jeu": "« Amuse-bouche divin » (Skill08, phase 2, recharge 1, délai initial 1) — Ajoute l'Instant d'indulgence à l'ordre d'action. Chaque fois que l'Instant d'indulgence agit, il dissipe les malus de contrôle et l'état de Rupture de faiblesse de tous les ennemis, et inflige des comidégâts quantiques à toutes les cibles. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [6] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "Joué par l'Instant d'indulgence (VIT 100) : libère le boss de Rupture et de contrôle, puis frappe toute l'équipe (500 % pour le Roi de l'Arbitrage).",
+   "sim": "Joué par l'Instant d'indulgence (VIT 100) : libère le boss de Rupture et de contrôle, puis frappe toute l'équipe (500 % pour le Roi de l'Arbitre de l'instable).",
    "statut": "exact",
    "source": "Monster_W5_Gluttony_00_Ability.json, _01_Ability.json, _AI.json ; GlobalModifier_Common_Gluttony.json ; paramètres : MonsterSkillConfig",
    "maj": "2026-12-25"

@@ -50,7 +50,7 @@
       "groupe": "Compétences",
       "titre": "Ultime — Mode MVP activé !",
       "jeu": "Coût : 60 de Score caché (pas d'énergie). Entre en état MVP incontestée et avance son action de 100 %. Dans l'état, une zone est déployée : quand elle bénéficie de Banger absolu, chaque PC consommé par un allié dans la zone peut déclencher 1 Butin légendaire (90 % de comidégâts répartis entre tous les ennemis, 99 % à E5, plus un effet au hasard : Giga épée = DGT réels 20 % ; Bomb'œuf = +2 PC ; Biz'haricot = +3 Panache). Chance de départ 100 %, puis divisée par 5 après chaque succès. Si la cible est vaincue avant le déclenchement, il se reporte sur un ennemi qui entre en combat.",
-      "sim": "Ultime dès 60 de Score caché, à tout moment (ultsPrets), puis avance de 100 % : elle rejoue tout de suite.",
+      "sim": "Ultime dès 60 de Score caché, à tout moment (ultsPrets), puis avance de 100 % : elle rejoue tout de suite. Immunité aux contrôles pendant ce mode (ajouté le 2026-12-30).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 (1.66.0) : avant, seulement au début de son tour et sans avance. Corrigé le 2026-12-27 (1.195.0) : l'ultime coûte 60 de Score et garde l'excédent (Avatar_SilverWolf999_00_Skill03_Phase02, _tmp_OverflowSP) ; avant, tout le Score était gardé.",
       "source": "texte du jeu + battle.js KITS.sw999.turn",
@@ -100,7 +100,7 @@
       "jeu": "60 de Score active l'ultime, 240 d'excédent possible (300 max). Chaque point de Panache gagné donne autant de Score. Chaque point de Score : +0,40 % de chances de CRIT (0,44 % à E5) ; à 100 % de CRIT, +0,80 % de DGT CRIT par point (0,88 % à E5). En MVP : immunité aux malus de contrôle, pas d'ultime, ATQ normale et comicompétence renforcées ; 3 ATQ renforcées puis sortie, Score remis à 0. Sous Banger : l'ATQ normale et la compétence font 40 % de comidégâts sur la cible attaquée.",
       "sim": "swScore / modsAllegresse : CRIT +nv(0,004)/Score puis DGT CRIT +nv(0,008)/Score (niveau du talent, E5).",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : niveau du talent (E5) pris en compte. Corrigé le 2026-12-27 (1.195.0) : le Panache reçu à la fin d'un Moment d'Aha donne aussi du Score, et les Braises destructrices de l'Ombre complètent sa jauge même en MVP incontestée.",
+      "note": "Corrigé le 2026-12-14 : niveau du talent (E5) pris en compte. Corrigé le 2026-12-27 (1.195.0) : le Panache reçu à la fin d'un Moment d'Aha donne aussi du Score, et les Braises destructrices des Fantômes de l'apocalypse complètent sa jauge même en MVP incontestée.",
       "source": "texte du jeu + battle.js modsAllegresse",
       "params": [
         {

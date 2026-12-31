@@ -1,10 +1,10 @@
 {
  "id": "4044010",
  "nom": "Premier génie, Entéléchie, Zandar",
- "groupe": "Mémoire du chaos — Écho des ténèbres",
- "sous": "Apparaît dans : Mémoire du chaos « Erreur de catégorie » ; Mémoire du chaos « Singeries » ; Mémoire du chaos « Cybermystère » ; Mémoire du chaos « Le devoir d'agir » ; Mémoire du chaos « Écho des ténèbres » ….",
+ "groupe": "Mémoire du Chaos — Écho des ténèbres",
+ "sous": "Apparaît dans : Mémoire du Chaos « Erreur de catégorie » ; Mémoire du Chaos « Singeries » ; Mémoire du Chaos « Cybermystère » ; Mémoire du Chaos « Le devoir d'agir » ; Mémoire du Chaos « Écho des ténèbres » ….",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 90, 92, 95, 100, 120) présent dans Arbitrage d'anomalie, Mémoire du chaos. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 13 capacités. Bilan de la fiche : 5 exact, 4 approché, 4 absent, 0 faux.",
+ "resume": "petit boss (niveaux 90, 92, 95, 100, 120) présent dans Arbitre de l'instable, Mémoire du Chaos. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 13 capacités. Bilan de la fiche : 5 exact, 4 approché, 4 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -68,9 +68,10 @@
    "groupe": "Passifs et phases",
    "titre": "SET Méthode_de_démonstration=Marée_noire",
    "jeu": "« SET Méthode_de_démonstration=Marée_noire » (Skill05, phase 1, recharge 1, délai initial 1) — Prend la Forme argumentative. Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-404401006",

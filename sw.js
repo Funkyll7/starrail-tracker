@@ -21,7 +21,7 @@
  * VERSION suit APP_VERSION (config.js) : npm test vérifie qu'ils concordent.
  */
 
-const VERSION = "funkyllrail-1.207.0";
+const VERSION = "funkyllrail-1.242.0";
 const CACHE = `${VERSION}-site`;
 /** Images (assets/img/) : cache à part, gardé d'une version à l'autre (elles ne changent pas de contenu). */
 const CACHE_IMAGES = "funkyllrail-images-4"; // +1 quand une image change de contenu sans changer de nom
@@ -36,7 +36,7 @@ const COQUILLE = [
   "./assets/css/menus.css",
   "./assets/fonts/figtree-latin-wght-normal.woff2",
   "./assets/img/favicon.svg",
-  "./assets/img/icon-192.png",
+  "./assets/img/icone-192.png",
   "./data/compte.json",
   "./data/boss/as-4.7-noeud2.json",
 ];

@@ -1,6 +1,6 @@
 /**
- * simmode.js — « Simuler » sur un niveau d'un mode (Mémoire du chaos, Fiction pure, Ombre
- * apocalyptique, Arbitrage d'anomalie, Salle de l'oubli) : choix Normale / Stellaire, puis les
+ * simmode.js — « Simuler » sur un niveau d'un mode (Mémoire du Chaos, Pure fiction, Fantômes de l'apocalypse,
+ * Arbitre de l'instable, Salle oubliée) : choix Normale / Stellaire, puis les
  * meilleures équipes du compte (une par moitié, sans perso en double) avec les variations exactes
  * de cycles ou de points (p10 / médiane / p90) et les étoiles visées.
  */
@@ -208,7 +208,7 @@ export function equipesDuCompte(compte, modeId, saisonId) {
 
 /**
  * Force de chaque perso dans le mode (0 à 1), d'après Prydwen : score moyen des 2 dernières phases pour la
- * Fiction pure et l'Ombre (pages Analytics), tier de la tier list pour la Mémoire du chaos et l'Arbitrage.
+ * Pure fiction et les Fantômes de l'apocalypse (pages Analytics), tier de la tier list pour la Mémoire du Chaos et l'Arbitre de l'instable.
  * Sert à l'ordre de la recherche (départs, voisins essayés d'abord) et, en rapide, à sauter les DPS très faibles.
  */
 const TIER = { T0: 1, "T0.5": 0.9, T1: 0.8, "T1.5": 0.7, T2: 0.6, T3: 0.45, T4: 0.3, T5: 0.1 };
@@ -338,7 +338,7 @@ export const AIDE_MAIN = [
 ];
 
 function essaisDe(x, modeId, titre = null, aides = null) {
-  const fiction = modeId === "fiction"; // la Fiction pure se joue aux points : pas de victoire ni de défaite
+  const fiction = modeId === "fiction"; // la Pure fiction se joue aux points : pas de victoire ni de défaite
   const pts = x.cle === "points";
   const mot = pts ? "points" : "cycles";
   // En cycles, le minimum est le meilleur combat ; en points, c'est le maximum.

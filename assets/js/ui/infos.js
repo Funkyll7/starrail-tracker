@@ -6,12 +6,13 @@ import { t, dictionnaire, EN } from "../core/langue.js";
 import { h } from "../core/dom.js";
 import { charger, compter, elemSite, ELEM_JEU, VOIES, RANGS, effetsCone, effetsSet, nomPerso } from "./base.js";
 import { genre, ELEMENTS, libelleMineure } from "./commun.js";
-import { urlJeu, urlVoie, urlElement, urlCone, urlSet, urlMonstre } from "./images.js";
+import { urlJeu, urlVoie, urlElement, urlCone, urlSet, urlMonstre, ordreJeu } from "./images.js";
 import { A, el, esc, te, nb, pct, par, img, ouvre, ferme, peindre, surClic, surRetour, suite, SAUTE, MONTE, pilules } from "./coque.js";
 import { blocRevue, chargerFicheEnnemi, chargerFicheMode, chargerFichePerso, chargerIndexRevue, chargerMecaniques } from "./revue.js";
 import { chargerEx } from "./arbre-traces.js";
 import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
 import { CONES } from "../domain/sim/catalogue-cones.js";
+import { repondA } from "../domain/sim/profils.js";
 
 let ctx = null, J = null;
 const V = { s: null, q: "", voie: "", type: "", don: "", vu: "", fiche: null, o: "kit", sup: 1, n: 60 };
@@ -19,13 +20,13 @@ const SECT = [["ennemis", "Ennemis", "PV, faiblesses, capacités"], ["persos", "
 /** Anciennes adresses de « Savoir ». */
 const ANCIENS = { mecaniques: "regles", modes: "regles", bestiaire: "ennemis", kits: "persos", sets: "reliques" };
 const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const va = (x) => !V.q || norm(x.nom).includes(norm(V.q)) || norm(t(x.nom)).includes(norm(V.q));
+const va = (x) => !V.q || norm(x.nom).includes(norm(V.q)) || norm(t(x.nom)).includes(norm(V.q)) || (V.s === "persos" && repondA(x, V.q));
 const tri = (l) => l.sort((a, b) => (b.r || 0) - (a.r || 0) || t(a.nom).localeCompare(t(b.nom)));
 
 async function charge() {
   const [p, c, s, idx, enn, don, mec, dec] = await Promise.all([charger("data/reference/persos.json"), charger("data/reference/cones.json"), charger("data/reference/sets.json"), chargerIndexRevue(), charger("data/modes/ennemis.json"), charger("data/modes/donjons.json"), chargerMecaniques(), charger("data/decors.json"), chargerEx(), dictionnaire("textes"), dictionnaire("fiches")]);
   J = { idx, enn, don, mec, dec, ex: await chargerEx() };
-  J.persos = tri(Object.values(p.persos).map((x) => ({ id: x.id, nom: nomPerso(x), r: x.rarete, voie: VOIES[x.voie] || x.voie, el: ELEM_JEU[x.element], src: urlJeu(`image/character_preview/${x.id}.png`), jeu: x })));
+  J.persos = Object.values(p.persos).map((x) => ({ id: x.id, gameId: x.id, rarete: x.rarete, element: ELEM_JEU[x.element], nom: nomPerso(x), r: x.rarete, voie: VOIES[x.voie] || x.voie, el: ELEM_JEU[x.element], src: urlJeu(`image/character_preview/${x.id}.png`), jeu: x })).sort(ordreJeu);
   J.cones = tri(Object.values(c.cones).map((x) => ({ id: x.id, nom: x.nom, r: Number(x.rarete), voie: VOIES[x.voie] || x.voie, src: urlCone(x.id), jeu: x })));
   J.reliques = Object.values(s.sets).map((x) => ({ id: x.id, nom: genre(x.nom), type: x.planaire ? "Ornements" : "Caverne", src: urlSet(x.id), jeu: x })).sort((a, b) => t(a.nom).localeCompare(t(b.nom)));
   // Ennemis : un seul portrait par nom, celui des modes en cours d'abord ; ses variantes sont dans la fiche.
@@ -40,7 +41,7 @@ async function charge() {
 /* ---------------------------------- écrans ---------------------------------- */
 
 const TYPES = { ennemis: ["Boss", "Élite", "Sbires"], reliques: ["Caverne", "Ornements"] };
-const accueil = () => `<div class="inf"><h2>${t("Infos du jeu")}</h2><div class="tui">${SECT.map(([k, a, b], i) => `<button data-is="${k}">${img(["assets/img/ennemis/Monster_1004030.webp", urlJeu("image/character_preview/1410.png"), urlCone("23044"), urlSet("301"), "assets/img/icones/mode-chaos.webp", "assets/img/icones/roi.webp"][i] || "", "", `i${i}`)}<span><b>${t(a)}</b>${t(b)}</span></button>`).join("")}</div>${ctx.estAdmin() ? `<button class="lien" data-is="croix">Mes croix ✗ (${ctx.compte.listeSignalements().length})</button>` : ""}<p class="legn">${t("Lu dans les fichiers du jeu, version 4.8.")}</p></div>`;
+const accueil = () => `<div class="inf"><h2>${t("Infos du jeu")}</h2><div class="tui"><button class="tlt" data-na="tierlist">${img(urlJeu("image/character_preview/1506.png"))}<span><b>${t("Tier list")}</b>${t("Les meilleurs personnages de chaque mode")}</span></button>${SECT.map(([k, a, b], i) => `<button data-is="${k}">${img(["assets/img/ennemis/Monster_1004030.webp", urlJeu("image/character_preview/1410.png"), urlCone("23044"), urlSet("301"), "assets/img/icones/mode-chaos.webp", "assets/img/icones/roi.webp"][i] || "", "", `i${i}`)}<span><b>${t(a)}</b>${t(b)}</span></button>`).join("")}</div>${ctx.estAdmin() ? `<button class="lien" data-is="croix">Mes croix ✗ (${ctx.compte.listeSignalements().length})</button>` : ""}<p class="legn">${t("Lu dans les fichiers du jeu, version 4.8.")}</p></div>`;
 const filtre = (x) => va(x) && (!V.voie || x.voie === V.voie) && (!V.type || x.type === V.type || x.rang === V.type);
 const grille = () => {
   const l = J[V.s].filter(filtre), v = l.slice(0, V.n);
@@ -122,10 +123,10 @@ export function capacitesJoueur(f) {
   return l;
 }
 const capacites = (f) => { const l = capacitesJoueur(f); return l.length ? `<h4>${t("Capacités")}</h4>${l.map((c) => `<section class="cpt"><h4>${te(c.nom)}</h4>${c.el || c.atq ? `<div class="inf1">${c.el ? `<span>${img(urlElement(elemSite(c.el)))}${te(ELEMENTS[elemSite(c.el)].nom)}</span>` : ""}${c.atq ? `<span>${pct(c.atq)} ${t("de son ATQ")}</span>` : ""}</div>` : ""}${par(c.texte)}</section>`).join("")}` : ""; };
-/** Où l'on rencontre une variante, avec ses PV : « Ombre apocalyptique, saison actuelle : 1 374 858 PV ». */
+/** Où l'on rencontre une variante, avec ses PV : « Fantômes de l'apocalypse, saison actuelle : 1 374 858 PV ». */
 function ou(y) {
   const [m, n = ""] = y.groupe.split(" — "), s = y.stats.slice().sort((a, b) => b.niveau - a.niveau)[0];
-  const lieu = /mondes/.test(m) ? t("Hors des modes") : [t(m === "Apocalypse" ? "Ombre apocalyptique" : m), /^saison actuelle/.test(n) ? t("saison actuelle") : n && t(n)].filter(Boolean).join(", ");
+  const lieu = /mondes/.test(m) ? t("Hors des modes") : [t(m === "Apocalypse" ? "Fantômes de l'apocalypse" : m), /^saison actuelle/.test(n) ? t("saison actuelle") : n && t(n)].filter(Boolean).join(", ");
   return esc(`${lieu}${EN ? ":" : " :"} ${t(`${nb(s.pv)} PV`)}`);
 }
 function fiche(garde = false) {

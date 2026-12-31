@@ -1,10 +1,10 @@
 {
  "id": "300402103",
  "nom": "Singe bananenflammé",
- "groupe": "Ombre apocalyptique — Cavalier primate",
- "sous": "Apparaît dans : Ombre apocalyptique « Primate de Hurlevent » ; Ombre apocalyptique « Primate parieur » ; Ombre apocalyptique « Cavalier primate ».",
+ "groupe": "Fantômes de l'apocalypse — Cavalier primate",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Primate de Hurlevent » ; Fantômes de l'apocalypse « Primate parieur » ; Fantômes de l'apocalypse « Cavalier primate ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 80) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W3_FigureBoss_00_AI.json). 10 capacités. Bilan de la fiche : 2 exact, 0 approché, 3 absent, 0 faux.",
+ "resume": "petit boss (niveaux 80) présent dans Fantômes de l'apocalypse. Joue ses capacités selon son fichier d'IA (Monster_W3_FigureBoss_00_AI.json). 10 capacités. Bilan de la fiche : 2 exact, 0 approché, 3 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -29,10 +29,10 @@
    "groupe": "Coups",
    "titre": "Fierté de la troupe de singes",
    "jeu": "« Fierté de la troupe de singes » (Skill04, phases 1/2, recharge 1, délai initial 1) — Au cours de ce combat, le Singe bananenflammé partage ses PV avec tous les représentants bananacadémiques. Paramètres du jeu : [0.1, 0.4, 0.7].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "sim": "Sans effet en combat : dans les fichiers du jeu, elle ne pose rien, vaut 0 ou n'est jamais lue.",
+   "statut": "exact",
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-300402102",
@@ -59,59 +59,60 @@
    "groupe": "Passifs et phases",
    "titre": "Skill01",
    "jeu": "« Skill01 » (Skill01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0, 0, 0, 0].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Sans effet en combat : dans les fichiers du jeu, elle ne pose rien, vaut 0 ou n'est jamais lue.",
+   "statut": "exact",
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-300402105",
    "groupe": "Passifs et phases",
    "titre": "SkillEX01",
    "jeu": "« SkillEX01 » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1, 1.5, 1].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-300402106",
    "groupe": "Passifs et phases",
    "titre": "SkillEX02",
    "jeu": "« SkillEX02 » (SkillEX02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [15, 0.2].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "sim": "Sans effet en combat : dans les fichiers du jeu, elle ne pose rien, vaut 0 ou n'est jamais lue.",
+   "statut": "exact",
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-300402107",
    "groupe": "Passifs et phases",
    "titre": "SkillEX03",
    "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-300402108",
    "groupe": "Passifs et phases",
    "titre": "SkillEX04",
    "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [45, 0.3].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "sim": "Sans effet en combat : dans les fichiers du jeu, elle ne pose rien, vaut 0 ou n'est jamais lue.",
+   "statut": "exact",
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-300402109",
    "groupe": "Passifs et phases",
    "titre": "SkillEX05",
    "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-300402110",

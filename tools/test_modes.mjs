@@ -3,8 +3,8 @@
  * la recherche rend des équipes sans perso en double, la difficulté Stellaire ajoute le nœud.
  */
 import { readFileSync } from "node:fs";
-import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser, noteMoitie, seJoueALaMain } from "../assets/js/domain/sim/modes.js";
-import { siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phCalcinContre, phRetientCalamite, phAttendRobin, phBossRompu, phFondation, ennemisCalamite, KITS_SIMULES, robinAttend } from "../assets/js/domain/sim/battle.js";
+import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser, noteMoitie, seJoueALaMain, FEVER_CLES } from "../assets/js/domain/sim/modes.js";
+import { tirePorteur, TIRAGE_DIMANCHE, TIRAGE_TINGYUN, TIRAGE_SPARKLE, maitreMarch, siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phCalcinContre, phRetientCalamite, phAttendRobin, phBossRompu, phFondation, ennemisCalamite, KITS_SIMULES, robinAttend } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 import { creerEtat, preparer, suivre } from "../assets/js/domain/sim/ia-ennemi.js";
 const R = new URL("..", import.meta.url).pathname;
@@ -253,6 +253,7 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   p.px.parfum = true; p.px.reduc = 0; p.px.barre = p.px.barreMax = 0.65 * p.max;
   const hp = p.hp;
   enc.blesser(p, 0.65 * p.max);
+  for (const f of enc.differe.splice(0)) f(); // fin de l'action
   verif(!p.px.parfum && Math.abs((hp - p.hp) / p.max - 0.77) < 1e-6 && a.hp === a.max, "Pollux : jauge vidée = −12 % des PV max et équipe soignée");
   enc.blesser(p, p.hp + 1);
   verif(p.phase === 2 && p.px.reduc === 0.9 && p.av === 0, "Pollux : phase 2, réduction rétablie, agit aussitôt");
@@ -404,6 +405,39 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif((texte.split("\n").filter((l) => / 0 AV /.test(l)).join("\n").split("entrée en scène")[1] || "").match(/CriticalDamageBase \+2 %/g)?.length === 4, "Invincible dévasté : 1 Gloire par allié au début du combat");
 }
 {
+  // Karma (Ombre 3020) : première Malédiction au 2e tour du boss (compteur à 2), sur le dernier allié de l'équipe à égalité d'étiquette (7 combats filmés).
+  const st = { hp: 9000, atk: 3000, df: 1800, spd: 120, cr: 0.5, cd: 1, dmg: 0, brk: 0, err: 0, heal: 0, ehr: 0, elation: 0, batk: 700, bdef: 500, bhp: 1200, effets: [], eidolon: 0 };
+  const o = D("ombre").find((x) => String(x.id) === "3020"), part = moitiesDe("ombre", o, o.etages.find((x) => x.etage === 4), "normal")[1];
+  const DATAX = { ennemis: D("ennemis"), capacites: D("capacites"), calage: { facteurDegats: 1, parMode: {} }, corruption: D("corruption"), boss: D("boss"), ia: D("ia") };
+  const j = []; journaliser(j);
+  simulerMoitie(["kafka", "blackswan", "luocha", "gallagher"].map((k) => ({ kit: k, id: k, st: { ...st } })), "ombre", part.niv, part.moitie, DATAX, 1, 1, "colere");
+  journaliser(null);
+  const l = j[0].filter((x) => /karma : (?!Étreinte)|: Malédiction \(/.test(x)).slice(0, 4).map((x) => x.split(" | ")[4]);
+  verif(/Dent de sabre/.test(l[0]) && /Malédiction fragmentâme/.test(l[1]) && /^gallagher : Malédiction/.test(l[2]) && /Griffe de fer/.test(l[3]), "Karma : Dent de sabre, puis Malédiction sur le dernier de l'équipe et Griffe de fer");
+  const w = [0, 0], s = { rand: () => (w[0] + w[1] + 0.5) / 200, has: () => false }, eq = ["aion", "sw999"].map((name) => ({ name, spd: 100, atk: 1000, cr: 0, cd: 0 }));
+  for (let n = 0; n < 200; n++) w[eq.indexOf(tirePorteur(s, eq))]++;
+  verif(w[0] <= 2, "Tirage de l'attaquant principal : Aha presque jamais face à Louve LV.999");
+  const elus = (noms) => { let i = 0; const q = noms.map((name) => ({ name, spd: 100, atk: 1000, cr: 0, cd: 0 })), g = { rand: () => (i++ + 0.5) / 200, has: () => false }, c = noms.map(() => 0); while (i < 200) c[q.indexOf(tirePorteur(g, q))]++; return c; };
+  verif(elus(["bladem", "ashveil", "hyacine"])[0] >= 190 && elus(["luciole", "dahlia"])[0] >= 190 && elus(["sw999", "sparxie", "perle"])[0] >= 190, "Tirage de l'attaquant principal : Ashveil, Hyacine, Dahlia, Sparxie et Perle rares face à un porteur principal");
+  verif(elus(["sw999", "evanescia"]).every((x) => x >= 90), "Tirage de l'attaquant principal : Louve LV.999 et Evanescia élues toutes les deux");
+  verif(elus(["kafka", "hysilens", "blackswan"])[0] >= 190, "Tirage d'un soutien : Kafka passe avant Hysilens et Cygne noir");
+  // Tirages des soutiens : étiquettes AITagList et valeurs posées par les capacités (Rin, Anaxa).
+  const tirs = (noms, o, plus = {}) => {
+    const q = noms.map((name) => ({ name, spd: 100, atk: 1000, cr: 0, cd: 0, alive: true, pm: plus.pm, voie: ["anaxa", "theherta"].includes(name) ? "Mage" : "" }));
+    const g = { rand: () => (n++ + 0.5) / 200, has: (k) => noms.includes(k), get: (k) => q.find((x) => x.name === k), allies: q, extra: [], g: {} };
+    let n = 0, v = 0;
+    while (n < 200) if (tirePorteur(g, q, o) === q[0]) v++;
+    return v;
+  };
+  verif(tirs(["hyacine", "phainon"], TIRAGE_DIMANCHE) <= 3 && tirs(["topaz", "phainon"], TIRAGE_DIMANCHE) > 170, "Dimanche : l'étiquette « avec invocation » compte pour Topaz, pas pour Hyacine");
+  verif(tirs(["anaxa", "phainon"]) === 100 && tirs(["anaxa", "theherta"]) <= 1, "Anaxa : attaquant secondaire dès qu'un autre perso de l'Érudition est là");
+  verif(tirs(["archer", "rin"], undefined, { pm: 20 }) >= 197 && tirs(["archer", "rin"], undefined, { pm: 60 }) <= 3, "Archer et Rin : Archer d'abord, Rin quand elle a assez de gemmes");
+  verif(tirs(["blade", "jingliu"], TIRAGE_TINGYUN) < 25 && tirs(["kafka", "acheron"], TIRAGE_SPARKLE) === 0, "Tingyun évite les attaquants sans besoin d'ATQ, Sparkle ceux sans besoin de CRIT");
+  verif(tirs(["acheron", "welt"], TIRAGE_SPARKLE) === 100, "Sparkle : Achéron et Welt tous les deux servis");
+  const vite = (name, spd, voie) => ({ name, spd, voie, alive: true });
+  verif(maitreMarch({ has: () => false, allies: [vite("feixiao", 130, "Rogue"), vite("robin", 170, "Shaman"), vite("topaz", 120, "Rogue")] }, null).name === "feixiao", "March 7th • la Chasse : l'attaquant le plus rapide comme maître");
+}
+{
   // L'Immortel crépusculaire (Ombre 3023) : invocations continues, Pouvoir de subsistance, phase 2.
   const st = { hp: 9000, atk: 5000, df: 1800, spd: 150, cr: 1, cd: 2, dmg: 0.6, brk: 0, err: 0, heal: 0, ehr: 0.4, elation: 0, batk: 700, bdef: 500, bhp: 1200, effets: [], eidolon: 0 };
   const o = D("ombre").find((x) => String(x.id) === "3023"), part = moitiesDe("ombre", o, o.etages.find((x) => x.etage === 4), "normal")[1];
@@ -415,6 +449,21 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   for (const m of ["crépusculaire invoque Soldat", "crépusculaire invoque Rameau", "Pouvoir de subsistance", "crépusculaire : phase 2", "Demoiselle immortelle"]) verif(new RegExp(m).test(texte), `Immortel crépusculaire : ${m}`);
   const p2 = texte.split("crépusculaire : phase 2")[1] || "";
   verif(!/crépusculaire invoque (Soldat|Balistaire)/.test(p2), "Immortel crépusculaire : que des Branches en phase 2");
+  { // Projection dans le miroir : copie un ennemi avec ses PV à elle ; Magoret : s'enfuit à sa 3e action, la vague continue sans lui.
+    const faible = { ...st, atk: 1, batk: 1, dmg: 0, cr: 0 }, joue = (vagues) => {
+      const l = []; journaliser(l);
+      simulerMoitie(["danheng", "tingyun", "asta", "luocha"].map((k) => ({ kit: k, id: k, st: { ...faible } })), "chaos", { niveau: 85, cycles: 6 }, { vagues }, DATAX, 1, 1);
+      journaliser(null); return l[0].join("\n");
+    };
+    const miroir = joue([["3012010@85.3.0", "3013010@85.3.0", "3012010@85.3.0"]]), magoret = joue([["800205009@85.1.57", "3013010@85.3.0"], ["3013010@85.3.0"]]);
+    verif((miroir.match(/Projection dans le miroir » devient/g) || []).length === 2, "Projection dans le miroir : chacune devient un autre ennemi");
+    verif(/Magoret séquenceur : Pfiou/.test(magoret) && !/Magoret séquenceur vaincu/.test(magoret) && !/Pfiou[\s\S]*Magoret séquenceur :/.test(magoret), "Magoret : s'enfuit une fois, sans être vaincu");
+  }
+  { // Automate grizzly : Provocation ; Argenti de Fiction pure : l'Âme libérée va à une statue.
+    const n = Object.keys(DATAX.ennemis), l = [], joue = (vagues, mode) => { l.length = 0; journaliser(l); simulerMoitie(["danheng", "tingyun", "asta", "luocha"].map((k) => ({ kit: k, id: k, st: { ...st, atk: 200, batk: 100 } })), mode, { niveau: 80, cycles: 12 }, { vagues }, DATAX, 3, 1); journaliser(null); return l.map((x) => x.join("\n")).join("\n"); };
+    verif(/subit provocation \(Automate grizzly\)/.test(joue([[n.findLast((k) => k.startsWith("1013010@"))]], "chaos")), "Automate grizzly : Provocation");
+    verif(/Argenti : Âme tenace sur/.test(joue([["3021020@85.1.215", n.findLast((k) => k.startsWith("3024012@"))]], "chaos")), "Argenti (Fiction pure) : Âme libérée sur une statue");
+  }
   const cx = DATAX.capacites, prm = (i) => (cx[i] || {}).params || [];
   verif(prm("202401616")[0] === 0.25 && prm("202401610")[1] === 0.5 && prm("202401617")[1] === 0.1, "Immortel crépusculaire : paramètres de la 4.8");
 }
@@ -627,5 +676,100 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   let fini = true;
   try { Battle.prototype.toursInseres.call(s); } catch { fini = false; }
   verif(fini && s.acteur === autre && x.succession, "Louve d'argent sans cible sur son terrain : la reprise attend");
+}
+{ // Voracité : la barre rendue est touchée dès le suivi suivant (Herta et Jade s'enchaînaient sans fin en Fiction pure)
+  const enc = Object.create(Rencontre.prototype);
+  enc.s = { t: 5, acteur: { name: "herta" }, nActions: 3, nSuivi: 1 };
+  const e = { transition: enc.cleAttaque() }, act = { transition: enc.cleAction() };
+  verif(enc.enTransition(e) && enc.enTransition(act), "nouvelle barre : le reste de l'attaque est perdu");
+  enc.s.nSuivi = 2;
+  verif(!enc.enTransition(e) && enc.enTransition(act), "nouvelle barre : le suivi suivant la touche, sauf Réjuvénation (après toute l'action)");
+}
+{ // Équipes plus risquées (calcul.js) : seulement si leur meilleur combat dépasse celui de l'équipe retenue, et jouables ensemble
+  const { equipesARisque } = await import("../assets/js/domain/calcul.js");
+  const noms = ["a1", "a2", "a3", "b1", "b2", "b3", "x", "y"], stats = Object.values(compte.personnages).find((p) => p.stats && p.stats.hp);
+  const personnages = Object.fromEntries([...noms, "luocha", "huohuo"].map((id, i) => [id, { ...stats, id, gameId: 90000 + i }]));
+  const retenues = [{ membres: ["a1", "a2", "a3", "luocha"], choix: "A" }, { membres: ["b1", "b2", "b3", "huohuo"], choix: "B" }];
+  // Faux worker : `note(membres, graine)` rend un combat.
+  const lancer = async (note, essais, vus = []) => {
+    const joues = [];
+    const pool = [0, 1].map(() => ({ postMessage({ data: d }) { joues.push(d); setTimeout(() => this.onmessage({ data: { type: "fin", res: { choix: d.choix || "neuf", l: Array.from({ length: d.n }, (_, i) => note(d.membres, d.deb + i)) } } }), 0); } }));
+    return { r: await equipesARisque(pool, { personnages }, { vus }, retenues, essais, () => {}), joues };
+  };
+  const points = { cle: "points", noeuds: [{ max: 3000 }, { max: 3000 }] };
+  // « x » : un beau combat sur quatre, perdu trois fois sur quatre ; les autres restent sous le record.
+  const fort = (m, g) => (m.includes("x") ? { p: g % 4 ? 0 : 3500, v: g % 4 ? 0 : 1, c: 5 } : { p: 2900, v: 1, c: 5 });
+  const { r, joues } = await lancer(fort, points);
+  verif(r[0] && r[0].membres.join() === "a1,a2,a3,x" && r[0].choix === "A" && r[0].record === 3500 && r[0].chance === 0.25 && r[0].perdu === 0.75, `équipes risquées : le soigneur cède sa place, record, chances et défaites justes (${JSON.stringify(r[0])})`);
+  verif(r[1] === null, "équipes risquées : le même perso n'est pas proposé dans deux nœuds");
+  const finale = joues.filter((d) => d.deb >= 5000), parEquipe = {};
+  for (const d of finale) parEquipe[`${d.k}|${d.membres}`] = (parEquipe[`${d.k}|${d.membres}`] || 0) + d.n;
+  verif(joues.every((d) => d.deb >= 900) && Object.values(parEquipe).length > 0 && Object.values(parEquipe).every((n) => n === 100), "équipes risquées : 100 combats neufs par équipe gardée");
+  verif((await lancer(() => ({ p: 3000, v: 1, c: 5 }), points)).r.every((z) => z === null), "équipes risquées : rien à égalité avec le record de l'équipe retenue");
+  // Sans points (Chaos, Arbitrage) : moins de cycles = mieux, un combat perdu ne compte jamais comme record
+  const cycles = { cle: "cycles", noeuds: [{ victoire: 1, min: 4 }, { victoire: 1, min: 4 }] };
+  const ch = (await lancer((m, g) => (m.includes("x") ? { v: g % 2, c: g % 2 ? 3 : 1, p: 0 } : { v: 1, c: 5, p: 0 }), cycles)).r[0];
+  verif(ch && ch.record === 3 && ch.chance === 0.5, `équipes risquées : en cycles, seules les victoires comptent (${ch && ch.record})`);
+  // Équipe déjà vue par l'exploration : reprise avec son équipement ; écartée si elle partage un perso avec l'autre nœud
+  const vu = (membres) => ({ k: 0, membres, choix: "V", l: [{ p: 9000, v: 1, c: 1 }] });
+  const e = await lancer((m) => ({ p: m.includes("y") && m.includes("x") ? 4000 : 100, v: 1, c: 5 }), points, [vu(["a1", "a2", "x", "y"]), vu(["a1", "x", "y", "b1"])]);
+  verif(e.r[0] && e.r[0].membres.join() === "a1,a2,x,y" && e.r[0].choix === "V" && !e.joues.some((d) => d.k === 0 && d.membres.includes("b1")), "équipes risquées : équipes de l'exploration reprises, sans perso de l'autre nœud");
+}
+// Équipement final : un cône pris à une autre équipe pour un gain de bruit est rendu (Chaos 12 stellaire : un cône retiré à Robin pour un point de mieux chez Ruan Mei)
+{
+  const { finirMode } = await import("../assets/js/domain/sim/modes.js");
+  const s = D("chaos").find((x) => String(x.id) === "1037"), niv = s.etages.find((e) => String(e.id) === "5612");
+  const persos = compte.personnages, inventaire = [{ id: "j23026", s: 1, n: 1 }, { id: "j23044", s: 1, n: 1 }, { id: "j23019", s: 1, n: 1 }];
+  const P = (kit, cone) => ({ ...(persos[kit] || {}), kit, st: (persos[kit] || {}).st || {}, cone });
+  const equipes = [["robin", "phainon"], ["ruanmei", "kafka"]].map((membres) => ({ membres }));
+  const personnages = { robin: P("robin", { id: "j23026", s: 1 }), phainon: P("phainon", { id: "j23044", s: 1 }), ruanmei: P("ruanmei", null), kafka: P("kafka", null) };
+  const choix = [
+    { k: 1, id: "ruanmei", base: 100, combos: [{ hypo: { cone: { id: "j23044", s: 1 } }, note: 101 }] },
+    { k: 0, id: "phainon", base: 100, combos: [{ hypo: null, note: 100 }] },
+  ];
+  const r = finirMode({ mode: "chaos", saison: s, niv, personnages, inventaire, DATA, nFinal: 2 }, { equipes }, choix);
+  const gain = r.equipes.reduce((t, e) => t + e.gain.note, 0), portes = r.equipes.flatMap((e) => Object.values(e.cones)).filter((c) => c && c.id === "j23044").length;
+  verif(gain >= 0 && portes <= 1, `équipement final : jamais moins bon que celui porté sur l'étage entier (${Math.round(gain)}, ${portes} exemplaire)`);
+}
+// Bénédiction conseillée au Roi : la meilleure des trois jouées une par une, rendue avec le résultat (nom et texte du jeu).
+{
+  const { finirMode, noteMoitie } = await import("../assets/js/domain/sim/modes.js");
+  const saison = D("arbitrage").at(-1), niv = saison.niveaux.find((n) => n.boss), { personnages } = compte;
+  for (const [difficulte, membres] of [["normal", ["aion", "aventurine", "sw999", "yaoguang"]], ["stellaire", ["aion", "aventurine", "sw999", "yaoguang"]], ["normal", ["kafka", "hysilens", "ruanmei", "aventurine"]]]) {
+    const r = finirMode({ mode: "arbitrage", saison, niv, difficulte, personnages, DATA, nFinal: 6 }, { equipes: [{ membres }] }), b = r.equipes[0].bonus;
+    const p = moitiesDe("arbitrage", saison, niv, difficulte)[0], { team } = equipePourSim(membres, personnages);
+    const notes = p.niv.buffsRoi.map((x) => [x.nom, noteMoitie("arbitrage", simulerMoitie(team, "arbitrage", { ...p.niv, roiChoisi: x.nom }, p.moitie, DATA, 6, 7))]).sort((x, y) => y[1] - x[1]);
+    verif(notes.length === 3 && b && b.texte && b.nom === notes[0][0] && notes[0][1] > notes[2][1], `bénédiction du Roi (${difficulte}, ${membres[0]}) : ${b && b.nom} conseillée ; ${notes.map((x) => `${x[0]} ${Math.round(x[1])}`).join(", ")}`);
+  }
+}
+// Places des invocations : Pom-Pom en phase 2, ordre vu sur deux combats filmés (BV1xssW66E6J).
+{
+  const u = (n) => ({ n, alive: true }), boss = u("boss"), r = { champ: [boss] };
+  for (const n of ["feu", "phys", "bleu", "jaune"]) Rencontre.prototype.placer.call(r, u(n), boss, "KeepOnEdge");
+  const vu = r.champ.map((x) => x.n).join(" ");
+  Rencontre.prototype.placer.call(r, u("fin"), boss);
+  Rencontre.prototype.placer.call(r, u("debut"), boss, "First");
+  verif(vu === "phys jaune boss bleu feu" && r.champ[0].n === "debut" && r.champ.at(-1).n === "fin", `places des invocations : ${vu}`);
+}
+// Fiction pure : toutes les saisons « Ferveur » ont leur famille de règles, toutes les bénédictions sont jouées sans erreur.
+{
+  const fever = D("fiction").filter((x) => x.type === "Fever"), st = { hp: 60000, atk: 6000, df: 4000, spd: 120, cr: 0.5, cd: 1, dmg: 0.5, brk: 0.5, err: 0, heal: 0.3, ehr: 0.5, elation: 0, batk: 1000, bdef: 500, bhp: 1200, effets: [], eidolon: 0 };
+  const team = () => ["himeko", "kafka", "castorice", "luocha"].map((k) => ({ kit: k, id: k, st: { ...st } })), sans = [], rates = [], vus = new Set();
+  for (const s of fever) {
+    const p = moitiesDe("fiction", s, s.etages.at(-1), "normal")[0], regle = p.niv.fever.regle;
+    if (regle === "commun") sans.push(s.id);
+    for (const b of s.buffsAuChoix) {
+      const buff = FEVER_CLES[b.nom];
+      if (!buff) { sans.push(b.nom); continue; }
+      if (vus.has(regle + buff)) continue;
+      vus.add(regle + buff);
+      const l = [];
+      journaliser(l);
+      const r = simulerMoitie(team(), "fiction", { ...p.niv, fever: { ...p.niv.fever, buff } }, p.moitie, DATA, 1, 1);
+      journaliser(null);
+      if (!(r.points.med > 0) || !l[0].some((x) => /Ferveur combative/.test(x)) || (regle === "cassure" && !l[0].some((x) => /Cassure ×3/.test(x)))) rates.push(`${s.id} ${b.nom}`);
+    }
+  }
+  verif(!sans.length && !rates.length, `Fiction pure : ${fever.length} saisons « Ferveur », ${vus.size} bénédictions jouées ${[...sans, ...rates].join(", ")}`);
 }
 if (ko) process.exit(1);

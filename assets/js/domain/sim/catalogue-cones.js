@@ -102,7 +102,7 @@ export const CONES = [
     id: "btbio", voie: "Harmonie", r: 5, nom: "But the Battle Isn't Over", motif: /battle isn.?t over/,
     base: { hp: 1164, atk: 529, def: 463 }, stats: { err: [10, 12, 14, 16, 18] },
     effets: [{ t: "dmgAllieSuivant", v: [0.3, 0.35, 0.4, 0.45, 0.5] }],
-    texte: "RÉG +10–18 % ; compétence : le prochain allié à agir +30–50 % DGT ; PC sur ultime (non modélisé)",
+    texte: "RÉG +10–18 % ; compétence : le prochain allié à agir +30–50 % DGT ; +1 PC tous les 2 ultimes lancés sur un allié",
   },
   {
     id: "earthly", voie: "Harmonie", r: 5, nom: "Earthly Escapade", motif: /earthly escapade/,
@@ -215,8 +215,8 @@ export const CONES = [
 
 /*
  * Tous les autres cônes du jeu (172 en 4.7), générés depuis ses données
- * (equipement-jeu.js) : stats du panneau exactes, effets lus dans le texte, conditions
- * supposées remplies (`approx`). Les cônes vérifiés ci-dessus gardent la priorité.
+ * (equipement-jeu.js) : stats du panneau exactes, effets lus dans le texte, puis
+ * conditions suivies en combat (ci-dessous) ; `approx` ne reste que sur un cône ajouté sans relecture. Les cônes vérifiés ci-dessus gardent la priorité.
  */
 const VOIE_JEU = { Warrior: "Destruction", Rogue: "Chasse", Mage: "Érudition", Shaman: "Harmonie", Warlock: "Nihilité", Knight: "Préservation", Priest: "Abondance", Memory: "Souvenir", Elation: "Allégresse" };
 const echapper = (t) => normal(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -275,17 +275,17 @@ if (t23003 && !(t23003.effets || []).some((e) => e.t === "dmgAllieSuivant")) t23
 /* Le long de la rive : la Bulle du vide est un malus posé à chaque attaque (MEquip_23024_Main) : Rêve flétri d'Achéron, Exploratrice des abîmes. */
 const t23024 = CONES.find((c) => c.idJeu === "23024");
 if (t23024 && !(t23024.effets || []).some((e) => e.t === "bulleVide")) t23024.effets = [...(t23024.effets || []), { t: "bulleVide", v: [1, 1, 1, 1, 1] }];
-/* Lumières nocturnes (Robin) : recharge par attaque alliée (5 cumuls, perdus à l'ultime) ; ATQ et DGT d'équipe posés par l'ultime. */
+/* Lumières nocturnes : recharge par attaque alliée (5 cumuls, perdus à l'ultime) ; ATQ et DGT d'équipe posés par l'ultime. */
 const t23026 = CONES.find((c) => c.idJeu === "23026");
 if (t23026) {
   t23026.effets = t23026.effets.map((e) => ({ ...e, t: { errPct: "noctErr", atkPct: "noctAtk", dmg: "noctDmg" }[e.t] || e.t }));
-  t23026.approx = "exact sur Robin ; sur un autre personnage, conditions supposées remplies";
+  t23026.approx = undefined;
 }
 /* Retour aux ténèbres : après un coup critique, chance fixe de dissiper 1 bonus de la cible (texte du jeu). */
 const t21031 = CONES.find((c) => c.idJeu === "21031");
 if (t21031) {
   t21031.effets = [...(t21031.effets || []), { t: "dissipeBonusCrit", v: [0.16, 0.2, 0.24, 0.28, 0.32] }];
-  t21031.approx = "bonus ennemis simulés dissipables : Barrière (Gepard) ; chance = taux critique × chance fixe";
+  t21031.approx = undefined;
 }
 
 /* Thus Burns the Dawn (Phaénon) : « Soleil ardent » (DGT +60 % S1) seulement après l'ultime, pendant
@@ -303,7 +303,7 @@ const serie = (a, b) => [0, 1, 2, 3, 4].map((i) => a + ((b - a) * i) / 4);
 const EFFETS_RELUS = {
   21001: [{ t: "dmg", v: serie(0.12, 0.24), si: "parMalus3" }], // Bonne nuit et dors bien : par malus de la cible
   21010: [{ t: "memeCible", v: serie(0.08, 0.16) }], // Coup d'épée
-  21053: [{ t: "dmg", v: serie(0.12, 0.2), equipe: true, si: "attaquantBouclier" }], // Une route à jamais paisible
+  21053: [{ t: "bouclierDonne", v: serie(0.12, 0.24) }, { t: "dmg", v: serie(0.12, 0.2), equipe: true, si: "attaquantBouclier" }], // Une route à jamais paisible
   21064: [{ t: "vulnComidgt", v: serie(0.06, 0.1) }],
   22002: [{ t: "dmgPostUlt", v: serie(0.18, 0.3) }],
   23000: [{ t: "atkParEnnemi", v: serie(0.09, 0.15) }, { t: "dmgRuptureCamp", v: serie(0.3, 0.5) }],
@@ -321,6 +321,7 @@ for (const [id, eff] of Object.entries(EFFETS_RELUS)) {
   if (c) { c.effets = eff; c.approx = undefined; }
 }
 { const c = CONES.find((x) => x.idJeu === "22006"); if (c) c.effets = [...c.effets, { t: "tracons", v: serie(0.6, 1) }]; }
+{ const c = CONES.find((x) => x.idJeu === "24003"); if (c) c.effets = [...c.effets, { t: "energieMortDot", v: serie(4, 6) }]; } // MEquip_24003_Main, OnListenCharacterDie
 /* Relus sans écart avec le jeu : bonus de départ, conditions suivies, effets permanents. */
 for (const id of ["20000", "20004", "21003", "21008", "21009", "21016", "21022", "21040", "23024", "23034", "23057", "23065", "24001", "24002", "24003"]) {
   const c = CONES.find((x) => String(x.idJeu) === id);
@@ -331,6 +332,9 @@ for (const id of ["20000", "20004", "21003", "21008", "21009", "21016", "21022",
 const PERMANENTS = {
   21006: [{ t: "dmgFua", v: serie(0.24, 0.48) }],
   21017: [{ t: "dmgBasic", v: serie(0.24, 0.48) }, { t: "dmgSkill", v: serie(0.24, 0.48) }],
+  23005: [{ t: "aggroPct", v: serie(2, 2) }], // MEquip_23005_Main, AggroAddedRatio
+  23030: [{ t: "aggroPct", v: serie(5, 5) }], // MEquip_23030_Main, AggroAddedRatio
+  23039: [{ t: "soinRecu", v: serie(0.2, 0.4) }], // AbilityProperty, HealTakenRatio
   23010: [{ t: "dmgSkill", v: serie(0.18, 0.3) }, { t: "dmgUlt", v: serie(0.18, 0.3) }],
   23016: [{ t: "dmgFua", v: serie(0.3, 0.5) }],
   23033: [{ t: "energieDebut", v: serie(30, 40) }],

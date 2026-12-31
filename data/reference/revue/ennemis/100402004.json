@@ -1,10 +1,10 @@
 {
  "id": "100402004",
  "nom": "Gepard",
- "groupe": "Fiction pure — Sans fondement",
- "sous": "Apparaît dans : Fiction pure « Facéties de Youci » ; Fiction pure « Sans fondement ».",
+ "groupe": "Pure fiction — Sans fondement",
+ "sous": "Apparaît dans : Pure fiction « Facéties de Youci » ; Pure fiction « Sans fondement ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 85) présent dans Fiction pure. Modélisé à la main dans boss.json. 5 capacités. Bilan de la fiche : 1 exact, 6 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveau 85) présent dans Pure fiction. Modélisé à la main dans boss.json. 5 capacités. Bilan de la fiche : 1 exact, 6 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

@@ -109,7 +109,7 @@
    "groupe": "Compétences",
    "titre": "Talent — Annihilation du prana",
    "jeu": "Invoque le Seigneur de la foudre en début de combat : VIT 60, 3 frappes par action (10 max). Chaque frappe (ATQ de suivi) : 66 % de l'ATQ (82,5 % niv. 15) sur un ennemi aléatoire, 25 % sur les adjacents. +1 frappe = +10 VIT ; après son action, VIT et frappes reviennent à la base. Il disparaît si Jing Yuan tombe.",
-   "sim": "KITS.seigneur.turn : n frappes de 66 % sur une cible aléatoire + 25 % aux autres (50 % avec E1), robustesse 5 ; VIT 60 + 10 par frappe au-delà de 3 ; retour à 3 frappes après l'action.",
+   "sim": "KITS.seigneur.turn : n frappes de 66 % sur une cible aléatoire + 25 % aux autres (50 % avec E1), robustesse 5 ; VIT 60 + 10 par frappe au-delà de 3 ; retour à 3 frappes après l'action. Si Jing Yuan est contrôlé, le Seigneur perd son action (ajouté le 2026-12-30).",
    "statut": "exact",
    "note": "Les 3 cibles du modèle sont toujours présentes (ennemis restants non suivis).",
    "source": "texte du jeu ; AvatarSkillConfig 120404",

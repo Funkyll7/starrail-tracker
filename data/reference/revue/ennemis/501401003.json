@@ -1,10 +1,10 @@
 {
  "id": "501401003",
  "nom": "@SparxmaniaOfficiel",
- "groupe": "Arbitrage d'anomalie — Crise cyber",
- "sous": "Apparaît dans : Arbitrage d'anomalie « Crise cyber ».",
+ "groupe": "Arbitre de l'instable — Crise cyber",
+ "sous": "Apparaît dans : Arbitre de l'instable « Crise cyber ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 120) présent dans Arbitrage d'anomalie. Joue ses capacités selon son fichier d'IA (Monster_W5_Vtuber_00_AI.json). 9 capacités. Bilan de la fiche : 3 exact, 3 approché, 5 absent, 0 faux.",
+ "resume": "petit boss (niveau 120) présent dans Arbitre de l'instable. Joue ses capacités selon son fichier d'IA (Monster_W5_Vtuber_00_AI.json). 9 capacités. Bilan de la fiche : 3 exact, 3 approché, 5 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -78,9 +78,10 @@
    "groupe": "Coups",
    "titre": "À vos micros !",
    "jeu": "« À vos micros ! » (Skill03, phases 1/2, recharge 1, délai initial 1) — Commence un Battle Boost, et sélectionne un personnage cible qui entre dans le terrain secondaire tandis que les autres personnages restent dans le terrain principal pour apporter leur soutien. Pendant le Battle Boost, les comicompétences ne peuvent cibler que les unités de son équipe dans le terrain secondaire. Un compte à rebours du Battle Boost apparaît dans l'ordre d'action.\\nLe Battle Boost se dissipe lorsque l'une de ces conditions est remplie : le compte à rebours se termine, le personnage cible dans le terrain secondaire subit un coup fatal, toutes les unités de son équipe dans le terrain secondaire sont éliminées, ou aucun personnage cible ne peut combattre dans le terrain secondaire. Paramètres du jeu : [0.6, 0, 4, 0.3, 0.6, 0.3].",
-   "sim": "Battle Boost : un allié passe seul sur le terrain secondaire et agit aussitôt ; 3 Lectueuses en phase 1, Modo et 2 Lectueuses en phase 2 ; compte à rebours de VIT 40 (250 AV) ; les autres alliés n'atteignent que le boss et ses Ports, à DGT subis −60 %. L'allié est tiré au hasard, un porteur de dégâts comptant double (événement 20040, Base_Common_CompareDPTWithDamageCarry). Reste approché : la puissance de combat qui pondère ce tirage ; sa formule n'est pas dans les fichiers du jeu, elle est prise égale pour tous.",
+   "sim": "Battle Boost : un allié passe seul sur le terrain secondaire et agit aussitôt ; 3 Lectueuses en phase 1, Modo et 2 Lectueuses en phase 2 ; compte à rebours de VIT 40 (250 AV) ; les autres alliés n'atteignent que le boss et ses Ports, à DGT subis −60 %. L'allié est tiré au hasard (événement 20040) : son poids est sa puissance de combat (VIT/100 × ATQ × (1 + TC × DGT CRIT)) multipliée par le carré de son étiquette DamageCarry. En vidéo, l'élu change d'un duel à l'autre avec la même équipe : le choix est bien tiré au hasard, ce n'est ni toujours le plus fort ni toujours le premier de l'équipe. Étiquettes relevées en auto-combat : 100 pour Louve d'argent LV.999, Evanescia, Luciole, Aventurine • Croisette, Lame • Mortenax et Saber ; 10 au plus pour Aha, Sparxie, Ashveil, Dahlia, Hyacine et Perle, jamais élus face à eux, et pour Hysilens et Cygne noir, qui passent après Kafka ; Gilgamesh passe à 10 avec Saber. Archer vaut 100, ou 10 quand Rin a assez de gemmes ; Anaxa vaut 100, ou 1 avec un autre perso de l'Érudition ; Achéron et Welt ont le même rang. Des joueurs ont aussi vu élire en auto Kafka, Castorice, Évernuit, Lame, Feixiao, Clara et Rappa. Reste approché : l'étiquette des attaquants jamais vus en auto-combat, absente des fichiers et supposée à 100.",
    "statut": "approche",
-   "source": "Monster_W5_Vtuber_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
+   "source": "Monster_W5_Vtuber_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole ») ; formule de puissance : honkai-star-rail.fandom.com/wiki/Auto-Battle ; vidéos https://www.bilibili.com/video/BV1H62pzTE9V (p8, p12) et https://www.bilibili.com/video/BV1Fn2HzwEfa (p7, p8) ; étiquettes : https://www.bilibili.com/video/BV1H62pzTE9V (p1, p8, p9), https://www.bilibili.com/video/BV1RoHR6MEae (p26 à p29), https://www.bilibili.com/video/BV1W7t469ESf (p6), https://www.bilibili.com/video/BV1AMo6BbEtT (p2, p3), https://www.bilibili.com/video/BV1W1b46tEXC, https://www.bilibili.com/video/BV1dCYnzJE2Q et https://www.bilibili.com/video/BV1a2HW61Ez2 (p8, p9) ; Kafka avant Hysilens et Cygne noir : arca.live/b/hkstarrail/153155183, hoyolab.com/article/43807055, playing-games.com/963354 et wikiwiki.jp/star-rail (page Kafka) ; Archer, Rin et Anaxa : Avatar_TohsakaRin_00_Ability et Avatar_Anaxa_00_Ability ; Achéron et Welt : forum.gamer.com.tw/C.php?bsn=72822&snA=6994",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-501401004",

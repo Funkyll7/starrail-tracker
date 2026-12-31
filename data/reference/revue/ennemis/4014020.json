@@ -1,10 +1,10 @@
 {
  "id": "4014020",
  "nom": "Le Donateur, capitaine des Légions, Lance de la Fureur",
- "groupe": "Mémoire du chaos — Écho des ténèbres",
- "sous": "Apparaît dans : Mémoire du chaos « Loin de chez soi » ; Mémoire du chaos « Souffle de l'autre rive » ; Mémoire du chaos « Pilier de la genèse » ; Mémoire du chaos « Grande finale » ; Mémoire du chaos « Écho des ténèbres » ….",
+ "groupe": "Mémoire du Chaos — Écho des ténèbres",
+ "sous": "Apparaît dans : Mémoire du Chaos « Loin de chez soi » ; Mémoire du Chaos « Souffle de l'autre rive » ; Mémoire du Chaos « Pilier de la genèse » ; Mémoire du Chaos « Grande finale » ; Mémoire du Chaos « Écho des ténèbres » ….",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 90, 92, 95) présent dans Arbitrage d'anomalie, Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W4_Hearse_00_AI.json). 4 capacités. Bilan de la fiche : 2 exact, 2 approché, 2 absent, 0 faux.",
+ "resume": "petit boss (niveaux 90, 92, 95) présent dans Arbitre de l'instable, Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_W4_Hearse_00_AI.json). 4 capacités. Bilan de la fiche : 2 exact, 2 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

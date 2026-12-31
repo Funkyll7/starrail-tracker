@@ -1,10 +1,10 @@
 {
  "id": "803401203",
  "nom": "Parieur décadent",
- "groupe": "Ombre apocalyptique — Primate parieur",
- "sous": "Apparaît dans : Ombre apocalyptique « Incitation au jeu » ; Ombre apocalyptique « Primate parieur ».",
+ "groupe": "Fantômes de l'apocalypse — Primate parieur",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Incitation au jeu » ; Fantômes de l'apocalypse « Primate parieur ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 80) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W3_Aventurine_00_AI_IF.json). 22 capacités. Bilan de la fiche : 3 exact, 9 approché, 5 absent, 0 faux.",
+ "resume": "petit boss (niveaux 80) présent dans Fantômes de l'apocalypse. Joue ses capacités selon son fichier d'IA (Monster_W3_Aventurine_00_AI_IF.json). 22 capacités. Bilan de la fiche : 3 exact, 9 approché, 5 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -108,10 +108,10 @@
    "groupe": "Passifs et phases",
    "titre": "PassiveSkillInitiate",
    "jeu": "« PassiveSkillInitiate » (PassiveSkillInitiate, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-803401210",
@@ -158,59 +158,59 @@
    "groupe": "Passifs et phases",
    "titre": "SkillP01",
    "jeu": "« SkillP01 » (SkillP01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.3, 0.95, 0.01, 49, 99, 1.1].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-803401215",
    "groupe": "Passifs et phases",
    "titre": "SkillEX01",
    "jeu": "« SkillEX01 » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1, 1.5].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-803401216",
    "groupe": "Passifs et phases",
    "titre": "SkillEX02",
    "jeu": "« SkillEX02 » (SkillEX02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "sim": "Sans effet en combat : dans les fichiers du jeu, elle ne pose rien, vaut 0 ou n'est jamais lue.",
+   "statut": "exact",
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-803401217",
    "groupe": "Passifs et phases",
    "titre": "SkillEX03",
    "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 0.45].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-803401218",
    "groupe": "Passifs et phases",
    "titre": "SkillEX04",
    "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.01].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-803401219",
    "groupe": "Coups",
    "titre": "Points",
    "jeu": "« Points » (SkillP02, phases 1/2, recharge 1, délai initial 1) — Au cours du combat, toutes les unités gagnent des points qui se réinitialisent entre chaque phase. Lorsque les points des cibles sont inférieurs à ceux des unités alliées, les DGT subis par les unités alliées sont considérablement réduits, et accorde Protection de robustesse. Lorsque les points des cibles sont supérieurs ou égaux à ceux des unités alliées, les DGT subis par les unités alliées sont augmentés. Paramètres du jeu : [].",
-   "sim": "Tout est joué (ennemis-propres.js, AVENTURINE_IF) : points des deux camps, DGT subis réduits et robustesse protégée quand l'équipe est devant ou derrière, remise à zéro à chaque phase. En phase 1, l'équipe part de 8 points : 80 points de dés dans les fichiers, 88 au plus relevés en jeu (guide gamersky.com, version 2.5) ; 9 en phase 2, écrit dans les fichiers.",
-   "statut": "approche",
-   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu ; gamersky.com/handbook/202409/1817522.shtml : 88 points au plus en phase 1. Le départ à 8 en est déduit (88 moins 80 de dés), jamais lu en jeu.",
+   "sim": "Tout est joué (ennemis-propres.js, AVENTURINE_IF) : points des deux camps, DGT subis réduits et robustesse protégée quand l'équipe est devant ou derrière, remise à zéro à chaque phase. L'équipe part de 8 points en phase 1 et de 9 en phase 2, le boss de 49 puis 99.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu ; honkai-star-rail.fandom.com/wiki/Daring_Diceroller (Gameplay Notes) : 8 et 9 points de départ, 49 et 99 pour le boss ; gamersky.com/handbook/202409/1817522.shtml : 88 points au plus en phase 1, soit 8 et les 80 des dés.",
    "maj": "2026-12-24"
   },
   {
@@ -238,10 +238,10 @@
    "groupe": "Passifs et phases",
    "titre": "SkillEX05",
    "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   }
  ],
  "genere": true

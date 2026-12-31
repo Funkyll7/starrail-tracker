@@ -1,10 +1,10 @@
 {
  "id": "1004010",
  "nom": "Cocolia",
- "groupe": "Mémoire du chaos — Épreuves de l'Hiver éternel",
- "sous": "Apparaît dans : Mémoire du chaos « Épreuves de l'Hiver éternel » ; Mémoire du chaos « Faveur de l'Ambre » ; Mémoire du chaos « La tribulation de Ferfroid » ; Mémoire du chaos « Recherche de chaleur hyperboréenne » ; Mémoire du chaos « Accalmie » ….",
+ "groupe": "Mémoire du Chaos — Épreuves de l'Hiver éternel",
+ "sous": "Apparaît dans : Mémoire du Chaos « Épreuves de l'Hiver éternel » ; Mémoire du Chaos « Faveur de l'Ambre » ; Mémoire du Chaos « La tribulation de Ferfroid » ; Mémoire du Chaos « Recherche de chaleur hyperboréenne » ; Mémoire du Chaos « Accalmie » ….",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 65, 88, 90) présent dans Mémoire du chaos. Modélisé à la main dans boss.json. 6 capacités. Bilan de la fiche : 1 exact, 7 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveaux 65, 88, 90) présent dans Mémoire du Chaos. Modélisé à la main dans boss.json. 6 capacités. Bilan de la fiche : 1 exact, 7 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

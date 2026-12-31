@@ -106,7 +106,7 @@
       "jeu": "Quand elle élimine un ennemi avec son ATQ normale, sa compétence ou son ultime, Seele passe en état renforcé et joue un tour supplémentaire. Dans l'état renforcé, ses DGT augmentent de 80 % pendant 3 tours (niv. 10/10). Une élimination pendant le tour supplémentaire ne le redéclenche pas.",
       "sim": "Seele élimine un ennemi (coup de Seele) : tour supplémentaire immédiat et état renforcé (DGT, PÉN de la trace A4) ; un seul tour supplémentaire à la fois. Le tour supplémentaire ne décompte pas ses effets.",
       "statut": "exact",
-      "note": "Codé le 2026-12-24 : le tour supplémentaire n'existait pas en rencontre. Constaté dans le journal d'un combat de Fiction pure.",
+      "note": "Codé le 2026-12-24 : le tour supplémentaire n'existait pas en rencontre. Constaté dans le journal d'un combat de Pure fiction.",
       "source": "Avatar_Advanced_Seele_00_Ability.json, talent : OnTriggerDeath puis tour inséré",
       "params": [
         {

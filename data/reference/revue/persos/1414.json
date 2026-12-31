@@ -31,11 +31,11 @@
       "cle": "comp",
       "groupe": "Compétences",
       "titre": "Compétence — Terre, mère de vie",
-      "jeu": "1 PC. Désigne l'Alter ego (dernière cible) et accorde à tous un bouclier de 20 % ATQ + 400 pendant 3 tours (niv. 10 ; 23 % + 512,5 au niv. 12) ; les boucliers de DHPT se cumulent jusqu'à 300 % du bouclier de la compétence. Énergie +30. Pas de robustesse.",
-      "sim": "dhComp : Alter ego (DPS prioritaire), bouclier à toute l'équipe, cumulable jusqu'à 300 %, durée remise à 3 tours du porteur à chaque pose puis bouclier perdu ; +30 énergie. Auto-combat du jeu : compétence si un allié n'a plus de bouclier, sinon à partir de 3 points.",
+      "jeu": "1 PC. Désigne l'Alter ego (dernière cible) et accorde à tous un bouclier de 20 % ATQ + 400 pendant 3 tours (niv. 10 ; 23 % + 512,5 au niv. 12) ; les boucliers de Dan Heng • Permansor Terrae se cumulent jusqu'à 300 % du bouclier de la compétence. Énergie +30. Pas de robustesse.",
+      "sim": "dhComp : Alter ego (en auto, même tirage que la compétence de Tingyun : puissance × étiquette d'attaquant, × 0,1 pour qui n'a pas besoin d'ATQ), bouclier à toute l'équipe, cumulable jusqu'à 300 %, durée remise à 3 tours du porteur à chaque pose puis bouclier perdu ; +30 énergie. Auto-combat du jeu : compétence si un allié n'a plus de bouclier, sinon à partir de 3 points.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-24 : la durée de 3 tours est maintenant décomptée.",
-      "source": "Avatar_DanHengPT_00_Ability.json, Skill02_Phase02, DanHengPT_AddShield, MAvatar_DanHengPT_00_Shield (StackShield) ; IA Mul_DanHengPT_BuffBPSkill",
+      "source": "Avatar_DanHengPT_00_Ability.json, Skill02_Phase02, DanHengPT_AddShield, MAvatar_DanHengPT_00_Shield (StackShield) ; IA Mul_DanHengPT_BuffBPSkill ; Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar/Avatar_DanHengPT_00_ComplexSkillAI.json",
       "params": [
         {
           "cle": "comp.mult",
@@ -55,13 +55,14 @@
           "defaut": 30,
           "unite": "énergie"
         }
-      ]
+      ],
+      "maj": "2026-12-30"
     },
     {
       "cle": "ult",
       "groupe": "Compétences",
       "titre": "Ultime — Lumière absolue du dragon",
-      "jeu": "Physique 300 % ATQ à tous (niv. 10 ; 330 % avec E3) + bouclier 20 % ATQ + 400 à tous. Renforce le Draco : quand il agit, ATQ de suivi 80 % ATQ de DHPT sur tous + DGT additionnels du type de l'Alter ego = 80 % ATQ de l'Alter ego sur tous ; fin après 2 actions du Draco. Coût 135, énergie rendue 5. Robustesse 60 (20).",
+      "jeu": "Physique 300 % ATQ à tous (niv. 10 ; 330 % avec E3) + bouclier 20 % ATQ + 400 à tous. Renforce le Draco : quand il agit, ATQ de suivi 80 % ATQ de Dan Heng • Permansor Terrae sur tous + DGT additionnels du type de l'Alter ego = 80 % ATQ de l'Alter ego sur tous ; fin après 2 actions du Draco. Coût 135, énergie rendue 5. Robustesse 60 (20).",
       "sim": "dhUlt : énergie → 5, hit 3,0 × ATQ AOE rob. 20 (\"ult\"), boucliers, dracoRenf = 2 (E2 : 4), E1 : +1 PC et g.dhE1 = 3, E6 : hit 3,3 × ATQ de l'Alter ego sur tous, mom(), tribbieFua().",
       "statut": "exact",
       "source": "texte du jeu",
@@ -108,7 +109,7 @@
       "cle": "talent",
       "groupe": "Compétences",
       "titre": "Talent — Formes de vertu manifestes",
-      "jeu": "Quand un allié devient Alter ego, invoque le Draco spiritus (VIT initiale 165). Quand le Draco agit : dissipe 1 malus de chaque allié, bouclier 10 % ATQ + 200 pendant 3 tours à tous (cumul ≤ 300 % de celui de la compétence). Disparaît si DHPT ou l'Alter ego tombe. (niv. 10 ; 11,5 % + 256,25 au niv. 12).",
+      "jeu": "Quand un allié devient Alter ego, invoque le Draco spiritus (VIT initiale 165). Quand le Draco agit : dissipe 1 malus de chaque allié, bouclier 10 % ATQ + 200 pendant 3 tours à tous (cumul ≤ 300 % de celui de la compétence). Disparaît si Dan Heng • Permansor Terrae ou l'Alter ego tombe. (niv. 10 ; 11,5 % + 256,25 au niv. 12).",
       "sim": "Draco (VIT 165) : à chaque action, 1 malus retiré à chaque allié, bouclier de 10 % ATQ + 200 à tous pendant 3 tours. Sans renfort, sa capacité vise l'équipe (1 Flamme divine à Phaénon) ; renforcée, elle vise les ennemis (robustesse 20).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-24 : le malus retiré à chaque action n'était pas codé.",
@@ -142,8 +143,8 @@
       "cle": "a2",
       "groupe": "Traces",
       "titre": "A2 — Élégance",
-      "jeu": "ATQ de l'Alter ego +15 % de l'ATQ de DHPT à l'utilisation de la compétence.",
-      "sim": "dhAlter : ae.atk += 0,15 × ATQ de DHPT (une seule fois, retiré au changement d'Alter ego).",
+      "jeu": "ATQ de l'Alter ego +15 % de l'ATQ de Dan Heng • Permansor Terrae à l'utilisation de la compétence.",
+      "sim": "dhAlter : ae.atk += 0,15 × ATQ de Dan Heng • Permansor Terrae (une seule fois, retiré au changement d'Alter ego).",
       "statut": "exact",
       "source": "texte du jeu",
       "params": [
@@ -159,7 +160,7 @@
       "cle": "a4",
       "groupe": "Traces",
       "titre": "A4 — Exubérance",
-      "jeu": "Début du combat : action de DHPT avancée de 40 %. Quand l'Alter ego attaque : +6 énergie à DHPT et action du Draco avancée de 15 %.",
+      "jeu": "Début du combat : action de Dan Heng • Permansor Terrae avancée de 40 %. Quand l'Alter ego attaque : +6 énergie à Dan Heng • Permansor Terrae et action du Draco avancée de 15 %.",
       "sim": "Départ avancé de 40 % ; +6 énergie et Draco avancé de 15 % à chaque attaque de l'Alter ego.",
       "statut": "exact",
       "note": "Vérifié le 2026-12-24.",
@@ -223,7 +224,7 @@
       "groupe": "Eidolons",
       "titre": "E1 — Mue des écailles antiques",
       "jeu": "Ultime : +1 PC et PÉN de RÉS (tous types) de l'Alter ego +18 % 3 tours.",
-      "sim": "dhUlt : gagnePC ; g.dhE1 = 3 ; hit() l.1109 : pen +0,18 pour l'Alter ego ; décompté à chaque tour de DHPT.",
+      "sim": "dhUlt : gagnePC ; g.dhE1 = 3 ; hit() l.1109 : pen +0,18 pour l'Alter ego ; décompté à chaque tour de Dan Heng • Permansor Terrae.",
       "statut": "exact",
       "source": "texte du jeu"
     },
@@ -289,7 +290,7 @@
       "jeu": "Max 135. ATQ +20, compétence +30, ultime +5 ; +6 par attaque de l'Alter ego (A4).",
       "sim": "Départ à 50 % du maximum. ATQ normale +20, compétence +30, ultime +5 après avoir vidé la jauge ; énergie de chaque attaque ennemie reçue selon l'attaque ; +10 par ennemi éliminé.",
       "statut": "exact",
-      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Fiction pure) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
+      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Pure fiction) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
       "maj": "2026-12-25"
     },
     {
@@ -310,6 +311,16 @@
       "statut": "exact",
       "note": "Vérifié le 2026-12-24 : l'avance est bien comptée par action, l'ancienne remarque était périmée.",
       "source": "Avatar_DanHengPT_00_Ability.json, MAvatar_DanHengPT_00_LongLing"
+    },
+    {
+      "cle": "auto-allie",
+      "groupe": "Particularités",
+      "titre": "Auto-combat : allié visé",
+      "jeu": "En auto, le jeu tire l'allié au hasard, selon sa puissance de combat et le carré de son étiquette d'attaquant. Un perso qui n'a pas besoin d'ATQ compte dix fois moins.",
+      "sim": "battle.js cibleSoutien et TIRAGE_TINGYUN : la même règle. Reste approché : la valeur de l'étiquette d'attaquant, absente des fichiers et supposée à 100 pour les persos jamais vus en auto.",
+      "statut": "approche",
+      "source": "Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar/Avatar_DanHengPT_00_ComplexSkillAI.json",
+      "maj": "2026-12-30"
     }
   ],
   "maj": "2026-12-24"

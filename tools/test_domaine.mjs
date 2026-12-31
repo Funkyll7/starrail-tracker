@@ -5,9 +5,10 @@
 import { TRACES_JEU } from "../assets/js/domain/sim/traces-jeu.js";
 import assert from "node:assert/strict";
 import { lireReponse, fusionImport, tracesImportees } from "../assets/js/domain/mihomo.js";
-import { convertirHoyolab, importerDansCompte, voiesDesRecords, completerVoies, voiesNouvelles, fichesDesVoies, memeCompte, voiesNonLues } from "../assets/js/domain/hoyolab.js";
+import { convertirHoyolab, importerDansCompte, voiesDesRecords, completerVoies, voiesNouvelles, fichesDesVoies, memeCompte, voiesNonLues, voiesIntactes } from "../assets/js/domain/hoyolab.js";
 import { fusionner, Compte, VIDE } from "../assets/js/domain/compte.js";
-import { statsPourSim, kitPour } from "../assets/js/domain/sim/profils.js";
+import { statsPourSim, kitPour, NOM_KIT, nomOfficiel, repondA } from "../assets/js/domain/sim/profils.js";
+import { ordreJeu } from "../assets/js/ui/images.js";
 import { deltaDepuisRolls } from "../assets/js/domain/sim/palier.js";
 
 let n = 0;
@@ -72,9 +73,37 @@ ok("réponse vide refusée", () => {
 
 ok("Robin n'est pas Robin • Summeretto", () => {
   assert.equal(kitPour({ nom: "Robin" }), "robin");
-  assert.equal(kitPour({ nom: "Robin • Summeretto" }), null);
+  assert.equal(kitPour({ nom: "Robin • Summeretto" }), "robinest");
   assert.equal(kitPour({ nom: "Cygne noir" }), "blackswan");
   assert.equal(kitPour({ nom: "Achéron" }), "acheron");
+});
+
+ok("noms français officiels : fiches, recherche et textes du site", () => {
+  const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  for (const x of Object.values(JSON.parse(lire("data/reference/persos.json")).persos)) {
+    if (/NICKNAME/.test(x.nom)) continue;
+    const nom = x.nom.replace(/\u00a0/g, " "), kit = kitPour({ gameId: x.id });
+    assert.equal(NOM_KIT[kit].replace(/^(March 7th) \(.*/, "$1"), nom);
+    assert.ok(repondA({ nom, gameId: x.id }, x.nomEn), `${nom} introuvable en anglais`);
+  }
+  assert.equal(nomOfficiel({ nom: "Silver Wolf LV.999" }), "Louve d'argent Niv. 999");
+  assert.equal(nomOfficiel({ nom: "March 7th", gameId: 1224 }), "March 7th (Chasse)");
+  assert.equal(nomOfficiel({ nom: "Ma Kafka", gameId: 1005 }), "Ma Kafka");
+  assert.ok(repondA({ nom: "Sunday" }, "dimanche") && repondA({ nom: "Huohuo" }, "Fuofuo") && !repondA({ nom: "Robin" }, "dimanche"));
+  const c = new Compte();
+  c.data.personnages = { phainon: { id: "phainon", nom: "Phainon", voie: "Destruction" } };
+  assert.equal(c.personnages.phainon.nom, "Phaénon");
+  assert.equal(c.data.personnages.phainon.nom, "Phainon", "le compte enregistré ne change pas");
+});
+
+ok("aucun ancien nom de personnage ou de mode dans un texte affiché en français", () => {
+  const racine = new URL("../", import.meta.url), lire = (f) => readFileSync(new URL(f, racine), "utf8");
+  const dossier = (d) => readdirSync(new URL(d, racine)).filter((f) => /\.(js|json)$/.test(f)).map((f) => d + f);
+  const faux = /(?<![\wÀ-ÿ])(Dimanche|Fuofuo|Hanabi|Acheron|Phainon|Aglaea|Boothill|Misha|Black Swan|Numby|Netherwing(?! consumes)|Mydéimos|Robin • Summeretto|Seigneur-foudre|Dan Heng • (PT|IL)|DHPT|Mémoire du chaos|Fiction pure|Ombre apocalyptique|Arbitrage|Ombre(?! stagnante| gardienne| en décomposition| de Feixiao| dans la nuit| du croissant| n'est ni)|Salle de l['’]oubli)(?![\wÀ-ÿ])/g;
+  const textes = ["index.html", "version.json", "data/modes/index.json", ...dossier("data/tierlist/"), ...["persos/", "ennemis/", "modes/", ""].flatMap((g) => dossier(`data/reference/revue/${g}`)), ...dossier("assets/js/ui/")].map((f) => [f, lire(f)]);
+  textes.push(["data/en/ui.json (français)", Object.keys(JSON.parse(lire("data/en/ui.json"))).join("\n")]);
+  textes.push(["battle.js (journal)", lire("assets/js/domain/sim/battle.js").split("\n").filter((l) => l.includes("s.say(")).join("\n")]);
+  assert.deepEqual(textes.flatMap(([f, t]) => [...new Set(t.match(faux) || [])].map((x) => `${f} : ${x}`)), [], "noms officiels : NOM_KIT (profils.js) et data/modes/index.json");
 });
 
 ok("import : notes gardées, stats remplacées", () => {
@@ -153,7 +182,7 @@ ok("rolls → stats (base exacte)", () => {
 console.log(`${n} tests passés`);
 
 /* ----------------------- équipement hypothétique ----------------------- */
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { equipementHypothetique, statsPourSim as sps } from "../assets/js/domain/sim/profils.js";
 import { lireConfig, configVersSets } from "../assets/js/domain/sim/sets.js";
 import { trouverCone } from "../assets/js/domain/sim/catalogue-cones.js";
@@ -431,6 +460,10 @@ ok("calculateur HoYoLAB : panneau porté, 4e sous-stat annoncée ignorée, super
     const om = (s) => etoilesDepuisHoyolab("ombre", { groups: [{ schedule_id: 3022 }], all_floor_detail: [{ maze_id: 30224, star_num: 3, is_tierce: true, node_1: n(s), node_2: n(3500), node_3: n(3000) }] }, ombre)[0].val.extra;
     assert.equal(om(3700), 1); assert.equal(om(3600), 0);
   });
+  ok("Record en 0 cycle : gardé à 0, et inconnu si l'étage n'a pas été joué", () => {
+    assert.equal(lire([{ ...normale, round_num: 0 }])[0].val.cycles, 0);
+    assert.equal(lire([{ maze_id: 5611, star_num: 3, round_num: 0 }])[0].val.cycles, null);
+  });
   ok("Étoile stellaire : un nouvel import ne l'efface pas", () => {
     const c = { data: { jeu: { a: { etoiles: 3, extra: 1 } } }, modifier() {} };
     Compte.prototype.enregistrerEtoilesJeu.call(c, [{ cle: "a", val: { etoiles: 3, extra: 0, source: "hoyolab" } }]);
@@ -607,18 +640,40 @@ ok3("arbre des traces : chaque point a sa place officielle, aucune place partag�
     assert.ok(!p.eidolons.some((e) => e.texte.includes("#{")), p.nom);
   }
 });
+/* --- Personnages Novaflare : textes et version du compte (1.241.0) --- */
+const { readFileSync: lireF, readdirSync: dossier } = await import("node:fs");
+const { NIVEAUX_COMP } = await import("../assets/js/domain/sim/niveaux-comp.js");
+const { TRACES_ORIGINE, tracesDe } = await import("../assets/js/domain/sim/traces-jeu.js");
+const NOVA = Object.keys(NIVEAUX_COMP).filter((i) => NIVEAUX_COMP[i].some((c) => c.id === `1${i}${c.id.slice(-2)}` && !c.type.startsWith("Memo")));
+ok3("Novaflare : la fiche montre les textes renforcés, la version d'origine reste à part", () => {
+  assert.equal(NOVA.length, 10, NOVA.join(" "));
+  const net = (s) => s.replace(/[^\p{L}\p{N}]/gu, ""), regles = dossier(new URL("../docs/regles", import.meta.url));
+  for (const i of NOVA) {
+    const p = fiches.persos[i], o = p.origine, doc = net(lireF(new URL(`../docs/regles/${regles.find((f) => f.startsWith(i))}`, import.meta.url), "utf8")); // relu à part dans les fichiers du jeu
+    assert.ok(o && p.competences.every((c) => c.id.startsWith(`1${i}`)) && o.competences.every((c) => c.id.startsWith(i)), p.nom);
+    assert.equal(p.eidolons.length, 6);
+    for (const e of p.eidolons) assert.ok(doc.includes(net(e.texte)), `${p.nom} E${e.rang} : ${e.texte}`);
+    assert.ok(o.eidolons.some((e) => !doc.includes(net(e.texte))), `${p.nom} : eidolons d'origine`);
+    for (const q of arbresJeu[i]) for (const s of q.sk || []) assert.ok(p.competences.some((c) => c.id === s), `${p.nom}, arbre : ${s}`);
+    assert.ok(tracesDe(i, { renforce: false }) === TRACES_ORIGINE[i] && tracesDe(i, {}).majeures[1].id.startsWith(`1${i}`), p.nom);
+  }
+});
+ok3("Novaflare : HoYoLAB dit quelle version le compte joue", () => {
+  const lire = (id, champs, arbre) => convertirHoyolab({ avatar_list: [{ id, name: "x", rank: 0, level: 80, element: "imaginary", relics: [], ornaments: [], properties: [], ranks: [], skills: [{ point_id: `${arbre}001`, level: 6 }], ...champs }] }).persos[0].renforce;
+  assert.equal(lire(1004, { cur_enhanced_id: 1 }, 11004), true);
+  assert.equal(lire(1004, { cur_enhanced_id: 0 }, 1004), false);
+  assert.equal(lire(1004, { cur_enhanced_id: 0 }, 11004), true, "arbre renforcé : version Novaflare");
+  assert.equal(lire(1004, {}, 1004), undefined, "réponse muette : rien n'est changé");
+  assert.equal(lire(1308, { cur_enhanced_id: 0 }, 1308), undefined, "pas de version Novaflare");
+});
 /* --- Arrivée des personnages à l'import (1.204.0) --- */
-const { taille, faits, changement, enTrop } = await import("../assets/js/domain/arrivee.js");
-ok3("arrivée : les icônes tiennent à l'écran, avec la place des Voies", () => {
+const { taille, changement, enTrop } = await import("../assets/js/domain/arrivee.js");
+ok3("arrivée : les icônes tiennent à l'écran, avec le titre et le bouton", () => {
   for (const [n, larg, haut] of [[65, 390, 844], [65, 390, 664], [101, 412, 915], [65, 1280, 720], [1, 1920, 1080]]) {
     const s = taille(n, larg, haut), rangs = Math.ceil(n / Math.floor((Math.min(1000, larg - 32) + 6) / (s + 6)));
     assert.ok(s >= 26 && s <= 76, `${n} ${larg}x${haut} : ${s}`);
-    assert.ok(rangs * (s + 6) + s < haut - 200, `${n} ${larg}x${haut} : ${rangs} rangs de ${s}`);
+    assert.ok(rangs * (s + 6) < haut - 200, `${n} ${larg}x${haut} : ${rangs} rangs de ${s}`);
   }
-});
-ok3("arrivée : chiffres du compte, même sans relique ni vitesse", () => {
-  assert.equal(faits([{ nom: "A", rarete: 5, cone: {}, reliques: [{ niveau: 15 }], stats: { spd: 160.4 } }]).length, 4);
-  assert.equal(faits([{ nom: "A", rarete: 4 }]).length, 2);
 });
 ok3("arrivée : nouveau, mis à jour ou inchangé depuis le dernier import", () => {
   const rel = (v, set = "A") => ({ slot: 1, set, niveau: 15, main: { k: "hp", v: 705 }, subs: [{ k: "cr", v }] });
@@ -636,6 +691,28 @@ ok3("arrivée : personnages inconnus de HoYoLAB, sauf Voies liées et déjà gar
   assert.deepEqual(enTrop(c, [f("kafka", 1005)]).map((p) => p.id), ["saber"]);
   assert.deepEqual(enTrop(c, []), [], "réponse vide : rien à proposer");
 });
+ok3("Voies en arrière-plan : rien de changé, supprimé ou ajouté entre-temps n'est écrasé", () => {
+  const p = (id, gameId, x = {}) => ({ id, gameId, nom: id, eidolon: 0, nonLu: true, ...x });
+  const avant = { a: p("a", 1001), b: p("b", 8003), c: p("c", 8005) }, lue = [p("a", 1001, { eidolon: 6, nonLu: false }), p("b", 8003), p("c", 8005), p("d", 8007)];
+  const garde = (l) => voiesIntactes(avant, l, lue).map((f) => f.id);
+  assert.deepEqual(garde({ ...avant, a: { ...avant.a, notes: "à moi", maj: "x" } }), ["a", "b", "c", "d"], "une note n'empêche rien");
+  assert.deepEqual(garde({ a: p("a", 1001, { cone: { idJeu: "1" } }), b: p("b", 8003, { eidolon: 4 }), d: p("d", 8007) }), ["b"], "a rééquipée, eidolon de b lu dans un record, c supprimée, d ajoutée");
+});
+const { navigateur, extensionVieille, VERSION_EXT } = await import("../assets/js/domain/extension.js");
+ok3("extension : fiche du magasin ou installation à la main selon le navigateur", () => {
+  const manifeste = (f) => JSON.parse(readFileSync(new URL(`../extension/${f}`, import.meta.url), "utf8")).version;
+  assert.deepEqual([manifeste("manifest.json"), manifeste("manifest.firefox.json")], [VERSION_EXT, VERSION_EXT]);
+  const chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
+  const vu = (ua, o) => { const n = navigateur(ua, o); return [n.nom, !!n.magasin, n.mobile]; };
+  assert.deepEqual(vu(chrome), ["Chrome", false, false]);
+  assert.deepEqual(vu(chrome, { brave: true }), ["Brave", false, false]);
+  assert.deepEqual(vu(`${chrome} Edg/140.0`), ["Edge", true, false]);
+  assert.deepEqual(vu(`${chrome} OPR/120.0`, { marques: "Opera GX" }), ["Opera GX", false, false]);
+  assert.deepEqual(vu("Mozilla/5.0 (Android 15; Mobile; rv:142.0) Gecko/142.0 Firefox/142.0"), ["Firefox", true, true]);
+  assert.deepEqual(["Android 15; Mobile", "iPhone; CPU iPhone OS 18_0 like Mac OS X"].map((x) => { const n = navigateur(`Mozilla/5.0 (${x}) Safari/604.1`); return [n.mobile, n.android]; }), [[true, true], [true, false]]);
+  assert.equal(extensionVieille("1.3.0", navigateur(chrome)), true);
+  assert.equal(extensionVieille("1.3.0", navigateur("Firefox/142.0")), false, "Firefox la met à jour seul");
+});
 const { confier, TEXTES } = await import("../assets/js/domain/calcul.js");
 ok3("recherche : les données de combat partent une seule fois vers chaque cœur, en texte", () => {
   const ennemis = { a: 1 }, DATA = { ennemis, aideAha: 2 }, recus = [], w = { postMessage: (m) => recus.push(m) };
@@ -652,3 +729,66 @@ ok3("recherche : les données de combat partent une seule fois vers chaque cœur
   confier(w, { id: 3, type: "mode", data: { DATA: { ennemis } } });
   assert.equal(recus.length, 6, "autres données : renvoyées");
 });
+const { importerEtoilesJeu } = await import("../assets/js/ui/reglages.js");
+{
+  const appels = [], refus = new Set(["fiction,false"]);
+  let enVol = 0, max = 0;
+  const nuage = { hoyolab: async ({ quoi, ancien }) => {
+    appels.push(`${quoi},${ancien}`); max = Math.max(max, ++enVol);
+    await new Promise((r) => setTimeout(r, 5)); enVol--;
+    if (refus.delete(`${quoi},${ancien}`)) throw new Error("trop de demandes");
+    if (quoi === "ombre" && !ancien) throw new Error("panne");
+    return { data: {} };
+  } };
+  const vrai = globalThis.fetch;
+  globalThis.fetch = async () => ({ json: async () => [] });
+  const { texte } = await importerEtoilesJeu(nuage, { data: {}, personnages: {}, enregistrerEtoilesJeu: (l) => l.length });
+  globalThis.fetch = vrai;
+  ok3("étoiles : quatre modes en même temps, une demande refusée refaite, une panne n'arrête pas les autres", () => {
+    assert.equal(max, 4);
+    assert.equal(new Set(appels).size, 8);
+    assert.equal(appels.filter((a) => a === "fiction,false").length, 2);
+    assert.ok(texte.includes("Fantômes : panne") && !texte.includes("Fiction pure :"), texte);
+  });
+}
+
+ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, puis les plus récents", () => {
+  const p = (gameId, element, rarete = 5, niveau = 80, elevation) => ({ gameId, element, rarete, niveau, elevation });
+  const attendu = [p(1408, "phys"), p(1309, "phys"), p(1310, "fire"), p(1401, "ice"), p(1308, "lightning"), p(1412, "wind"), p(1407, "quantum"), p(1305, "imag"),
+    p(1301, "fire", 4), p(1211, "lightning", 5, 70, 6), p(1104, "ice", 5, 70, 5), p(1215, "phys", 4, 70, 5)];
+  assert.deepEqual([...attendu].reverse().sort(ordreJeu), attendu);
+});
+
+{
+  const { rang, SEUILS } = await import("./tierlist/publier.mjs");
+  const { compteReference, ROLLS_REF } = await import("./tierlist/reference.mjs");
+  const { roster } = await import("./tierlist/combats.mjs");
+  const lireTl = (f) => JSON.parse(readFileSync(new URL(`../data/tierlist/${f}.json`, import.meta.url), "utf8")), I = lireTl("index"), P = Object.values(compteReference()), ids = new Set(P.map((p) => p.gameId));
+  ok("tier list : même budget de sous-stats pour tous les persos de référence", () => {
+    for (const p of P) assert.ok(Object.values(p.rolls).reduce((a, b) => a + b, 0) <= ROLLS_REF && p.stats.hp > 0, p.id);
+  });
+  ok("tier list : chaque rang vient de son chiffre, dans l'ordre, et tous les persos y sont", () => {
+    for (const { id } of I.versions) {
+      const T = lireTl(id);
+      assert.deepEqual(T.seuils, SEUILS);
+      assert.deepEqual(Object.keys(T.modes), ["chaos", "fiction", "ombre", "arbitrage"]);
+      for (const [r, g] of Object.entries(T.global)) {
+        const k = r === "attaquant" ? r : "allie";
+        for (const a of g.liste) assert.equal(a.rang, rang(a.v, "global"), `${id} ${r} ${a.id}`);
+        assert.deepEqual(g.liste.map((a) => a.v), g.liste.map((a) => a.v).sort((a, b) => b - a));
+        Object.values(T.modes).forEach((m, i) => {
+          for (const a of m[r].liste) {
+            assert.equal(a.rang, rang(a.v, k), `${id} ${r} ${a.id}`);
+            assert.equal(a.rang, g.liste.find((x) => x.id === a.id && !x.ex === !a.ex).rangs[i]);
+            assert.ok(a.equipes.length && a.equipes.every((e) => e[0] in T.paliers), `${id} ${a.id}`);
+            // Attaquant : [palier, équipe…]. Allié : [palier, attaquant, avec lui, sans lui].
+            for (const [avec, sans] of a.equipes.map((e) => (r === "attaquant" ? [e.slice(1)] : [e[2], e[3]]))) {
+              assert.ok(avec[0].includes(a.id) && avec[0].every((y) => ids.has(y)) && !sans?.[0].includes(a.id), `${id} ${a.id}`);
+            }
+          }
+        });
+      }
+      if (id === I.versions[0].id) assert.deepEqual(Object.values(roster()).map((p) => p.gameId).filter((y) => !Object.values(T.global).some((g) => g.liste.some((a) => a.id === y))), [], "persos absents");
+    }
+  });
+}

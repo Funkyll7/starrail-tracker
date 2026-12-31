@@ -1,7 +1,7 @@
 {
  "id": "801503006",
  "nom": "Asat Pramad, Seigneur du Samvartasthâyi",
- "groupe": "Arbitrage — saison actuelle (Niveau caché)",
+ "groupe": "Arbitre de l'instable — saison actuelle (Niveau caché)",
  "sous": "niv. 120 : 801503006@120.3.169",
  "maj": "2026-12-24",
  "resume": "Asat Pramad, Seigneur du Samvartasthâyi : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
@@ -79,10 +79,10 @@
    "groupe": "Coups",
    "titre": "Duel des destinées convergentes",
    "jeu": "Lance plusieurs dés, en sélectionne un pour appliquer son effet sur les alliés, tandis que les effets restants s'appliquent sur les ennemis. Paramètres du jeu [] ; élément quantum ; cible autre ; phases [2, 3] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Arbitrage : deux jeux de trois dés en alternance (Moment d'Aha, barrière, DGT ; puis Affaiblissement, bouclier, DGT). Le dé choisi profite à l'équipe, les deux autres au camp ennemi : ultime du boss avancé, barrière qui bloque une attaque, bouclier de 5 % des PV max, Affaiblissement de 30 % pendant 2 tours, ou DGT de feu de 300 % et Forte réverbération à 90 %. Reste à confirmer : l'auto-combat est supposé garder le dé au poids AutoSelectWeight le plus haut (Moment d'Aha avec un personnage de l'Allégresse, sinon DGT).",
-   "statut": "approche",
-   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
-   "maj": "2026-12-24"
+   "sim": "Arbitre de l'instable : deux jeux de trois dés en alternance (Moment d'Aha, barrière, DGT ; puis Affaiblissement, bouclier, DGT). Le dé choisi profite à l'équipe, les deux autres au camp ennemi : ultime du boss avancé, barrière qui bloque une attaque, bouclier de 5 % des PV max, Affaiblissement de 30 % pendant 2 tours, ou DGT de feu de 300 % et Forte réverbération à 90 %. L'auto-combat garde le dé au poids AutoSelectWeight le plus haut : Moment d'Aha avec un personnage de l'Allégresse, sinon DGT. Relu sur 5 combats filmés en auto-combat, 12 choix sur 12 ; l'alternance des deux jeux de dés aussi.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu ; vidéos https://www.bilibili.com/video/BV1onWj6KET9, https://www.bilibili.com/video/BV18pW968E7C, https://www.bilibili.com/video/BV19pW26jEbz, https://www.bilibili.com/video/BV1eiWa63E66 et https://www.bilibili.com/video/BV1mNWa6aE7B",
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-801503008",
@@ -169,7 +169,7 @@
    "groupe": "Particularités",
    "titre": "Mécaniques modélisées à la main (boss.json)",
    "jeu": "Trois visages (Formation, Existence, Décadence) avec chacun sa capacité ; phase 3 : PV partagés, Formation et Existence non ciblables. Scud : 4 cumuls posés, quand le perso utilise Scud → DGT massifs à toute l'équipe, Forte réverbération (retard, ne peut pas agir), Siphon du prana sans bouclier/barrière. Duel des destinées convergentes : dés, un effet pour l'équipe, les autres pour les ennemis (dont Mise au tapis : DGT subis +). Que le spectacle commence (ordre d'action) : dissipe contrôles et Rupture d'Asat, lance son attaque de phase. Entrée en scène : invoque un Comédiologue. Paramètres : Incarnation [1, 1,1, 1,9, 1,7, 0, 0,35], Première partie [0,35, 0,25, 0,15, 0,3].",
-   "sim": "Scuds, dés, trois visages, « Que le spectacle commence » et « Entrée en scène » sont joués par le moteur d'après Monster_W5_AsatPramad_00_Ability.json. Mécanoïde épéiste (événement 60061) en phase 3 de l'Arbitrage.",
+   "sim": "Scuds, dés, trois visages, « Que le spectacle commence » et « Entrée en scène » sont joués par le moteur d'après Monster_W5_AsatPramad_00_Ability.json. Mécanoïde épéiste (événement 60061) en phase 3 de l'Arbitre de l'instable.",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"

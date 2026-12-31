@@ -1,10 +1,10 @@
 {
  "id": "5033010",
  "nom": "Protoplasme de Rampant des profondeurs",
- "groupe": "Arbitrage d'anomalie — saison actuelle",
- "sous": "Arbitrage d'anomalie « Niveau caché » : Cavalier (I) (niveau 95) vague 1",
+ "groupe": "Arbitre de l'instable — saison actuelle",
+ "sous": "Arbitre de l'instable « Niveau caché » : Cavalier (I) (niveau 95) vague 1",
  "maj": "2026-12-24",
- "resume": "Élite (niveau 95) présent dans : Arbitrage d'anomalie « Niveau caché ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Prédation interceptée ». Bilan de la fiche : 2 exact, 1 approché, 3 absent, 0 faux.",
+ "resume": "Élite (niveau 95) présent dans : Arbitre de l'instable « Niveau caché ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Prédation interceptée ». Bilan de la fiche : 2 exact, 1 approché, 3 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -68,7 +68,7 @@
    "cle": "apparition",
    "groupe": "Particularités",
    "titre": "Où il apparaît (saisons actuelles)",
-   "jeu": "Arbitrage d'anomalie « Niveau caché » : Cavalier (I) (niveau 95) vague 1.",
+   "jeu": "Arbitre de l'instable « Niveau caché » : Cavalier (I) (niveau 95) vague 1.",
    "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
    "statut": "info",
    "source": "data/modes/*.json"
@@ -76,7 +76,7 @@
   {
    "cle": "arbitrage-vagues",
    "groupe": "Particularités",
-   "titre": "Arbitrage : bonus de rencontre",
+   "titre": "Arbitre de l'instable : bonus de rencontre",
    "jeu": "Les particularités du niveau (Bain de sang, Écailles, etc.) s'appliquent à tous les ennemis du niveau ; voir fiche du niveau dans arbitrage.json.",
    "sim": "Le code lit ces particularités (lireParticularites, battle.js l.11866) et les applique à tous les ennemis de la rencontre.",
    "statut": "info",

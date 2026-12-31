@@ -16,7 +16,7 @@ import { sessionProbable } from "./nuage.js";
 import { CONFIG } from "../config.js";
 import { maintenant } from "../core/dom.js";
 import { VOIE_KIT } from "./sim/catalogue-cones.js";
-import { kitPour } from "./sim/profils.js";
+import { kitPour, nomOfficiel } from "./sim/profils.js";
 
 /** Voie manquante, retrouvée d'après le kit (rien n'est changé si le perso est inconnu). */
 function avecVoie(p) {
@@ -227,7 +227,11 @@ export class Compte {
   get personnages() {
     const out = {};
     // HoYoLAB ne donne pas la Voie : sans elle, la recherche essayait des cônes d'autres Voies et la fiche restait incomplète.
-    for (const [id, p] of Object.entries(this.data.personnages)) if (!p.supprime) out[id] = p.voie ? p : avecVoie(p);
+    for (const [id, p] of Object.entries(this.data.personnages)) {
+      if (p.supprime) continue;
+      const nom = nomOfficiel(p), q = p.voie ? p : avecVoie(p);
+      out[id] = nom === q.nom ? q : { ...q, nom }; // l'enregistrement garde le nom d'origine
+    }
     return out;
   }
 

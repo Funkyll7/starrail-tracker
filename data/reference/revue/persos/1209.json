@@ -194,8 +194,8 @@
       "groupe": "Traces",
       "titre": "A4 — La glace sourit aux audacieux",
       "jeu": "Sous Osmose avec l'acier, RÉS aux effets +20%.",
-      "sim": "battle.js ~1873 : +20% de résistance aux effets sous Osmose. Sans effet : ce boss n'applique pas de malus (TRACES_SANS_EFFET).",
-      "statut": "info",
+      "sim": "malusAllie : RÉS aux effets +20 % sous Osmose, lue quand un ennemi pose un malus.",
+      "statut": "exact",
       "source": "texte du jeu",
       "params": [
         {

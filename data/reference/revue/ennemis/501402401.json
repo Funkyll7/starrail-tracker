@@ -1,10 +1,10 @@
 {
  "id": "501402401",
  "nom": "Le conducteur martyr",
- "groupe": "Ombre apocalyptique — Brouillard du néant du navigateur",
- "sous": "Apparaît dans : Ombre apocalyptique « Brouillard du néant du navigateur ».",
+ "groupe": "Fantômes de l'apocalypse — Brouillard du néant du navigateur",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Brouillard du néant du navigateur ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveau 60) présent dans Ombre apocalyptique. Modélisé à la main dans boss.json. 11 capacités. Bilan de la fiche : 1 exact, 12 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveau 60) présent dans Fantômes de l'apocalypse. Modélisé à la main dans boss.json. 11 capacités. Bilan de la fiche : 1 exact, 12 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -71,11 +71,11 @@
    "groupe": "Passifs et phases",
    "titre": "Préparation du service...",
    "jeu": "« Préparation du service... » (Skill05, phase 2, recharge 1, délai initial 1) — Entre dans l'état Prêt à l'action, obtient l'effet Faiblesse protégée et utilise Nettoyage saturé lors de la prochaine action. Paramètres du jeu : [].",
-   "sim": "auroraArrive / auroraVolonte : Escadron Aurora (2 membres en phase 1, 4 en phase 2), Champ de force Aurora, action immédiate du boss (1.171.0).",
+   "sim": "auroraArrive / auroraVolonte : Escadron Aurora (2 membres en phase 1, 4 en phase 2), Champ de force Aurora, action immédiate du boss (1.171.0). Places vues sur deux combats filmés : chaque membre arrive contre le boss, à droite puis à gauche, et les premiers arrivés restent au bord. En phase 2, de gauche à droite : Anthracendre, Lumiaurore, le boss, Cobaltitude, Braziécarlate.",
    "statut": "exact",
    "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "maj": "2026-12-30"
   },
   {
    "cle": "coup-501402406",

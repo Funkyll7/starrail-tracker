@@ -1,10 +1,10 @@
 {
  "id": "3012040",
  "nom": "Créature mémorielle « Insatiable vanité »",
- "groupe": "Mémoire du chaos — L'air d'une chanson",
- "sous": "Apparaît dans : Donjons (échos, boss de monde) « Calice pourpre : Bourgeon de l'Érudition » ; Donjons (échos, boss de monde) « Caverne de la corrosion : Voie du Cavalier » ; Mémoire du chaos « L'air d'une chanson ».",
+ "groupe": "Mémoire du Chaos — L'air d'une chanson",
+ "sous": "Apparaît dans : Donjons (échos, boss de monde) « Calice pourpre : Bourgeon de l'Érudition » ; Donjons (échos, boss de monde) « Caverne de la corrosion : Voie du Cavalier » ; Mémoire du Chaos « L'air d'une chanson ».",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 80, 82, 92) présent dans Donjons (échos, boss de monde), Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W3_Ghost_00_AI.json). 3 capacités. Bilan de la fiche : 1 exact, 1 approché, 2 absent, 0 faux.",
+ "resume": "sbire (niveaux 80, 82, 92) présent dans Donjons (échos, boss de monde), Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_W3_Ghost_00_AI.json). 3 capacités. Bilan de la fiche : 1 exact, 1 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -40,9 +40,10 @@
    "groupe": "Passifs et phases",
    "titre": "Skill02",
    "jeu": "« Skill02 » (Skill02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Sans effet en combat : dans les fichiers du jeu, elle ne pose rien, vaut 0 ou n'est jamais lue.",
+   "statut": "exact",
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-301204003",

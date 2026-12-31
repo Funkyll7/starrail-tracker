@@ -1,10 +1,10 @@
 {
  "id": "1012020",
  "nom": "Automate araignée",
- "groupe": "Mémoire du chaos — Épreuves de l'Hiver éternel",
- "sous": "Apparaît dans : Mémoire du chaos « Recherche de chaleur hyperboréenne » ; Mémoire du chaos « Accalmie » ; Mémoire du chaos « À la dérive dans les mers astrales » ; Mémoire du chaos « Lutte de la pluie de larmes » ; Mémoire du chaos « Traces du Sanctus Medicus » ….",
+ "groupe": "Mémoire du Chaos — Épreuves de l'Hiver éternel",
+ "sous": "Apparaît dans : Mémoire du Chaos « Recherche de chaleur hyperboréenne » ; Mémoire du Chaos « Accalmie » ; Mémoire du Chaos « À la dérive dans les mers astrales » ; Mémoire du Chaos « Lutte de la pluie de larmes » ; Mémoire du Chaos « Traces du Sanctus Medicus » ….",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 36, 44, 55, 57, 60, 80, 82, 83, 88) présent dans Mémoire du chaos, Donjons (échos, boss de monde). Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 5 capacités. Bilan de la fiche : 3 exact, 2 approché, 1 absent, 0 faux.",
+ "resume": "sbire (niveaux 36, 44, 55, 57, 60, 80, 82, 83, 88) présent dans Mémoire du Chaos, Donjons (échos, boss de monde). Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 5 capacités. Bilan de la fiche : 3 exact, 2 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -68,10 +68,10 @@
    "groupe": "Passifs et phases",
    "titre": "Dé█solé█ █",
    "jeu": "« Dé█solé█ █ » (Skill04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   }
  ],
  "genere": true

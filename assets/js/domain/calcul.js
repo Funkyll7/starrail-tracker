@@ -499,7 +499,7 @@ async function centEssais(pool, propre, res, parties, objectifs, cyclesMax, prog
  * Rend, par nœud, null ou { membres, choix, record, chance (battre le meilleur combat de l'équipe retenue), perdu }.
  */
 const RISQUE = [8, 3, 100]; // combats du premier tri, équipes gardées par nœud, combats neufs
-async function equipesARisque(pool, propre, trouve, retenues, essais, progres) {
+export async function equipesARisque(pool, propre, trouve, retenues, essais, progres) {
   const points = essais.cle === "points", { personnages } = propre, ids = [...new Set(vivier(personnages, propre.exclus || [], { voies: true }))];
   const val = (x) => (points ? x.p : x.v ? -x.c : -Infinity), haut = (l) => l.reduce((m, x) => Math.max(m, val(x)), -Infinity), cle = (m) => m.slice().sort().join();
   const rejouer = async (l, deb, n) => {

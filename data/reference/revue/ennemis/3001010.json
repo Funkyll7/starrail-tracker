@@ -1,10 +1,10 @@
 {
  "id": "3001010",
  "nom": "Croupier mécanique de la Troupe Chocmar",
- "groupe": "Mémoire du chaos — Souffle de l'autre rive",
- "sous": "Apparaît dans : Mémoire du chaos « Veillée pantagruélique » ; Fiction pure « Néologisme nébuleux » ; Mémoire du chaos « Conflit de la Création » ; Mémoire du chaos « Loin de chez soi » ; Mémoire du chaos « Souffle de l'autre rive » ….",
+ "groupe": "Mémoire du Chaos — Souffle de l'autre rive",
+ "sous": "Apparaît dans : Mémoire du Chaos « Veillée pantagruélique » ; Pure fiction « Néologisme nébuleux » ; Mémoire du Chaos « Conflit de la Création » ; Mémoire du Chaos « Loin de chez soi » ; Mémoire du Chaos « Souffle de l'autre rive » ….",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 55, 70, 75, 78, 80, 82, 85, 88, 90) présent dans Donjons (échos, boss de monde), Mémoire du chaos, Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 1 capacité. Bilan de la fiche : 1 exact, 2 approché, 0 absent, 0 faux.",
+ "resume": "sbire (niveaux 55, 70, 75, 78, 80, 82, 85, 88, 90) présent dans Donjons (échos, boss de monde), Mémoire du Chaos, Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 1 capacité. Bilan de la fiche : 1 exact, 2 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

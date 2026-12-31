@@ -1,10 +1,10 @@
 {
  "id": "4032050",
  "nom": "Arc corrodé de la Marée noire",
- "groupe": "Fiction pure — Genèse des zones",
- "sous": "Apparaît dans : Fiction pure « Collection épique » ; Fiction pure « Roman sans texte » ; Fiction pure « Concepts illusoires » ; Fiction pure « Quand le mensonge devient vérité » ; Fiction pure « Genèse des zones » ….",
+ "groupe": "Pure fiction — Genèse des zones",
+ "sous": "Apparaît dans : Pure fiction « Collection épique » ; Pure fiction « Roman sans texte » ; Pure fiction « Concepts illusoires » ; Pure fiction « Quand le mensonge devient vérité » ; Pure fiction « Genèse des zones » ….",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 55, 65, 75, 80, 82, 85, 95) présent dans Arbitrage d'anomalie, Donjons (échos, boss de monde), Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 2 capacités. Bilan de la fiche : 2 exact, 1 approché, 1 absent, 0 faux.",
+ "resume": "sbire (niveaux 55, 65, 75, 80, 82, 85, 95) présent dans Arbitre de l'instable, Donjons (échos, boss de monde), Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 2 capacités. Bilan de la fiche : 2 exact, 1 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

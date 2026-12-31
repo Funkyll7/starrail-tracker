@@ -2892,17 +2892,243 @@ Fluidité, solutions discutées avec le garde-fou :
 - Voies : le calculateur HoYoLAB a sa propre session, créée quand sa page « Améliorations recommandées » s'ouvre dans le navigateur (confirmé par le joueur dans Firefox, sans autre connexion). Sans elle, le site donne le lien au lieu de « connecte-toi ». Piste : l'ouvrir depuis l'extension (1.3.1).
 - Voies par le serveur retirées du site : le calculateur HoYoLAB répond « non connecté » avec ltuid_v2 et ltoken_v2 (essai réel du joueur, 2026-12-29). L'action `calculateur` reste dans la fonction Supabase, inutilisée. Profil public d'un autre joueur : 8 personnages, sans stats ni traces ; les scores des modes sont lisibles.
 
-### 1.207.0 — Fonds des personnages sur PC
-- `assets/img/fonds/<id>.webp` (2400 × 1080, 101 personnages, 18 Mo en tout, chargés un par un) : affiches officielles (compte HoYoLAB) sans nom, logo, étoiles ni cadre ; personnage au centre, côtés complétés par le décor flou. Sans affiche (sortie du jeu, Pionnier, March 7th, Lynx, Fu Xuan, Imbibitor Lunae) : illustration du jeu et son décor agrandi. Outils : `tools/fonds_persos/`.
-- `personnages.js` `fond` : si le fichier manque (personnage plus récent), l'illustration d'avant revient. Téléphone inchangé, aucun fond téléchargé.
+### 1.208.0 (2026-12-29)
+Choix de l'auto-combat, sans les fonds de personnages (la 1.207.0, sur `claude/dazzling-sagan-2wqhvk`, n'est pas publiée) :
+- `puissanceIA` (battle.js) : VIT/100 × ATQ × (1 + TC × DC), source wiki Auto-Battle, note 1. Remplace la puissance égale et l'ordre écrit à la main dans `tirePorteur` (Hoolay 20018, 20029, Super idole 20040), `sundayTarget`, `bronyaCible`, `perleCanon`.
+- Records rejoués avant et après, en auto et `MAIN=1` (200 combats) : aucun ne recule. Chaos 1037 dernier étage Stellaire 18 → 15 cycles (réel 11 ; 3 %), l'autre record du même étage 5 → 4 (réel 6) ; Ombre 3023 nœud 3, 3 710 → 3 753 (réel 3 802 ; 7,5 → 10 %).
+- 3 816 (Phaénon, Robin) : hors d'atteinte en auto (3 808 au plus), normal à la main, comme il est joué (3 831 ; 54,5 %).
+- Toujours rares : 3 860 et 29 680 (0,5 %), 2 722 (2 %), 27 320 (2,5 %), Chaos 11 cycles (3 %).
+- Fiches Hoolay, Karma, Super idole et soutiens corrigées. Karma vise un allié SANS étiquette DamageCarry (événement 20023), déjà joué ainsi. Reste approché : valeur de départ de l'étiquette.
+- Fiche « Points » du Parieur décadent : vérifiée (8 et 9 points de départ, wiki Daring_Diceroller) ; rien à changer dans le moteur.
+- Import HoYoLAB (`performances.js`, `cyclesLus`) : `Number(round_num) || null` effaçait les records en 0 cycle. Un étage passé sans être joué (aucune équipe) reste sans cycles.
+- Second compte de référence rejoué (200 combats) : aucun score lu hors d'atteinte ; rares : Chaos 1037 étage 12 en 10 cycles (1 % en auto, 5 % à la main), Arbitrage 11 III Castorice en 5 cycles (0,5 %). Ce joueur joue à la main. Chaos 1037 étages 10 et 11 : cycles non confirmés, à ne pas utiliser comme référence.
+- Tests ajoutés : Achéron Ex, ultimes au tour de l'ennemi, Qingque E4, plafond de Pommy, équipes risquées, tirage de l'auto-combat.
+- **Cônes partagés entre équipes** (`finirMode`) : le premier garde-fou a refusé la version parce que la recherche du Chaos 12 stellaire retirait son cône à Robin pour un point de mieux chez Ruan Mei. Une équipe moins bonne qu'avec son équipement porté le reprend, on recommence tant qu'un cône se libère, et l'étage entier n'est jamais moins bon qu'avec les cônes portés. Médiane 16 → 14 cycles.
+- Combat sans fin : une barre de vie rendue (Voracité, changement de phase) restait intouchable pendant toute la chaîne de suivis (Achéron / Herta / Jade / Tribbie). `cleAttaque` : seul le reste de l'attaque est perdu, le suivi suivant touche.
+- « Approche » levées avec les fichiers : Luciole, DGT subis linéaires de 100 % à 20 % des PV ; Fuofuo E4, soins × part de PV manquants ; Immortel, suite des Branches (index 1 posé au passage en phase 2) ; Feixiao, un délai SkillEX06 par membre (déjà joué) ; Pollux, fin de jauge insérée après l'action, blocage déjà joué ; tous les cônes et panoplies (plus aucun `approx`).
+- Panoplies : Chevalier du palais de la pureté 4p (bouclier +20 %), Sigonia (DGT CRIT +4 % par ennemi vaincu par l'équipe, 10 fois), Épicentre du cosmos (DGT CRIT +12 % à tous à la première mort) n'étaient pas joués.
+- Cônes : Lumières nocturnes suit le même cycle sur tout porteur ; Retour aux ténèbres dissipe tout bonus dissipable après un vrai coup critique.
+- Explosion d'ennemi qui rompt un ennemi : l'auteur est le mort (TriggerStanceCountDown_Monster), à son niveau, pas le dernier attaquant de l'équipe.
+- Erreur trouvée : Yabuli et Asat Pramad invoquaient une unité de plus à chaque tour du boss, en double de leur unité d'invocation (`invocTour`, retiré).
+- Restent « approche », preuve absente de tous les fichiers publics lus : valeur de l'étiquette DamageCarry de chaque personnage (vidée dans les extractions de 2024 à 2026 ; les seuils 1, 10, 50, 100 et 300 des IA montrent qu'elle change d'un personnage à l'autre) ; Karma, choix entre deux alliés sans étiquette ; Immortel, départ de la suite Balistaire / Soldat mara ; Marée noire, MDF_DamageRatio ; dé d'Asat Pramad en auto (poids le plus haut ou tirage) ; Dimanche et Bronya à 1 PC avec Dan Heng Imbibitor Lunae ou Archer (MaxTeamBPCost).
 
-- **Version floue refusée par le joueur, non publiée** (2026-12-29) : il veut un vrai décor net. Nouvelle méthode validée sur quatre personnages, une affiche officielle retrouvée pour presque tous (28 de plus, publiées avant avril 2023), tout est dans `tools/fonds_persos/` ; reste à recalculer les 101 images. Voir `docs/passation-2026-12-29.md`.
+### Extension 1.3.1 (publiée sur Firefox et Edge, dit par le joueur le 2026-12-30)
+- Quand le calculateur HoYoLAB n'a pas de session, l'extension ouvre sa page dans un onglet en arrière-plan, attend la session (15 s au plus, le site en attend 20), puis referme l'onglet. Rien ne s'ouvre sans connexion HoYoLAB. En échec, le site donne le lien comme avant. Aucune permission nouvelle, aucun changement du site.
+- Vérifié dans Chromium avec de faux serveurs (sans compte, session créée, session déjà là, page sans effet) ; pas encore avec un vrai compte, ni dans Edge ou Firefox.
+
+### 1.209.0 : page Compte et barre du haut refaites, guide d'installation de l'extension (2026-12-30)
+Demande du joueur : refonte visuelle et utile de la page Compte, avec un tutoriel d'installation selon le navigateur.
+- Style repris du reste du site (demande du joueur : page simple, claire, sans boîtes partout). Bandeau : cinq personnages du compte en lames inclinées à la couleur de leur élément, ceux des bannières limitées d'abord (`rang` dans `moncompte.js`) ; un appui ouvre la fiche. Tuiles illustrées comme « Infos du jeu », réglages en simples lignes.
+- Tant que HoYoLAB n'est pas lié : guide en trois étapes (`guide` dans `liaison.js`), décor de l'écran de chargement (`pompom.webp`, `train.svg`). Une seule étape affichée, UID toujours proposé à côté. Il remplace les fenêtres « Lier HoYoLAB » et « Installer l'extension ».
+- `domain/extension.js` : `navigateur()`, `MAGASINS` (Firefox et Edge ; **ajouter ici le lien d'Opera quand il sera publié**), `VERSION_EXT` (à monter avec l'extension, `npm test` vérifie). Sans fiche : installation à la main, une chose à la fois (`aLaMain`), le pas en cours est gardé dans l'onglet.
+- Retour du magasin ou de la page des extensions : la page se recharge seule (Edge et Chrome ne donnent l'extension qu'à une page rechargée) ; Firefox la donne tout de suite. « C'est ajouté » vérifie et dit si elle manque encore.
+- Firefox pour Android : fiche de Mozilla ; autres téléphones : passage par un ordinateur ou l'UID.
+- Demandé pour le Chrome Web Store (choix du coordinateur, à valider par le joueur) : accord affiché au-dessus de « Lier avec l'extension » et `privacy.html`, règles de confidentialité en anglais et en français.
+- Une fois lié : « Mettre à jour mon compte » lance l'import directement ; ligne « Extension » avec sa version et sa mise à jour si elle a été chargée à la main.
+- Barre du haut refaite (demande du joueur) : posée sur la page (`--ht` dans `menus.css`), les grandes images passent dessous ; voile flou dès que la page défile (classe `dfl`, `coque.js`). Menu avec les icônes du jeu, onglet actif en lame inclinée comme les personnages de la page Compte (aussi en bas sur téléphone et dans les onglets d'une fiche). Profil (nom, image de connexion ou initiale) à la place de « Connecté » ; « Hors ligne », « Pas enregistré » et « Envoi… » restent écrits.
+
+### 1.210.0 : personnages rangés comme dans le jeu (2026-12-30)
+Demande du joueur : l'ordre du jeu à la place de l'ordre alphabétique, qui reste en option.
+- `ordreJeu` (`ui/images.js`) : niveau, élévation, rareté, élément (Physique, Feu, Glace, Foudre, Vent, Quantique, Imaginaire), puis identifiant décroissant. C'est le tri « Niveau », celui par défaut du jeu, lu dans ses scripts d'interface (`AvatarUtils._default_compare`, dépôt Hiro420/StarRail_Lua, avril 2024, favoris de la 2.2 déjà présents) ; ordre des éléments : `ExcelOutput/DamageType.json`.
+- Approché : depuis la 3.4, le jeu met aussi en tête les personnages tout juste obtenus et l'objectif de développement (notes officielles 3.4), et depuis la 2.2 les favoris. Les imports ne les donnent pas. À confirmer avec une capture du joueur.
+- Utilisé dans Personnages, « Ajouter un personnage », le choix des équipes, « Eidolons simulées » et Infos du jeu. « Jeu » remplace le tri « Niveau », qui donnait le même ordre ; il départage aussi « Rareté » et « Eidolons ». `listePersos()` n'a pas changé : la recherche d'équipes n'est pas touchée.
+
+### 1.211.0 (2026-12-30)
+Vitesse, d'après l'enquête du 29/12 (reel sur les applis lentes) ; consigne du joueur : aucune perte de qualité d'image ni de simulation. Aucun fichier de `domain/sim`, de `data/modes` ni d'image n'est modifié.
+- Nouveau joueur : l'accueil est dessiné sans attendre les sept fichiers de `donnees()` (`combats.js`), lus derrière ; un clic avant la fin montre « Chargement… ». `data/images.json` se lit en même temps que le boss.
+- Mesuré (téléphone ralenti 4 fois, 4 Mbit/s, 3 essais) : accueil affiché en 4,2 s au lieu de 5,5 s, grande image à 6,1 s au lieu de 6,4 s ; même accueil au pixel près une fois chargé.
+- `importerEtoilesJeu` : quatre modes en même temps, une saison après l'autre dans un mode ; une demande refusée est refaite seule.
+- `choisirLangue` : n'attend plus l'envoi (jusqu'à 3 s) ; il part au rechargement (`compte.sale`), la date du choix l'emporte sur la langue en ligne.
+- Corrigé au passage (trouvé par le garde-fou, déjà là avant) : changer de langue avant la fin du chargement remplaçait le compte gardé dans le navigateur par un compte vide ; le compte est maintenant lu en premier.
+- Écartés : image d'accueil allégée (perte de qualité), préchargement des textes (gain de 0,05 s), moteur de combat chargé à la demande (environ 0,6 s, mais il faut découper des fichiers du simulateur).
+
+### 1.213.0 : « Mon profil » sur la page Compte (2026-12-30)
+Demande du joueur : retirer « Langue » (déjà dans la barre du haut) et réunir « Connecté », « HoYoLAB » et « Sauvegardes » en un seul menu mieux dessiné. Nom choisi : « Mon profil ».
+- `profil()` dans `moncompte.js` : en-tête avec l'image et l'état de l'envoi, lien HoYoLAB, sauvegardes, déconnexion. Sans connexion : bouton « Se connecter » et sauvegardes. Carte `.prf` en tête des Réglages ; les autres lignes ont une icône du jeu.
+- Le numéro 1.212.0 est laissé à un travail en cours sur une autre branche.
+
+### 1.214.0 (2026-12-30)
+Écran de chargement refait (demande du joueur ; premier essai dessiné refusé : « trop IA, plus photoréaliste »). Rien ne change dans `chargement.js` ni dans la règle des 2,5 s.
+- Image du jeu envoyée par le joueur, coupée en deux : `depart-fond.webp` (décor repeint derrière le train) et `depart-train.webp` (train détouré), agrandies avec Real-ESRGAN (`tools/agrandir_images.py`, modèle « photo »). Zoom lent, léger flottement, puis le train file. AVIF (67 Ko les deux), WebP en repli. Mesuré (téléphone ralenti 4 fois, 1,6 Mbit/s, première visite) : écran de chargement 0,2 s plus tôt, accueil 0,3 s plus tard (7,8 s au lieu de 7,5 s).
+- Bas de l'écran comme en jeu : trois fenêtres sur le vrai décor, Pom-Pom, titre, phrase, ligne dorée (avancement), rose des vents. Phrase anglaise du jeu (« Astral Express », wiki) ; française traduite, version officielle non trouvée.
+- La langue enregistrée est posée sur la page dès l'en-tête, pour la phrase. Page Compte : `train.webp`, tiré de la même image, remplace `train.svg`.
+
+### 1.217.0 : règles « approche » relues sur les vidéos d'autres joueurs (2026-12-30)
+Demande du joueur : s'aider de vidéos d'autres joueurs. Combats en auto lus sur Bilibili (YouTube bloque le téléchargement).
+- **Karma** (`KARMA`) : compteur de la Malédiction à 2 au départ (6 combats ; avant : 0, donc Malédiction un tour trop tôt) ; à égalité d'étiquette, le dernier de l'équipe devient Loup (7 combats sur 7 ; avant : le premier). Fiches 2035012xx exactes. Le début du combat simulé suit la vidéo coup par coup. BV1W7t469ESf p3 à p5, BV1cKw5zYEQW p4 et p5, BV1iCYnzJEH4, BV1dCYnzJE2Q.
+- **Super idole** : Aha n'est jamais envoyée face à Louve LV.999 ou Evanescia ; étiquette DamageCarry d'Aha à 10 (choix entre 0, 1 et 10 sans effet visible). BV1H62pzTE9V p8 et p12, BV1Fn2HzwEfa p7 et p8. Record 3 802 du joueur (Ombre 3023, nœud 3) : au moins aussi bon dans 48,5 % des 200 combats, contre 10 % avant.
+- **Immortel crépusculaire** : ordre des réinvocations confirmé, fiches 2024016xx exactes. Un combat suffit : la suite est écrite dans les fichiers et tourne sans hasard, seuls trois départs sont possibles, et quatre réinvocations de suite en excluent deux. BV1H62pzTE9V p6.
+- Restent « approche » : l'étiquette de départ des autres attaquants (Hoolay, Super idole), le facteur de PV bloqués de la Marée noire (401501101), le dé d'Asat Pramad sans personnage de l'Allégresse ; et, dans le code, la compétence de Dimanche à 1 PC avec Dan Heng IL ou Archer. Aucune vidéo utilisable trouvée.
+### 1.215.0 : photo de profil au choix (2026-12-30)
+Le joueur demandait s'il était possible de mettre la photo de profil ; ajout décidé par le coordinateur, à confirmer par le joueur.
+- « Changer la photo » dans « Mon profil » : un personnage du compte, gardé dans `joueur.photo` (id du jeu), donc retrouvé sur tous les appareils. Vide : photo de Discord ou de Google, sinon l'initiale (`photo()` dans `moncompte.js`, aussi dans la barre du haut).
+
+### 1.216.0 (2026-12-30)
+Durée de l'écran de chargement (demande du joueur) : moins de 0,4 s en tout si la page est prête, sinon jusqu'à son affichage, images visibles comprises. La règle des 2,5 s est retirée.
+- `partir` (`chargement.js`) : 120 ms au moins depuis le premier affichage, puis départ du train en 240 ms ; plus de fondu d'arrivée. Mesuré : 370 à 390 ms sur connexion rapide ; 12,5 s à 1,6 Mbit/s à la première visite (accueil et sa grande image).
+- Secours : script qui ne charge pas (écran retiré aussitôt), erreur au démarrage, et 20 s au plus (animation CSS). Un appui ferme l'écran dès que la page est dessinée.
+
+### 1.218.0 : noms entiers dans le bandeau de la page Compte (2026-12-30)
+Signalé par le joueur (« Aiôn ★ Aha » coupé à gauche sur téléphone). L'inclinaison cachait 35 px de la première lame : première et dernière lames élargies, contenu recentré sur la partie visible. Vérifié de 320 à 768 px, noms longs, anglais, un et deux personnages.
+
+### 1.219.0 : thèmes refaits (2026-12-30)
+Demande du joueur : « Couleurs » devient « Thèmes », de meilleures combinaisons sans « ia slop », et « Ivoire et marine » renommé « Layrical » sans le modifier.
+- Un thème = une teinte pour tous les fonds et un seul accent (règle 60-30-10, neutres teintés, clartés calculées en OKLCH et alignées sur Layrical). Contraste mesuré : 4,5 au moins pour les textes, 3 pour les bords. Valeurs dans `style.css`, en tête de la refonte.
+- Penacony bleu roi et ambre ; Penacony, minuit prune et jaune (l'indigo avec du rose est retiré) ; Express bordeaux et ivoire ; Xianzhou vert laqué et jade ; Amphoréus pierre et terre cuite.
+- Layrical : captures identiques au pixel près avant et après sur l'accueil, la fiche, le compte et un mode ; seule sa pastille montre maintenant ses vraies couleurs (marine et or). Les identifiants (`ivoire`, `minuit`…) ne changent pas : les choix enregistrés restent valables.
+- Les décors dessinés en marine (guide d'import, voile des feuilles, dos des cartes) suivent le thème, sauf dans Layrical (valeurs de repli dans `menus.css`).
+- Corrigé au passage : le style plein écran de l'arrivée des personnages (`.arr`) s'appliquait aussi aux panneaux d'un étage, qui portent la classe d'animation `arr`. Avec les animations réduites, il couvrait la page et bloquait les boutons. Il est limité à `dialog.arr`.
+
+### 1.220.0 : étapes d'« Importe ton compte » en lames (2026-12-30)
+Demande du joueur : le train et les rails n'étaient pas beaux, le reste convient. Les trois étapes sont des lames inclinées comme le menu du haut et les personnages du bandeau (`.voy`), à la couleur du thème ; étape faite cochée. `train.webp`, qui ne servait que là, est retiré. Barre du haut : fin trait à gauche de la langue choisie sur certains écrans, corrigé.
+- Écran incurvé (téléphone du joueur) : marge fixe `--cote` (5 % de la largeur, 12 à 28 px) de chaque côté du menu du bas et des onglets des fiches, 18 px pour la barre du haut ; la zone de sécurité du navigateur vaut 0 sur ces écrans. Vérifié de 320 à 430 px, français et anglais.
+
+### 1.221.0 : l'Express astral sur les étapes (2026-12-30)
+Demande du joueur : « essaye de remanier l'idée du train dans le style du site ». `express()` dans `ui/liaison.js`, `.exp` dans `menus.css`. `assets/img/express.webp` vient de `depart-train.webp` (remis à plat, ombres éclaircies). Le sillage suit le haut des lames, la locomotive s'arrête au bout de l'étape en cours ; sans trajet si les animations sont réduites.
+
+### 1.222.0 : le train d'une étape à l'autre (2026-12-30)
+Demande du joueur : une animation entre les étapes, et le train de la troisième jusqu'au bout à gauche. Cause : la connexion et l'ajout de l'extension rechargent la page, et le trajet se jouait sous l'écran de chargement. `trajet()` (`ui/liaison.js`) retient la dernière étape pour l'onglet (`srt.gare`) ; le CSS attend le départ de `#charge`. La lame se remplit sous le train, puis la suite arrive. `express.webp` : un wagon de voyageurs de plus, copié du même train.
+
+### 1.223.0 : personnages relevés face à Hoolay et à la Super idole (2026-12-30)
+Demande du joueur : continuer les vidéos jusqu'à tout trouver. Combats en auto lus sur Bilibili ; sources dans les fiches.
+- **Hoolay, Super idole** : tirage au hasard confirmé (même équipe, élus différents : Louve LV.999 puis Evanescia, BV1H62pzTE9V p1 et p9). `etiquetteDPS` : Sparxie (0 élection sur environ 8 duels), Ashveil (0 sur 6, alors qu'il est le plus fort de son équipe), Dahlia (0 sur environ 9), Hyacine (0 sur 6) et Perle (0 sur 12) passent de 100 à 10. Confirmés à 100 : Louve LV.999, Evanescia, Luciole, Aventurine • Croisette, Lame • Mortenax, Saber ; Gilgamesh à 10 avec Saber (4 sur 4). Perle et Hyacine : 3 à 4 % de chances que ce soit un hasard.
+- **Marée noire** (401501101) : facteur 1 confirmé (641 PV max bloqués pour 641 d'ATQ), exacte. **Asat Pramad** (801503006) : 12 choix sur 12 au poids le plus haut, exacte. Aucun changement de calcul.
+- **Dimanche / Bronya et Archer** : la réserve de 7 PC du jeu est confirmée par le test d'un joueur (miyoushe 76973037).
+- Restent « approche » : l'étiquette des attaquants jamais filmés dans ces combats (10 fiches, supposée à 100) ; Dimanche ou Bronya à 1 PC avec Dan Heng • IL (aucun combat en auto trouvé ; aucun des deux comptes n'a ce personnage).
+- Records rejoués avant et après (200 combats) : compte du joueur identique ; compte de contrôle identique, sauf un combat d'Arbitrage un peu meilleur. Recherche d'équipes inchangée.
+
+### 1.224.0 (2026-12-30)
+Ancien logo sur l'écran d'ouverture d'Android (site installé), avant l'écran du train : il venait du manifeste. Icônes refaites à partir de `favicon.svg` (logo de la barre) sous de nouveaux noms, `icone-*.png`, pour ne pas ressortir du cache d'images ; nom « Layrical » seul, fond de la couleur de l'écran de chargement. Anciennes icônes et `logo-astrolabe.svg` (inutilisé) retirés.
+
+### 1.225.0 : les autres Voies importées en arrière-plan (2026-12-30)
+Demande du joueur : ne plus être bloqué sur l'écran d'import pendant que HoYoLAB prépare les autres Voies du Pionnier et l'autre March 7th. Site seul, extension 1.3.1 inchangée.
+- `arrivee()` (`ui/arrivee.js`) se ferme après la chute des personnages. Les étoiles se lisent aussi en arrière-plan (`lancerImport`), dès les personnages reçus : « Passer » n'arrête rien. `voiesEnFond()` (`ui/liaison.js`) lit ensuite les Voies, même quand on change de page, et les enregistre d'un coup.
+- Rien n'est écrasé : `voiesIntactes()` écarte une fiche changée, supprimée ou ajoutée entre-temps ; l'enregistrement attend la fin d'une recherche ou d'une saisie (`ctx.occupe`). Un nouvel import, un autre compte ou un lien retiré annulent la lecture en cours. Une Voie en échec garde sa fiche.
+- Site fermé en route : `srt.voies` retient le compte, `releverVoie()` reprend à la visite suivante, dans un seul onglet (verrou `layrical-voies`).
+- Signe discret : « Voies 2/5 » dans l'en-tête, ligne « Pionnier et March 7th » dans Compte (qui garde aussi le détail d'un échec), message à la fin.
+- Limite : après une recherche déjà finie, les équipes trouvées restent affichées et le message propose de la relancer.
+
+### 1.226.0 (2026-12-30)
+Choix de l’allié par les soutiens en auto-combat.
+- Avant : l'allié au plus grand (puissance × étiquette), toujours le même (`AutoLockType` = le curseur du joueur). Maintenant : `cibleSoutien`, le tirage pondéré
+  des ComplexSkillAI (`SourceIsCombatPowerWeightedRandomTarget`), déjà utilisé pour les duels. Preuves que l'auto suit la ComplexSkillAI et non le curseur : March • Chasse
+  prend le plus rapide (wiki japonais, testé), Dimanche alterne entre Mydei et Phaénon, entre Herta et La Herta.
+- Dimanche : exposant 1,1, étiquettes du perso et du mnémesprit, × 0,1 sans invocation, Béatifié prioritaire pour la compétence. March • Chasse : `maitreMarch`.
+- Hysilens et Cygne noir : étiquette 10 (Kafka toujours choisie avant elles, 4 sources). Contre-exemple noté : en 2.7, Dimanche allait à Cygne noir plutôt qu'à Achéron
+  (hoyolab 35401709) ; l'étiquette d'Achéron n'est donc pas prouvée à 100.
+- Joué à la main (`main`) : le curseur, comme avant. Tingyun, Sparkle : leurs étiquettes DamageNeedAttack / DamageNeedNoCrit ne sont pas dans les fichiers, remplacées par DamageCarry.
+
+### 1.227.0 : autres Voies sur téléphone (2026-12-30)
+Demande du joueur (sur téléphone, sans extension). Aucune attente ni échec n'y était affiché, mais l'explication était repliée et disait « pas lues » même pour des Voies déjà lues sur ordinateur. `sansLecture()` (`ui/liaison.js`) le dit en clair et ne nomme que les fiches jamais lues. Essai à deux appareils : lues sur ordinateur, reçues sur le téléphone par le compte Layrical, gardées quand le téléphone réimporte.
+
+### 1.228.0 : rang des attaquants en auto-combat (2026-12-30)
+- Étiquettes posées par les capacités (`SetDynamicValue`, `AITag`, `DamageCarry`) : Anaxa 100, ou 1 avec un autre Érudit avant E4 ; Archer 100 et Rin 10, l'inverse quand Rin a assez de gemmes ; Louve d'argent 1 à E6. Seuil de Rin absent des fichiers : 60 (joueurs : 60 ou 65).
+- Tingyun : puissance × DamageCarry² × DamageNeedAttack (0,1 sans l'étiquette). Sparkle : puissance × DamageCarry² × (1 − DamageNeedNoCrit). La présence des étiquettes est dans `AITagList` (ConfigCharacter), pas leur valeur.
+- Dimanche : `HadServant` seulement pour Aglaé, Castorice, Ellen, Évernuit, Jing Yuan, Topaz et l'Alter ego de Dan Heng PT (avant : Hyacine, Lingsha et d'autres à tort). Netherwing compte comme attaquant (étiquette présente, valeur supposée à 100).
+- Suppositions du code passées en « approche » : première réinvocation de l'Immortel crépusculaire (phase 1), côté des invocations de Pam, dernier PC de Dimanche avec Dan Heng IL, étiquette de Netherwing, bénédictions des saisons 2011 à 2026 et 2029 de Fiction. Énergie volée : les 10 % supposés ne servaient à aucune attaque (vraies valeurs dans `ennemis-propres.js`), retirés.
+- Énergie de départ : 50 % vus à l'écran avant le combat en Chaos, Ombre et Arbitrage (vidéos de joueurs), comme en Fiction : règle exacte.
+- Vu par des joueurs en auto : Sparkle aide Achéron et parfois Welt (même rang).
+
+### 1.229.0 : onglet « Tier list » calculé par la simulation (2026-12-30)
+Demande du joueur : une tier list par mode, tirée de nos données et non d'avis. Aucun compte de joueur n'est lu.
+- Compte de référence (`tools/tierlist/reference.mjs`) : niveau 80, 5★ E0, 4★ et Pionnier E6, cône (S1) et reliques du guide officiel, 26 améliorations de sous-stats pour tous. Achéron, Jing Yuan et Dan Heng • IL sont classés sans puis avec leur eidolon d'affinité (offert au choix en 4.7, actif dès E0).
+- Terrain (`combats.mjs`) : trois dernières saisons de Chaos, Fiction et Ombre (dernier étage normal), deux d'Arbitrage. Auto-combat, facteur 1.
+- Attaquants : meilleure équipe où il fait le plus de DGT, cherchée parmi tous les persos ; rang = vitesse face à l'attaquant médian (S 2, A 1,5, B 1,15, C 0,85, D 0,6). Soutiens et survie : temps avec ÷ sans, chez leurs 3 meilleurs attaquants parmi les 12 plus rapides (0,90, 1, 1,10, 1,25, 1,50). Seuils fixés avant toute comparaison.
+- Deux persos trop proches gardent le même rang : la limite glisse dans l'écart net le plus proche du seuil (`coupes`, `publier.mjs`). « ? » : rang incertain (règle approchée, jeu à la main, hasard des combats), dit dans la fiche.
+- Comparaison avec Prydwen (Chaos, jamais affichée) : corrélation des rangs 0,87 pour 32 attaquants, 0,68 pour 25 alliés. Achéron sort C sans son eidolon d'affinité et S avec : l'écart vu à l'essai venait de là. Reste : les alliés de Rupture (Pérégrine, Gallagher, Ruan Mei) sont plus bas, car jugés chez les 12 attaquants les plus rapides, dont aucun n'est de Rupture.
+- Calcul : `.github/workflows/tierlist.yml`, à la main seulement, sur une branche (20 machines gratuites, environ 30 min, 790 000 combats). À refaire à chaque saison, personnage ou règle du simulateur changée.
+- `battle.js` : deux plantages corrigés (`jadeAttaque` sans cible, `idoleFin` après la fin du terrain secondaire). Records des deux comptes rejoués avant et après : résultats identiques.
+
+### 1.230.0 : Firefox pour Android en premier (2026-12-30)
+Essai du joueur avec son vrai compte dans Firefox pour Android : 59 personnages, puis 5 Voies lues sur 5 en arrière-plan. Sur Android, le guide d'import et `sansLecture()` proposent donc Firefox et la fiche de l'extension, puis l'ordinateur ; sur iPhone, l'ordinateur seul.
+
+### 1.231.0 : places des invocations, provocation, fuites, miroir (2026-12-30)
+- Places : `LocationType` de chaque `SummonMonster` extrait (`l` dans `capacites.json`) et joué par `Rencontre.placer`. `KeepOnEdge` prouvé sur deux combats filmés de Pom-Pom (BV1xssW66E6J p2 et p5). Avant, presque tout arrivait à droite, donc la diffusion touchait d'autres voisins. Reste : `Phase2Summon` de Zandar (FormationRecord) et les dés d'Aventurine, placés à la fin.
+- Automate grizzly : Provocation (`MCommon_CTRL_Taunt`), charge et extermination. Argenti en Fiction pure (`_Pingshu`) : Âme tenace, jamais jouée avant.
+- Magoret : fuit à sa 3e action. Projection dans le miroir : devient un autre ennemi à AV 0. Immortel crépusculaire : place des derniers morts d'abord (BV1H62pzTE9V p6 et p7).
+- Les 666 capacités d'ennemis « Aucun effet simulable lu » sont toutes relues et leur fiche dit ce qu'il en est.
+- Records rejoués (200 combats, deux comptes, auto et à la main) : les parts restent dans l'écart du hasard ; Phaénon / Robin / Dimanche en Ombre 3023 : 2 392 → 2 428.
+
+### 1.232.0 : tier list expliquée, barre du bas à quatre onglets (2026-12-30)
+Demandes du joueur, sur son téléphone. « Comment c'est calculé » est ouvert sur la page : quatre étapes, un exemple avec les vrais temps du mode, et chaque rang dit ce qu'il veut dire ; la fiche montre la division. Cinq onglets se touchaient à 360 px (la zone jaune passait sur le voisin) : sur téléphone, la tier list s'ouvre depuis une grande tuile en haut d'Infos du jeu ; sur ordinateur, l'onglet reste.
+
+### 1.233.0 : Fiction pure des anciennes saisons, contrôles des alliés, équipement (2026-12-30)
+- Fiction pure : 34 bénédictions des saisons 2011 à 2026 et 2029 (`FantasticStoryHard_Ability_2` à `_7`), blocs `saison*`, `retentit*`, `echo*` de `battle.js`. Essai de toutes les saisons : `tools/mesure/fiction_saisons.mjs` et un bloc de `test_modes.mjs`. Reste approché : le niveau de l'étape (80 supposé) pour l'Écho mystérieux et Ravages.
+- Alliés : liste complète des `DispelStatus`, `StatusResistanceBase`, `StackStatusResistance` et états `Endurance` des fichiers `Avatar_*`, comparée au moteur. Ajoutés : dissipation de la compétence de Bronya, de l'ultime du Pionnier de l'Allégresse, du Moment d'Aha, de Fondation (Khaslana), des réanimations ; E4 de Robin et de Yunli ; RÉS de la Mise renforcée ; immunités du Concerto, du mode MVP, de la Liesse et de la Parade ; trace de Huohuo (jamais branchée) ; Seigneur de la foudre arrêté quand Jing Yuan est contrôlé.
+- Équipement : même méthode sur les cônes et les reliques. `ShieldAddedRatio` d'Ermite des étoiles (+10 % et +12 %) et du cône 21053 ; DGT CRIT d'Ermite réservés aux boucliers du porteur ; `AggroAddedRatio` des cônes 23005 et 23030 ; soins reçus du 23039 ; énergie du 24003 ; DGT subis −8 % du set 106.
+- Fiches des personnages : les traces « sans effet sur ce boss » sont remises à jour (`RAISON_SANS_EFFET` ne garde qu'Arlan et Aglaé).
+- Records (200 combats, deux comptes, auto et à la main) : aucun recul. Phaénon / Robin / Dimanche / Dan Heng • PT en Ombre 3023 : victoires 79 % → 100 %, 2 428 → 2 503 pour 2 603 réel ; le 1037 de l'ami en 10 cycles : 2 % → 5 % des combats.
+
+### 1.234.0 : noms français officiels (2026-12-30)
+Demande du joueur (« Sunday s'appelle aussi Sunday en français »). Source : textes français du jeu (`TextMapFR.json` / `TextMapMainFR.json`, version 4.8.0 du 2026-12-24), par l'identifiant de nom de `AvatarConfig.json`. Les 91 noms (hors Pionnier) de `persos.json` étaient déjà justes ; les erreurs venaient de `NOM_KIT`, des noms enregistrés dans les comptes, et de noms écrits à la main dans les fiches et les notes.
+- `nomOfficiel` corrige le nom d'une fiche à l'affichage, sans changer le compte ; `repondA` garde la recherche par ancien nom et par nom anglais (`KIT_PAR_NOM`).
+- Modes : Mémoire du Chaos, Pure fiction, Fantômes de l'apocalypse, Arbitre de l'instable, Salle oubliée. Les 174 cônes, 64 ensembles et 230 ennemis étaient justes.
+- Test : `test_domaine.mjs` refuse un nom de kit différent du nom du jeu et tout ancien nom dans un texte affiché (interface, fiches, notes, journal de combat). Les anciennes entrées de ce fichier, les commentaires du code et `calage.json` gardent les anciens noms.
+
+### 1.235.0 : suivis d'un allié contrôlé, niveau des événements de combat (2026-12-30)
+- `TurnInsertAbility` porte `AbortBehaviorFlags` STAT_CTRL et DisableAction : liste complète des fichiers `Avatar_*` comparée au moteur. Charge gardée : Kafka, Archer, Rin, Gilgamesh, Cipher, Ashveil, Le Dahlia, Ratio, March 7th (deux formes), Bronya E4, Feixiao, Moze, Achéron Ex, Tribbie, Natasha E1, Clara, Dan Heng • IL Ex, réanimation de Bailu. Reprise à la levée du contrôle (`SUIVIS_REPRIS`, `OnModifierRemove`) : Himeko, Luocha, Aventurine, Blade, Xueyi, Jade, Mydei, Jingliu, Evanescia.
+- Événements de combat `HardLevel` : ils ont le niveau de l'étape, pas 80. Vidéo BV1TWUGBKEN6 (Pure fiction 2019, étage 4) : 3 769 pour 1 cumul d'Écho mystérieux, soit une DÉF de 0,5 exactement. Appliqué à l'Écho (2016, 2019), à Ravages (2020) et à Pommy (BattleEvent 20058 ; preuve : le réglage `HardLevel` du jeu, pas de mesure en vidéo). `BASE_RUPTURE` couvre les niveaux 1 à 100 (`baseRupt`).
+- `tools/mesure/reels.mjs` : la règle de la saison était perdue quand la bénédiction du record était connue ; corrigé, toutes les bénédictions sont reconnues.
+- 16 règles « approche » restantes : 10 fiches d'ennemis (étiquettes des duels de Hoolay et de la Super idole), Tingyun, Sparkle, Dimanche (2), Rin et Archer (seuil 60 ou 65). Leurs valeurs manquent dans tous les extraits publics du jeu (`AITagList` y est vide) : il faut des combats en auto filmés.
+
+### 1.236.0 : un seul nom par mode (2026-12-30)
+Les raccourcis des modes sont remplacés par le nom officiel dans les notes, les fiches et l'interface, et le test des anciens noms les refuse aussi (exceptions : les ennemis et capacités « Ombre … » du jeu). Téléphone contrôlé à 360 et 412 px : onglets de la tier list sans espace entre eux, pour que « Fantômes de l'apocalypse » tienne sur deux lignes. Gardés sur les petites cartes : « Dan Heng PT », « Dan Heng IL », « Louve 999 ».
+### 1.237.0 : tier list, la valeur du personnage et non de son équipe (2026-12-30)
+Demandes du joueur : des chiffres parlants, une tier list globale et par version du jeu, chaque personnage testé dans des équipes différentes, et un premier « performant dans toutes les conditions possibles ».
+- Attaquants : 7 types d'équipes (`tools/tierlist/equipes.mjs`), 12 équipes par type sans autre attaquant, 20 combats des 4 modes sur deux saisons. Alliés : 10 attaquants différents. `usage.mjs` mesure, `attaquant.mjs` cherche en plus la meilleure équipe (montrée à part).
+- Global : dans chaque situation (type d'équipe × combat), part des autres du même rôle battus ; moyenne par mode, puis des 4 modes. Rangs fixes : 85, 70, 55, 40, 25 %. Par mode : temps habituel (4 meilleurs types sur 7 ; 5 attaquants sur 10 pour un allié), affiché en cycles.
+- « ? » : retirer un type d'équipe peut suffire à changer le rang ; ou jeu en auto connu pour être différent (Phaénon, Robin) ou mal joué par le moteur 1.235.0 avec Robin • Estivaria (Castorice, Achéron, Feixiao, Phaénon, Louve d'argent LV.999 ; à recalculer) ; Pérégrine (un seul attaquant de Rupture dans `PANEL`) ; Sunday, Luocha et Rin (loin des autres tier lists, cause cherchée).
+- Stabilité (essai 1.233.0) : sans un type d'équipe ou sans un mode, l'ordre des attaquants garde une corrélation de 0,977 à 0,998 ; les deux premiers ne bougent pas.
+- Versions : `VERSIONS` dans `combats.mjs`, un fichier `data/tierlist/<version>.json` chacune et `index.json`. Nouvelle version : l'ajouter à `VERSIONS`, lancer « Calculer la tier list » (Actions) sur une branche, relire, publier.
+
+### 1.238.0 : allié choisi par chaque soutien en auto-combat (2026-12-30)
+Suite des règles « approche ». Toutes les ComplexSkillAI des persos et des mnémesprits relues pour les capacités qui visent un allié ; notes additionnées (poids × note du groupe).
+- **Robin • Estivaria** (`reCible`) : le moteur aidait toujours l'attaquant principal. Le jeu écarte un allié sans énergie ordinaire (Castorice, Achéron, Feixiao, Phaénon, Cyrène, Louve LV.999, Aha) tant qu'il en reste un autre (`BreakSpecialSPWhenNormalTargetExists`) ; une dizaine de joueurs le voient en auto (sources dans la fiche 1512).
+- **Tingyun** (`cibleUltTingyun`) : ultime jamais à Achéron, Castorice ni Feixiao (étiquette `NoNeedCharge`) s'il y a un autre allié.
+- **Dan Heng • Permansor Terrae** : même tirage que la compétence de Tingyun. **Mem** (`cibleMem`) : tirage pondéré, Castorice d'abord avec l'E1. **Pérégrine** (`ciblePriere`) : plus grand effet de Rupture parmi les attaquants. **Pionnier Allégresse** : notes 400 / 300 / 50, +200 pour l'Allégresse, Aha d'abord en Ascension.
+- **Jade** (`cibleAgent`) : attaquant avec une capacité de zone, au hasard. Nouvelle « approche » honnête (la note de chaque type est dans le moteur du jeu) ; la fiche était seulement « info ».
+- **Qingque** : `x.main` contient ses tuiles, donc toute son équipe était jouée « à la main » pour le choix de l'allié. Test `=== true`.
+- **Sunday, dernier PC** avec Dan Heng • Imbibitor Lunae : reste approche. Ses 2 et 3 PC paient une ATQ normale (AvatarSkillConfig 121310, 121312), pas une compétence comme chez Archer : la mesure d'Archer ne suffit pas. Second joueur du même avis (miyoushe 72165355).
+- L'allié visé en auto est signalé « approche » chez tous les soutiens qui dépendent de l'étiquette d'attaquant (avant : trois sur treize). Une seule donnée manque : la valeur de départ de cette étiquette.
+- Records des deux comptes (200 combats) : aucun recul. À refaire : tier list des équipes avec ces soutiens.
+
+### 1.239.0 : tier list, méthode annoncée (2026-12-30)
+Demande du joueur : pas d'équipes imposées à tous (Luciole hors Rupture n'a pas de sens), mais des équipes faites pour chaque personnage et de plus en plus F2P. La page l'annonce ; nouveau calcul à venir.
+
+### 1.239.1 : bénédiction conseillée du Roi (2026-12-30)
+Signalé par le joueur : la simulation du Roi ne disait pas quelle bénédiction prendre. Le simulateur jouait déjà les trois et gardait la meilleure (`buffRoi`), mais `finirMode` ne remplissait `bonus`, lu par la page Combats, que pour l'Ombre et la Fiction pure. Rempli aussi pour le Roi et Désespérance ; la ligne dit « Bénédiction à choisir ». Aucun combat ne change. Test : la bénédiction rendue est la mieux notée des trois jouées une par une. La Mémoire du chaos n'a pas de choix. Restent sans règle simulée des bénédictions d'anciennes saisons de l'Ombre (3001 à 3021, terminées) : elles ne sont pas comparées.
+
+### 1.240.0 : page Compte sur grand écran (2026-12-30)
+Retour du joueur : « c'est décalé en haut il y a un trou à gauche de funkyll ». Le texte suivait une colonne centrée de 1 100 px, les portraits allaient jusqu'au bord. Bandeau et cartes partent maintenant de 28 px, comme le logo et la photo de la barre (`.hro`, `.hro~.cte` dans `menus.css`) ; hauteur, nom et cartes grandissent avec l'écran. Sans bandeau, la colonne reste centrée.
+
+### 1.241.0 : versions Novaflare des 10 personnages (2026-12-30)
+- Cause : `persos.json` mélangeait les deux versions du kit (textes d'origine et renforcés). `tools/versions_novaflare.py` les sépare : la version Novaflare au premier niveau, l'autre dans `origine`. À lancer après `extraire_donnees.py` et `extraire_arbres.py`, avant `extraire_traces.mjs` et `traduire_jeu.py`.
+- Personnages : Welt, Kafka, Louve d'argent, Seele, Blade, Jingliu, Huohuo, Sparkle, Cygne noir, Luciole. Leurs 60 eidolons, leurs capacités et leurs traces sont comparés aux fichiers du jeu dans `test_domaine`.
+- La version suit le compte : HoYoLAB donne `cur_enhanced_id`. Sans cette information, la version Novaflare (celle du jeu par défaut) est jouée.
+- Moteur, version Novaflare : Sparkle (l'E1 n'allonge plus Énigme, bonus de DGT CRIT 2 tours, compté par allié), Cygne noir (E1 lu ennemi par ennemi, limite de 80 cumuls à l'E6 aussi après une détonation). Les huit autres étaient justes.
+- Moteur, version d'origine : règles complétées pour neuf personnages (Huohuo était juste).
+- Records : 200 combats, les deux comptes, tous modes : résultats identiques avant et après.
+
+### 1.242.0 : tier list par paliers
+- Demande du joueur (30/12/2026) : plus d'équipes au hasard, mais des équipes qui ont du sens, de plus en plus F2P, comparées dans les 4 modes.
+- Trois paliers (`tools/tierlist/equipes.mjs`) : équipe de rêve (3 partenaires 5★ limités), moyenne (un seul), F2P (aucun, cônes 4★ ou boutique d'Herta en S5). Astra Yao compte comme gratuite : offerte à tous de la 4.8 à la fin de la 5.0 (hoyolab.com/article/47911800).
+- Équipes permises d'après les 273 équipes du guide officiel (`data/reference/equipes-hoyolab.json`) : Rupture, Allégresse et DoT gardent un allié de leur style, dont les DGT comptent ; ceux d'un autre second attaquant ne comptent pas.
+- `echelle.mjs` cherche la meilleure équipe de chaque palier ; une seconde passe (`AVANT=`) repart des meilleures équipes trouvées par tous. Un allié se juge face à la meilleure équipe sans lui.
+- Sunday et Bronya sont réglés un peu plus lents que l'attaquant (avance d'action perdue sinon).
+- Un combat perdu compte avec le temps prolongé. En F2P, 54 attaquants sur 57 échouent en Mémoire du Chaos en auto : ils vont de 16 à 115 cycles, le palier départage donc bien.
+- Moteur, mesure seulement : une explosion de DoT compte pour celui qui la déclenche (`detonePar`). Correction : la compétence d'un ennemi gelant plantait quand tous les alliés étaient morts.
+- Cause non établie, « ? » affiché : Luciole et Achéron, plus bas que l'avis des joueurs.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
 
 - **Traduction anglaise du site entier** (demande du joueur, 2026-12-24) : anglais par défaut à l'arrivée, français au choix. À faire juste après la refonte (1.172.0).
+
+### Pistes fermées sur l'étiquette DamageCarry (2026-12-30, ne pas refaire)
+- `ExcelOutput/GridFightRoleAutoWeight.json` (`OverWriteDamageCarry`) donne une valeur par personnage, mais seulement pour la Guerre des devises : c'est un remplacement (-1 pour ceux qui jouent à l'arrière, attaquants compris). Elle met Hysilens (80) devant Kafka (60), alors qu'en mode normal les joueurs voient toujours Kafka passer avant (miyoushe 69635905, 69790957). Elle ne prouve donc rien pour les modes normaux.
+- Vidéos sans choix lisible entre deux attaquants : miyoushe 60884993, 63105565 (un seul attaquant par équipe), 66026812 (Hoolay, un seul attaquant), 77485139 (Guerre des devises).
+- Record de l'Arbitre III 1103 n1 du compte de contrôle (5 cycles) : 0,2 à 0,3 % de 4 000 combats de la 1.208.0 à la 1.238.0. Le mesurer avec 4 000 combats, pas 200.
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
 - Phaénon : kit (KITS.phainon) à comparer aux tables du jeu (Cavalier III de l'Arbitrage, Mémoire du chaos).

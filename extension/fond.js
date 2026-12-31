@@ -50,6 +50,27 @@ async function lier({ jeton, uid }, onglet) {
  * L'analyse des reliques est une tâche : on redemande avec le même `job` jusqu'à JobStatusFinished. Rien n'est enregistré chez HoYoLAB.
  */
 const CALCULATEUR = "https://sg-act-public-api.hoyolab.com/event/rpgcultivate";
+const PAGE_CALCULATEUR = "https://act.hoyolab.com/sr/event/cultivation-tool/index.html?game_biz=hkrpg_global&hyl_auth_required=true&hyl_hide_status_bar=true&hyl_landscape=true&hyl_presentation_style=fullscreen&mode=fullscreen&win_mode=fullscreen&lang=en-us&bbs_theme=dark&bbs_theme_device=1#/tools/suggestion";
+
+/**
+ * Liste des personnages (1.3.1). Le calculateur a sa propre session, créée quand sa page s'ouvre dans le navigateur : si elle manque, on ouvre
+ * cette page dans un onglet en arrière-plan, on attend la session, puis on referme l'onglet. Sans résultat, la première réponse est rendue et le site donne le lien.
+ */
+async function liste(demande, onglet) {
+  const fin = Date.now() + 15000; // le site n'attend que 20 s
+  const rep = await calculateur(demande, onglet);
+  if (rep.json.is_login || !(await cookie("ltuid_v2", await magasin(onglet)))) return rep;
+  const page = await api.tabs.create({ url: PAGE_CALCULATEUR, active: false, ...(onglet ? { windowId: onglet.windowId } : {}) });
+  try {
+    while (Date.now() < fin) {
+      await new Promise((r) => setTimeout(r, 1500));
+      const r = await calculateur(demande, onglet).catch(() => null);
+      if (r && r.json.is_login && (r.json.avatars || []).some((a) => a.is_own)) return r;
+    }
+    return rep;
+  } finally { await api.tabs.remove(page.id).catch(() => {}); } // déjà fermé par le joueur
+}
+
 async function calculateur({ quoi, perso, equipe, job }, onglet) {
   if (onglet && (onglet.incognito || (onglet.cookieStoreId && onglet.cookieStoreId !== "firefox-default"))) throw new Error("Réessaie dans une fenêtre normale.");
   const id = (x) => /^\d{4}$/.test(String(x));
@@ -87,7 +108,7 @@ api.runtime.onMessage.addListener((msg, envoyeur, repondre) => {
     return true;
   }
   if (msg && msg.type === "calculateur") {
-    calculateur(msg, envoyeur.tab).then(repondre, (e) => repondre({ ok: false, erreur: e.message }));
+    (msg.quoi === "liste" ? liste : calculateur)(msg, envoyeur.tab).then(repondre, (e) => repondre({ ok: false, erreur: e.message }));
     return true;
   }
   if (msg && msg.type === "etat") {

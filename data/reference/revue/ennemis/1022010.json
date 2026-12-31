@@ -1,10 +1,10 @@
 {
  "id": "1022010",
  "nom": "Marcheur de l'ombre de l'Hiver éternel",
- "groupe": "Mémoire du chaos — saison actuelle",
- "sous": "Mémoire du chaos « Écho des ténèbres » : étage 2 (70) moitié 1 vague 1, étage 7 (82) moitié 1 vague 1 ; Fiction pure « Fiction devenue réalité » : étage 1 (55) moitié 1 vague 1 (13 dans la liste de renforts), étage 4 (85) moitié 2 vague 3 (20 dans la liste de renforts)",
+ "groupe": "Mémoire du Chaos — saison actuelle",
+ "sous": "Mémoire du Chaos « Écho des ténèbres » : étage 2 (70) moitié 1 vague 1, étage 7 (82) moitié 1 vague 1 ; Pure fiction « Fiction devenue réalité » : étage 1 (55) moitié 1 vague 1 (13 dans la liste de renforts), étage 4 (85) moitié 2 vague 3 (20 dans la liste de renforts)",
  "maj": "2026-12-24",
- "resume": "Sbire (niveaux 55, 70, 82, 85) présent dans : Mémoire du chaos « Écho des ténèbres », Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Écrasement givrant ». Bilan de la fiche : 1 exact, 4 approché, 0 absent, 0 faux.",
+ "resume": "Sbire (niveaux 55, 70, 82, 85) présent dans : Mémoire du Chaos « Écho des ténèbres », Pure fiction « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Écrasement givrant ». Bilan de la fiche : 1 exact, 4 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -40,7 +40,7 @@
    "cle": "apparition",
    "groupe": "Particularités",
    "titre": "Où il apparaît (saisons actuelles)",
-   "jeu": "Mémoire du chaos « Écho des ténèbres » : étage 2 (70) moitié 1 vague 1, étage 7 (82) moitié 1 vague 1 ; Fiction pure « Fiction devenue réalité » : étage 1 (55) moitié 1 vague 1 (13 dans la liste de renforts), étage 4 (85) moitié 2 vague 3 (20 dans la liste de renforts).",
+   "jeu": "Mémoire du Chaos « Écho des ténèbres » : étage 2 (70) moitié 1 vague 1, étage 7 (82) moitié 1 vague 1 ; Pure fiction « Fiction devenue réalité » : étage 1 (55) moitié 1 vague 1 (13 dans la liste de renforts), étage 4 (85) moitié 2 vague 3 (20 dans la liste de renforts).",
    "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
    "statut": "info",
    "source": "data/modes/*.json"
@@ -58,7 +58,7 @@
   {
    "cle": "fiction-renfort",
    "groupe": "Particularités",
-   "titre": "Rôle en Fiction pure (renfort)",
+   "titre": "Rôle en Pure fiction (renfort)",
    "jeu": "Renfort de liste : 5 ennemis sur le terrain (MaxTeammateCount), le suivant entre à chaque mort ; reçoit les PV / ATQ de la vague (FantasticStory_Wave_Ability_0001) ; sa mort donne +5 de jauge et 3 % des PV max en DGT réels à une élite.",
    "sim": "Rencontre.remplir / creer (vaguesInfo) / mort (feverMort).",
    "statut": "exact",

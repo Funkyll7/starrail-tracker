@@ -1,10 +1,10 @@
 {
  "id": "2024014",
  "nom": "Cerf d'ébène de l'Abondance",
- "groupe": "Fiction pure — Sans fondement",
- "sous": "Apparaît dans : Fiction pure « Expression d'éloquence » ; Fiction pure « Sans fondement ».",
+ "groupe": "Pure fiction — Sans fondement",
+ "sous": "Apparaît dans : Pure fiction « Expression d'éloquence » ; Pure fiction « Sans fondement ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 9 capacités. Bilan de la fiche : 3 exact, 6 approché, 1 absent, 0 faux.",
+ "resume": "petit boss (niveaux 85) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 9 capacités. Bilan de la fiche : 3 exact, 6 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -108,10 +108,10 @@
    "groupe": "Passifs et phases",
    "titre": "Renaissance",
    "jeu": "« Renaissance » (Skill09, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "maj": "2026-12-25"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   }
  ],
  "genere": true

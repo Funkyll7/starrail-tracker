@@ -1,10 +1,10 @@
 {
  "id": "5013030",
  "nom": "Pictopaon",
- "groupe": "Mémoire du chaos — Histoire de fantômes de l'académie",
- "sous": "Apparaît dans : Donjons (échos, boss de monde) « Caverne de la corrosion : Voie de la Possession » ; Mémoire du chaos « Cybermystère » ; Mémoire du chaos « Grande finale » ; Mémoire du chaos « Le devoir d'agir » ; Mémoire du chaos « Histoire de fantômes de l'académie » ….",
+ "groupe": "Mémoire du Chaos — Histoire de fantômes de l'académie",
+ "sous": "Apparaît dans : Donjons (échos, boss de monde) « Caverne de la corrosion : Voie de la Possession » ; Mémoire du Chaos « Cybermystère » ; Mémoire du Chaos « Grande finale » ; Mémoire du Chaos « Le devoir d'agir » ; Mémoire du Chaos « Histoire de fantômes de l'académie » ….",
  "maj": "2026-12-24",
- "resume": "élite (niveaux 78, 82, 90, 92, 95) présent dans Arbitrage d'anomalie, Donjons (échos, boss de monde), Mémoire du chaos. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 7 capacités. Bilan de la fiche : 5 exact, 1 approché, 2 absent, 0 faux.",
+ "resume": "élite (niveaux 78, 82, 90, 92, 95) présent dans Arbitre de l'instable, Donjons (échos, boss de monde), Mémoire du Chaos. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 7 capacités. Bilan de la fiche : 5 exact, 1 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -76,9 +76,10 @@
    "groupe": "Coups",
    "titre": "Seuil chromatique",
    "jeu": "« Seuil chromatique » (SkillP02, phase 1, recharge 1, délai initial 1) — Lors de la consommation de Peinture pour infliger des DGT additionnels à une cible alliée, si le type de la cible diffère du type des DGT additionnels, ces DGT sont augmentés. Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Sans effet en combat : dans les fichiers du jeu, elle ne pose rien, vaut 0 ou n'est jamais lue.",
+   "statut": "exact",
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   },
   {
    "cle": "passif-501303007",

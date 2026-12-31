@@ -331,7 +331,7 @@
       "jeu": "Énergie max 110. Gains : ATQ normale 20, compétence 30, ATQ renforcée 30, ultime 5. E4 : +5 au début du tour.",
       "sim": "Départ à 50 % du maximum. ATQ normale +20, compétence +30, ultime +5 après avoir vidé la jauge ; énergie de chaque attaque ennemie reçue selon l'attaque ; +10 par ennemi éliminé. Suivi +5 ; ATQ normale renforcée +30.",
       "statut": "exact",
-      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Fiction pure) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
+      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Pure fiction) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
       "maj": "2026-12-25"
     },
     {
@@ -347,10 +347,11 @@
       "cle": "choix-maitre",
       "groupe": "Particularités",
       "titre": "Auto-combat : allié visé",
-      "jeu": "En manuel, le joueur choisit. En auto, le jeu multiplie la puissance de combat de chaque allié par son étiquette DamageCarry (fichiers ComplexSkillAI et AITagList).",
-      "sim": "battle.js etiquetteDPS / sundayTarget : même étiquette (Castorice 100, 10 avec son dragon ; Aglaé 1, 100 en Posture ; Gilgamesh 10 avec Saber ; Cyrène 10 à l'E6 ; perso sans étiquette 0). À étiquette égale, un ordre fixe remplace la puissance de combat, que l'export du jeu ne donne pas.",
+      "jeu": "En manuel, le joueur choisit. En auto, March prend l'allié le plus rapide : VIT × 0,1 sans étiquette d'attaquant, × 0,01 pour l'Harmonie, la Nihilité, la Préservation et l'Abondance, × 0,0001 pour l'Allégresse (Base100nP_Mar_7th_10_CompareDPT).",
+      "sim": "battle.js maitreMarch : la même note, la plus haute l'emporte.",
       "statut": "info",
-      "source": "battle.js KITS.march.turn"
+      "source": "Avatar_Mar_7th_10_ComplexSkillAI ; tests de joueurs en auto-combat : z.wikiwiki.jp/starrail_wiki/topic/78/402 et 433",
+      "maj": "2026-12-30"
     }
   ]
 }

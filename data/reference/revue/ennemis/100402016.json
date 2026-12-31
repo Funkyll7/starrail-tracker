@@ -1,10 +1,10 @@
 {
  "id": "100402016",
  "nom": "Gepard",
- "groupe": "Mémoire du chaos — Singeries",
- "sous": "Apparaît dans : Mémoire du chaos « Pilier de la genèse » ; Mémoire du chaos « Singeries ».",
+ "groupe": "Mémoire du Chaos — Singeries",
+ "sous": "Apparaît dans : Mémoire du Chaos « Pilier de la genèse » ; Mémoire du Chaos « Singeries ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 92, 95) présent dans Mémoire du chaos. Modélisé à la main dans boss.json. 5 capacités. Bilan de la fiche : 1 exact, 6 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveaux 92, 95) présent dans Mémoire du Chaos. Modélisé à la main dans boss.json. 5 capacités. Bilan de la fiche : 1 exact, 6 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

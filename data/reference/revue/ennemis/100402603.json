@@ -1,10 +1,10 @@
 {
  "id": "100402603",
  "nom": "Gepard",
- "groupe": "Ombre apocalyptique — Tempête de l'oubli",
- "sous": "Apparaît dans : Ombre apocalyptique « Chevaliers cyclone » ; Ombre apocalyptique « Primate de Hurlevent » ; Ombre apocalyptique « Mistral glacial » ; Ombre apocalyptique « Tempête du brouillard du néant » ; Ombre apocalyptique « Tempête de l'oubli ».",
+ "groupe": "Fantômes de l'apocalypse — Tempête de l'oubli",
+ "sous": "Apparaît dans : Fantômes de l'apocalypse « Chevaliers cyclone » ; Fantômes de l'apocalypse « Primate de Hurlevent » ; Fantômes de l'apocalypse « Mistral glacial » ; Fantômes de l'apocalypse « Tempête du brouillard du néant » ; Fantômes de l'apocalypse « Tempête de l'oubli ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 80) présent dans Ombre apocalyptique. Modélisé à la main dans boss.json. 5 capacités. Bilan de la fiche : 1 exact, 6 approché, 0 absent, 0 faux.",
+ "resume": "petit boss (niveaux 80) présent dans Fantômes de l'apocalypse. Modélisé à la main dans boss.json. 5 capacités. Bilan de la fiche : 1 exact, 6 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

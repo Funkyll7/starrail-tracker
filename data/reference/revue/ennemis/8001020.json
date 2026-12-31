@@ -1,10 +1,10 @@
 {
  "id": "8001020",
  "nom": "Engeance de givre",
- "groupe": "Mémoire du chaos — Épreuves de l'Hiver éternel",
- "sous": "Apparaît dans : Mémoire du chaos « La suppression des racines divines » ; Fiction pure « Facéties de Youci » ; Fiction pure « Contes de l'oiseau captif » ; Fiction pure « Expression d'éloquence » ; Fiction pure « Volubilité » ….",
+ "groupe": "Mémoire du Chaos — Épreuves de l'Hiver éternel",
+ "sous": "Apparaît dans : Mémoire du Chaos « La suppression des racines divines » ; Pure fiction « Facéties de Youci » ; Pure fiction « Contes de l'oiseau captif » ; Pure fiction « Expression d'éloquence » ; Pure fiction « Volubilité » ….",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 39, 50, 55, 60, 65, 68, 70, 73, 75, 80, 82, 83, 85) présent dans Mémoire du chaos, Donjons (échos, boss de monde), Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 1 capacité. Bilan de la fiche : 2 exact, 1 approché, 0 absent, 0 faux.",
+ "resume": "sbire (niveaux 39, 50, 55, 60, 65, 68, 70, 73, 75, 80, 82, 83, 85) présent dans Mémoire du Chaos, Donjons (échos, boss de monde), Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 1 capacité. Bilan de la fiche : 2 exact, 1 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

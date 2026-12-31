@@ -1,10 +1,10 @@
 {
  "id": "200401004",
  "nom": "Kafka, la Chasseuse de Stellaron",
- "groupe": "Mémoire du chaos — Nostalgie des rêves",
- "sous": "Apparaît dans : Mémoire du chaos « Mystère des profondeurs de l'espace » ; Mémoire du chaos « Lumière du renouveau » ; Mémoire du chaos « Nostalgie des rêves ».",
+ "groupe": "Mémoire du Chaos — Nostalgie des rêves",
+ "sous": "Apparaît dans : Mémoire du Chaos « Mystère des profondeurs de l'espace » ; Mémoire du Chaos « Lumière du renouveau » ; Mémoire du Chaos « Nostalgie des rêves ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 78, 90, 95) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Kafka_00_AI.json). 6 capacités. Bilan de la fiche : 2 exact, 4 approché, 2 absent, 0 faux.",
+ "resume": "petit boss (niveaux 78, 90, 95) présent dans Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Kafka_00_AI.json). 6 capacités. Bilan de la fiche : 2 exact, 4 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

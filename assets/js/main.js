@@ -13,8 +13,9 @@ import { A, el, esc, ferme, montrerVue, pilules, surClic, tait } from "./ui/coqu
 import { rendreCombats, bande } from "./ui/combats.js";
 import { rendrePersonnages, ouvrirPerso } from "./ui/personnages.js";
 import { rendreInfos } from "./ui/infos.js";
-import { rendreCompte, quitterCompte, connexion } from "./ui/moncompte.js";
-import { reprendreLien, releverVoie } from "./ui/liaison.js";
+import { rendreTierlist } from "./ui/tierlist.js";
+import { rendreCompte, quitterCompte, connexion, photo } from "./ui/moncompte.js";
+import { reprendreLien, releverVoie, voiesEnCours, motVoies } from "./ui/liaison.js";
 import { rendreOmbre } from "./ui/ombre.js";
 import { oublierRecherches, enCours as rechercheEnCours, rechercheFaite } from "./ui/recherche.js";
 import { oublierResultats } from "./ui/equipes.js";
@@ -25,11 +26,11 @@ import { calculEnCours } from "./domain/calcul.js";
 import { installerBandeau, accueillirNouvelleVersion } from "./ui/maj.js";
 import { t as trad, EN, changerLangue, langueChargee, dictionnaire } from "./core/langue.js";
 
-/** Les quatre entrées du menu du bas, et la première adresse de chacune. */
-const MENU = [["accueil", "Combats", "accueil"], ["personnages", "Personnages", "personnages"], ["base", "Infos du jeu", "base"], ["reglages", "Compte", "reglages"]];
+/** Les cinq entrées du menu du bas, et la première adresse de chacune. */
+const MENU = [["accueil", "Combats", "accueil"], ["personnages", "Personnages", "personnages"], ["tierlist", "Tier list", "tierlist"], ["base", "Infos du jeu", "base"], ["reglages", "Compte", "reglages"]];
 const MODES = { "mode-chaos": "chaos", "mode-fiction": "fiction", "mode-ombre": "ombre", "mode-arbitrage": "arbitrage" };
 /** Adresse → page de la coque. */
-const PAGE = { accueil: "combats", personnages: "personnages", base: "infos", savoir: "infos", reglages: "compte", hoyolab: "compte" };
+const PAGE = { accueil: "combats", personnages: "personnages", tierlist: "tierlist", base: "infos", savoir: "infos", reglages: "compte", hoyolab: "compte" };
 const SUIVI = ["equipes", "palier", "top3", "runs"];
 /** Anciennes adresses (?onglet=equipes…) → nouvelles pages. */
 const ANCIENS = { compte: ["personnages"], equipes: ["mode-ombre", "equipes"], runs: ["mode-ombre", "runs"], palier: ["mode-ombre", "palier"], top3: ["mode-ombre", "top3"] };
@@ -70,6 +71,13 @@ const ctx = {
     history.replaceState(history.state, "", `?onglet=${onglet}${sous ? `&sous=${sous}` : ""}`);
     menu();
   },
+  entete: () => entete(),
+  /** Recherche, calcul ou saisie en cours : pas le moment de changer les personnages sous les yeux du joueur. */
+  occupe() {
+    const r = rechercheEnCours(), x = document.activeElement;
+    return calculEnCours() || !!(r && !r.fin && !r.erreur) || !!document.querySelector("dialog[open] :is(input, textarea, select)") || !!(x && x.matches("input, textarea, select, [contenteditable]"));
+  },
+  chercheFaite: rechercheFaite,
   ouvrirPerso(id) { ctx.situer("personnages"); ouvrirPerso(ctx, id); },
   changerLangue: () => choisirLangue(EN ? "fr" : "en"),
   /** `neuf` : on arrive sur la page (sinon on la redessine sur place, défilement gardé). */
@@ -85,6 +93,7 @@ const ctx = {
     else if (A.page === "personnages") rendrePersonnages(ctx, !neuf);
     else if (A.page === "compte") rendreCompte(ctx, !neuf);
     else if (A.page === "infos") rendreInfos(ctx, !neuf);
+    else if (A.page === "tierlist") rendreTierlist(!neuf);
     else {
       const vue = el("vue"), y = vue.scrollTop;
       montrerVue();
@@ -121,13 +130,15 @@ function lireOnglet() {
 function entete() {
   const e = nuage.etat.statut, on = nuage.configure;
   const mot = on ? { error: "Pas enregistré", attente: "Hors ligne", busy: "Envoi…" }[e] || "Connecté" : e === "busy" ? "Connexion…" : "Se connecter";
-  const x = `<button data-lo>Layrical</button><button data-l aria-label="${EN ? "Passer le site en français" : "Switch the site to English"}">${EN ? "<b>EN</b> | <s>FR</s>" : "<s>EN</s> | <b>FR</b>"}</button><button data-co data-statut="${esc(e)}" title="${esc(trad(nuage.etat.message || ""))}">${trad(mot)}</button>`;
+  const nom = compte.joueur?.pseudo || nuage.nom.split("@")[0], ok = mot === "Connecté", lit = ok && motVoies();
+  const x = `<button data-lo><img src="assets/img/favicon.svg" alt="">Layrical</button><button data-l aria-label="${EN ? "Passer le site en français" : "Switch the site to English"}">${EN ? "<b>EN</b><s>FR</s>" : "<s>EN</s><b>FR</b>"}</button><button data-co ${on ? `aria-label="${trad("Compte")}, ${lit || trad(mot)}"` : `class="cxb"`} data-statut="${esc(e)}" title="${esc(trad(nuage.etat.message || ""))}">${on ? `<span${ok && !lit ? ` class="nom"` : ""}>${lit ? lit : ok ? esc(nom) : trad(mot)}</span>${photo(ctx)}` : trad(mot)}</button>`;
   if (el("haut").innerHTML !== x) el("haut").innerHTML = x;
 }
 function menu() {
-  const k = PAGE[ctx.onglet] || "combats", x = MENU.map(([o, nom, ico]) => `<button data-na="${o}" aria-current="${PAGE[o] === k}"><img src="assets/img/icones/nav-${ico}.webp" alt="">${trad(nom)}</button>`).join("");
-  if (el("nav").dataset.k === k) return;
-  el("nav").dataset.k = k;
+  // Téléphone : quatre onglets, cinq se touchent à 360 px. La tier list s'y ouvre depuis Infos du jeu.
+  const p = PAGE[ctx.onglet] || "combats", k = !A.pc && p === "tierlist" ? "infos" : p, cle = `${k}${A.pc}`, x = MENU.filter(([o]) => A.pc || o !== "tierlist").map(([o, nom, ico]) => `<button data-na="${o}" aria-current="${PAGE[o] === k}"><i class="mi" style="--i:url(${new URL(`assets/img/icones/nav-${ico}.webp`, document.baseURI)})"></i>${trad(nom)}</button>`).join("");
+  if (el("nav").dataset.k === cle) return;
+  el("nav").dataset.k = cle;
   el("nav").innerHTML = x;
   pilules(el("lay"));
 }
@@ -144,11 +155,9 @@ for (const s of [sync, nuage]) s.abonner((e) => {
   if (e.statut === "error" && e.message) toast(e.message, "erreur", 6000);
 });
 
-/** Langue choisie : écrite dans le compte (donc retrouvée ailleurs), envoyée si connecté, puis page rechargée. */
-async function choisirLangue(l) {
+/** Langue choisie : écrite dans le compte (donc retrouvée ailleurs) et page rechargée ; l'envoi en ligne se fait au rechargement (compte.sale). */
+function choisirLangue(l) {
   compte.enregistrerLangue(l);
-  const s = actif();
-  if (s.configure) await Promise.race([s.envoyer().catch(() => {}), new Promise((ok) => setTimeout(ok, 3000))]); // non parti : renvoyé à la prochaine connexion
   changerLangue(l);
 }
 /** La langue du compte l'emporte sur celle de ce navigateur. */
@@ -164,12 +173,14 @@ function taille() {
 }
 
 async function demarrer() {
+  await compte.charger(); // avant toute attente : un clic sur la langue enregistrerait sinon un compte vide
   await langueChargee;
   if (!EN) document.title = "Layrical — simulateur d'équipes pour Honkai: Star Rail";
   taille();
   entete();
   menu();
   dictionnaire("textes");
+  const images = chargerImages();
   try {
     const r = await fetch(CONFIG.boss, { cache: "no-cache" });
     ctx.boss = await r.json();
@@ -178,7 +189,7 @@ async function demarrer() {
     partir();
     return;
   }
-  await Promise.all([compte.charger(), chargerImages()]);
+  await images;
   suivreLangueDuCompte();
 
   // Toute modification locale part vers le dépôt (avec un délai, pour
@@ -193,7 +204,7 @@ async function demarrer() {
   });
   const premiere = ctx.rafraichir(true);
   large.addEventListener("change", () => { taille(); ferme(); ctx.rafraichir(true); });
-  Promise.resolve(premiere).then(pagePrete).then(() => imagesDAvance(compte)).then(enArrierePlan).catch(() => {});
+  Promise.resolve(premiere).catch(() => {}).then(pagePrete).then(() => imagesDAvance(compte)).then(enArrierePlan).catch(() => {});
 
   // Session Supabase existante, ou retour de la connexion : fusion avec le compte en ligne.
   if (await nuage.demarrer()) { ctx.rafraichir(); reprendreLien(ctx); }
@@ -214,11 +225,8 @@ async function demarrer() {
   // Mises à jour du site : service worker + version.json (core/maj.js).
   installerBandeau();
   // Une recherche en cours ou un résultat obtenu depuis l'ouverture (perdu au changement de version) retiennent la mise à jour : elle se fera à la prochaine ouverture.
-  miseAJour.automatique(() => {
-    const r = rechercheEnCours(), x = document.activeElement;
-    return calculEnCours() || !!(r && !r.fin && !r.erreur) || rechercheFaite() || !!document.querySelector("dialog[open]") || !!(x && x.matches("input, textarea, select, [contenteditable]"));
-  });
+  miseAJour.automatique(() => ctx.occupe() || voiesEnCours() || rechercheFaite() || !!document.querySelector("dialog[open]"));
   miseAJour.demarrer().then(() => accueillirNouvelleVersion()).catch(() => {});
 }
 
-demarrer();
+demarrer().catch((e) => { partir(); throw e; });

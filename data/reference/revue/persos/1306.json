@@ -2,7 +2,7 @@
   "id": "1306",
   "nom": "Sparkle",
   "cleSim": "sparkle",
-  "maj": "2026-12-15",
+  "maj": "2026-12-30",
   "resume": "Sparkle (Harmonie, quantique) est un soutien de DGT CRIT et de PC : sa compétence donne des DGT CRIT à un allié et l'avance, son ultime rend 6 PC et active Énigme, son talent fait monter les DGT subis par les ennemis à chaque PC dépensé. Le simulateur modélise la version renforcée (PC, Fantasmagorie, Énigme, ATQ de l'équipe). Corrigé le 2026-12-15 : avance réelle de 50 %, +1 PC de l'E4 pour la version renforcée, propagation de l'E6, +1 énergie de la trace A2, +20 énergie de la technique.",
   "capacites": [
     {
@@ -39,7 +39,7 @@
       "groupe": "Compétences",
       "titre": "Compétence — Anguille sous roche (renforcée)",
       "jeu": "Coûte 1 PC. Augmente les DGT CRIT d'un allié désigné de 24 % des DGT CRIT de Sparkle + 45 % pendant 2 tours et avance son action de 50 % (pas d'avance si elle se cible elle-même). Énergie 30.",
-      "sim": "battle.js KITS.sparkle.turn : dépense 1 PC (ou compétence gratuite via A4), s.g.sparkCd = PJ(comp.valeur, nv 24 %) × DGT CRIT de Sparkle + PJ(comp.valeur2, nv 45 %) (+30 % de ses DGT CRIT avec E6) ; cible = sundayTarget (premier DPS de la liste de priorité) ; avance fwd(cible, PJ(comp.avance, 50 %)) ; le bonus dure 2 tours de la cible ; énergie 30.",
+      "sim": "battle.js KITS.sparkle.turn : dépense 1 PC (ou compétence gratuite via A4), s.g.sparkCd = PJ(comp.valeur, nv 24 %) × DGT CRIT de Sparkle + PJ(comp.valeur2, nv 45 %) (+30 % de ses DGT CRIT avec E6) ; cible = sundayTarget (premier DPS de la liste de priorité) ; avance fwd(cible, PJ(comp.avance, 50 %)) ; le bonus dure 2 tours de la cible (1 dans la version d'origine), compté pour chaque allié ; énergie 30.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-15 : l'avance était « moitié du temps restant » (t.av × 0,5), ce qui avançait moins que 50 % quand la jauge n'était pas pleine ; elle utilise maintenant fwd (50 % de la jauge complète). Le choix de la cible est automatique (pas de choix manuel).",
       "source": "persos.json ; AvatarSkillConfig 130602 (SPBase 30)",
@@ -75,9 +75,9 @@
       "groupe": "Compétences",
       "titre": "Ultime — Personnage aux mille visages (renforcée)",
       "jeu": "Énergie 110. Accorde 6 PC aux alliés ; l'excédent au-delà de la limite est mis en réserve (10 max) et rendu après la fin du tour d'un allié si la limite n'est pas atteinte. Accorde Énigme à tous les alliés 3 tours : le bonus de DGT subis du talent augmente de 6 % de plus par cumul. Rend 5 d'énergie.",
-      "sim": "KITS.sparkle / sparkleUlt : gagnePC(6, +1 E4), réserve 10 max, Énigme 3 tours (E1 +1), +6 % par cumul (6,48 % à E5) ; énergie 5.",
+      "sim": "KITS.sparkle / sparkleUlt : gagnePC(6, +1 E4), réserve 10 max, Énigme 3 tours, +6 % par cumul (6,48 % à E5) ; énergie 5. Version d'origine : 4 PC, Énigme 2 tours (3 avec E1), +10 % de DGT par cumul.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-15 (données du jeu) : bonus d'Énigme suit le niveau de l'ultime (E5 : 6,48 %, AvatarSkillConfigLD 1130603).",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : bonus d'Énigme suit le niveau de l'ultime (E5 : 6,48 %, AvatarSkillConfigLD 1130603). Corrigé le 2026-12-30 : l'E1 renforcé n'allonge plus Énigme (seul l'E1 d'origine le fait).",
       "source": "persos.json (version renforcée) ; AvatarSkillConfig 130603 pour la version classique (SPBase 5)",
       "params": [
         {
@@ -254,7 +254,7 @@
         },
         {
           "cle": "e1.duree",
-          "lib": "Tour en plus",
+          "lib": "Tour d'Énigme en plus (version d'origine)",
           "defaut": 1,
           "unite": "tours"
         }
@@ -360,10 +360,20 @@
       "cle": "version",
       "groupe": "Particularités",
       "titre": "Version renforcée / classique",
-      "jeu": "Deux versions de kit existent dans les données (classique : ultime 4 PC, Énigme 2 tours, ATQ +15 % selon le code ; renforcée : 6 PC, 3 tours, ATQ +45 %).",
+      "jeu": "Le joueur choisit entre deux versions du kit. D'origine : ultime 4 PC, Énigme 2 tours, bonus de DGT CRIT 1 tour, talent qui augmente les DGT des alliés de 6 % par cumul. Renforcée : ultime 6 PC, Énigme 3 tours, bonus de DGT CRIT 2 tours, talent qui augmente les DGT subis par les ennemis, ATQ de l'équipe +45 %.",
       "sim": "Version renforcée ou d'origine selon le compte.",
       "statut": "exact",
       "source": "persos.json"
+    },
+    {
+      "cle": "choix-cible",
+      "groupe": "Particularités",
+      "titre": "Auto-combat : allié visé",
+      "jeu": "En manuel, le joueur choisit. En auto, le jeu tire l'allié au hasard : poids = puissance de combat × (étiquette DamageCarry) au carré × (1 − étiquette DamageNeedNoCrit).",
+      "sim": "battle.js TIRAGE_SPARKLE et cibleSoutien : la même règle. Kafka, Cygne noir, Sampo, Luka, Guinaifen, Dahlia et Lingsha portent l'étiquette DamageNeedNoCrit et ne reçoivent pas sa compétence tant qu'un autre attaquant est là. Des joueurs l'ont vue aider surtout Achéron et parfois Welt : les deux ont le même rang. Reste approché : la valeur des étiquettes, absente des fichiers.",
+      "statut": "approche",
+      "source": "Avatar_Sparkle_00_ComplexSkillAI (Base_Sparkle_CompareDPT), AITagList des fichiers ConfigCharacter ; Achéron et Welt en auto-combat : forum.gamer.com.tw/C.php?bsn=72822&snA=6994 ; formule de puissance : honkai-star-rail.fandom.com/wiki/Auto-Battle",
+      "maj": "2026-12-30"
     }
   ]
 }

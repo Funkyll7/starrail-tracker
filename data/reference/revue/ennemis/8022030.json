@@ -1,10 +1,10 @@
 {
  "id": "8022030",
  "nom": "Aiguillon perforant",
- "groupe": "Fiction pure — Affaire fictive",
- "sous": "Apparaît dans : Fiction pure « Affaire fictive ».",
+ "groupe": "Pure fiction — Affaire fictive",
+ "sous": "Apparaît dans : Pure fiction « Affaire fictive ».",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 75, 82) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_SW_Minion01_02_AI.json). 2 capacités. Bilan de la fiche : 2 exact, 2 approché, 0 absent, 0 faux.",
+ "resume": "sbire (niveaux 75, 82) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_SW_Minion01_02_AI.json). 2 capacités. Bilan de la fiche : 2 exact, 2 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

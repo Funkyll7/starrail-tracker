@@ -174,10 +174,10 @@
       "groupe": "Compétences",
       "titre": "Mem — Laisse-moi t'aider !",
       "jeu": "Avance l'action d'un allié de 100 % (pas Mem) et lui donne Soutien de Mem 3 tours : chaque instance de DGT de la cible ajoute des DGT réels = 28 % des DGT d'origine (niveau 6).",
-      "sim": "Tour de Mem à 100 % de charge : DPS (liste de priorité sundayTarget) av = 0, g.mem = 3 (−1 à chaque tour de la cible), DGT × (1 + 0,28 + E4 + magnétisme) dans hit().",
+      "sim": "Tour de Mem à 100 % de charge : l'allié choisi (cibleMem : tirage au hasard pondéré par la puissance et l'étiquette d'attaquant ; avec l'E1, Castorice d'abord) av = 0, g.mem = 3 (−1 à chaque tour de la cible), DGT × (1 + 0,28 + E4 + magnétisme) dans hit().",
       "statut": "exact",
       "note": "La cible est choisie par la liste de priorité du simulateur.",
-      "source": "AvatarServantSkillConfig 1800707",
+      "source": "AvatarServantSkillConfig 1800707 ; Config/ConfigAI/ComplexSkillAIGlobalGroup/Servant/Servant_PlayerBoyServant_30_ComplexSkillAI.json (Skill11) ; joueur en auto : miyoushe.com 77368714 (Saber plutôt que Gilgamesh)",
       "params": [
         {
           "cle": "memo-soutien.valeur",
@@ -185,7 +185,8 @@
           "defaut": 0.28,
           "unite": "× DGT d'origine"
         }
-      ]
+      ],
+      "maj": "2026-12-30"
     },
     {
       "cle": "memo-talent-amis",
@@ -323,7 +324,7 @@
       "groupe": "Eidolons",
       "titre": "E4 — Danse des Muses",
       "jeu": "Quand un allié à 0 d'énergie max utilise activement une capacité, Mem gagne 3 % de charge. Les DGT réels de Soutien de Mem sur cette cible augmentent de 6 % supplémentaires.",
-      "sim": "hit() : tru += 0,06 seulement si la cible soutenue a 0 d'énergie max (!owner.ecost). tourAllie : memCharge(0,03) pour tout allié à 0 énergie max (Castorice, Feixiao, Acheron, Phainon…) qui agit.",
+      "sim": "hit() : tru += 0,06 seulement si la cible soutenue a 0 d'énergie max (!owner.ecost). tourAllie : memCharge(0,03) pour tout allié à 0 énergie max (Castorice, Feixiao, Achéron, Phaénon…) qui agit.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : +6 % limité aux cibles sans énergie ; charge +3 % généralisée.",
       "source": "texte du jeu"
@@ -362,7 +363,7 @@
       "jeu": "Ultime 160. ATQ +20, compétence +30, ATQ renforcée +30, ultime +5. Gain quand le Pionnier est touché : non trouvé.",
       "sim": "Départ à 50 % du maximum. ATQ normale +20, compétence +30, ultime +5 après avoir vidé la jauge ; énergie de chaque attaque ennemie reçue selon l'attaque ; +10 par ennemi éliminé. ATQ normale renforcée +30.",
       "statut": "exact",
-      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Fiction pure) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
+      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Pure fiction) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
       "maj": "2026-12-25"
     },
     {
@@ -382,6 +383,16 @@
       "sim": "memCharge() cumulé dans g.memc (max 1). À 100 % : memPret et Mem agit tout de suite ; remise à 0 après Soutien.",
       "statut": "exact",
       "source": "texte du jeu"
+    },
+    {
+      "cle": "auto-allie",
+      "groupe": "Particularités",
+      "titre": "Auto-combat : allié visé",
+      "jeu": "En auto, le jeu tire l'allié au hasard, selon sa puissance de combat et le carré de son étiquette d'attaquant. Avec l'E1, Castorice passe d'abord.",
+      "sim": "battle.js cibleMem : la même règle. Reste approché : la valeur de l'étiquette d'attaquant, absente des fichiers et supposée à 100 pour les persos jamais vus en auto.",
+      "statut": "approche",
+      "source": "Config/ConfigAI/ComplexSkillAIGlobalGroup/Servant/Servant_PlayerBoyServant_30_ComplexSkillAI.json",
+      "maj": "2026-12-30"
     }
   ]
 }

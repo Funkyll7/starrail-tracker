@@ -1,10 +1,10 @@
 {
  "id": "8034010",
  "nom": "Aventurine du Stratagème (Dix cœurs de pierre)",
- "groupe": "Mémoire du chaos — Conflit de la Création",
- "sous": "Apparaît dans : Mémoire du chaos « Chroniques des nuits blanches » ; Mémoire du chaos « Dispersion des rêves » ; Mémoire du chaos « Le grand sommeil » ; Mémoire du chaos « Danse avec les rêves » ; Mémoire du chaos « Conflit de la Création ».",
+ "groupe": "Mémoire du Chaos — Conflit de la Création",
+ "sous": "Apparaît dans : Mémoire du Chaos « Chroniques des nuits blanches » ; Mémoire du Chaos « Dispersion des rêves » ; Mémoire du Chaos « Le grand sommeil » ; Mémoire du Chaos « Danse avec les rêves » ; Mémoire du Chaos « Conflit de la Création ».",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 73, 85, 92, 95) présent dans Mémoire du chaos. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 9 capacités. Bilan de la fiche : 3 exact, 4 approché, 3 absent, 0 faux.",
+ "resume": "petit boss (niveaux 73, 85, 92, 95) présent dans Mémoire du Chaos. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 9 capacités. Bilan de la fiche : 3 exact, 4 approché, 3 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -108,9 +108,10 @@
    "groupe": "Passifs et phases",
    "titre": "PassiveSkillInitiate",
    "jeu": "« PassiveSkillInitiate » (PassiveSkillInitiate, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Jouée par le code propre à cet ennemi, écrit d'après les fichiers du jeu.",
    "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Fichiers du jeu (Config/ConfigAbility/Monster), contrôle du 30/12/2026",
+   "maj": "2026-12-30"
   }
  ],
  "genere": true

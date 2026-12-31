@@ -356,10 +356,13 @@ export function peindre({ html, pied = "", fic = false, rail = "", doux = false 
   el("nav").hidden = !!rail;
   if (rail) el("nav").insertAdjacentHTML("beforebegin", rail);
 }
+/** La barre du haut se voile dès que du contenu passe dessous. */
+el("ec").addEventListener("scroll", (e) => el("lay").classList.toggle("dfl", e.target.scrollTop > 8), { passive: true });
 /** Affiche la zone des pages construites avec h(). */
 export function montrerVue() {
   el("ec").hidden = true;
   el("ec").innerHTML = "";
+  el("lay").classList.remove("dfl");
   el("pied").innerHTML = "";
   el("lay").querySelector(":scope>.fpg")?.remove();
   el("nav").hidden = false;

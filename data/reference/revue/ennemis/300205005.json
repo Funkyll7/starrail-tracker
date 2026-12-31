@@ -1,10 +1,10 @@
 {
  "id": "300205005",
  "nom": "Poubelle vénérable",
- "groupe": "Fiction pure — Moulin aux rumeurs",
- "sous": "Apparaît dans : Fiction pure « Volubilité » ; Fiction pure « Moulin aux rumeurs ».",
+ "groupe": "Pure fiction — Moulin aux rumeurs",
+ "sous": "Apparaît dans : Pure fiction « Volubilité » ; Pure fiction « Moulin aux rumeurs ».",
  "maj": "2026-12-24",
- "resume": "sbire (niveaux 55, 65, 75, 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 1 approché, 2 absent, 0 faux.",
+ "resume": "sbire (niveaux 55, 65, 75, 85) présent dans Pure fiction. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 1 approché, 2 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",

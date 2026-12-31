@@ -1,10 +1,10 @@
 {
  "id": "1004030",
  "nom": "Bronya",
- "groupe": "Mémoire du chaos — Épreuves de l'Hiver éternel",
- "sous": "Apparaît dans : Mémoire du chaos « Lutte de la pluie de larmes » ; Mémoire du chaos « Traces du Sanctus Medicus » ; Mémoire du chaos « Serment d'alliance éternelle » ; Mémoire du chaos « Mystère des profondeurs de l'espace » ; Mémoire du chaos « Lumière du renouveau » ….",
+ "groupe": "Mémoire du Chaos — Épreuves de l'Hiver éternel",
+ "sous": "Apparaît dans : Mémoire du Chaos « Lutte de la pluie de larmes » ; Mémoire du Chaos « Traces du Sanctus Medicus » ; Mémoire du Chaos « Serment d'alliance éternelle » ; Mémoire du Chaos « Mystère des profondeurs de l'espace » ; Mémoire du Chaos « Lumière du renouveau » ….",
  "maj": "2026-12-24",
- "resume": "petit boss (niveaux 42, 63, 68, 70, 80, 83, 92) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W1_Bronya_00_AI.json). 4 capacités. Bilan de la fiche : 2 exact, 3 approché, 1 absent, 0 faux.",
+ "resume": "petit boss (niveaux 42, 63, 68, 70, 80, 83, 92) présent dans Mémoire du Chaos. Joue ses capacités selon son fichier d'IA (Monster_W1_Bronya_00_AI.json). 4 capacités. Bilan de la fiche : 2 exact, 3 approché, 1 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
