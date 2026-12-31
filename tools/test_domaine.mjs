@@ -832,7 +832,7 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
   const lireD = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), "utf8"));
   const banc = lireD("reference/banc-note"), persos = lireD("reference/persos").persos, cones = Object.values(lireD("reference/cones").cones), parties = partiesDuBanc(banc, Object.fromEntries(Object.keys(banc.saisons).map((m) => [m, lireD(`modes/${m}`)])));
   const styles = lireD("reference/styles").styles, livres = lireD("reference/temps-note");
-  const P = compteReference(), D = { banc, persos, cones, parties, styles };
+  const P = compteReference(), D = { banc, persos, cones, parties, styles }, tout = D;
   /** Résultats inventés : `f(tâche)` → { av } pour le banc, { dg } pour l'épreuve. */
   const jouees = (x, f) => x.taches.map((y) => ({ limite: 1e4, l: Array(y.n).fill({ v: 1, p: 40000, ...f(y) }) }));
   ok("note : banc de la dernière tier list, une équipe de quatre par mode, barème décroissant", () => {
@@ -852,8 +852,9 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     }
   });
   ok("note : la référence vaut 100 % et S ; deux fois plus vite vaut 200 % et SSS ; eidolons comparés à part", () => {
-    const note = (p, t) => { const x = preparerNote(p, D); return finirNote(x, jouees(x, (y) => ({ av: t[["moi", "ref", "egal"].find((k) => x.l[0][k] === y.m)] }))); };
+    const D = { ...tout, styles: {} }, note = (p, t) => { const x = preparerNote(p, D); return finirNote(x, jouees(x, (y) => ({ av: t[["moi", "ref", "egal"].find((k) => x.l[0][k] === y.m)] }))); };
     assert.equal(preparerNote(P.castorice, D).mesures.length, 1, "la référence n'est pas jouée deux fois");
+    assert.deepEqual(preparerNote(P.castorice, tout).mesures.map((m) => m.cases.length), [20, 10, 10], "ses autres équipes, sur un combat du banc sur deux");
     const autre = { ...P.castorice, stats: { ...P.castorice.stats, hp: 9000 } };
     assert.deepEqual([note(P.castorice, { moi: 500 }).rang, note(autre, { moi: 250, ref: 500 }).rang], ["S", "SSS"]);
     const r = note({ ...autre, eidolon: 2 }, { moi: 300, ref: 600, egal: 300 });

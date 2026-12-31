@@ -115,10 +115,10 @@ export function objectifsDe(p, { banc, persos, cones }) {
   return gameId && banc.equipes[kit] && surObjectifs(kit, r, banc) ? objectifs(p, equiperReference(persos, cones, { portes: cone ? { [gameId]: cone } : {}, seul: gameId })[kit], r) : null;
 }
 
-/** Façons de jouer notées. Attaquant : la meilleure équipe du banc, puis ses autres styles, sur les mêmes combats. Les autres : l'épreuve de chaque style (epreuve.js). */
+/** Façons de jouer notées. Attaquant : la meilleure équipe du banc, puis ses autres styles, sur un combat du banc sur deux (le temps de calcul ne triple pas). Les autres : l'épreuve de chaque style (epreuve.js). */
 function scenes(kit, r, banc, styles) {
   const l = styles[kit] || [], bancs = banc.equipes[kit];
-  if (!surObjectifs(kit, r, banc)) return [{ equipes: bancs }, ...l.map((s) => ({ ...s, equipes: Object.fromEntries(Object.keys(bancs).map((m) => [m, s.equipe])) }))];
+  if (!surObjectifs(kit, r, banc)) return [{ equipes: bancs }, ...l.map((s) => ({ ...s, demi: true, equipes: Object.fromEntries(Object.keys(bancs).map((m) => [m, s.equipe])) }))];
   return l.length ? l.map((s) => ({ ...s, danger: r === "survie" ? "survie" : "soutien" })) : [{ equipes: bancs }];
 }
 const mille = (x) => Math.round(x * 1000) / 1000;
@@ -147,7 +147,7 @@ export function preparerNote(p, { banc, persos, cones, parties, styles = {}, tem
       lieux.forEach((_, k) => { mesures[m].cases.push([]); for (let d = 0; d < s.n; d += LOT) if (!mesures[m].vu) taches.push({ m, c: k, mode: "chaos", k, membres: s.equipe, personnages: P, parties: lieux, choix: null, deb: GRAINE + d, n: Math.min(LOT, s.n - d) }); });
     } else for (const [mode, membres] of Object.entries(s.equipes)) {
       const P = equipe(R, s, membres, kit, x);
-      parties[mode].forEach((_, k) => { mesures[m].cases.push([]); if (!mesures[m].vu) taches.push({ m, c: mesures[m].cases.length - 1, mode, k, membres, personnages: P, parties: parties[mode], choix: ((banc.choix[kit] || {})[mode] || [])[k] || null, deb: GRAINE, n: COMBATS }); });
+      parties[mode].forEach((_, k) => { if (s.demi && (k % 4) % 3) return; mesures[m].cases.push([]); if (!mesures[m].vu) taches.push({ m, c: mesures[m].cases.length - 1, mode, k, membres, personnages: P, parties: parties[mode], choix: ((banc.choix[kit] || {})[mode] || [])[k] || null, deb: GRAINE, n: COMBATS }); });
     }
     return m;
   };
@@ -155,7 +155,8 @@ export function preparerNote(p, { banc, persos, cones, parties, styles = {}, tem
     if (cats && i !== style) return null;
     // Référence du classement (ref) : la même pour tous. Celle de la lettre (egal) : ses eidolons et son cône.
     const o = { principales: s.principales, objectifs: s.objectifs }, zero = { rolls: 0, nue: true };
-    return { moi: mesurer(s, moi), ref: mesurer(s, guide(o)), refNue: s.danger && mesurer(s, guide(zero)), ...(cats ? {} : { egal: mesurer(s, { ...guide({ portes, ...o }), ...memes }), egalNue: s.danger && mesurer(s, { ...guide({ portes, ...zero }), ...memes }) }), cats: {} };
+    const sans = s.danger && { ...s, n: Math.ceil(s.n / 40) * 10 }; // sans relique : son écart pèse d'autant moins que la note approche 100 %, un quart des combats suffit
+    return { moi: mesurer(s, moi), ref: mesurer(s, guide(o)), refNue: sans && mesurer(sans, guide(zero)), ...(cats ? {} : { egal: mesurer(s, { ...guide({ portes, ...o }), ...memes }), egalNue: sans && mesurer(sans, { ...guide({ portes, ...zero }), ...memes }) }), cats: {} };
   });
   if (cats) {
     const sig = (i) => ({ idJeu: i, nom: cones.find((c) => String(c.id) === String(i)).nom, s: 1 }), K = STATS.filter((k) => demandees(nu).slice(0, 5).includes(k));

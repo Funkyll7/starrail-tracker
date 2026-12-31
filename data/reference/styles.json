@@ -1,11 +1,21 @@
 {
 "consulte":"2026-12-31",
-"regle":"sources : au moins trois des quatre membres y jouent ensemble. n : combats joués par paire d'ennemis et par danger, pour une note à 3 points près environ (5 pour Ruan Mei en Rupture).",
+"regle":"sources : au moins trois des quatre membres y jouent ensemble. n : combats joués par paire d'ennemis et par danger, pour une note à 3 points près environ (5 pour Ruan Mei en Rupture). Attaquants : leurs autres équipes, gardées seulement si un build sans sous-statistique, ou sans relique, y perd nettement.",
 "styles":{
+"acheron":[
+  {"equipe":["acheron","silverwolf","pela","hyacine"],"sources":["HoYoLAB"]}],
+"aglaea":[
+  {"equipe":["aglaea","sunday","robin","huohuo"],"sources":["HoYoLAB","Prydwen"]}],
 "aion":[
   {"equipe":["aion","sw999","yaoguang","perle"],"n":30,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["sparxie","aion","yaoguang","perle"],"n":60,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["avw","aion","yaoguang","perle"],"n":20,"sources":["HoYoLAB","Prydwen"]}],
+"archer":[
+  {"equipe":["archer","silverwolf","sparkle","danhengpt"],"principales":{"pieds":"spd"},"sources":["HoYoLAB","Prydwen"]},
+  {"equipe":["archer","rmc","robin","sparkle"],"principales":{"pieds":"spd"},"sources":["HoYoLAB","Prydwen"]}],
+"argenti":[
+  {"equipe":["argenti","bronya","sparkle","aventurine"],"sources":["HoYoLAB"]},
+  {"equipe":["argenti","robin","rmc","huohuo"],"sources":["HoYoLAB"]}],
 "asta":[
   {"equipe":["luciole","asta","dahlia","lingsha"],"n":120,"sources":["HoYoLAB","Prydwen"]}],
 "astrayao":[
@@ -13,20 +23,34 @@
 "aventurine":[
   {"equipe":["ratio","robin","aventurine","topaz"],"n":20,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["feixiao","aventurine","tribbie","ashveil"],"n":40,"sources":["Prydwen"]}],
+"avw":[
+  {"equipe":["avw","ashveil","bladem","danhengpt"],"sources":["HoYoLAB","Prydwen"]}],
 "bailu":[
   {"equipe":["jingyuan","sunday","bailu","robin"],"n":30,"sources":["HoYoLAB"]},
   {"equipe":["bailu","clara","tingyun","yukong"],"n":30,"sources":["HoYoLAB"]}],
 "blackswan":[
   {"equipe":["blackswan","kafka","danhengpt","hysilens"],"n":20,"sources":["HoYoLAB","Prydwen"]}],
+"blade":[
+  {"equipe":["blade","bronya","tingyun","lynx"],"sources":["HoYoLAB"]},
+  {"equipe":["blade","sunday","tribbie","hyacine"],"principales":{"pieds":"spd"},"sources":["HoYoLAB"]}],
+"bladem":[
+  {"equipe":["bladem","ashveil","tribbie","hyacine"],"sources":["HoYoLAB","Prydwen"]},
+  {"equipe":["bladem","castorice","robinest","hyacine"],"sources":["HoYoLAB","Prydwen"]}],
 "bronya":[
   {"equipe":["blade","bronya","tingyun","lynx"],"n":40,"sources":["HoYoLAB"]},
   {"equipe":["saber","bronya","robin","huohuo"],"n":80,"sources":["Prydwen"]}],
+"castorice":[
+  {"equipe":["castorice","luocha","tribbie","rmc"],"sources":["HoYoLAB","Prydwen"]},
+  {"equipe":["castorice","cyrene","nocterna","hyacine"],"sources":["HoYoLAB","Prydwen"]}],
 "cerydra":[
   {"equipe":["phainon","cerydra","danhengpt","sparkle"],"n":40,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["saber","cerydra","robin","huohuo"],"n":40,"sources":["Prydwen"]}],
 "cipher":[
   {"equipe":["acheron","cipher","robinest","hyacine"],"n":30,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["feixiao","cipher","robin","aventurine"],"n":70,"sources":["HoYoLAB","Prydwen"]}],
+"clara":[
+  {"equipe":["clara","sparkle","robin","luocha"],"sources":["HoYoLAB"]},
+  {"equipe":["clara","topaz","huohuo","sparkle"],"sources":["HoYoLAB"]}],
 "cyrene":[
   {"equipe":["castorice","cyrene","robinest","hyacine"],"n":90,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["nocterna","cyrene","hyacine","robinest"],"n":50,"sources":["HoYoLAB","Prydwen"]}],
@@ -34,9 +58,22 @@
   {"equipe":["luciole","dahlia","hyacine","robinest"],"n":60,"sources":["Prydwen"]},
   {"equipe":["rappa","dahlia","ruanmei","lingsha"],"n":50,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["boothill","dahlia","ruanmei","lingsha"],"n":60,"sources":["HoYoLAB","Prydwen"]}],
+"danheng":[
+  {"equipe":["danheng","sparkle","robin","aventurine"],"sources":["HoYoLAB"]},
+  {"equipe":["danheng","sparkle","tingyun","huohuo"],"sources":["HoYoLAB","Prydwen"]}],
 "danhengpt":[
   {"equipe":["phainon","cerydra","danhengpt","sunday"],"n":40,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["ashveil","danhengpt","avw","aion"],"n":30,"sources":["HoYoLAB"]}],
+"dhil":[
+  {"equipe":["dhil","tingyun","sparkle","huohuo"],"sources":["HoYoLAB","Prydwen"]},
+  {"equipe":["dhil","sunday","robin","huohuo"],"sources":["HoYoLAB"]}],
+"ellen":[
+  {"equipe":["ellen","robinest","tribbie","huohuo"],"sources":["HoYoLAB"]}],
+"evanescia":[
+  {"equipe":["evanescia","robin","yaoguang","danhengpt"],"sources":["Prydwen"]},
+  {"equipe":["evanescia","sunday","tribbie","huohuo"],"sources":["HoYoLAB"]}],
+"feixiao":[
+  {"equipe":["feixiao","robin","topaz","aventurine"],"sources":["HoYoLAB","Prydwen"]}],
 "fugue":[
   {"equipe":["boothill","ruanmei","fugue","gallagher"],"n":120,"sources":["HoYoLAB"]}],
 "fuxuan":[
@@ -54,6 +91,9 @@
   {"equipe":["guinaifen","kafka","hysilens","huohuo"],"n":50,"sources":["HoYoLAB","Prydwen"]}],
 "hanya":[
   {"equipe":["dhil","hanya","sparkle","huohuo"],"n":30,"sources":["HoYoLAB","Prydwen"]}],
+"himekonova":[
+  {"equipe":["himekonova","rmc","sparkle","huohuo"],"principales":{"pieds":"atk_pct","corde":"atk_pct"},"sources":["HoYoLAB","Prydwen"]},
+  {"equipe":["himekonova","welt","robinest","danhengpt"],"sources":["HoYoLAB","Prydwen"]}],
 "huohuo":[
   {"equipe":["jingyuan","sunday","huohuo","robin"],"n":40,"sources":["HoYoLAB"]},
   {"equipe":["theherta","huohuo","robin","herta"],"n":40,"sources":["HoYoLAB","Prydwen"]},
@@ -67,9 +107,19 @@
 "jiaoqiu":[
   {"equipe":["jiaoqiu","acheron","sparkle","aventurine"],"n":60,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["jiaoqiu","kafka","blackswan","huohuo"],"n":110,"sources":["HoYoLAB","Prydwen"]}],
+"jingliu":[
+  {"equipe":["jingliu","sunday","tribbie","hyacine"],"sources":["HoYoLAB"]},
+  {"equipe":["jingliu","tingyun","ruanmei","huohuo"],"principales":{"pieds":"hp_pct"},"sources":["HoYoLAB"]}],
+"jingyuan":[
+  {"equipe":["jingyuan","sunday","robin","huohuo"],"sources":["HoYoLAB"]}],
+"kafka":[
+  {"equipe":["kafka","blackswan","hysilens","huohuo"],"sources":["HoYoLAB","Prydwen"]},
+  {"equipe":["kafka","ruanmei","huohuo","sampo"],"sources":["HoYoLAB"]}],
 "lingsha":[
   {"nom":"Rupture","equipe":["boothill","ruanmei","lingsha","fugue"],"principales":{"corde":"brk"},"n":40,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["feixiao","robin","lingsha","ashveil"],"n":40,"sources":["HoYoLAB","Prydwen"]}],
+"luciole":[
+  {"equipe":["luciole","fugue","ruanmei","dahlia"],"sources":["HoYoLAB","Prydwen"]}],
 "luka":[
   {"equipe":["luka","boothill","ruanmei","gallagher"],"n":120,"sources":["HoYoLAB"]}],
 "luocha":[
@@ -91,6 +141,8 @@
   {"equipe":["luciole","ruanmei","mcharmo","gallagher"],"n":120,"sources":["HoYoLAB","Prydwen"]}],
 "mcpreserv":[
   {"equipe":["feixiao","robin","mcpreserv","ashveil"],"n":40,"sources":["Prydwen"]}],
+"mydei":[
+  {"equipe":["mydei","tribbie","luocha","ruanmei"],"sources":["HoYoLAB"]}],
 "natasha":[
   {"equipe":["seele","natasha","robinest","sparkle"],"n":40,"sources":["Prydwen"]}],
 "pela":[
@@ -111,18 +163,31 @@
   {"equipe":["castorice","ruanmei","tribbie","hyacine"],"principales":{"corde":"err"},"n":50,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["kafka","ruanmei","blackswan","huohuo"],"principales":{"corde":"err"},"n":60,"sources":["HoYoLAB","Prydwen"]},
   {"nom":"Rupture","equipe":["boothill","ruanmei","fugue","gallagher"],"principales":{"corde":"brk"},"n":120,"sources":["HoYoLAB"]}],
+"saber":[
+  {"equipe":["saber","gilgamesh","tribbie","huohuo"],"principales":{"corde":"err"},"sources":["HoYoLAB","Prydwen"]},
+  {"equipe":["saber","rmc","sunday","huohuo"],"sources":["HoYoLAB","Prydwen"]}],
 "sampo":[
   {"equipe":["blackswan","sampo","kafka","huohuo"],"n":120,"sources":["HoYoLAB","Prydwen"]}],
+"seele":[
+  {"equipe":["seele","silverwolf","sparkle","fuxuan"],"principales":{"pieds":"spd"},"sources":["HoYoLAB","Prydwen"]},
+  {"equipe":["seele","bronya","silverwolf","fuxuan"],"principales":{"pieds":"spd"},"sources":["HoYoLAB","Prydwen"]}],
 "silverwolf":[
   {"equipe":["silverwolf","acheron","pela","hyacine"],"n":70,"sources":["HoYoLAB"]},
   {"equipe":["seele","silverwolf","sparkle","fuxuan"],"n":120,"sources":["HoYoLAB","Prydwen"]}],
 "sparkle":[
   {"equipe":["archer","sparkle","danhengpt","rin"],"n":70,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["sparxie","yaoguang","sparkle","danhengpt"],"n":30,"sources":["HoYoLAB","Prydwen"]}],
+"sparxie":[
+  {"equipe":["sparxie","sparkle","yaoguang","danhengpt"],"sources":["HoYoLAB","Prydwen"]}],
 "sunday":[
   {"equipe":["jingyuan","sunday","robin","huohuo"],"n":70,"sources":["HoYoLAB"]},
   {"equipe":["aglaea","sunday","robin","huohuo"],"n":100,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["castorice","sunday","tribbie","hyacine"],"n":70,"sources":["HoYoLAB","Prydwen"]}],
+"sw999":[
+  {"equipe":["sw999","sparxie","yaoguang","huohuo"],"sources":["HoYoLAB","Prydwen"]}],
+"theherta":[
+  {"equipe":["theherta","herta","robin","huohuo"],"principales":{"pieds":"spd"},"sources":["HoYoLAB","Prydwen"]},
+  {"equipe":["theherta","anaxa","tribbie","danhengpt"],"sources":["HoYoLAB","Prydwen"]}],
 "tingyun":[
   {"equipe":["argenti","tingyun","robin","huohuo"],"n":80,"sources":["HoYoLAB"]},
   {"equipe":["clara","tingyun","sparkle","danhengpt"],"n":40,"sources":["HoYoLAB","Prydwen"]}],
@@ -130,9 +195,13 @@
   {"equipe":["theherta","tribbie","herta","huohuo"],"n":70,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["castorice","tribbie","hyacine","rmc"],"n":90,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["aglaea","tribbie","robin","hyacine"],"n":70,"sources":["Prydwen"]}],
+"welt":[
+  {"equipe":["welt","sparkle","robin","danhengpt"],"sources":["HoYoLAB","Prydwen"]}],
 "yaoguang":[
   {"equipe":["sw999","yaoguang","aion","perle"],"n":30,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["sparxie","yaoguang","aion","perle"],"n":40,"sources":["HoYoLAB","Prydwen"]}],
 "yukong":[
-  {"equipe":["yukong","dhil","tingyun","luocha"],"n":120,"sources":["HoYoLAB"]}]
+  {"equipe":["yukong","dhil","tingyun","luocha"],"n":120,"sources":["HoYoLAB"]}],
+"yunli":[
+  {"equipe":["yunli","tribbie","robin","huohuo"],"sources":["HoYoLAB"]}]
 }}

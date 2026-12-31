@@ -163,7 +163,7 @@ async function noter(ctx, ids, { lot = false, duree = 0, apres = redessine(ctx),
       notes()[p.id] = places ? { ...notes()[p.id], ...r } : { ...r, sig, banc: banc.calcul, v: APP_VERSION };
       range(CLE, N);
       if (!places) faits.push(p.id);
-      else await envoyer(ctx, [p]).catch(() => dit("Note calculée, mais pas envoyée au classement."));
+      else if (C && C.pseudo) await envoyer(ctx, [p]).catch(() => dit("Note calculée, mais pas envoyée au classement."));
     } catch (e) { if (!T.arret.signal.aborted) rate = e.message; }
     T.id = null;
     if (T.i < T.ids.length - 1 && vu === p.id && el("dlg").open) feuilleNote(ctx, p, apres);
@@ -292,7 +292,7 @@ async function proposer(ctx) {
 }
 async function repondre(ctx, oui) {
   const [n, p] = cadre(), avant = choix && choix.oui;
-  try { await ctx.nuage.choisirClassement(oui, n, p); choix = null; await lireClassement(ctx); }
+  try { if (!banc) await chargerBanc(); await ctx.nuage.choisirClassement(oui, n, p); choix = null; await lireClassement(ctx); }
   catch (e) { return choix ? participation(ctx, `Classement : ${e.message}`) : dit(`Classement : ${e.message}`); }
   ferme();
   dit(oui ? (avant ? "C'est enregistré." : "Tu participes au classement. Tes places arrivent.") : avant ? "Tes notes sont effacées du classement." : "C'est noté : rien n'est envoyé.");

@@ -3254,6 +3254,15 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 ### 1.253.1
 - La recharge n'est un objectif que si le guide du jeu ne conseille aucune autre corde (`GUIDES_JEU`). Ruan Mei : Rupture ou recharge. Une stat absente du compte est « non lue » et ne compte pas.
 
+### 1.254.0 : notes par façon de jouer, participation au classement
+- **Épreuve** (`domain/epreuve.js`) : soutiens, survie et attaquants d'appoint notés sur les DGT de toute l'équipe (compteur `dgts` de `battle.js`, aucun changement de combat), contre deux paires d'élites faibles aux éléments de l'équipe, PV × 50, 6 cycles, danger 0,15 (soutien) ou 0,3 à 2,2 (survie). Note = (joueur − sans sous-stat) / (guide − sans sous-stat).
+- **Styles** (`data/reference/styles.json`, sources HoYoLAB et Prydwen) : chaque équipe connue a sa référence ; la meilleure note est gardée, la fiche montre les autres. Attaquants : le banc entier pour l'équipe principale, un combat sur deux pour les autres. Une équipe où un build sans sous-stat ne perd presque rien n'est pas retenue.
+- Temps : la référence « sans relique » ne joue qu'un quart des combats (écart moyen de moins d'un point). Compte de Funkyll : 2 276 unités de combat avant les cartes contre 3 020 en 1.253.1.
+- Référence de la lettre : équipement du guide avec les eidolons et le cône du joueur. Référence du classement : E0 et cône du guide, la même pour tous.
+- `data/reference/temps-note.json` : combats de référence livrés, refaits par `node tools/tierlist/temps-note.mjs` après tout changement du témoin, du banc ou des styles.
+- `profils.js` : plus de stats plates de reliques inventées pour un personnage HoYoLAB sans relique.
+- **Classement** : `supabase/classement-choix.sql` (à lancer AVANT la mise en ligne). Table `classement_choix` ; sans `oui`, la base refuse tout envoi. Nom et photo Google seulement si cochés ; « non » efface tout ; fermer le message n'est pas un oui.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
