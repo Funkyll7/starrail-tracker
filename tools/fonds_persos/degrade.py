@@ -12,8 +12,8 @@ COTE={'1312':(None,350),'1506':(None,350),'1108':(100,None),'1109':(77,None),'12
 # affiche montrée sur toute sa hauteur : sinon la tête, une main ou les pieds seraient coupés
 PLEIN=set('1512 1513 1003 1004 1013 1015 1103 1104 1111 1112 1202 1203 1204 1205 1209 1210 1212 1214 1220 1224 1225 1302 1303 1304 1306 1307 1310 1313 1314 1315 1317 1401 1507 1508 1510 1006 1207 1208 1213 1312 1506 1107 1109 1222 1223 1301 1502 1503 1504 8009 8010 1102'.split())
 DEBUT={'1512':820,'1513':800,'1203':470,'1205':490} # distance au personnage où l'affiche commence, côté titre (600 sinon) : l'arc du cadre reste dehors
-TRAME={'1001','1101','1314','1003','1004','1005','1006','1102','1104','1107','1111','1203','1204','1207'} # affiche tramée (petit quadrillage gris) : trame ôtée du fond, jamais du personnage
-def lisse(a,p):
+TRAME={'1303','1210','1213','1110','1001','1101','1314','1003','1004','1005','1006','1102','1104','1107','1111','1203','1204','1207'} # affiche tramée (petit quadrillage gris) : trame ôtée du fond, jamais du personnage
+def lisse(a,p,detail=False):
     # filtre bilatéral : les traits (écart > 25) restent, la trame légère s'efface
     b=a
     for _ in range(2):
@@ -21,6 +21,7 @@ def lisse(a,p):
         for dy in range(-6,7,2):
             for dx in range(-6,7,2): c=np.roll(b,(dy,dx),(0,1)); g=np.exp(-(dx*dx+dy*dy)/40-((c-b)**2).sum(2)/1200); o+=c*g[...,None]; w+=g
         b=o/w[...,None]
+    if detail: e=nd.gaussian_filter(np.abs(a-nd.gaussian_filter(a,(4,4,0))).mean(2),14); p=np.maximum(p,np.clip((e-7)/5,0,1)) # décor détaillé : gardé tel quel
     return a*p[...,None]+b*(1-p[...,None])
 def cadrer(pers,s,y):
     # personnage entier, 25 px de marge en haut et en bas ; s'il est coupé par l'affiche elle-même, on ne change rien
@@ -67,7 +68,7 @@ def couche(k):
         if k in RED: m=np.maximum(m*trou(RED[k]),p)
         lim=arr(toile(Image.new('L',net.size,255).crop((0,0,W,H))))/255
         cadre=Image.new('L',net.size); cadre.paste(255,(75,80,1845,1000)); m=np.maximum(m*((arr(toile(cadre.filter(F.GaussianBlur(3))))/255) if am else 1),p)*lim
-        return (lisse(arr(toile(net)),p) if k in TRAME else arr(toile(net))),m
+        return (lisse(arr(toile(net)),p,k in ('1101','1110','1210','1213','1303')) if k in TRAME else arr(toile(net))),m
     R='../w205/assets/img/jeu/image/character_portrait_hd/'; js=open('../w205/assets/js/ui/cadrages.js').read()
     im=Image.open(R+k+'.webp').convert('RGBA'); w=int(1.14*CH); im=im.resize((w,w*im.height//im.width),Image.LANCZOS)
     q=re.search(r'"?%s"?:\s*\[([^\]]*)\]'%k,js); c=[float(v) for v in q[1].split(',')] if q else [.5,.42]; cx=c[2] if len(c)>2 else c[0]
