@@ -8,6 +8,8 @@
  *   4. `gain` : la meilleure répartition (aucun personnage en double) avec et sans lui, sur des combats neufs.
  * Une équipe se juge au temps (valeur d'action) qu'il lui faut pour finir, comme dans la tier list : la même échelle dans tous les modes.
  */
+import { equiperReference } from "./sim/reference.js";
+import { persosBeta } from "./beta.js";
 
 const POINTS_MAX = 40000;
 /** Temps pour finir le combat ; pas fini : prolongé au même rythme. */
@@ -76,6 +78,16 @@ export class BancAvenir {
     this.combats += eqs.length * n;
   }
 
+  /**
+   * Les meilleures équipes d'un nœud : `n` de tête, et `n` qui n'emploient personne pris sur les autres nœuds. Sans ces dernières, un nœud gagné
+   * par les mêmes personnages que son voisin (Fiction pure : Louve d'argent Niv. 999 partout) n'essaie rien de jouable à côté.
+   */
+  choisir(l, k, n, tri = (x, m) => x.slice(0, m)) {
+    this.base ||= repartir(this.surs(this.sans, 4), this.nb, this.personne) || repartir(this.sans, this.nb, this.personne) || [];
+    const pris = new Set(this.base.flatMap((e, j) => (j === k ? [] : e.membres.map(this.personne)))), t = l.filter((e) => e.k === k).sort((a, b) => a.t - b.t);
+    return [...new Set([...tri(t, n), ...tri(t.filter((e) => !e.membres.some((x) => pris.has(this.personne(x)))), n)])];
+  }
+
   valide(m) { return new Set(m.map(this.personne)).size === 4; }
 
   /** Ajoute et joue une fois les équipes nouvelles de X. */
@@ -95,21 +107,21 @@ export class BancAvenir {
   }
 
   /** Premier tri : X à chaque place des meilleures équipes de chaque nœud, plus les équipes de référence `refs` ([[id × 4]…]). */
-  async trier(X, { refs = [], equipes = 8 } = {}) {
+  async trier(X, { refs = [], equipes = 5 } = {}) {
     const liste = [];
     for (let k = 0; k < this.nb; k++) {
       const choix = this.tetes[k][0].choix;
-      for (const e of variees(this.tetes[k], equipes)) for (let i = 0; i < 4; i++) { const m = e.membres.slice(); m[i] = X; liste.push({ k, membres: m, choix: e.choix }); }
+      for (const e of this.choisir(this.tetes[k], k, equipes, variees)) for (let i = 0; i < 4; i++) { const m = e.membres.slice(); m[i] = X; liste.push({ k, membres: m, choix: e.choix }); }
       for (const m of refs) if (m.includes(X)) liste.push({ k, membres: m, choix });
     }
     await this.essayer(X, liste);
-    await this.affiner(X, 6, 3);
+    await this.affiner(X, 4, 3);
     return this.rapide(X);
   }
   /** Rejoue les `combien` meilleures équipes de X de chaque nœud jusqu'à `n` combats. */
   async affiner(X, combien, n) {
     const l = this.avec.get(X), t = [];
-    for (let k = 0; k < this.nb; k++) t.push(...l.filter((e) => e.k === k).sort((a, b) => a.t - b.t).slice(0, combien).filter((e) => e.l.length < n));
+    for (let k = 0; k < this.nb; k++) t.push(...this.choisir(l, k, combien).filter((e) => e.l.length < n));
     for (const m of new Set(t.map((e) => n - e.l.length))) await this.completer(t.filter((e) => n - e.l.length === m), m);
   }
   /** Équipes sûres : assez de combats pour ne pas garder un coup de chance. */
@@ -122,17 +134,17 @@ export class BancAvenir {
   }
 
   /** Un membre changé dans les meilleures équipes de X, avec les personnages les plus utiles du compte ; puis rejouées. */
-  async approfondir(X, { noyaux = 3, remplacants = 14 } = {}) {
+  async approfondir(X, { noyaux = 2, remplacants = 14 } = {}) {
     const liste = [];
     for (let k = 0; k < this.nb; k++) {
       const note = new Map(); // meilleure équipe de chaque personnage sur ce nœud, avec ou sans X
       for (const e of [...this.avec.get(X), ...this.tetes[k]].filter((x) => x.k === k)) for (const x of e.membres) if (x !== X && !(note.get(x) <= e.t)) note.set(x, e.t);
       const bons = [...note].sort((a, b) => a[1] - b[1]).slice(0, remplacants).map((x) => x[0]);
-      for (const e of this.avec.get(X).filter((x) => x.k === k).sort((a, b) => a.t - b.t).slice(0, noyaux)) for (const y of e.membres) if (y !== X) for (const z of bons) if (!e.membres.includes(z)) liste.push({ k, membres: e.membres.map((w) => (w === y ? z : w)), choix: e.choix });
+      for (const e of this.choisir(this.avec.get(X), k, noyaux)) for (const y of e.membres) if (y !== X) for (const z of bons) if (!e.membres.includes(z)) liste.push({ k, membres: e.membres.map((w) => (w === y ? z : w)), choix: e.choix });
     }
     await this.essayer(X, liste);
-    await this.affiner(X, 8, 4);
-    await this.affiner(X, 4, 8);
+    await this.affiner(X, 6, 4);
+    await this.affiner(X, 3, 8);
   }
 
   /** Équipes `eqs` sur des combats neufs, les mêmes pour toutes : [temps logarithmique du combat i, tous nœuds confondus]. */
@@ -184,12 +196,27 @@ export function rollsDuCompte(personnages, subsDe) {
   return l.length < 4 ? ROLLS_DEFAUT : Math.max(8, Math.min(34, l[Math.floor(l.length / 2)]));
 }
 
+/** Personnages de la bêta à calculer, avec un guide tiré de leur fiche. Le Pionnier est donné à tout le monde : rien à choisir. */
+const BETA = new Map(persosBeta().filter((p) => Number(p.gameId) < 8000).map((p) => [p.gameId, p]));
+const GUIDES_BETA = Object.fromEntries([...BETA].map(([g, p]) => [g, { cones: [21063], mains: p.mains, subs: p.sous, sets: p.sets }]));
+/** Gain provisoire : kit de la bêta. */
+export const provisoire = (id) => [...BETA.values()].some((p) => p.id === id);
+/** Tous les personnages, équipés selon la règle de la page (cône facile à avoir) ; `persos` et `cones` : données du jeu, bêta comprise. */
+export function equiperAvenir(persos, cones, options) {
+  return Object.fromEntries(Object.values(equiperReference(persos, cones, { cone: "accessible", guides: GUIDES_BETA, ...options })).map((p) => {
+    const b = BETA.get(p.gameId);
+    return b ? [b.id, { ...b, stats: p.stats, base: p.base, cone: p.cone, rolls: p.rolls }] : [p.id, p];
+  }));
+}
+
 /**
  * Bilan des modes calculés pour chaque personnage : [{ id, g, et, modes: { mode: gain }, aide: [[attaquant, part]…], place }], le meilleur d'abord.
+ * Calcul en cours : seuls les modes finis comptent ; aucun fini, les personnages déjà faits dans le premier.
  * Un personnage qui n'entre dans aucune meilleure équipe vaut 0. Même place : l'écart est plus petit que l'incertitude des combats.
  */
 export function classer(parMode, ids) {
-  const modes = Object.keys(parMode), l = ids.map((id) => {
+  const tous = Object.keys(parMode), finis = tous.filter((m) => ids.every((x) => parMode[m][x]));
+  const modes = finis.length ? finis : tous.slice(0, 1), l = ids.filter((x) => finis.length || (modes[0] && parMode[modes[0]][x])).map((id) => {
     const d = modes.map((m) => parMode[m][id]).filter(Boolean), aide = new Map();
     for (const x of d) for (const [a, v] of x.aide) if (!(aide.get(a) >= v)) aide.set(a, v);
     return {

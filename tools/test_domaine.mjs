@@ -793,3 +793,34 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     }
   });
 }
+
+/* --- Page Pulls : répartition, classement, équipement d'un personnage absent --- */
+{
+  const { repartir, classer, rollsDuCompte, ROLLS_DEFAUT, BancAvenir } = await import("../assets/js/domain/avenir.js");
+  const eq = (k, m, t) => ({ k, membres: m.split(""), t, l: Array(4).fill({ v: 1, av: Math.exp(t) }), limite: 450 }), id = (x) => x;
+  ok("Pulls : la répartition n'emploie personne deux fois", () => {
+    const r = repartir([eq(0, "abcd", 1), eq(0, "efgh", 2), eq(1, "abij", 1), eq(1, "klmn", 5)], 2, id);
+    assert.deepEqual(r.map((e) => e.membres.join("")), ["efgh", "abij"]);
+    assert.equal(repartir([eq(0, "abcd", 1), eq(1, "defg", 1)], 2, id), null);
+  });
+  ok("Pulls : les équipes gardées pour un nœud en comptent de jouables à côté de l'autre", () => {
+    const b = new BancAvenir({ mode: "chaos", nb: 2, vus: [eq(0, "abcd", 1), eq(0, "abce", 1.1), eq(0, "efgh", 2), eq(1, "abij", 0.5), eq(1, "klmn", 5)], jouer: null, personne: id });
+    assert.deepEqual(b.choisir(b.sans, 0, 1).map((e) => e.membres.join("")), ["abcd", "efgh"]);
+  });
+  ok("Pulls : écart dans le bruit = même place ; aucun gain = dernier", () => {
+    const l = classer({ chaos: { a: { g: 0.1, et: 0.03, aide: [] }, b: { g: 0.09, et: 0.03, aide: [] }, c: { g: 0, et: 0, aide: [] } } }, ["c", "b", "a"]);
+    assert.deepEqual(l.map((x) => [x.id, x.place]), [["a", 1], ["b", 1], ["c", 3]]);
+    const enCours = { chaos: { a: { g: 0.1, et: 0.03, aide: [] } } };
+    assert.deepEqual(classer(enCours, ["a", "b"]).map((x) => x.id), ["a"], "calcul en cours : personnages déjà faits");
+    assert.equal(classer({ chaos: { a: { g: 0.2, et: 0, aide: [] }, b: { g: 0, et: 0, aide: [] } }, fiction: { a: { g: 0, et: 0, aide: [] } } }, ["a", "b"])[0].g, 0.2, "un mode en cours ne compte pas");
+  });
+  ok("Pulls : qualité des reliques = médiane du compte", () => {
+    const p = (n) => ({ reliques: Array.from({ length: 6 }, () => ({ subs: [{ k: "cr", n }, { k: "def", n: 9 }] })) });
+    assert.equal(rollsDuCompte({ a: p(1) }, () => ["cr"]), ROLLS_DEFAUT);
+    assert.equal(rollsDuCompte({ a: p(2), b: p(3), c: p(4), d: p(4), e: p(5) }, () => ["cr"]), 24);
+  });
+  ok("Pulls : bannières lisibles, dates dans l'ordre, source citée", () => {
+    const b = JSON.parse(readFileSync(new URL("../data/bannieres.json", import.meta.url)));
+    for (const x of b.liste) { assert.match(x.source, /^https:/, x.id); if (x.fin) assert.ok(Date.parse(x.fin) > Date.parse(x.debut), x.id); else assert.equal(x.debut === null, x.type === "beta", x.id); }
+  });
+}

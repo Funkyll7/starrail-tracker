@@ -21,15 +21,16 @@ const NBMAX = 14; // améliorations au plus sur une même sous-stat
 const ELEM = { Ice: "ice", Wind: "wind", Fire: "fire", Imaginary: "imag", Thunder: "lightning", Quantum: "quantum", Physical: "phys" };
 const MAIN = { hp_pct: 43.2, atk_pct: 43.2, def_pct: 54, cr: 32.4, cd: 64.8, ehr: 43.2, heal: 34.56, spd: 25.032, dmg: 38.88, brk: 64.8, err: 19.44 };
 const ROLL = { ...Object.fromEntries(Object.entries(ROLLS).map(([k, x]) => [k, x.v])), ehr: 3.888, res: 3.888 }; // valeur moyenne d'une amélioration 5★
-/** `persos` : persos.json, `cones` : liste de cones.json. */
-export function equiperReference(persos, cones, { rolls = ROLLS_REF, cone = "guide", e4 = 6, ex = "" } = {}) {
+/** `persos` : persos.json, `cones` : liste de cones.json, `guides` : guides en plus par identifiant (bêta) ; un personnage sans guide est passé. */
+export function equiperReference(persos, cones, { rolls = ROLLS_REF, cone = "guide", e4 = 6, ex = "", guides = {} } = {}) {
   const out = {}, gratuit = (c) => c.rarete === 4 || /^24/.test(String(c.id));
-  const liste = (id) => ((GUIDES[id] || GUIDES_JEU[id]).cones).map((x) => cones.find((c) => Number(c.id) === Number(x))).filter(Boolean);
+  const liste = (id) => ((guides[id] || GUIDES[id] || GUIDES_JEU[id] || { cones: [] }).cones).map((x) => cones.find((c) => Number(c.id) === Number(x))).filter(Boolean);
   const defaut = (voie) => { const n = {}; for (const p of Object.values(persos)) if (p.voie === voie) { const c = liste(String(p.id)).find(gratuit); if (c) n[c.id] = (n[c.id] || 0) + 1; } return cones.find((c) => String(c.id) === Object.entries(n).sort((a, b) => b[1] - a[1])[0][0]); };
   for (const p of Object.values(persos)) {
     const id = String(p.id), n = Number(id);
     if (n > 8000 && n % 2) continue; // un seul corps du Pionnier
-    const g = GUIDES[id], j = GUIDES_JEU[id];
+    const g = guides[id] || GUIDES[id], j = GUIDES_JEU[id];
+    if (!g && !j) continue;
     const listeCones = liste(id), cj = n > 8000 || cone === "accessible" ? listeCones.find(gratuit) || defaut(p.voie) : listeCones[0], sup = gratuit(cj) ? 5 : 1;
     const mains = g ? g.mains : Object.fromEntries(Object.entries(j.mains).map(([k, l]) => [k, l.join("/")]));
     const subs = [...new Set((g ? g.subs : j.subs) || [])], cib = (g ? g.cibles : j.cibles) || {};
