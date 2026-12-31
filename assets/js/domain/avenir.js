@@ -207,15 +207,15 @@ export class BancAvenir {
   }
 
   /**
-   * Attaquants du compte que X améliore : sa meilleure équipe avec X contre sa meilleure sans, sur le même nœud (celui où X l'aide le plus),
+   * Attaquants du compte que X améliore : sa meilleure équipe avec X contre sa meilleure sans, sur le même nœud (celui où il jouerait avec X : là où il est le plus près de la meilleure équipe du compte),
    * rejouées sur les mêmes combats neufs. Rend [[attaquant, part du temps en moins, attaquants de cette équipe]…], les gains nets seulement.
    */
   async aide(X, attaquants = this.attaquants, n = 8) {
-    const mieux = (l, k, a) => l.filter((e) => e.k === k && e.membres.includes(a)).sort((x, y) => x.t - y.t)[0], T = [];
+    const mieux = (l, k, a) => l.filter((e) => e.k === k && e.membres.includes(a)).sort((x, y) => x.t - y.t)[0], T = [], retard = ([s, x]) => x.t - this.tetes[s.k][0].t;
     const paires = (min) => attaquants.map((a) => [a, Array.from({ length: this.nb }, (_, k) => [mieux(this.sans, k, a), mieux(this.surs(this.avec.get(X), min), k, a)]).filter((x) => x[0] && x[1])]);
     const flou = new Set(paires(1).flatMap(([, l]) => l.flat()).filter((e) => e.l.length < 3));
     for (const m of [1, 2]) await this.completer([...flou].filter((e) => 3 - e.l.length === m), m);
-    for (const [a, l] of paires(3)) { const x = l.sort((p, q) => q[0].t - q[1].t - (p[0].t - p[1].t))[0]; if (x && x[1].t < x[0].t) T.push([a, x]); }
+    for (const [a, l] of paires(3)) { const x = l.sort((p, q) => retard(p) - retard(q))[0]; if (x && x[1].t < x[0].t) T.push([a, x]); }
     const r = await this.finale(T.flatMap((x) => x[1]), n);
     return T.map(([a], i) => { const d = r[2 * i].map((x, q) => x - r[2 * i + 1][q]), m = moyenne(d), et = Math.sqrt(d.reduce((s, y) => s + (y - m) ** 2, 0) / (n - 1) / n); return [a, m > 1.5 * et ? 1 - Math.exp(-m) : 0, T[i][1][1].membres.filter((y) => attaquants.includes(y))]; })
       .filter((x) => x[1] >= 0.03).sort((x, y) => y[1] - x[1]);
@@ -248,20 +248,20 @@ export function equiperAvenir(persos, cones, options) {
   }));
 }
 
-/** Équipes distinctes que ce personnage améliore, d'après `aide` (la plus aidée d'abord) : deux attaquants de la même équipe ne comptent qu'une fois. Rend les parts. */
+/** Équipes distinctes que ce personnage améliore, d'après `aide` (la plus aidée d'abord) : deux attaquants de la même équipe ne comptent qu'une fois. Rend [[part, attaquants de l'équipe]…]. */
 export function equipesAidees(aide) {
   const pris = new Set(), l = [];
-  for (const [a, v, eq = [a]] of aide) if (![a, ...eq].some((x) => pris.has(x))) { [a, ...eq].forEach((x) => pris.add(x)); l.push(v); }
+  for (const [a, v, eq = [a]] of aide) if (![a, ...eq].some((x) => pris.has(x))) { [a, ...eq].forEach((x) => pris.add(x)); l.push([v, eq]); }
   return l;
 }
 
 /** Clé d'un calcul : le mode pour la saison en cours, « mode-1 » pour celle d'avant, etc. */
 export const cleSaison = (mode, avant) => (avant ? `${mode}-${avant}` : mode);
 /** Ce qu'un personnage apporte sur une saison : temps gagné par le compte (0 si l'incertitude des combats l'emporte), plus le gain de chaque équipe distincte améliorée. */
-const apport = (d) => (d.g < Math.max(0.005, 1.5 * d.et) ? 0 : d.g) + equipesAidees(d.aide).reduce((s, v) => s + v, 0);
+const apport = (d) => (d.g < Math.max(0.005, 1.5 * d.et) ? 0 : d.g) + equipesAidees(d.aide).reduce((s, [v]) => s + v, 0);
 
 /**
- * Bilan pour chaque personnage : [{ id, note, g, modes: { mode: gain }, saisons: { clé: apport }, aide, aidees: [part…], place }], le meilleur d'abord.
+ * Bilan pour chaque personnage : [{ id, note, g, modes: { mode: gain }, saisons: { clé: apport }, aide, aidees: [[part, attaquants]…], place }], le meilleur d'abord.
  * `note` : apport moyen sur toutes les saisons calculées ; c'est elle qui classe, sans regarder le rôle. Sur des comptes passés rejoués pendant un an
  * (tools/mesure/pulls-duree.mjs), elle prévoit mieux l'utilité de l'année suivante que le gain du jour seul. `g`, `modes`, `aide` et `aidees` : saisons en cours seulement.
  * Calcul en cours : les saisons finies pour tous les `priorites`, et les personnages joués à chacune.

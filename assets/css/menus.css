@@ -885,7 +885,7 @@ dialog.arr[open] { display:grid;grid-template-rows:auto minmax(0,1fr) auto;justi
 #dlg .tla { display:grid;grid-template-columns:1fr 62px;gap:10px;align-items:center;border-top:1px solid #dcd5c7;padding-top:8px } #dlg .tla>b { font-size:18px;text-align:right }
 #dlg .tlt { width:100%;border-collapse:collapse;margin:4px 0 12px;font-size:15px } #dlg .tlt :is(th,td) { padding:8px 0;border-top:1px solid #dcd5c7;text-align:left;font-weight:400;vertical-align:top } #dlg .tlt td { text-align:right;font-weight:600;padding-left:12px }
 #dlg .tlb { display:grid;gap:8px;margin:6px 0 12px } #dlg .tlb>div { display:grid;grid-template-columns:1fr 48px;gap:2px 8px;align-items:center } #dlg .tlb small { grid-column:1/-1;font-size:13px }
-#dlg .tlb i { position:relative;height:12px;border-radius:3px;background:linear-gradient(90deg,#2b5a8f var(--v),#e0dace 0) } #dlg .tlb i::after { content:"";position:absolute;left:var(--u);top:-3px;bottom:-3px;width:2px;background:#152033 }
+#dlg .tlb i { position:relative;height:12px;border-radius:3px;background:linear-gradient(90deg,#2b5a8f var(--v),#e0dace 0) } #dlg .tlb i[style*="--u"]::after { content:"";position:absolute;left:var(--u);top:-3px;bottom:-3px;width:2px;background:#152033 }
 #dlg .tlb b { text-align:right;font-variant-numeric:tabular-nums }
 #dlg :is(.tld,.tlm) { display:grid;gap:10px;margin:6px 0 12px;font-size:15px }
 

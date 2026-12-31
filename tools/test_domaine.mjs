@@ -807,6 +807,14 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     const b = new BancAvenir({ mode: "chaos", nb: 2, vus: [eq(0, "abcd", 1), eq(0, "abce", 1.1), eq(0, "efgh", 2), eq(1, "abij", 0.5), eq(1, "klmn", 5)], jouer: null, personne: id });
     assert.deepEqual(b.choisir(b.sans, 0, 1).map((e) => e.membres.join("")), ["abcd", "efgh"]);
   });
+  {
+    const e = (k, m, t) => ({ ...eq(k, m, t), l: Array(8).fill(t) });
+    const b = new BancAvenir({ mode: "chaos", nb: 2, vus: [eq(0, "abcd", 1), eq(0, "ebcd", 3), eq(1, "ebcd", 1.2), eq(1, "abcd", 1)], jouer: async () => [], personne: id });
+    b.avec = new Map([["x", [e(0, "exbc", 2), e(1, "exbc", 1.1)]]]);
+    b.finale = async (l) => l.map((y) => Array(8).fill(y.t));
+    const [[a, v]] = await b.aide("x", ["e"]);
+    ok("Pulls : un attaquant ne compte que sur le nœud où il jouerait, pas là où il est loin des autres", () => assert.deepEqual([a, Math.round(v * 100)], ["e", 10], "nœud 1 (10 %), pas nœud 0 (63 %)"));
+  }
   ok("Pulls : écart dans le bruit = même place ; aucun gain = dernier", () => {
     const l = classer({ chaos: { a: { g: 0.1, et: 0.03, aide: [] }, b: { g: 0.09, et: 0.03, aide: [] }, c: { g: 0.02, et: 0.03, aide: [] } } }, ["c", "b", "a"]);
     assert.deepEqual(l.map((x) => [x.id, x.place]), [["a", 1], ["b", 1], ["c", 3]]);
@@ -815,7 +823,7 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     assert.equal(classer({ chaos: { a: { g: 0.2, et: 0, aide: [] }, b: { g: 0, et: 0, aide: [] } }, fiction: { a: { g: 0, et: 0, aide: [] } } }, ["a", "b"])[0].g, 0.2, "une saison en cours de calcul ne compte pas");
   });
   ok("Pulls : deux attaquants de la même équipe comptent une fois ; chaque équipe aidée ajoute son gain à la note", () => {
-    assert.deepEqual(equipesAidees([["aha", 0.4, ["aha", "sw"]], ["sw", 0.4, ["aha", "sw"]], ["kafka", 0.1, ["kafka"]]]), [0.4, 0.1]);
+    assert.deepEqual(equipesAidees([["aha", 0.4, ["aha", "sw"]], ["sw", 0.4, ["aha", "sw"]], ["kafka", 0.1, ["kafka"]]]), [[0.4, ["aha", "sw"]], [0.1, ["kafka"]]]);
     const l = classer({ chaos: { a: { g: 0.1, et: 0.03, aide: [] }, b: { g: 0.09, et: 0.03, aide: [["kafka", 0.1, ["kafka"]]] }, c: { g: 0, et: 0, aide: [] }, d: { g: 0, et: 0, aide: [["aha", 0.05, ["aha"]]] } } }, ["a", "b", "c", "d"]);
     assert.deepEqual(l.map((x) => [x.id, x.place]), [["b", 1], ["a", 2], ["d", 3], ["c", 4]]);
   });
