@@ -119,11 +119,11 @@ export function capacitesJoueur(f) {
     if (!texte || texte === "(pas de texte)" || /^(Skill|Passive)[\w#]*$/.test(c.titre) || vus.has(c.titre + texte)) continue;
     vus.add(c.titre + texte);
     const x = /^DGT : ATQ de l'ennemi × ([\d.]+)/.exec(c.sim || ""), p = /^DGT : ([\d.,]+) % de l'ATQ/.exec(c.sim || "");
-    l.push({ nom: c.titre, texte, el: (e && ELEMS[e[1]]) || null, atq: x ? Math.round(x[1] * 100) : p ? Number(p[1].replace(",", ".")) : 0, passif: c.cle.startsWith("passif") });
+    l.push({ nom: c.titre, texte, el: (e && ELEMS[e[1]]) || null, atq: x ? Math.round(x[1] * 100) : p ? Number(p[1].replace(",", ".")) : 0, passif: c.cle.startsWith("passif"), estime: c.estime });
   }
   return l;
 }
-const capacites = (f) => { const l = capacitesJoueur(f); return l.length ? `<h4>${t("Capacités")}</h4>${l.map((c) => `<section class="cpt"><h4>${te(c.nom)}</h4>${c.el || c.atq ? `<div class="inf1">${c.el ? `<span>${img(urlElement(elemSite(c.el)))}${te(ELEMENTS[elemSite(c.el)].nom)}</span>` : ""}${c.atq ? `<span>${pct(c.atq)} ${t("de son ATQ")}</span>` : ""}</div>` : ""}${par(c.texte)}</section>`).join("")}` : ""; };
+const capacites = (f) => { const l = capacitesJoueur(f); return l.length ? `<h4>${t("Capacités")}</h4>${l.map((c) => `<section class="cpt"><h4>${te(c.nom)}</h4>${c.el || c.atq ? `<div class="inf1">${c.el ? `<span>${img(urlElement(elemSite(c.el)))}${te(ELEMENTS[elemSite(c.el)].nom)}</span>` : ""}${c.atq ? `<span>${pct(c.atq)} ${t("de son ATQ")}</span>` : ""}</div>` : ""}${par(c.texte)}${c.estime ? `<p class="q">${te(c.estime)}</p>` : ""}</section>`).join("")}` : ""; };
 /** Où l'on rencontre une variante, avec ses PV : « Fantômes de l'apocalypse, saison actuelle : 1 374 858 PV ». */
 function ou(y) {
   const [m, n = ""] = y.groupe.split(" — "), s = y.stats.slice().sort((a, b) => b.niveau - a.niveau)[0];

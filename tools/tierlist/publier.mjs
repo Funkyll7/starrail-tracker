@@ -4,14 +4,14 @@
  *
  * Global   : dans chaque situation (un palier d'équipe × un combat), la part des autres du même rôle qu'il bat ; puis la moyenne, les 4 modes comptant autant.
  *            Être premier dans un seul cas ne suffit donc pas : il faut rester bien placé partout, équipe chère ou F2P.
- * Par mode : son temps moyen sur les trois paliers, en cycles. Un allié se juge au temps gagné ou perdu face à la meilleure équipe sans lui.
+ * Par mode : son temps moyen sur les trois paliers, en cycles, avec ses seuls DGT (et ceux de l'allié de son style). Un allié se juge au temps gagné ou perdu face à la meilleure équipe sans lui.
  * Seuils fixés d'avance, jamais ajustés pour ressembler à un autre site.
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { D, ROLLS_REF } from "./reference.mjs";
 import { MODES, VERSION, VERSIONS, roster, terrain, geo } from "./combats.mjs";
-import { PALIERS, duStyle, sensee, voisins } from "./equipes.mjs";
+import { PALIERS } from "./equipes.mjs";
 import { role } from "./roles.mjs";
 import { APP_VERSION } from "../../assets/js/config.js";
 
@@ -20,8 +20,8 @@ export const RANGS = ["S", "A", "B", "C", "D", "E"];
 export const SEUILS = { global: [0.85, 0.7, 0.55, 0.4, 0.25], attaquant: [2, 1.5, 1.15, 0.85, 0.6], allie: [0.7, 0.85, 0.95, 1.08, 1.25] };
 const f = (v, k) => (k === "global" ? v : Math.log(v));
 export const rang = (v, k) => { const i = SEUILS[k].findIndex((s) => (k === "allie" ? v <= s : v >= s)); return RANGS[i < 0 ? 5 : i]; };
-/** Doutes connus : phainon et robin font mieux à la main ; luciole et acheron, rang loin de l'avis des joueurs et cause non établie. */
-const connus = (x) => [["phainon", "robin"].includes(x) && "main", ["luciole", "acheron"].includes(x) && "ecart"].filter(Boolean);
+/** Doutes connus : phainon et robin font mieux à la main ; march et ruanmei, rang loin de l'avis des joueurs, cause non établie. */
+const connus = (x) => [["phainon", "robin"].includes(x) && "main", ["march", "ruanmei"].includes(x) && "ecart"].filter(Boolean);
 /** Vrai si l'incertitude suffit à lui faire passer une limite de rang. */
 const serre = (v, e, k) => SEUILS[k].some((c) => Math.abs(f(v, k) - f(c, k)) < e);
 const ar = (x, d = 3) => Math.round(x * 10 ** d) / 10 ** d;
@@ -35,14 +35,14 @@ const secousse = (cles, calcul) => { const l = cles.map((k) => calcul(cles.filte
 export function construire(dossier, date) {
   const P = roster(), J = (x) => P[x].gameId;
   const lire = (p) => readdirSync(dossier).filter((n) => n.startsWith(p)).map((n) => ({ ...JSON.parse(readFileSync(`${dossier}/${n}`)), ex: n.includes("@ex") }));
-  const T = Object.fromEntries(MODES.map((m) => [m, terrain(m)])), PAL = Object.keys(PALIERS), { v: V } = voisins(P);
+  const T = Object.fromEntries(MODES.map((m) => [m, terrain(m)])), PAL = Object.keys(PALIERS);
   // Allié : à chaque palier, le rapport « avec lui / sans lui » de chaque combat, moyenné sur ses attaquants. Attaquant : son temps.
-  const lus = lire("e-"), intrus = (e) => e.m.some((x) => x !== e.m[0] && role(P[x]) === "attaquant" && !duStyle(P, e.m[0], x));
-  // Chaque calcul profite des équipes trouvées par les autres : la meilleure équipe « sans lui » (et celle d'un attaquant) est la même pour tous.
+  const lus = lire("e-");
+  // Chaque allié profite des équipes trouvées par les autres : la meilleure équipe « sans lui » est la même pour tous.
   const vues = {};
-  for (const u of lus) if (!u.ex) for (const [g, l] of Object.entries(u.lignes)) for (const e of u.role === "attaquant" ? [l] : Object.values(l).map((z) => z.sans)) if (!intrus(e)) (vues[`${u.mode} ${g} ${e.m[0]}`] ||= []).push(e);
-  const mieux = (e, u, g, banni) => (u.ex ? [] : vues[`${u.mode} ${g} ${e.m[0]}`] || []).reduce((b, y) => (y.t < b.t && !y.m.includes(banni) && (banni || sensee(P, V, y.m[0], y.m)) ? y : b), e);
-  for (const u of lus) for (const [g, l] of Object.entries(u.lignes)) if (u.role === "attaquant") u.lignes[g] = mieux(l, u, g); else for (const z of Object.values(l)) z.sans = mieux(z.sans, u, g, u.x);
+  for (const u of lus) if (u.role !== "attaquant") for (const [g, l] of Object.entries(u.lignes)) for (const { sans: e } of Object.values(l)) (vues[`${u.mode} ${g} ${e.m[0]}`] ||= []).push(e);
+  const mieux = (e, u, g, banni) => vues[`${u.mode} ${g} ${e.m[0]}`].reduce((b, y) => (y.t < b.t && !y.m.includes(banni) ? y : b), e);
+  for (const u of lus) for (const [g, l] of Object.entries(u.lignes)) if (u.role !== "attaquant") for (const z of Object.values(l)) z.sans = mieux(z.sans, u, g, u.x);
   const U = lus.map((u) => (u.role === "attaquant" ? u : { ...u, brut: u.lignes, lignes: Object.fromEntries(Object.entries(u.lignes).filter(([, l]) => Object.keys(l).length).map(([g, l]) => {
     const z = Object.values(l), n = z[0].avec.n.map((_, k) => geo(z.map((y) => y.avec.n[k] / y.sans.n[k])));
     return [g, { n, t: geo(n), sans: geo(z.map((y) => y.sans.t)) }];
@@ -78,7 +78,7 @@ export function construire(dossier, date) {
       return [m, { milieu, l }];
     }));
 
-    const eq = (e) => [e.m.map(J), e.t, ar(e.vic, 2), e.p];
+    const eq = (e) => [e.m.map(J), e.brut, ar(e.vic, 2), e.p, ...(R === "attaquant" ? [e.part] : [])];
     const pc = (l) => (l.length ? ar(part(l), 2) : null), ELEM = Object.fromEntries(noms.map((x) => [x, P[nu(x)].element]));
     const NB = (s) => combats[s.m][s.k].n;
     roles[R] = {
@@ -93,7 +93,7 @@ export function construire(dossier, date) {
           ennemis: [["un", s.filter((z) => NB(z) === 1)], ["peu", s.filter((z) => NB(z) > 1 && NB(z) < 20)], ["foule", s.filter((z) => NB(z) >= 20)]].map(([n, l]) => [n, pc(l)]).filter(([, v]) => v !== null),
           ...(R === "attaquant" ? { faiblesse: [["oui", pc(s.filter(faible))], ["non", pc(s.filter((z) => !faible(z)))]].filter(([, v]) => v !== null) } : {}),
         };
-        return { id: J(nu(o.x)), ...(o.x.includes("@") ? { ex: true } : {}), rang: rang(o.v, "global"), v: ar(o.v, 4), e: ar(o.e), rangs: MODES.map((m) => { const y = parMode[m].l.find((z) => z.x === o.x); return rang(y.v, k); }), forces, cone: P[nu(o.x)].cone.idJeu, ...(d.length ? { d } : {}) };
+        return { id: J(nu(o.x)), ...(o.x.includes("@") ? { ex: true } : {}), rang: rang(ar(o.v, 4), "global"), v: ar(o.v, 4), e: ar(o.e), rangs: MODES.map((m) => { const y = parMode[m].l.find((z) => z.x === o.x); return rang(ar(y.v, 4), k); }), forces, cone: P[nu(o.x)].cone.idJeu, ...(d.length ? { d } : {}) };
       }).sort((a, b) => b.v - a.v),
     };
     for (const m of MODES) {
@@ -102,7 +102,7 @@ export function construire(dossier, date) {
         milieu: Math.round(M.milieu),
         liste: M.l.map((o) => {
           const u = L.find((z) => z.mode === m && cle(z) === o.x), d = connus(nu(o.x));
-          // Attaquant : [palier, équipe…]. Allié : [palier, attaquant, équipe avec lui…, équipe sans lui…].
+          // Attaquant : [palier, équipe…, part des DGT qui compte]. Allié : [palier, attaquant, équipe avec lui…, équipe sans lui…].
           const equipes = PAL.flatMap((g) => (R === "attaquant" ? (u.lignes[g] ? [[g, ...eq(u.lignes[g])]] : []) : Object.entries(u.brut[g] || {}).map(([a, z]) => [g, J(a), eq(z.avec), eq(z.sans)])));
           const sans = approche[m].some(Boolean) && !approche[m].every(Boolean);
           if (sans && R === "attaquant") { // rang différent sans les combats dont une règle de boss est approchée
@@ -110,7 +110,7 @@ export function construire(dossier, date) {
             if (rang(med(base.map(t)) / t(o.x), k) !== rang(o.v, k)) d.push("boss");
           }
           if (serre(o.v, o.e, k)) d.push("limite");
-          return { id: J(nu(o.x)), ...(o.x.includes("@") ? { ex: true } : {}), rang: rang(o.v, k), v: ar(o.v, 4), t: Math.round(o.t), e: ar(o.e), equipes, cone: P[nu(o.x)].cone.idJeu, ...(d.length ? { d } : {}) };
+          return { id: J(nu(o.x)), ...(o.x.includes("@") ? { ex: true } : {}), rang: rang(ar(o.v, 4), k), v: ar(o.v, 4), t: Math.round(o.t), e: ar(o.e), equipes, cone: P[nu(o.x)].cone.idJeu, ...(d.length ? { d } : {}) };
         }).sort((x, y) => (k === "allie" ? x.v - y.v : y.v - x.v)),
       };
     }

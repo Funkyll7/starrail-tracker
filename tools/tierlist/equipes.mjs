@@ -42,7 +42,7 @@ export function sensee(P, v, a, m, sujet) {
   const s = style(P[a]), avec = m.filter((x) => x !== a), ensemble = (x) => x === sujet || ((v[a] || {})[x] || 0) > 0;
   if (avec.filter((x) => role(P[x]) === "survie").length !== 1) return false;
   for (const x of avec) {
-    if (role(P[x]) === "attaquant" && !(s === "dot" && DOT.has(x)) && !(s === "allegresse" && x === "mcelation") && !ensemble(x)) return false;
+    if (role(P[x]) === "attaquant" && !(s === "dot" && DOT.has(x)) && !ensemble(x)) return false;
     for (const k of ["rupture", "allegresse"]) if (ALLIES[k].includes(x) && s !== k && !ensemble(x)) return false;
     if (x === "perle" && s !== "allegresse" && !ensemble(x)) return false;
   }
@@ -50,6 +50,6 @@ export function sensee(P, v, a, m, sujet) {
 }
 /** Les attaquants pour lesquels un allié est fait : ceux que le guide met le plus souvent avec lui (3 au plus ; à égalité, un 5★ puis le plus présent dans le guide). */
 export function attaquantsDe(P, v, x) {
-  const n = v[x] || {}, total = (y) => Object.values(v[y] || {}).reduce((s, z) => s + z, 0), l = Object.keys(n).filter((y) => role(P[y]) === "attaquant" && y !== "mcelation").sort((a, b) => n[b] - n[a] || P[b].rarete - P[a].rarete || total(b) - total(a) || (a < b ? -1 : 1));
+  const n = v[x] || {}, total = (y) => Object.values(v[y] || {}).reduce((s, z) => s + z, 0), l = Object.keys(n).filter((y) => role(P[y]) === "attaquant").sort((a, b) => n[b] - n[a] || P[b].rarete - P[a].rarete || total(b) - total(a) || (a < b ? -1 : 1));
   return l.slice(0, 3);
 }

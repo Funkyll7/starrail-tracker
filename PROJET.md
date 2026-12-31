@@ -3131,14 +3131,53 @@ Retour du joueur : « c'est décalé en haut il y a un trou à gauche de funkyll
 - Saisons 2 et 3 seulement. Équipe Phaénon du joueur, 200 combats : victoire 67 % → 92 % (saison 2), 98,5 % → 100 % (saison 3). Records de l'Arbitre des deux comptes (saisons 10 à 12) identiques ; la tier list (saisons 8 à 12) n'est pas concernée.
 - Leur seconde partie (Arc-en-ciel de la guérison : PV max +60 % ; Écho de l'horizon lointain : ATQ +20 % cumulable) marchait déjà, dans `ennemis-propres.js`.
 
-### 1.243.2 : plus aucun vrai compte dans le dépôt (2026-12-31)
+### 1.244.0 : tier list, seuls les dégâts de l'attaquant comptent
+- Cause des rangs trop bas de Luciole et d'Achéron : les DGT des soutiens (Tribbie, Hyacine, Robin • Estivaria) comptaient pour l'attaquant. En équipe de rêve, Arlan ne faisait que 12 % des DGT de son équipe, Luciole 77 %.
+- `echelle.mjs` : le temps d'un attaquant est celui qu'il faudrait avec ses seuls DGT et ceux de l'allié de son style (Rupture, Allégresse, DoT), combat par combat ; la recherche d'équipes suit la même mesure. Rien ne change pour les soutiens et la survie.
+- Moteur non modifié : aucune erreur trouvée en relisant les kits de Luciole et d'Achéron.
+- « ? » avec cause non établie : Mars 7 Chasse et Ruan Mei, plus bas que l'avis des joueurs.
+- Piste pour le simulateur : en Pure fiction, les deux records du joueur avec Achéron dépassent la moyenne simulée de 7 à 9 % (27 320 pour 25 356, 30 120 pour 27 522).
+
+### 1.245.0 — tier list : versions 4.7, 4.6 et 4.5
+
+Même règle que la 1.244.0. Un seul passage par ancienne version, qui repart des meilleures équipes de la 4.8 ; la page dit qu'un écart de quelques points entre deux versions n'est pas sûr (écart non mesuré).
+Les personnages sortis après une version n'y figurent ni au classement ni dans les équipes. Leurs règles restent celles d'aujourd'hui.
+Interface : choix de la version sur une ligne au téléphone, partie « Au fil des versions » dans chaque fiche.
+
+### 1.245.1 — durées comptées au début du tour (2026-12-31)
+- Ruan Mei (Tonalité, zone), Robin (compétence), Tribbie (Révélation, zone) : la durée baisse au DÉBUT de leur tour, avant l'ultime (textes officiels ; `LifeStepMoment: ModifierPhase1End`). En auto, l'IA ne relance la compétence que si l'effet a disparu (`Mul10_Common_CheckCasterBuff`) : tous les 3 tours et non tous les 2.
+- Louve d'argent : DÉF réduite et RÉS à tous les types réduite décomptées au début du tour de l'ennemi (`MALUS_DEBUT`).
+- Les effets `ModifierPhase1End` des autres personnages ont été comparés au moteur : déjà conformes, sauf la technique d'Himeko (DGT de feu subis), corrigée aussi.
+- Pas encore vérifié sur une vidéo.
+- Records des deux comptes rejoués avant et après (200 combats par nœud) : aucun record ne devient inatteignable. 8 tests ajoutés, 6 échouent sur l'ancienne version.
+- Mars 7 Chasse : kit relu, conforme ; sa note basse vient de la tier list, qui la juge sur ses seuls DGT. Records d'Achéron en Pure fiction : dans la dispersion normale des combats (1 000 combats).
+- Règles « approche » restantes (27) : toutes attendent une valeur absente des fichiers du jeu, donc une vidéo.
+
+### 1.245.2 : tier list, prévenir que les résultats datent d'avant la 1.245.1
+
+`MOTEUR` dans `ui/tierlist.js` : dernière version dont une correction du moteur change la tier list. Un résultat calculé avec une version plus ancienne affiche l'avertissement ; il disparaît seul avec le nouveau calcul. À relever à chaque correction de ce genre.
+
+### 1.245.3 : tier list recalculée avec le moteur de la 1.245.1
+
+Les quatre versions (4.8, 4.7, 4.6, 4.5), même règle de calcul. 4.8 : Tribbie B→A, Robin D→C, Ashveil B→A, Sampo D→C ; Ruan Mei 33→37 % (reste D).
+Mars 7 (Chasse) et le Pionnier de l'Allégresse sont classés soutiens : l'outil « Guide stratégique » de HoYoLAB (`avatar_number_type`) les y met dans toutes ses équipes relevées, et nos autres rôles y concordent. Mars 7 reste E (15 %).
+Le rang se calcule sur le chiffre arrondi qui est affiché. Restent inexpliqués : le bas rang de Ruan Mei et de Mars 7 (« ? »).
+
+### 1.246.0 : DGT des ennemis de la bêta 5.0
+- Demande du joueur (31/12/2026) : trouver les DGT des ennemis et boss de la bêta. Aucune source ne les publie : hsr.gachabase.net, hsr.nanoka.cc (4.8.52), FortOfFans/HSRMaps (4.8 seulement), dépôt des données du jeu (4.8.0), Telegram, forums. Les vidéos de la bêta ne sont pas lisibles depuis l'environnement de travail.
+- « Approche », deux origines (`JUMELLES` et `degats` dans `tools/beta/ennemis.py`) : 13 attaques reprises de la même attaque (même nom anglais, même texte) d'un ennemi de la 4.8 ; les autres prennent la médiane des attaques du jeu de même rang, même cible et même force annoncée (toutes forces confondues sous 10 exemples).
+- Luciole aux braises persistantes : phase 1 = Sam en Combustion secondaire, phase 2 = Cauchemar de l'Essaim avec ses 4 Aiguillons, même ordre d'attaques, deux actions par tour.
+- Pas simulés : invocations, VIT de Sam en Combustion, Étourdissement, pertes d'énergie et de points de compétence, « Forte », « Aimanté », cadence de la « Liesse » (la Bête Nian alterne ses deux attaques à son tour).
+- À remplacer par les vraies valeurs à la sortie de la 5.0 (`tools/extraire_modes.py`).
+
+### 1.247.0 : plus aucun vrai compte dans le dépôt (2026-12-31)
 - Retirés du suivi git et du cache hors ligne : `data/compte.json` (compte de Funkyll), la vitrine enregistrée dans `data/import/`, les combats réels de `data/boss/as-4.7-noeud2.json` et de `data/modes/calage.json` (`runsReelles`). L'historique git n'est pas réécrit : les anciennes versions y restent lisibles.
 - `tools/compte-exemple.mjs` : compte inventé (tous les persos, règle de la tier list, 22 améliorations), utilisé par les tests et les outils. `test_sim` compare ce compte à des repères (même tolérance de 160 AV).
 - Vrais compte et records : dossier local `prive/`, ignoré par git. S'il est là, `test_sim` rejoue aussi les combats réels ; sinon il écrit « NON VÉRIFIÉ ».
 - Workflow « Import UID » et ses deux boutons retirés : ils écrivaient la vitrine d'un joueur dans ce dépôt public. L'import par UID direct et par collage reste.
 - `compte.js` reconnaît l'ancienne copie laissée chez un visiteur à ses fiches relevées sur captures, plus à l'UID. UID et pseudos des amis masqués dans les documents.
 
-### 1.244.0 : page Pulls (2026-12-31)
+### 1.247.0 : page Pulls (2026-12-31)
 - `ui/pulls.js` : bannières (`data/bannieres.json`, dates et sources officielles ; à tenir à jour à chaque version), puis classement des personnages absents du compte. Sur ordinateur : onglet Pulls ; sur téléphone : tuile dans « Infos du jeu » (4 onglets en bas au plus).
 - `domain/avenir.js` + `chercherPulls` (`calcul.js`) : les équipes du compte sont cherchées par `explorer` ; chaque absent prend toutes les places des bonnes équipes, joue ses équipes de référence, puis un membre change autour de lui. Le gain compare la meilleure répartition sans et avec lui sur des combats neufs (16, jusqu'à 64 si l'erreur type dépasse 2 %), en temps logarithmique, en moyenne sur les modes.
 - Équipement supposé : niveau 80, E0 (4★ E6), cône facile à avoir, améliorations médianes du compte. Bêta (1601, 1602) : même règle, gain « provisoire » ; le Pionnier Finalité est gratuit, donc pas classé.

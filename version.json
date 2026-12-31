@@ -1,22 +1,59 @@
 {
-  "version": "1.244.0",
+  "version": "1.247.0",
   "date": "2026-12-31",
   "notes": [
-    "Nouvelle page Pulls : les bannières en cours et annoncées, et le personnage qui améliore le plus ton compte, calculé sur tes équipes dans les 4 modes."
+    "Nouvelle page Pulls : les bannières en cours et annoncées, et le personnage qui améliore le plus ton compte, calculé sur tes équipes dans les 4 modes.",
+    "Vie privée : le dépôt du site ne contient plus aucun compte de joueur ; les essais du simulateur utilisent un compte inventé."
   ],
   "historique": [
+    {
+      "version": "1.247.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Nouvelle page Pulls : les bannières en cours et annoncées, et le personnage qui améliore le plus ton compte, calculé sur tes équipes dans les 4 modes.",
+        "Vie privée : le dépôt du site ne contient plus aucun compte de joueur ; les essais du simulateur utilisent un compte inventé."
+      ]
+    },
+    {
+      "version": "1.246.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Bêta 5.0 : les nouveaux ennemis et boss infligent maintenant des DGT. Leurs vraies valeurs ne sont pas publiées : elles viennent de la même attaque chez un ennemi du jeu actuel (Sam, Cauchemar de l'Essaim…), sinon d'attaques comparables. Chaque fiche d'ennemi dit d'où vient l'estimation."
+      ]
+    },
+    {
+      "version": "1.245.3",
+      "date": "2026-12-31",
+      "notes": [
+        "Tier list : tout est recalculé avec le simulateur corrigé, et Mars 7 (Chasse) et le Pionnier de l'Allégresse passent chez les soutiens"
+      ]
+    },
+    {
+      "version": "1.245.2",
+      "date": "2026-12-31",
+      "notes": [
+        "Tier list : la page dit que ses résultats datent d'avant la correction du simulateur, le temps du nouveau calcul"
+      ]
+    },
+    {
+      "version": "1.245.1",
+      "date": "2026-12-31",
+      "notes": [
+        "Ruan Mei, Robin et Tribbie jouent maintenant leur compétence tous les 3 tours en auto-combat, comme dans le jeu, et non tous les 2. Leurs effets perdent un tour au début de leur tour : la zone de Ruan Mei et de Tribbie dure donc ses 2 tours complets. Les malus de Louve d'argent (DÉF et RÉS) finissent au début du tour de l'ennemi. Règles lues dans les textes et les fichiers du jeu, pas encore vérifiées sur une vidéo."
+      ]
+    },
+    {
+      "version": "1.245.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Tier list : les versions 4.7, 4.6 et 4.5 sont là, et chaque fiche montre le rang du personnage au fil des versions"
+      ]
+    },
     {
       "version": "1.244.0",
       "date": "2026-12-31",
       "notes": [
-        "Nouvelle page Pulls : les bannières en cours et annoncées, et le personnage qui améliore le plus ton compte, calculé sur tes équipes dans les 4 modes."
-      ]
-    },
-    {
-      "version": "1.243.2",
-      "date": "2026-12-31",
-      "notes": [
-        "Vie privée : le dépôt du site ne contient plus aucun compte de joueur ; les essais du simulateur utilisent un compte inventé."
+        "Tier list : un attaquant est jugé sur ses dégâts et ceux de l'allié de son style, plus sur ceux de ses soutiens"
       ]
     },
     {
