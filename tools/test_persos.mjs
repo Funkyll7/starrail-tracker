@@ -55,6 +55,17 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   }
   verif(pres(sw.defIgn, x), "Aiôn ★ Aha : l'aura du cône ne se cumule pas");
 }
+{ // Ruan Mei, Robin, Tribbie (relus le 2026-12-31) : durées comptées au DÉBUT de leur tour (texte du jeu, ModifierPhase1End) ; en auto, compétence relancée seulement sans son effet (Mul10_Common_CheckCasterBuff)
+  for (const [k, cle, ulti] of [["ruanmei", "rm", "rmult"], ["robin", "robin", null], ["tribbie", "numi", "zone"]]) {
+    const s = combat({ [k]: {}, acheron: {} }), a = s.get(k), suite = [];
+    for (let i = 0; i < 7; i++) { s.sp = 4; a.energy = 0; const n = s.sp; KITS[k].turn(s, a); suite.push(s.sp < n ? "C" : "N"); }
+    verif(suite.join("") === "CNNCNNC", `${k} en auto : compétence tous les 3 tours (${suite.join("")})`);
+    if (!ulti) continue;
+    const z = combat({ [k]: {}, acheron: {} }), b = z.get(k);
+    b.energy = b.ecost; z.sp = 0; KITS[k].turn(z, b); const t0 = z.g[ulti]; b.energy = 0; KITS[k].turn(z, b);
+    verif(t0 === 2 && z.g[ulti] === 1, `${k} : une zone lancée à son tour garde ses 2 tours (${t0}, puis ${z.g[ulti]})`);
+  }
+}
 { // Micha
   const s = combat({ micha: E6, ruanmei: {} }), a = s.get("micha");
   const e = a.energy;
@@ -583,6 +594,14 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   verif(bon(vus.kafka) && s.get("kafka").energy < s.get("kafka").ecost, `ultime à énergie lancé pendant le tour de l'ennemi, après son action (${vus.kafka})`);
   verif(bon(vus.acheron), `ultime sans énergie (Achéron) lancé pendant le tour de l'ennemi (${vus.acheron})`);
   verif(!s.dansTourEnnemi && !s.tourEnnemiEnCours && !s.tourDe, "tour de l'ennemi refermé après les ultimes");
+}
+{ // Louve d'argent : DÉF et RÉS à tous les types réduites, décomptées au début du tour de l'ennemi (ModifierPhase1End), les autres malus à la fin
+  const s = combat({ silverwolf: {}, kafka: {} }), e = s.enc.champ[0], k = s.get("kafka"), f = KITS.kafka.ult; let vu = null;
+  for (const a of s.allies) a.hp0 = a.max = a.hp = 1e9;
+  e.hp = e.max = 1e12; e.malus = { swDef: 1, swTous: 1, hysVuln: 1 }; e.tech = [{ t: "vuln", v: 0.1, n: 1, elem: "fire" }, { t: "vuln", v: 0.1, n: 1 }]; k.energy = k.ecost;
+  KITS.kafka.ult = (z, a, ...r) => { if (z.dansTourEnnemi) vu ||= ["swDef", "swTous", "hysVuln"].map((c) => e.malus[c] || 0).concat(e.tech.map((m) => m.n)); return f(z, a, ...r); };
+  try { tourEnnemi(s, e, CAP); } finally { KITS.kafka.ult = f; }
+  verif(String(vu) === "0,0,1,0,1" && !(e.malus.hysVuln > 0), `Louve d'argent, technique d'Himeko : malus finis dès le début du tour de l'ennemi (${vu})`);
 }
 { // Qingque E4 « Autonome » : 24 % par compétence, ATQ de suivi égale à 100 % des DGT de l'ATQ normale (docs/regles/1201-qingque.md)
   const joue = (eidolon, tirage, kong) => {

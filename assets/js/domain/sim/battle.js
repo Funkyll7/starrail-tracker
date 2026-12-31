@@ -4302,15 +4302,15 @@ KITS.tribbie = {
   },
   ult: tribbieUlt,
   turn(s, a) {
-    tribbieUlt(s, a);
-    // Révélation et zone : LifeStepMoment ModifierPhase1End, un tour de moins au DÉBUT du tour de Tribbie (texte du jeu).
+    // Révélation et zone : LifeStepMoment ModifierPhase1End, un tour de moins au DÉBUT du tour de Tribbie (texte du jeu), avant l'ultime.
     s.g.numi = Math.max(0, s.g.numi - 1);
     s.g.zone = Math.max(0, s.g.zone - 1);
     if (a.max > a.hp0 && s.g.zone === 0) {
       a.max = a.hp0;
       a.hp = Math.min(a.hp, a.max);
     }
-    if (s.g.numi <= 1 && s.peutPC()) {
+    tribbieUlt(s, a);
+    if (!(s.g.numi > 0) && s.peutPC()) { // auto-combat : Mul10_Common_CheckCasterBuff, compétence seulement sans Révélation
       s.depensePC();
       s.g.numi = PJ(a, "comp.duree", 3);
       s.say("Tribbie compétence : Révélation");
@@ -4648,9 +4648,12 @@ KITS.ruanmei = {
   },
   ult: rmUlt,
   turn(s, a) {
+    // Tonalité et zone : LifeStepMoment ModifierPhase1End, un tour de moins au début du tour ; compétence relancée seulement sans Tonalité (Mul10_Common_CheckCasterBuff).
+    s.g.rm = Math.max(0, s.g.rm - 1);
+    s.g.rmult = Math.max(0, s.g.rmult - 1);
     if (T(a, 2)) s.gain(a, 5); // trace « Rêveries du temps qui passe »
     rmUlt(s, a);
-    if (s.g.rm <= 1 && s.peutPC()) {
+    if (!(s.g.rm > 0) && s.peutPC()) {
       s.depensePC();
       s.g.rm = PJ(a, "comp.duree", 3);
       // compétence de Ruan Mei : cible « Caster » dans le jeu, elle ne vise pas les alliés
@@ -4663,8 +4666,6 @@ KITS.ruanmei = {
       s.gain(a, PJ(a, "atq.energie", 20));
       a.lastBasic = true;
     }
-    s.g.rm -= 1;
-    s.g.rmult = Math.max(0, s.g.rmult - 1);
   },
 };
 
@@ -4959,8 +4960,10 @@ KITS.robin = {
         for (const x of s.allies) if (x !== a) changerVit(x, -0.16 * x.vitBase);
       }
     }
+    // Skill02_DmgUpCasterListener : ModifierPhase1End, un tour de moins au début du tour ; compétence relancée seulement sans lui (Mul10_Common_CheckCasterBuff).
+    s.g.robin = Math.max(0, s.g.robin - 1);
     robinUlt(s, a);
-    if (s.g.robin <= 1 && s.peutPC()) {
+    if (!(s.g.robin > 0) && s.peutPC()) {
       s.depensePC();
       s.g.robin = PJ(a, "comp.duree", 3);
       // compétence de Robin : cible « Caster » dans le jeu, elle ne vise pas les alliés
@@ -4972,7 +4975,6 @@ KITS.robin = {
       s.gain(a, PJ(a, "atq.energie", 20));
       a.lastBasic = true;
     }
-    s.g.robin -= 1;
     if (a.lcNoct && !(s.g.conc > 0)) nocturne(s, a, false);
   },
 };
@@ -16191,8 +16193,8 @@ function avecMalusDe(s, e, f) {
   s.malE = e;
   try { return f(); } finally { s.malE = av; }
 }
-/** Malus décomptés au DÉBUT du tour de l'ennemi, après ses DoT (LifeStepMoment ModifierPhase1End : Jiaoqiu Debuff_Flavor, Pela SkillRank04 et MazeSkill). */
-const MALUS_DEBUT = new Set(["jq", "pelaE4"]);
+/** Malus décomptés au DÉBUT du tour de l'ennemi, après ses DoT (LifeStepMoment ModifierPhase1End : Jiaoqiu Debuff_Flavor, Pela SkillRank04 et MazeSkill, Louve d'argent Ultra_DefenceRatioDown et BPSkill_AllDamageTypeResistanceDown). */
+const MALUS_DEBUT = new Set(["jq", "pelaE4", "swDef", "swTous"]);
 /** Un tour de moins aux malus de l'ennemi : au début de son tour pour MALUS_DEBUT et la technique de Pela, à la fin pour les autres. */
 function malusTour(s, e, debut = false) {
   if (!debut && s.enc.roi) roiTourEnnemi(s.enc, e);
@@ -16200,7 +16202,7 @@ function malusTour(s, e, debut = false) {
   if (!debut) e.malusNeufs = null;
   if (!debut) { const bm = s.get("bladem"); if (bm) bm.e6CD = false; }
   if (debut && e.aurora && e.aurora.faible > 0) { if (e.aurora.faible === 1) auroraFinFaible(e); else e.aurora.faible -= 1; } // Découragement : ModifierPhase1End
-  if (e.tech) for (const m of e.tech) if (debut === (m.t === "def")) m.n -= 1;
+  if (e.tech) for (const m of e.tech) if (debut === (m.t === "def" || m.elem === "fire")) m.n -= 1; // au début : Pela, et Himeko (MAvatar_Himeko_00_FireTakenRatio)
   if (e.taunts && !debut) for (const m of e.taunts) m.n -= 1;
   if (e.etatsC && !debut) etatsTourEnnemi(e, (y, v) => changerVit(y, v * y.vitBase));
   if (!e.malus) return;
