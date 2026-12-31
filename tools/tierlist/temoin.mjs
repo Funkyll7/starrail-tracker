@@ -15,7 +15,7 @@ import { globauxDuCompte } from "../../assets/js/domain/sim/profils.js";
 import { empreinte } from "../../assets/js/core/langue.js";
 
 /** À augmenter pour écarter les anciennes notes quand un changement utile échappe aux combats témoins. */
-const GENERATION = 2;
+const GENERATION = 3; // 3 : échelle commune, 50 % sans relique (1.254.0)
 export function temoin(banc) {
   const persos = D("reference/persos").persos, cones = Object.values(D("reference/cones").cones), parties = partiesDuBanc(banc, Object.fromEntries(MODES.map((m) => [m, D(`modes/${m}`)])));
   const res = [COMBATS, GENERATION];

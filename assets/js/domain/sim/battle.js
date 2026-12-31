@@ -63,6 +63,8 @@ export function rng(seed) {
   };
 }
 
+/** Deux listes de nombres identiques (NaN compris). */
+const memes = (a, b) => { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i] && (a[i] === a[i] || b[i] === b[i])) return false; return true; };
 class U {
   constructor(k) {
     Object.assign(
@@ -3356,7 +3358,7 @@ export class Battle {
       const avant = this.empreinteUlts();
       this.passeUlts();
       if (this.feverAvantUlts()) continue;
-      if (this.empreinteUlts() === avant || (this.enc && this.enc.finie)) break;
+      if (memes(this.empreinteUlts(), avant) || (this.enc && this.enc.finie)) break;
       if (this.enc) this.enc.arrivees();
     }
   }
@@ -3374,7 +3376,9 @@ export class Battle {
 
   /** État des ressources d'ultime : inchangé après un passage = aucun ultime lancé. */
   empreinteUlts() {
-    return `${this.fin ? this.fin.e : 0}|${this.g.newbud || 0}|${this.nw ? 1 : 0}|` + this.allies.map((x) => `${x.energy},${x.stacks || 0},${x.flammes || 0},${x.score || 0},${x.souh || 0},${x.supDu || 0},${x.remi || 0},${x.mvp ? 1 : 0},${x.succession ? 1 : 0},${x.khaslana ? 1 : 0},${x.alive ? 1 : 0}`).join("|");
+    const l = [this.fin ? this.fin.e : 0, this.g.newbud || 0, this.nw ? 1 : 0];
+    for (const x of this.allies) l.push(x.energy, x.stacks || 0, x.flammes || 0, x.score || 0, x.souh || 0, x.supDu || 0, x.remi || 0, x.mvp ? 1 : 0, x.succession ? 1 : 0, x.khaslana ? 1 : 0, x.alive ? 1 : 0);
+    return l;
   }
 
   passeUlts() {
@@ -3388,7 +3392,7 @@ export class Battle {
     const debut = this.empreinteUlts();
     for (const x of ordre) {
       this.toursInseres(); // un tour déjà en file passe avant l'ultime suivant
-      if (this.empreinteUlts() !== debut) break; // jauges changées : ultsPrets repart de l'ultime le plus prioritaire
+      if (!memes(this.empreinteUlts(), debut)) break; // jauges changées : ultsPrets repart de l'ultime le plus prioritaire
       if (this.feverAttend()) break; // la Ferveur s'insère avant l'ultime suivant
       if (!x.alive || x.parti || x.mem || !KITS[x.name] || typeof KITS[x.name].ult !== "function") continue;
       if (this.enc && allieBloque(x)) continue;

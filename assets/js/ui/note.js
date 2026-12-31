@@ -14,7 +14,7 @@ import { urlJeu } from "./images.js";
 import { donneesCombat } from "./recherche.js";
 import { jouerNote } from "../domain/calcul.js";
 import { preparerNote, finirNote, partiesDuBanc, kitDe, lignesClassement, categories, objectifsDe, valeurDe, CATS, RANGS, SEUILS, rangDe } from "../domain/note.js";
-import { aDesStats, kitPour } from "../domain/sim/profils.js";
+import { aDesStats, kitPour, NOM_KIT } from "../domain/sim/profils.js";
 import { trouverCone, coneParId } from "../domain/sim/catalogue-cones.js";
 import { APP_VERSION } from "../config.js";
 
@@ -33,7 +33,7 @@ export const chargerBanc = async () => {
   let persos, cones, styles;
   [banc, SIG, styles, persos, cones] = await Promise.all(["banc-note", "signatures", "styles", "persos", "cones"].map((f) => charger(`data/reference/${f}.json`)));
   SIG = SIG.cones; STY = styles.styles; REF = { banc, persos: persos.persos, cones: Object.values(cones.cones) };
-  NOMS = Object.fromEntries(Object.entries(REF.persos).filter(([id]) => !(id > 8000 && id % 2)).map(([id, p]) => [kitPour({ nom: p.nom, gameId: id }), p.nom]));
+  NOMS = Object.fromEntries(Object.entries(REF.persos).filter(([id]) => !(id > 8000 && id % 2)).map(([id, p]) => { const k = kitPour({ nom: p.nom, gameId: id }); return [k, /NICKNAME/.test(p.nom) ? NOM_KIT[k] : p.nom]; }));
   return banc;
 };
 export const notable = (p) => !p.beta && !!banc && !!banc.equipes[kitDe(p)];
@@ -225,11 +225,8 @@ export function gesteNotes(ctx, d) {
 
 /** Ce que la note dit, en une phrase. */
 function sens(x) {
-  if (x.epreuve) { const v = Math.round(x.reliques * 100); return Math.abs(v - 100) < 2 ? t("Son équipe fait autant de DGT qu'avec l'équipement du guide.") : t(`Son équipement apporte à son équipe ${p100(x.reliques)} de ce que celui du guide apporte.`); }
-  if (x.objectifs) return x.rang[0] === "S" ? t("Ses statistiques atteignent tous les objectifs du guide.") : t(`Ses statistiques atteignent ${p100(x.objectifs.v)} des objectifs du guide.`);
-  const d = Math.round(x.reliques * 100) - 100;
-  return Math.abs(d) < 2 ? t("À cône et eidolons égaux, son équipe finit ses combats aussi vite qu'avec l'équipement de référence.")
-    : t(`À cône et eidolons égaux, son équipe finit ses combats ${pct(Math.abs(d))} plus ${d > 0 ? "vite" : "lentement"} qu'avec l'équipement de référence.`);
+  if (x.objectifs && !x.epreuve) return x.rang[0] === "S" ? t("Ses statistiques atteignent tous les objectifs du guide.") : t(`Ses statistiques atteignent ${p100(x.objectifs.v)} des objectifs du guide.`);
+  return t(`À cône et eidolons égaux, son équipement vaut ${p100(x.reliques)} de celui du guide.`);
 }
 /* ---------------------------------- classement ---------------------------------- */
 
@@ -315,21 +312,21 @@ export function feuilleNote(ctx, p, apres) {
   const res = x ? `<div class="nob" data-rang="${x.rang}">${insigne(x.rang, `${t("Rang")} ${x.rang}`)}<p>${sens(x)}</p></div>
 ${x.epreuve || suite ? `<h4>${t(suite ? "Selon son équipe" : "Son équipe")}</h4><table class="tlt">${x.styles.map((s, i) => `<tr${suite && i === x.style ? ' class="top"' : ""}><th scope="row">${s.nom ? `${t(s.nom)} : ` : ""}${avec(s)}</th><td><b>${p100(s.v)}</b></td></tr>`).join("")}</table>${suite ? `<p class="q">${t("Il peut se jouer de plusieurs façons. La meilleure note est gardée.")}</p>` : ""}` : ""}
 ${obj && x.epreuve ? `<h4>${t("Objectifs du guide, pour t'aider")}</h4>` : ""}${obj ? `<table class="tlt">${x.objectifs.l.map(([k, v, vise]) => `<tr><th scope="row">${t(STATS[k])}</th><td><b>${v == null ? t("non lue") : valeur(k, v)}</b> ${t(`visé ${valeur(k, vise)}`)}</td></tr>`).join("")}</table>` : ""}
-<h4>${t(x.epreuve ? "Ce qu'il apporte à son équipe" : "Vitesse de ses combats")}</h4>
+<h4>${t("Sa note en combat")}</h4>
 <table class="tlt"><tr><th scope="row">${t("Reliques, niveau et traces")}</th><td><b>${p100(x.reliques)}</b></td></tr><tr><th scope="row">${t("Avec ton cône et tes eidolons")}</th><td><b>${p100(x.force)}</b></td></tr><tr><th scope="row">${t("Améliorations utiles")}</th><td><b>${nb(x.utiles)}</b></td></tr></table>
 <h4>${t(obj && !x.epreuve ? "La lettre selon les objectifs du guide" : "La lettre selon la note des reliques")}</h4>${echelle(x.rang)}
-<p class="q">${t(x.epreuve ? "100 % : l'équipement de référence. Un écart de trois points n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran." : "100 % : l'équipement de référence. Un écart d'un point n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.")}${x.vieux ? ` <b>${t("Ce build ou le simulateur a changé depuis : relance le calcul.")}</b>` : ""}</p>` : `<p>${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
+<p class="q">${t("100 % : l'équipement du guide. 50 % ou moins : aucune relique. Un écart de deux ou trois points n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.")}${x.vieux ? ` <b>${t("Ce build ou le simulateur a changé depuis : relance le calcul.")}</b>` : ""}</p>` : `<p>${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
   const action = ici ? `<p>${t("Calcul en cours. Tu peux continuer à utiliser le site.")}</p><div class="bar"><i data-barre style="width:${tache.part * 100}%"></i></div>`
     : tache && tache.ids.includes(p.id, tache.i + 1) ? `<p>${t("Dans la file : son tour arrive.")}</p>`
       : !aDesStats(p) ? `<p>${t("Ses statistiques n'ont pas encore été lues : importe ton compte, ou remplis-les à la main.")}</p>`
         : !refaire ? "" : `<button class="go" data-nog>${t(x ? "Recalculer la note" : "Calculer la note")}</button>`;
   ouvre(`<h3>${t("Note du build")} ${te(p.nom)}</h3>${res}${action}${blocClassement(ctx, p)}<details class="tlx"><summary>${t("Comment c'est calculé")}</summary><ul class="tlm">
 <li>${t("Équipement de référence : niveau 80, sans eidolon pour un 5★, avec le cône et les reliques du guide et 26 améliorations de sous-statistiques au plus.")}</li>
-<li>${t(epr ? "Son équipe joue deux fois le même combat : une fois avec l'équipement du guide, une fois avec le tien. Le site compare les DGT de toute l'équipe : ses bonus, ses propres DGT, et les alliés qu'il garde en vie. Sans aucune relique, il aurait 0 %." : "Son équipe est la meilleure de la tier list dans chacun des 4 modes. Ses alliés et les ennemis sont les mêmes pour tous les joueurs.")}</li>
+<li>${t(epr ? "Son équipe joue deux fois le même combat : une fois avec l'équipement du guide, une fois avec le tien. Le site compare les DGT de toute l'équipe : ses bonus, ses propres DGT, et les alliés qu'il garde en vie. Sans aucune relique, il aurait 50 % ou moins." : "Son équipe est la meilleure de la tier list dans chacun des 4 modes. Ses alliés et les ennemis sont les mêmes pour tous les joueurs.")}</li>
 ${epr || STY[kitDe(p)] ? `<li>${t("Ses équipes viennent des guides HoYoLAB et des équipes vraiment jouées (Prydwen). Chacune a sa propre référence.")}</li>` : ""}
 <li>${t("La lettre compare à cône et eidolons égaux. Un joueur qui n'a pas le cône signature n'est donc pas pénalisé.")}</li>
 <li>${t("S : aussi bien que le guide, à un point près. SS et SSS le dépassent. Le barème est le même pour tous.")}</li>
-${epr ? "" : `<li>${t(obj ? "Aucune équipe essayée ne juge bien son équipement en combat. Sa lettre vient donc des objectifs du guide : la moyenne de ce qu'il en atteint, sans qu'une statistique en trop en rachète une qui manque." : "Pour un attaquant, la lettre vient de la vitesse de ses combats.")}</li>`}</ul></details>`, { garde: !!ici || !!x, apres: () => { vu = null; } });
+${epr ? "" : `<li>${t(obj ? "Aucune équipe essayée ne juge bien son équipement en combat. Sa lettre vient donc des objectifs du guide : la moyenne de ce qu'il en atteint, sans qu'une statistique en trop en rachète une qui manque." : "Pour un attaquant, la note vient de la vitesse de ses combats. Sans aucune relique, il aurait 50 % ou moins.")}</li>`}</ul></details>`, { garde: !!ici || !!x, apres: () => { vu = null; } });
   if (ctx.nuage.configure && !C) lireClassement(ctx).catch(() => { C = { user: ctx.nuage.user.id, erreur: true }; }).then(() => revoir(ctx, p, apres));
 }
 export const lancerNote = (ctx, p, apres, page = false) => { if (!(tache && tache.id === p.id)) noter(ctx, [p.id], { apres, discret: () => page && A.page === "classement" }); };

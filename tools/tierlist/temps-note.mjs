@@ -28,7 +28,7 @@ export const donnees = () => {
   return { banc, persos, cones, styles: D("reference/styles").styles, parties: partiesDuBanc(banc, Object.fromEntries(MODES.map((m) => [m, D(`modes/${m}`)]))) };
 };
 if (isMainThread && process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop())) {
-  const url = new URL("../../data/reference/temps-note.json", import.meta.url), O = donnees(), R = compteReference();
+  const SIG = D("reference/signatures").cones, url = new URL("../../data/reference/temps-note.json", import.meta.url), O = donnees(), R = compteReference();
   let avant = {};
   try { const j = JSON.parse(readFileSync(url)); if (j.calcul === O.banc.calcul && !process.argv.includes("--tout")) avant = j.temps; } catch { /* premier passage */ }
   const temps = {};
@@ -36,9 +36,13 @@ if (isMainThread && process.argv[1] && import.meta.url.endsWith(process.argv[1].
   // Dix personnages à la fois : un arrêt ne perd que le lot en cours.
   const kits = Object.keys(O.banc.equipes).sort();
   for (let i = 0; i < kits.length; i += 10) {
-    const x = kits.slice(i, i + 10).map((kit) => { const y = preparerNote(R[kit], { ...O, temps: avant }), utiles = new Set(y.l.flatMap((s) => [s.ref, s.refNue, s.egal, s.egalNue])); return { ...y, utiles, taches: y.taches.filter((z) => utiles.has(z.m)) }; }); // sans l'équipement de base, quand le style en veut un autre
+    // Une préparation pour la lettre, puis une par style pour les catégories du classement. Sans l'équipement de base, quand le style en veut un autre.
+    const x = kits.slice(i, i + 10).flatMap((kit) => { const y = preparerNote(R[kit], { ...O, temps: avant }), sig = SIG[R[kit].gameId]; return [y, ...y.scenes.map((_, style) => preparerNote(R[kit], { ...O, temps: avant, style, cats: { e0s1: sig, e2s1: sig } }))]; }).map((y) => {
+      const utiles = new Set(y.l.filter(Boolean).flatMap((s) => [s.ref, s.refNue, s.egal, s.egalNue, ...Object.values(s.guides || {})])), deja = new Set(); return { ...y, utiles, deja, taches: y.taches.filter((z) => utiles.has(z.m)) };
+    });
+    const vues = new Set(); for (const y of x) y.taches = y.taches.filter((z) => { const c = y.mesures[z.m].cle; if (vues.has(c) && !y.deja.has(c)) return false; vues.add(c); y.deja.add(c); return true; });
     const res = await jouer(x.flatMap((y) => y.taches));
-    for (const y of x) { const neufs = mesuresDe(y, res.splice(0, y.taches.length)); n += Object.keys(neufs).length; for (const [k, m] of y.mesures.entries()) if (y.utiles.has(k)) temps[m.cle] = m.vu || neufs[m.cle]; }
+    for (const y of x) { const neufs = mesuresDe(y, res.splice(0, y.taches.length)); n += Object.keys(neufs).length; for (const [k, m] of y.mesures.entries()) if (y.utiles.has(k) && (m.vu || neufs[m.cle])) temps[m.cle] = m.vu || neufs[m.cle]; }
     const reste = i + 10 < kits.length ? { ...avant, ...temps } : temps;
     writeFileSync(url, `{"calcul":"${O.banc.calcul}","temps":{\n${Object.entries(reste).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}}\n`);
   }

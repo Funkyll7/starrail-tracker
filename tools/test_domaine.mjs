@@ -852,9 +852,9 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     }
   });
   ok("note : la référence vaut 100 % et S ; deux fois plus vite vaut 200 % et SSS ; eidolons comparés à part", () => {
-    const D = { ...tout, styles: {} }, note = (p, t) => { const x = preparerNote(p, D); return finirNote(x, jouees(x, (y) => ({ av: t[["moi", "ref", "egal"].find((k) => x.l[0][k] === y.m)] }))); };
-    assert.equal(preparerNote(P.castorice, D).mesures.length, 1, "la référence n'est pas jouée deux fois");
-    assert.deepEqual(preparerNote(P.castorice, tout).mesures.map((m) => m.cases.length), [20, 10, 10], "ses autres équipes, sur un combat du banc sur deux");
+    const D = { ...tout, styles: {} }, note = (p, t) => { const x = preparerNote(p, D); return finirNote(x, jouees(x, (y) => ({ av: x.l[0].refNue === y.m ? 2000 : t[["moi", "ref", "egal"].find((k) => x.l[0][k] === y.m)] }))); };
+    assert.equal(preparerNote(P.castorice, D).mesures.length, 2, "la référence, avec et sans reliques, n'est pas jouée deux fois");
+    assert.deepEqual(preparerNote(P.castorice, tout).mesures.map((m) => m.cases.length), [20, 20, 10, 10, 10, 10], "ses autres équipes, sur un combat du banc sur deux");
     const autre = { ...P.castorice, stats: { ...P.castorice.stats, hp: 9000 } };
     assert.deepEqual([note(P.castorice, { moi: 500 }).rang, note(autre, { moi: 250, ref: 500 }).rang], ["S", "SSS"]);
     const r = note({ ...autre, eidolon: 2 }, { moi: 300, ref: 600, egal: 300 });
@@ -881,24 +881,27 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
   ok("note : styles sourcés, une référence par style, la meilleure note gardée", () => {
     for (const [x, l] of Object.entries(styles)) for (const s of l) {
       assert.ok(s.equipe.length === 4 && new Set(s.equipe).size === 4 && s.equipe.includes(x) && s.equipe.every((y) => P[y]) && s.sources.length, `${x} ${s.equipe}`);
-      assert.ok(preparerNote(P[x], D).role === "attaquant" && !banc.appoint.includes(x) ? !s.n : s.n >= 20 && s.n % 10 === 0, `${x} : nombre de combats`);
+      assert.ok(preparerNote(P[x], D).role === "attaquant" && !banc.appoint.includes(x) ? !s.n : s.n >= 10 && s.n % 10 === 0, `${x} : nombre de combats`);
     }
     // Ruan Mei à corde de Rupture : jugée contre une référence à corde de Rupture, et sa meilleure équipe l'emporte.
     const p = { ...P.ruanmei, stats: { ...P.ruanmei.stats, brk: 250 } }, x = preparerNote(p, D), bon = x.scenes.findIndex((s) => s.nom === "Rupture");
     const r = finirNote(x, jouees(x, (y) => { const i = x.l.findIndex((s) => [s.moi, s.egal, s.egalNue, s.ref, s.refNue].includes(y.m)), s = x.l[i]; return { dg: y.m === s.egalNue || y.m === s.refNue ? 0.1 : y.m === s.moi ? (i === bon ? 0.21 : 0.15) : 0.2 }; }));
-    assert.deepEqual([r.style, r.reliques, r.epreuve, r.rang], [bon, 1.1, true, "SSS"]);
-    assert.deepEqual(r.styles.map((s) => s.v), x.scenes.map((_, i) => (i === bon ? 1.1 : 0.5)));
+    assert.deepEqual([r.style, r.reliques, r.epreuve, r.rang], [bon, 1.05, true, "SSS"]);
+    assert.deepEqual(r.styles.map((s) => s.v), x.scenes.map((_, i) => (i === bon ? 1.05 : 0.75)));
     assert.ok(finirNote(x, jouees(x, (y) => ({ dg: y.m }))).neufs[x.mesures[0].cle], "les combats joués sont gardés");
   });
+  const sig = lireD("reference/signatures").cones;
   ok("note : combats de référence livrés, à jour ; sans relique, l'équipe fait toujours nettement moins de DGT", () => {
     assert.equal(livres.calcul, banc.calcul, "lancer node tools/tierlist/temps-note.mjs");
     for (const x of Object.keys(banc.equipes)) {
       const n = preparerNote(P[x], { ...D, temps: livres.temps });
       for (const s of n.l) for (const [k, i] of Object.entries(s)) if (["ref", "egal", "refNue", "egalNue"].includes(k) && i !== undefined) assert.ok(n.mesures[i].vu && n.mesures[i].vu.every(Number.isFinite), `${x} ${k} : lancer node tools/tierlist/temps-note.mjs`);
-      for (const s of n.l) if (s.refNue !== undefined) assert.ok(n.mesures[s.refNue].vu.reduce((a, b) => a + b) < 0.96 * n.mesures[s.ref].vu.reduce((a, b) => a + b), x);
+      // Sans relique : 50 % au plus sur l'échelle commune, dans chaque style.
+      const nu = { ...n, l: n.l.map((s) => ({ ...s, moi: s.refNue, egal: s.ref, egalNue: false })) };
+      for (const s of finirNote({ ...nu, taches: [] }, []).styles) assert.ok(s.v <= 0.5, `${x} ${s.equipe} ${s.v}`);
+      n.scenes.forEach((_, style) => { const c = preparerNote(P[x], { ...D, temps: livres.temps, style, cats: { e0s1: sig[P[x].gameId], e2s1: sig[P[x].gameId] } }); for (const g of Object.values(c.l[style].guides)) assert.ok(c.mesures[g].vu, `${x} : lancer node tools/tierlist/temps-note.mjs`); });
     }
   });
-  const sig = lireD("reference/signatures").cones;
   ok("classement : un personnage de bas niveau, sans relique, garde des statistiques possibles quand on lui prête un cône", () => {
     // Astra Yao niveau 1 et Fu Xuan niveau 80, sans aucune relique : le site leur retirait 705 PV et 352 ATQ de pièces qu'ils n'ont pas.
     for (const [x, niveau, stats, base] of [["astrayao", 1, { hp: 168, atk: 89, def: 62, spd: 99, cr: 5, cd: 50 }], ["fuxuan", 80, { ...P.fuxuan.base, cr: 5, cd: 50 }]]) for (const source of ["hoyolab", "uid"]) {
@@ -919,7 +922,7 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     assert.ok(l.every((y) => y.perso === "castorice" && !("uid" in y) && Object.keys(y.stats).every((k) => ["utiles", "style"].includes(k) || STATS.includes(k))));
     assert.deepEqual(lignesClassement({ ...E6, source: "manuel" }, r), []);
     assert.deepEqual(lignesClassement(E6, { ...r, cats: undefined }), [], "note d'avant les catégories");
-    assert.equal(preparerNote(P.castorice, { ...D, cats: { e0s1: sig[1407] }, style: 0 }).mesures.length, 2, "rien n'est joué deux fois");
+    assert.equal(preparerNote(P.castorice, { ...D, cats: { e0s1: sig[1407] }, style: 0 }).mesures.length, 4, "le personnage et son guide, avec chaque cône ; rien n'est joué deux fois");
     const t = preparerNote(P.tribbie, { ...D, cats: {}, style: 0 }), c = finirNote(t, jouees(t, (y) => ({ dg: y.m === t.l[0].refNue ? 0.1 : 0.2 }))).cats;
     assert.deepEqual([c.e0s0.note, c.libre.note, c.libre.stats.style], [1, 1, styles.tribbie[0].equipe.join("+")], "un soutien est classé sur ce qu'il apporte à son équipe");
   });
