@@ -8,7 +8,7 @@ ICONES=(90,485,400,605) # icônes, étoiles et trait, à gauche
 NOM={'1601':[(1330,365,1560,625)],'1602':[(1345,475,1560,605),(1440,370,1560,520),[(1318,355),(1420,362),(1505,400),(1505,475),(1388,475),(1388,425),(1318,398)]],'8011':[(1318,425,1560,625)],'8012':[(1318,425,1560,625)]} # titre ; Apatris : aussi la mouette de droite, coupée par le cadre
 # teintes de départ : hauteur dans l'image, couleur
 FIN={'1601':[(0,14,16,52),(330,44,44,116),(560,150,130,205),(610,215,185,225),(640,44,62,140),(1080,16,30,96)],'1602':[(0,52,128,232),(600,140,200,250),(1080,205,232,252)],'8011':[(0,34,20,74),(450,92,58,160),(760,150,112,214),(1080,60,40,112)]}; FIN['8012']=FIN['8011']
-# 8012 : même scène que 8011, son dessin est repris tel quel (peint/8011.png copié en peint/8012.png)
+# 8011 (garçon) : même scène que 8012 (fille), son dessin est repris tel quel (peint/8012.png copié en peint/8011.png)
 os.makedirs('dep',exist_ok=True)
 for k in sys.argv[1:]:
     r,s,y0,cx,plus=R[k]; net=Image.open(f'tout/{k}.img').convert('RGB').resize((1920,1080),Image.LANCZOS)
