@@ -887,7 +887,9 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     assert.ok(avec("ruanmei", { brk: 400 }) > 1.05 && Math.abs(avec("ruanmei", { spd: 300 }) - 1) < 0.02);
     const { err, ...sans } = P.robin.stats, r = objectifs({ ...P.robin, stats: sans }, P.robin, "soutien");
     assert.ok(r.v >= 0.99 && r.l.find((x) => x[0] === "err")[1] === null, "une stat jamais lue ne compte pas");
-    assert.ok(!objectifsDe(P.ruanmei, D).l.some((x) => x[0] === "err") && objectifsDe(P.robin, D).l.some((x) => x[0] === "err"), "corde de Rupture conseillée aussi pour Ruan Mei");
+    const sansGuide = { ...D, styles: {} }, err2 = (d) => objectifsDe(P.ruanmei, d).l.some((x) => x[0] === "err");
+    assert.ok(!err2(sansGuide) && objectifsDe(P.robin, sansGuide).l.some((x) => x[0] === "err"), "corde de Rupture conseillée aussi pour Ruan Mei par son guide général");
+    assert.equal(err2(D), styles.ruanmei[0].guide.mains.corde === "err", "la corde demandée est celle du guide de l'équipe");
     assert.ok(objectifs({ ...P.aventurine, stats: { ...P.aventurine.stats, cr: 5, cd: 50 } }, P.aventurine, "survie").v >= 0.5);
     assert.deepEqual([1.049, 1.02, 0.986, 0.926, 0.6, 0.59].map((reliques) => rangDe({ reliques })), ["SSS", "SS", "S", "A", "D", "E"]);
   });

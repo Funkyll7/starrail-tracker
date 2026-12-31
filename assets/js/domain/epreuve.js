@@ -2,7 +2,7 @@
  * epreuve.js — l'épreuve d'un soutien, d'un soigneur ou d'un attaquant d'appoint (demandes du joueur, 31/12/2026) : la même équipe, les mêmes ennemis et les
  * mêmes graines, une fois avec lui équipé comme le guide, une fois avec l'équipement du joueur. On compare les DGT de toute l'équipe : ce qu'il donne aux autres,
  * les siens, et les tours perdus quand un allié tombe. La durée d'un combat, elle, change à peine : un ennemi meurt au même tour avec un peu plus ou moins de DGT.
- *   Terrain : deux paires d'ennemis d'élite de la Mémoire du chaos (étage 12), avec leurs vraies attaques. Ils craignent les éléments de l'équipe et ne tombent pas
+ *   Terrain : six paires d'ennemis d'élite de la Mémoire du chaos (étage 12), avec leurs vraies attaques. Ils craignent les éléments de l'équipe et ne tombent pas
  *   (PV × 50) : le combat dure 6 cycles, et rien ne se perd en dégâts de trop.
  *   Soutien : leur ATQ × 0,15, assez pour charger l'énergie sans que la survie décide. Note : DGT de l'équipe avec lui / avec lui équipé comme le guide.
  *   Survie : deux notes, à parts égales. Appui : les DGT de l'équipe, comme un soutien. Survie : la force d'ennemi tenue. L'équipe joue contre des ennemis de plus en plus forts,
@@ -16,12 +16,12 @@ const PV = 50, CYCLES = 6, FAIBLE = 0.15, BAS = 0.25, HAUT = 4, FORCES = 28, APP
 export const LOT = 20; // combats par tâche, au plus
 
 /**
- * Les combats de l'épreuve : { c, lieu, n }. `c` : la case qui en garde la moyenne. Soutien : une case par paire, deux paires, `n` combats.
+ * Les combats de l'épreuve : { c, lieu, n }. `c` : la case qui en garde la moyenne. Soutien : une case par paire, `n` combats pour trois paires.
  * Survie : six cases de DGT face à des ennemis faibles, puis six cases d'alliés debout. `moitie` : une force sur deux.
  */
 export function lieuxEpreuve({ danger, limite, n, moitie }, faibles) {
   const lieu = (p, d) => ({ niv: { cycles: CYCLES }, moitie: { vagues: [PAIRES[p]], epreuve: { pv: PV, danger: d, faibles } } });
-  if (danger !== "survie") return [0, 1].map((c) => ({ c, lieu: lieu(c, FAIBLE), n }));
+  if (danger !== "survie") return PAIRES.map((_, c) => ({ c, lieu: lieu(c, FAIBLE), n: Math.ceil(n / 3) }));
   const pas = moitie ? 2 : 1, forces = Array.from({ length: FORCES / pas }, (_, i) => limite * BAS * (HAUT / BAS) ** ((i * pas + pas / 2) / FORCES));
   return PAIRES.flatMap((_, c) => [{ c, lieu: lieu(c, FAIBLE), n: APPUI }, ...forces.map((d) => ({ c: c + PAIRES.length, lieu: lieu(c, d), n: 1 }))]);
 }

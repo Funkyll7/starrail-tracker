@@ -315,7 +315,7 @@ export function gesteClassement(ctx, d, p, apres) {
 }
 
 /** Équipement conseillé avec l'équipe retenue (styles.json) : ensembles et statistiques principales. */
-const conseil = ({ guide: g } = {}) => (g ? `<p class="q"><b>${t("Équipement du guide avec cette équipe")}</b> ${g.sets.map((x) => `${x.n} × ${te(x.nom)}`).join(", ")}. ${[["corps", "Corps"], ["pieds", "Pieds"], ["sphere", "Sphère"], ["corde", "Corde"]].map(([k, n]) => `${t(n)} : ${g.mains[k].split("/").map((m) => t(STATS[m.replace("_pct", "").replace(/^dmg_.*/, "dmg")])).join(" / ")}`).join(", ")}.</p>` : "");
+const conseil = ({ guide: g } = {}) => (g ? `<p class="q"><b>${t("Équipement du guide avec cette équipe")}</b> ${g.sets.map((x) => `${x.n} × ${te(x.nom)}`).join(", ")}. ${[["corps", "Corps"], ["pieds", "Pieds"], ["sphere", "Sphère"], ["corde", "Corde"]].map(([k, n]) => `${t(n)} ${g.mains[k].split("/").map((m) => t(STATS[m.replace("_pct", "").replace(/^dmg_.*/, "dmg")])).join(" / ")}`).join(", ")}.</p>` : "");
 
 export function feuilleNote(ctx, p, apres) {
   vu = p.id;

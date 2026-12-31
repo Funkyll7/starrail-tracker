@@ -90,7 +90,8 @@ const EFFET = new Set(["hp", "atk", "def", "cd", "brk", "elation", "heal"]);
 export function objectifs(p, ref, r, guide = null) {
   const g = guide || guideDe(ref) || {}, moi = panneau(p), lui = panneau(ref), nue = { ...ref.base, cr: 5, cd: 50 }, cib = { ...(g.cibles || {}) }, l = [];
   const cordes = ((GUIDES_JEU[ref.gameId] || {}).mains || {}).corde || [];
-  if ((!guide || guide.mains.corde === "err") && !cib.err && cordes.length === 1 && cordes[0] === "err") cib.err = 19.44; // seulement si le guide ne conseille aucune autre corde (Ruan Mei : Rupture aussi)
+  // Corde de recharge : celle du guide de l'équipe ; sans lui, seulement si le guide du jeu ne conseille aucune autre corde.
+  if (!cib.err && (guide ? guide.mains.corde === "err" : cordes.length === 1 && cordes[0] === "err")) cib.err = 19.44;
   let poids = 0, base = 0, plus = 0, effets = 0;
   for (const [k, c] of Object.entries(cib)) {
     const n = nue[k] || 0, vise = EFFET.has(k) ? lui[k] : Math.min(c, lui[k]);
@@ -202,9 +203,12 @@ export function mesuresDe({ taches, mesures }, resultats) {
 export function finirNote({ role: r, scenes: S, l, style, taches, mesures, stats, objectifs: o, utiles, guide }, resultats) {
   const neufs = mesuresDe({ taches, mesures }, resultats), V = mesures.map((m) => m.vu || neufs[m.cle]);
   const parts = (x, m, g) => (S[x].danger ? partsEpreuve(V[m], V[g]) : [Math.exp(V[g].reduce((s, y, i) => s + y - V[m][i], 0) / V[g].length)]);
-  // `nue` et `sur` : la même référence sans et avec reliques. Un soigneur a deux parts, appui et survie : la note est leur moyenne.
-  const axes = (x, m, g, nue = l[x].refNue, sur = l[x].ref) => { const n = parts(x, nue, sur); return parts(x, m, g).map((p, i) => etirer(p, n[i])); };
-  const contre = (...a) => { const y = axes(...a); return mille(y.reduce((s, v) => s + v, 0) / y.length); };
+  // `nue` et `sur` : la même référence sans et avec reliques. Un soigneur a deux parts, appui et survie : la note est leur moyenne. Le même étirement pour les deux :
+  // quand l'une ne bouge presque pas (les DGT de l'équipe de Perle), son bruit n'est pas grossi.
+  const moy = (y) => y.reduce((s, v) => s + v, 0) / y.length;
+  const nues = (x, nue = l[x].refNue, sur = l[x].ref) => moy(parts(x, nue, sur));
+  const contre = (x, m, g, ...n) => mille(etirer(moy(parts(x, m, g)), nues(x, ...n)));
+  const axes = (x, m, g, ...n) => parts(x, m, g).map((p) => etirer(p, nues(x, ...n)));
   if (stats.libre) return { cats: Object.fromEntries(Object.entries(l[style].cats).map(([c, m]) => [c, { note: contre(style, m, l[style].guides[c]), stats: { ...stats[c], ...(S[style].equipe ? { style: S[style].equipe.join("+") } : {}) } }])), neufs };
   const face = (x, i) => [i, x.moi, x.egal, ...(x.egalNue !== false ? [x.egalNue, x.egal] : [])], notes = l.map((x, i) => contre(...face(x, i))), top = notes.indexOf(Math.max(...notes)), reliques = notes[top], epreuve = !!S[top].danger, deux = axes(...face(l[top], top));
   return {
