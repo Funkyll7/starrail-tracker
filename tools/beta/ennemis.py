@@ -1,6 +1,7 @@
 """Ennemis et saisons de la bêta 5.0 (appelé par extraire.py). PV, VIT, robustesse : mêmes calculs que tools/extraire_modes.py.
-La source ne publie aucun multiplicateur de DGT : les coups visent et donnent leur énergie, mais n'enlèvent pas de PV (DGT)."""
+Aucune source ne publie les multiplicateurs de DGT : ils viennent de la même attaque dans le jeu actuel, sinon d'attaques comparables (voir JUMELLES et degats)."""
 import json, os
+from statistics import median
 
 ELEM = {"Physical": "phys", "Fire": "fire", "Ice": "ice", "Thunder": "light", "Wind": "wind", "Quantum": "quantum", "Imaginary": "imag"}
 ELEM_FR = {"Physical": "physique", "Fire": "feu", "Ice": "glace", "Thunder": "foudre", "Wind": "vent", "Quantum": "quantique", "Imaginary": "imaginaire"}
@@ -10,7 +11,7 @@ NIAN = [6023030, 6023010, 6023020]
 AIMANT = [
     (1, U, "Inflige des DGT quantiques à une cible."),
     (2, A, "Inflige des DGT quantiques à toutes les cibles."),
-    (3, None, "Dans l'état « Aimanté », inflige des DGT quantiques à toutes les cibles et réduit leur énergie d'un pourcentage par cumul d'« Encoche ». Il vise ensuite le dernier attaquant avec « Hypothermic Touch », puis utilise « Seeking Embrace ». Dans l'état « Enregistrement », il perd des PV selon les DGT enregistrés, puis inflige des DGT quantiques mineurs à toutes les cibles s'il est encore en vie. Cette capacité retire l'état « Aimanté » ou « Enregistrement », sauf si elle est déclenchée par « Encoche »."),
+    (3, A, "Dans l'état « Aimanté », inflige des DGT quantiques à toutes les cibles et réduit leur énergie d'un pourcentage par cumul d'« Encoche ». Il vise ensuite le dernier attaquant avec « Hypothermic Touch », puis utilise « Seeking Embrace ». Dans l'état « Enregistrement », il perd des PV selon les DGT enregistrés, puis inflige des DGT quantiques mineurs à toutes les cibles s'il est encore en vie. Cette capacité retire l'état « Aimanté » ou « Enregistrement », sauf si elle est déclenchée par « Encoche »."),
     (10, None, "Entre dans l'état « Aimanté », restaure toute sa robustesse et dissipe ses malus de contrôle. Chaque attaque subie donne 1 cumul d'« Encoche ». À 15 cumuls, s'il est encore « Aimanté », il dissipe ses malus de contrôle et utilise aussitôt « Murmurs on Repeat ». Les cumuls disparaissent à la fin de son tour."),
     (11, None, "Dans l'état « Aimanté », les DGT de contre-rupture réduisent beaucoup plus sa robustesse. Une Rupture de faiblesse retire cet état, le fait passer dans l'état « Enregistrement » et retarde sa prochaine action, où il utilise « Murmurs on Repeat ». Un pourcentage des DGT subis est alors enregistré, plus élevé pour les DGT de contretemps. Si les DGT enregistrés atteignent ses PV actuels, il utilise aussitôt « Murmurs on Repeat »."),
 ]
@@ -84,6 +85,17 @@ FICHES = {
         (3, None, "Augmente ses barres de robustesse selon le nombre de Sbires absorbés."),
         (4, None, "Termine sa restructuration et gagne de la VIT, jusqu'à sa prochaine Rupture. Celle-ci réduit alors ses PV, vainc les Sbires et l'Employé vedette et augmente les DGT qu'il subit.")]),
 }
+# DGT des attaques : la bêta n'en publie aucun. Même attaque (nom et texte anglais identiques) chez un ennemi de la 4.8 : ses valeurs, lues dans le jeu.
+# (ennemi, n) : (capacité du jeu, rang du multiplicateur, rang de celui des voisins). Sam : valeurs en « Combustion secondaire ».
+SAM, ESSAIM, THEO, TERRAIN, SECU = (("Sam, le Chasseur de Stellaron", "Stellaron Hunter: Sam"), ("Messager de la mort : Cauchemar de l'Essaim", "Harbinger of Death: Swarm Nightmare"),
+                                    ("Rejeton du théophage", "God-Devourer Offspring"), ("Agent de terrain", "Grunt: Field Personnel"), ("Agent de sécurité", "Grunt: Security Personnel"))
+JUMELLES = {(3024024, 12): (302402001, 0, None, SAM), (3024024, 13): (302402002, 2, 3, SAM), (3024024, 14): (302402003, 0, None, SAM), (3024024, 16): (302402005, 0, None, SAM),
+            (3024024, 1): (302403001, 0, None, ESSAIM), (3024024, 2): (302403002, 0, 1, ESSAIM), (3024024, 3): (302403003, 0, None, ESSAIM), (3024024, 5): (302403005, 0, None, ESSAIM),
+            (5023024, 1): (502302001, 0, None, THEO), (5024020, 1): (502302001, 0, None, THEO), (5024020, 4): (502302004, 0, None, THEO),
+            (8032011, 1): (803201001, 0, None, TERRAIN), (8032021, 1): (803202001, 0, 1, SECU)}
+PETITS = 4  # Cauchemar de l'Essaim : une frappe de plus par Aiguillon juvénile, 4 invoqués, dernier paramètre de l'attaque
+# Ordre des attaques. Glowfly : celui de Sam en Combustion (deux actions par tour), puis celui du Cauchemar de l'Essaim (03, 01, 02, et 05 une fois par boucle).
+ORDRE = {3024024: [12, 16, 14, 13, 3, 1, 2, 5]}
 PHASES = {3024024: lambda n: [1] if n >= 11 else [2]}
 OU = {3024024: "Fantômes de l'apocalypse — bêta 5.0", 6002010: "Mémoire du Chaos — bêta 5.0", 6013010: "Mémoire du Chaos — bêta 5.0", 6024010: "Mémoire du Chaos — bêta 5.0",
       6023010: "Mémoire du Chaos — bêta 5.0", 6023020: "Mémoire du Chaos — bêta 5.0", 6023030: "Mémoire du Chaos — bêta 5.0"}
@@ -112,6 +124,34 @@ def construire(src, site, paire):
     site_ennemis = ref("ennemis.json")
     connus = {e["id"]: (e, *k.split("@")[1].split(".")) for k, e in site_ennemis.items()}
     ennemis, capacites, index, fiches = {}, {}, [], {}
+    site_capas = ref("capacites.json")
+    rangs = {str(i): e["rang"] for e in site_ennemis.values() for i in e["competences"]}
+    force = lambda t: next((m for m in ("mineurs", "massifs") if m in t[:80]), "")
+    # Attaque nouvelle : médiane des attaques du jeu de même rang, même cible et même force annoncée (« mineurs », rien, « massifs »).
+    familles = {}
+    for i, c in site_capas.items():
+        p, t = c["params"], c.get("texte") or ""
+        if c["elem"] and t.startswith("Inflige des DGT") and p and 0.5 <= p[0] <= 12:
+            familles.setdefault((rangs.get(i), c["cible"], force(t)), []).append((p[0], p[1] if c["cible"] == "diffusion" and len(p) > 1 and 0 < p[1] <= p[0] else None))
+
+    def degats(tid, n, cible, texte, rang):
+        """Multiplicateurs d'une attaque et leur origine : { mult, adj, effets, malus }, phrase française, phrase anglaise."""
+        if (tid, n) in JUMELLES:
+            i, a, b, (fr, en) = JUMELLES[tid, n]
+            c = site_capas[str(i)]
+            p = c["params"]
+            plus = PETITS * p[-1] if 302403001 <= i <= 302403005 else 0
+            x = {"mult": round(p[a] + plus, 2), "effets": c.get("effets") if tid != 3024024 else [], "malus": [{k: v for k, v in m.items() if k != "si"} for m in c.get("malus") or []]}
+            if b is not None:
+                x["adj"] = round(p[b] + plus, 2)
+            return x, f"Estimation : « {fr} » a la même attaque dans le jeu actuel.", f"Estimate: \"{en}\" has the same attack in the current game."
+        l = familles[rang, cible, force(texte)]
+        if len(l) < 10:  # trop peu d'exemples : toutes les forces du même rang et de la même cible
+            l = [v for k, w in familles.items() if k[:2] == (rang, cible) for v in w]
+        x = {"mult": round(median(v for v, _ in l), 2)}
+        if cible == D:
+            x["adj"] = round(x["mult"] * median(b / a for a, b in l if b), 2)
+        return x, f"Estimation : milieu des {len(l)} attaques comparables du jeu actuel.", f"Estimate: middle value of {len(l)} comparable attacks in the current game."
 
     def stats(mid, niv, hlg, elite):
         m, c = MV[mid]
@@ -140,20 +180,21 @@ def construire(src, site, paire):
         c, base = m["child"][0], m["child"][0]["skill_list"][0]["id"] // 100 * 100
         sk = {s["id"]: s for s in c["skill_list"]}
         coups = []
-        for n, cible, _ in FICHES[tid][1]:
+        for n, cible, texte in sorted(FICHES[tid][1], key=lambda x: ORDRE[tid].index(x[0]) if x[0] in ORDRE.get(tid, []) else 99):
             s = sk[base + n]
             if not cible:
                 continue
             coups.append(s["id"])
-            # params minuscule : le coup existe (énergie, ciblage) sans DGT, leur valeur n'est pas publiée.
-            capacites[str(s["id"])] = {"id": s["id"], "nom": s["skill_name"], "elem": ELEM[s["damage_type"]], "params": [1e-9], "energie": s.get("sp_hit_base") or 0, "retard": 1, "cd": 1, "icd": 1,
-                                       "cle": f"Beta{n:02d}", "phases": PHASES[tid](n) if tid in PHASES else [1], "cible": cible, "texte": "", "effets": [], "dgtLu": "non publié"}
+            d, dit, dit_en = degats(tid, n, cible, texte.replace("Phase 2. ", ""), m["rank"])
+            paire(dit, dit_en)
+            capacites[str(s["id"])] = {"id": s["id"], "nom": s["skill_name"], "elem": ELEM[s["damage_type"]], "params": [d["mult"]] + ([d["adj"]] if "adj" in d else []), "energie": s.get("sp_hit_base") or 0, "retard": 1, "cd": 1, "icd": 1,
+                                       "cle": f"Beta{n:02d}", "phases": PHASES[tid](n) if tid in PHASES else [1], "cible": cible, "texte": "", "effets": [], **{k: v for k, v in d.items() if v}, "dgtLu": "estimé", "estime": dit}
         comp = list(coups)
         if tid == 3024024:  # seul paramètre publié du boss : Protection inébranlable
             capacites["302402419"] = {"id": 302402419, "nom": "SkillEX01", "elem": None, "params": [0.5, 1, 1.5], "energie": 0, "retard": 1, "cd": 1, "icd": 1, "cle": "SkillEX01", "phases": [1], "cible": "autre", "texte": "", "effets": []}
             comp.append(302402419)
         ennemis[cle] = {"id": mid, "nom": FICHES[tid][0], "beta": True, "rang": m["rank"], **stats(mid, niv, hlg, elite), "vitFixe": 0, "faiblesses": [ELEM[x] for x in c["stance_weak_list"]],
-                        "res": {ELEM[d["damage_type"]]: d["value"] for d in c["damage_type_resistance"] or []}, "resControle": {}, "competences": comp, "sequence": coups, "ia": None,
+                        "res": {ELEM[d["damage_type"]]: d["value"] for d in c["damage_type_resistance"] or []}, "resControle": {}, "competences": comp, "sequence": coups, "ia": None, **({"actions": 2} if tid == 3024024 else {}),
                         "delaiInitial": m["initial_delay_ratio"] or 0, "icone": ico(m), "figure": ico(m), **({"barresRobustesse": m["stance_count"]} if m["stance_count"] > 1 else {})}
         return cle
 
@@ -212,14 +253,14 @@ def construire(src, site, paire):
             paire(t, en)
             el = f" Élément : {ELEM_FR[y['damage_type']]}." if cible else ""
             det.append({"cle": f"{'coup' if cible else 'passif'}-{y['id']}", "groupe": "Coups" if cible else "Passifs", "titre": y["skill_name"], "jeu": f"« {y['skill_name']} » — {t}{el}" + (f" Cible : {CIBLES[cible]}." if cible else ""),
-                        "sim": "Le coup est joué et donne son énergie, sans DGT : leur valeur n'est pas publiée." if cible else ("Reproduit : ciblable seulement après la mort de ses trois parties." if (tid, n) == (6024010, 7) else "Pas simulé : valeurs non publiées."),
+                        **({"estime": capacites[str(y["id"])]["estime"]} if cible else {}),
+                        "sim": f"DGT : ATQ de l'ennemi × {capacites[str(y['id'])]['mult']}" if cible else ("Reproduit : ciblable seulement après la mort de ses trois parties." if (tid, n) == (6024010, 7) else "Pas simulé : valeurs non publiées."),
                         "statut": "approche" if cible or (tid, n) == (6024010, 7) else "absent", "source": SOURCE})
-        fiches[str(s["id"])] = {"id": str(s["id"]), "nom": nom, "groupe": g, "sous": "Ennemi de la bêta 5.0 : tout peut changer avant la sortie.", "maj": "2026-12-31", "resume": "Ennemi de la bêta 5.0. Statistiques de la bêta ; DGT des coups non publiés.",
+        fiches[str(s["id"])] = {"id": str(s["id"]), "nom": nom, "groupe": g, "sous": "Ennemi de la bêta 5.0 : tout peut changer avant la sortie.", "maj": "2026-12-31", "resume": "Ennemi de la bêta 5.0. Statistiques de la bêta ; DGT des attaques estimés.",
                                 "capacites": [{"cle": "stats", "groupe": "Statistiques", "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS", "jeu": f"Niveau {s['niveau']} : PV {nb(s['pv'])}, ATQ {nb(s['atq'])}, DÉF {nb(s['def'])}, VIT {nb(s['vit'])}, robustesse {nb(s['robustesse'])}, RÉS aux effets {pc(s['resEffets'])}.",
                                                "sim": "Le code lit ces valeurs telles quelles.", "statut": "approche", "source": SOURCE}] + det}
         index.append({"id": str(s["id"]), "nom": nom, "beta": True, "groupe": g, "sous": fiches[str(s["id"])]["sous"], "n": len(det) + 1})
-    for f, e in (("Le coup est joué et donne son énergie, sans DGT : leur valeur n'est pas publiée.", "The attack is used and gives its energy, without DMG: its value is not published."),
-                 ("Reproduit : ciblable seulement après la mort de ses trois parties.", "Reproduced: targetable only once its three parts are defeated."), ("Pas simulé : valeurs non publiées.", "Not simulated: values not published."),
+    for f, e in (("Reproduit : ciblable seulement après la mort de ses trois parties.", "Reproduced: targetable only once its three parts are defeated."), ("Pas simulé : valeurs non publiées.", "Not simulated: values not published."),
                  ("Ennemi de la bêta 5.0 : tout peut changer avant la sortie.", "5.0 beta enemy: everything may change before release."), ("Bêta 5.0", "5.0 beta"), ("bêta 5.0", "5.0 beta"), ("hors des modes", "outside game modes")):
         paire(f, e)
     return {"data/modes/ennemis.json": {k: e for k, e in ennemis.items() if k not in site_ennemis}, "data/modes/capacites.json": capacites, "data/modes/ombre.json": [ombre], "data/modes/chaos.json": [chaos], "data/reference/revue/index.json": {"ennemis": index},

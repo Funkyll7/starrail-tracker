@@ -11,6 +11,8 @@ const verif = (c, m) => { console.log(`${c ? "ok" : "ÉCHEC"} - ${m}`); if (!c) 
 const beta = lire("data/beta/donnees.json"), site = (f) => lire(`data/modes/${f}.json`), plus = (f) => beta[`data/modes/${f}.json`];
 const enn = site("ennemis"), ennemis = { ...enn, ...plus("ennemis") };
 
+const coups = Object.values(plus("ennemis")).filter((e) => e.beta).flatMap((e) => e.sequence).map((i) => plus("capacites")[i]);
+verif(coups.length && coups.every((c) => c.mult >= 0.5 && c.mult <= 12 && c.estime), "chaque attaque de la bêta a des DGT et dit d'où vient l'estimation");
 const pretes = avecPretes();
 verif(!Object.keys(pretes).length && JSON.stringify(pretes) === "{}" && persosBeta().every((p) => estBeta(p.id) && pretes[p.id] === p), "personnages trouvables par identifiant, absents des listes et des sauvegardes");
 verif(!Object.keys(plus("ennemis")).some((k) => k in enn), "aucun ennemi du jeu actuel remplacé");

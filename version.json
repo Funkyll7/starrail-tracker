@@ -1,15 +1,22 @@
 {
-  "version": "1.246.0",
+  "version": "1.247.0",
   "date": "2026-12-31",
   "notes": [
     "Personnages sur PC : l'affiche officielle de chaque personnage occupe tout l'écran, avec un décor qui la prolonge. Ceux de la bêta 5.0 aussi"
   ],
   "historique": [
     {
-      "version": "1.246.0",
+      "version": "1.247.0",
       "date": "2026-12-31",
       "notes": [
         "Personnages sur PC : l'affiche officielle de chaque personnage occupe tout l'écran, avec un décor qui la prolonge. Ceux de la bêta 5.0 aussi"
+      ]
+    },
+    {
+      "version": "1.246.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Bêta 5.0 : les nouveaux ennemis et boss infligent maintenant des DGT. Leurs vraies valeurs ne sont pas publiées : elles viennent de la même attaque chez un ennemi du jeu actuel (Sam, Cauchemar de l'Essaim…), sinon d'attaques comparables. Chaque fiche d'ennemi dit d'où vient l'estimation."
       ]
     },
     {
