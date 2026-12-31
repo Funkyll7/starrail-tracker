@@ -796,7 +796,7 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
 
 /* --- Page Pulls : répartition, classement, équipement d'un personnage absent --- */
 {
-  const { repartir, classer, rollsDuCompte, ROLLS_DEFAUT, BancAvenir } = await import("../assets/js/domain/avenir.js");
+  const { repartir, classer, rollsDuCompte, ROLLS_DEFAUT, BancAvenir, equipesAidees, tempsCombat } = await import("../assets/js/domain/avenir.js");
   const eq = (k, m, t) => ({ k, membres: m.split(""), t, l: Array(4).fill({ v: 1, av: Math.exp(t) }), limite: 450 }), id = (x) => x;
   ok("Pulls : la répartition n'emploie personne deux fois", () => {
     const r = repartir([eq(0, "abcd", 1), eq(0, "efgh", 2), eq(1, "abij", 1), eq(1, "klmn", 5)], 2, id);
@@ -813,6 +813,21 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     const enCours = { chaos: { a: { g: 0.1, et: 0.03, aide: [] } } };
     assert.deepEqual(classer(enCours, ["a", "b"]).map((x) => x.id), ["a"], "calcul en cours : personnages déjà faits");
     assert.equal(classer({ chaos: { a: { g: 0.2, et: 0, aide: [] }, b: { g: 0, et: 0, aide: [] } }, fiction: { a: { g: 0, et: 0, aide: [] } } }, ["a", "b"])[0].g, 0.2, "un mode en cours ne compte pas");
+  });
+  ok("Pulls : deux attaquants de la même équipe comptent une fois ; chaque équipe aidée ajoute son gain à la note", () => {
+    assert.deepEqual(equipesAidees([["aha", 0.4, ["aha", "sw"]], ["sw", 0.4, ["aha", "sw"]], ["kafka", 0.1, ["kafka"]]]), [0.4, 0.1]);
+    const l = classer({ chaos: { a: { g: 0.1, et: 0.03, aide: [] }, b: { g: 0.09, et: 0.03, aide: [["kafka", 0.1, ["kafka"]]] }, c: { g: 0, et: 0, aide: [] }, d: { g: 0, et: 0, aide: [["aha", 0.05, ["aha"]]] } } }, ["a", "b", "c", "d"]);
+    assert.deepEqual(l.map((x) => [x.id, x.place]), [["b", 1], ["a", 2], ["d", 3], ["c", 4]]);
+  });
+  ok("Pulls : la note est la moyenne des saisons, le gain affiché celui des saisons en cours", () => {
+    const x = (g) => ({ g, et: 0, aide: [] }), l = classer({ chaos: { a: x(0.2), b: x(0.1) }, "chaos-1": { a: x(0), b: x(0.12) }, "chaos-2": { a: x(0), b: x(0.11) } }, ["a", "b"]);
+    assert.deepEqual(l.map((y) => [y.id, Math.round(y.note * 1000), y.g]), [["b", 110, 0.1], ["a", 67, 0.2]]);
+    assert.deepEqual(l.map((y) => y.place), [1, 1], "a change trop d'une saison à l'autre");
+    assert.deepEqual(Object.keys(l[0].modes), ["chaos"]);
+  });
+  ok("Pulls : une équipe tombée recommence, elle ne dure pas jusqu'à la limite", () => {
+    assert.equal(tempsCombat("chaos", { v: 0, av: 500, pr: 0.5 }, 3000), 1500);
+    assert.equal(tempsCombat("chaos", { v: 0, av: 3000, pr: 0.5 }, 3000), 6000);
   });
   ok("Pulls : qualité des reliques = médiane du compte", () => {
     const p = (n) => ({ reliques: Array.from({ length: 6 }, () => ({ subs: [{ k: "cr", n }, { k: "def", n: 9 }] })) });

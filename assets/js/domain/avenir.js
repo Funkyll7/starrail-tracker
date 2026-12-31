@@ -3,7 +3,8 @@
  *
  * On rejoue le compte sans puis avec chaque personnage qu'il n'a pas, sur les mêmes combats (dernier étage de chaque mode).
  *   1. `explorer` a déjà joué des centaines d'équipes du compte : ce sont ses équipes « sans ».
- *   2. `trier` : le personnage prend tour à tour chaque place des meilleures équipes, et joue dans les équipes de référence.
+ *      `preparer` règle ensuite la meilleure équipe de chacun de ses 12 meilleurs attaquants.
+ *   2. `trier` : le personnage prend tour à tour chaque place des meilleures équipes et de l'équipe de chaque attaquant, et joue dans les équipes de référence.
  *   3. `approfondir` : ses meilleures équipes changent encore un membre et rejouent.
  *   4. `gain` : la meilleure répartition (aucun personnage en double) avec et sans lui, sur des combats neufs.
  * Une équipe se juge au temps (valeur d'action) qu'il lui faut pour finir, comme dans la tier list : la même échelle dans tous les modes.
@@ -12,11 +13,13 @@ import { equiperReference } from "./sim/reference.js";
 import { persosBeta } from "./beta.js";
 
 const POINTS_MAX = 40000;
-/** Temps pour finir le combat ; pas fini : prolongé au même rythme. */
+/** Temps pour finir le combat ; pas fini : prolongé au même rythme ; équipe tombée : le temps perdu, plus un combat entier. */
 export function tempsCombat(mode, x, limite) {
   const fin = x.coupe ? x.av : limite;
   if (mode === "fiction") return x.p >= POINTS_MAX ? x.av : (fin * POINTS_MAX) / Math.max(800, x.p);
-  return x.v ? x.av : Math.min(8 * limite, fin / Math.max(0.03, Math.min(0.99, x.pr)));
+  const pr = Math.max(0.03, Math.min(0.99, x.pr));
+  if (!x.v && !x.coupe && x.av < limite - 1) return Math.min(8 * limite, x.av + x.av / pr); // équipe tombée : on recommence, au même rythme
+  return x.v ? x.av : Math.min(8 * limite, fin / pr);
 }
 const moyenne = (l) => l.reduce((a, b) => a + b, 0) / l.length;
 /** Note d'une équipe : logarithme du temps, moyen sur ses combats (moins = mieux). */
@@ -92,10 +95,10 @@ export class BancAvenir {
 
   /** Ajoute et joue une fois les équipes nouvelles de X. */
   async essayer(X, liste) {
-    const l = this.avec.get(X) || this.avec.set(X, []).get(X), vus = new Set(l.map((e) => cleDe(e.k, e.membres))), neuves = [];
+    const l = X === null ? this.sans : this.avec.get(X) || this.avec.set(X, []).get(X), vus = new Set(l.map((e) => cleDe(e.k, e.membres))), neuves = [];
     for (const { k, membres, choix } of liste) {
       const c = cleDe(k, membres);
-      if (vus.has(c) || !membres.includes(X) || !this.valide(membres)) continue;
+      if (vus.has(c) || (X !== null && !membres.includes(X)) || !this.valide(membres)) continue;
       vus.add(c);
       neuves.push({ k, membres: membres.slice().sort(), choix: choix || null, l: [] });
     }
@@ -106,12 +109,43 @@ export class BancAvenir {
     return l;
   }
 
+  /**
+   * Avant tout essai : les `combien` meilleurs attaquants du compte, chacun avec sa meilleure équipe réglée membre par membre. Sans cela,
+   * n'importe quel nouveau paraîtrait aider un attaquant que la recherche a laissé dans une équipe de fortune.
+   */
+  async preparer(attaquants, { combien = 12, remplacants = 14 } = {}) {
+    const mieux = (a, k) => this.tetes[k].find((e) => e.membres.includes(a)), note = (a) => Math.min(...this.tetes.map((_, k) => (mieux(a, k) || { t: Infinity }).t - this.tetes[k][0].t));
+    this.attaquants = attaquants.filter((a) => note(a) < Infinity).sort((a, b) => note(a) - note(b)).slice(0, combien);
+    const liste = [];
+    for (let k = 0; k < this.nb; k++) {
+      const bons = [...new Set(this.tetes[k].flatMap((e) => e.membres))].slice(0, remplacants);
+      for (const a of this.attaquants) { const e = mieux(a, k); if (e) for (const y of e.membres) if (y !== a) for (const z of bons) if (!e.membres.includes(z)) liste.push({ k, membres: e.membres.map((w) => (w === y ? z : w)), choix: e.choix }); }
+    }
+    await this.essayer(null, liste);
+    const flou = new Set();
+    for (let k = 0; k < this.nb; k++) for (const a of this.attaquants) for (const e of this.sans.filter((x) => x.k === k && x.membres.includes(a)).sort((x, y) => x.t - y.t).slice(0, 3)) if (e.l.length < 4) flou.add(e);
+    for (const m of [1, 2, 3]) await this.completer([...flou].filter((e) => 4 - e.l.length === m), m);
+    this.tetes = this.tetes.map((_, k) => this.sans.filter((e) => e.k === k).sort((a, b) => a.t - b.t));
+  }
+
+  /** Meilleure répartition, rejouée jusqu'à ce que ses équipes aient toutes `n` combats : une équipe chanceuse sur peu de combats ne reste pas en tête. */
+  async sure(l, n = 16) {
+    for (let i = 0; i < 20; i++) {
+      const r = repartir(l, this.nb, this.personne), t = (r || []).filter((e) => e.l.length < n);
+      if (!t.length) return r;
+      for (const e of t) await this.completer([e], n - e.l.length);
+    }
+    return repartir(l.filter((e) => e.l.length >= n), this.nb, this.personne);
+  }
+
   /** Premier tri : X à chaque place des meilleures équipes de chaque nœud, plus les équipes de référence `refs` ([[id × 4]…]). */
-  async trier(X, { refs = [], equipes = 5 } = {}) {
+  async trier(X, { refs = [], equipes = 5, attaquants = this.attaquants || [] } = {}) {
     const liste = [];
     for (let k = 0; k < this.nb; k++) {
       const choix = this.tetes[k][0].choix;
       for (const e of this.choisir(this.tetes[k], k, equipes, variees)) for (let i = 0; i < 4; i++) { const m = e.membres.slice(); m[i] = X; liste.push({ k, membres: m, choix: e.choix }); }
+      // Chaque attaquant du compte : X prend chaque autre place de sa meilleure équipe.
+      for (const a of attaquants) { const e = this.tetes[k].find((y) => y.membres.includes(a)); if (e) for (const y of e.membres) if (y !== a) liste.push({ k, membres: e.membres.map((w) => (w === y ? X : w)), choix: e.choix }); }
       for (const m of refs) if (m.includes(X)) liste.push({ k, membres: m, choix });
     }
     await this.essayer(X, liste);
@@ -160,7 +194,7 @@ export class BancAvenir {
 
   /** Gain mesuré, sur 16 combats, puis jusqu'à 64 tant que l'erreur type dépasse 2 % : { g, et, noeuds: [{ avant, apres, g, x }] } ; `g` : part du temps en moins (0,1 = 10 % plus rapide), `et` : erreur type. */
   async gain(X, { n = 16 } = {}) {
-    const s = this.surs(this.sans, 4), a = repartir(s.length ? s : this.sans, this.nb, this.personne), b = repartir([...s, ...this.surs(this.avec.get(X), 4)], this.nb, this.personne);
+    const s = this.surs(this.sans, 4), a = await this.sure(s.length ? s : this.sans), b = await this.sure([...s, ...this.surs(this.avec.get(X), 4)]);
     if (!a || !b) return null;
     const mesurer = async (n) => {
       const A = await this.finale(a, n), B = await this.finale(b, n);
@@ -172,18 +206,19 @@ export class BancAvenir {
     return mesurer(n);
   }
 
-  /** Attaquants du compte que X aide : pour chacun, sa meilleure équipe avec X contre sa meilleure sans, sur le même nœud. */
-  aide(X, attaquants) {
-    const out = [];
-    for (const a of attaquants) {
-      const d = [];
-      for (let k = 0; k < this.nb; k++) {
-        const f = (l) => l.filter((e) => e.k === k && e.membres.includes(a)).reduce((q, e) => Math.min(q, e.t), Infinity), s = f(this.sans), v = f(this.surs(this.avec.get(X), 2));
-        if (Number.isFinite(s)) d.push(Number.isFinite(v) ? Math.max(0, 1 - Math.exp(v - s)) : 0);
-      }
-      if (d.length) out.push([a, Math.max(...d)]);
-    }
-    return out.filter((x) => x[1] > 0.03).sort((x, y) => y[1] - x[1]);
+  /**
+   * Attaquants du compte que X améliore : sa meilleure équipe avec X contre sa meilleure sans, sur le même nœud (celui où X l'aide le plus),
+   * rejouées sur les mêmes combats neufs. Rend [[attaquant, part du temps en moins, attaquants de cette équipe]…], les gains nets seulement.
+   */
+  async aide(X, attaquants = this.attaquants, n = 8) {
+    const mieux = (l, k, a) => l.filter((e) => e.k === k && e.membres.includes(a)).sort((x, y) => x.t - y.t)[0], T = [];
+    const paires = (min) => attaquants.map((a) => [a, Array.from({ length: this.nb }, (_, k) => [mieux(this.sans, k, a), mieux(this.surs(this.avec.get(X), min), k, a)]).filter((x) => x[0] && x[1])]);
+    const flou = new Set(paires(1).flatMap(([, l]) => l.flat()).filter((e) => e.l.length < 3));
+    for (const m of [1, 2]) await this.completer([...flou].filter((e) => 3 - e.l.length === m), m);
+    for (const [a, l] of paires(3)) { const x = l.sort((p, q) => q[0].t - q[1].t - (p[0].t - p[1].t))[0]; if (x && x[1].t < x[0].t) T.push([a, x]); }
+    const r = await this.finale(T.flatMap((x) => x[1]), n);
+    return T.map(([a], i) => { const d = r[2 * i].map((x, q) => x - r[2 * i + 1][q]), m = moyenne(d), et = Math.sqrt(d.reduce((s, y) => s + (y - m) ** 2, 0) / (n - 1) / n); return [a, m > 1.5 * et ? 1 - Math.exp(-m) : 0, T[i][1][1].membres.filter((y) => attaquants.includes(y))]; })
+      .filter((x) => x[1] >= 0.03).sort((x, y) => y[1] - x[1]);
   }
 }
 
@@ -213,24 +248,39 @@ export function equiperAvenir(persos, cones, options) {
   }));
 }
 
+/** Équipes distinctes que ce personnage améliore, d'après `aide` (la plus aidée d'abord) : deux attaquants de la même équipe ne comptent qu'une fois. Rend les parts. */
+export function equipesAidees(aide) {
+  const pris = new Set(), l = [];
+  for (const [a, v, eq = [a]] of aide) if (![a, ...eq].some((x) => pris.has(x))) { [a, ...eq].forEach((x) => pris.add(x)); l.push(v); }
+  return l;
+}
+
+/** Clé d'un calcul : le mode pour la saison en cours, « mode-1 » pour celle d'avant, etc. */
+export const cleSaison = (mode, avant) => (avant ? `${mode}-${avant}` : mode);
+/** Ce qu'un personnage apporte sur une saison : temps gagné par le compte (0 si l'incertitude des combats l'emporte), plus le gain de chaque équipe distincte améliorée. */
+const apport = (d) => (d.g < Math.max(0.005, 1.5 * d.et) ? 0 : d.g) + equipesAidees(d.aide).reduce((s, v) => s + v, 0);
+
 /**
- * Bilan des modes calculés pour chaque personnage : [{ id, g, et, modes: { mode: gain }, aide: [[attaquant, part]…], place }], le meilleur d'abord.
- * Calcul en cours : seuls les modes finis comptent ; aucun fini, les personnages déjà faits dans le premier.
- * Un personnage qui n'entre dans aucune meilleure équipe, ou dont le gain se perd dans l'incertitude, vaut 0. Même place : l'écart est plus petit que l'incertitude des combats.
+ * Bilan pour chaque personnage : [{ id, note, g, modes: { mode: gain }, saisons: { clé: apport }, aide, aidees: [part…], place }], le meilleur d'abord.
+ * `note` : apport moyen sur toutes les saisons calculées ; c'est elle qui classe, sans regarder le rôle. Sur des comptes passés rejoués pendant un an
+ * (tools/mesure/pulls-duree.mjs), elle prévoit mieux l'utilité de l'année suivante que le gain du jour seul. `g`, `modes`, `aide` et `aidees` : saisons en cours seulement.
+ * Calcul en cours : seules les saisons finies comptent ; aucune finie, les personnages déjà faits dans la première.
+ * Même place : d'une saison à l'autre, l'écart avec le premier de la place change trop pour les départager.
  */
 export function classer(parMode, ids) {
-  const tous = Object.keys(parMode), finis = tous.filter((m) => ids.every((x) => parMode[m][x]));
-  const modes = finis.length ? finis : tous.slice(0, 1), l = ids.filter((x) => finis.length || (modes[0] && parMode[modes[0]][x])).map((id) => {
-    const d = modes.map((m) => parMode[m][id]).filter(Boolean), aide = new Map();
-    for (const x of d) for (const [a, v] of x.aide) if (!(aide.get(a) >= v)) aide.set(a, v);
-    return {
-      id, g: d.length ? Math.max(0, moyenne(d.map((x) => Math.max(0, x.g)))) : 0, et: d.length ? Math.sqrt(d.reduce((s, x) => s + x.et ** 2, 0)) / d.length : 0,
-      modes: Object.fromEntries(modes.filter((m) => parMode[m][id]).map((m) => [m, parMode[m][id]])), aide: [...aide].sort((a, b) => b[1] - a[1]),
-    };
-  }).map((x) => (x.g < Math.max(0.005, 1.5 * x.et) ? { ...x, g: 0 } : x)).sort((a, b) => b.g - a.g || b.aide.length - a.aide.length);
+  const tous = Object.keys(parMode), finis = tous.filter((m) => ids.every((x) => parMode[m][x])), cles = finis.length ? finis : tous.slice(0, 1);
+  const l = ids.filter((x) => finis.length || (cles[0] && parMode[cles[0]][x])).map((id) => {
+    const jour = cles.filter((m) => !/-\d+$/.test(m)), d = jour.map((m) => parMode[m][id]), aide = new Map();
+    for (const x of d) for (const y of x.aide) if (!((aide.get(y[0]) || [])[1] >= y[1])) aide.set(y[0], y);
+    const aides = [...aide.values()].sort((a, b) => b[1] - a[1]), saisons = Object.fromEntries(cles.map((m) => [m, apport(parMode[m][id])]));
+    const g = d.length ? moyenne(d.map((x) => Math.max(0, x.g))) : 0, et = d.length ? Math.sqrt(d.reduce((s, x) => s + x.et ** 2, 0)) / d.length : 0;
+    return { id, note: moyenne(Object.values(saisons)), g: g < Math.max(0.005, 1.5 * et) ? 0 : g, et, modes: Object.fromEntries(jour.map((m, i) => [m, d[i]])), saisons, aide: aides, aidees: equipesAidees(aides) };
+  }).sort((a, b) => b.note - a.note || b.g - a.g);
+  const flou = (a, b) => {
+    const e = cles.map((m) => a.saisons[m] - b.saisons[m]), m = moyenne(e), n = e.length;
+    return 1.5 * Math.max(Math.hypot(a.et, b.et), n > 2 ? Math.sqrt(e.reduce((s, x) => s + (x - m) ** 2, 0) / (n - 1) / n) : 0);
+  };
   let tete = null;
-  l.forEach((x, i) => {
-    if (!tete || (tete.g > 0) !== (x.g > 0) || tete.g - x.g > 1.5 * Math.hypot(tete.et, x.et)) { tete = x; x.place = i + 1; } else x.place = tete.place;
-  });
+  l.forEach((x, i) => { if (!tete || (tete.note > 0) !== (x.note > 0) || tete.note - x.note > flou(tete, x)) { tete = x; x.place = i + 1; } else x.place = tete.place; });
   return l;
 }

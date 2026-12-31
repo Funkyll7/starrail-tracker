@@ -11,14 +11,14 @@ import { persosPourCalcul } from "./scenario.js";
 import { equipesDuCompte, forcesMode } from "./simmode.js";
 import { donneesCombat } from "./recherche.js";
 import { chercherPulls } from "../domain/calcul.js";
-import { rollsDuCompte, classer, equiperAvenir, provisoire } from "../domain/avenir.js";
+import { rollsDuCompte, classer, cleSaison, equiperAvenir, provisoire } from "../domain/avenir.js";
 import { guideDe } from "../domain/sim/builds.js";
 import { personneDe } from "../domain/groupes.js";
 import { role } from "../domain/roles.js";
 
 const MODES = [["chaos", "Mémoire du Chaos"], ["fiction", "Pure fiction"], ["ombre", "Fantômes de l'apocalypse"], ["arbitrage", "Arbitre de l'instable"]];
 const NOMS = Object.fromEntries(MODES), ETAGE = { chaos: 12, fiction: 4, ombre: 4 };
-const CLE = "srt.pulls";
+const CLE = "srt.pulls", METHODE = 3, SAISONS = 4; // METHODE : à augmenter quand le calcul change, pour ne pas mêler deux méthodes ; SAISONS : la saison en cours et les trois d'avant
 let ctx = null, D = null, R = null, tache = null;
 const V = { f: "tous", plus: false };
 
@@ -53,15 +53,17 @@ async function charge() {
   const [p, c, b, ...m] = await Promise.all([charger("data/reference/persos.json"), charger("data/reference/cones.json"), charger("data/bannieres.json"), ...MODES.map(([k]) => charger(`data/modes/${k}.json`)), dictionnaire("textes")]);
   D = { P: p.persos, C: Object.values(c.cones), B: new Map(b.liste.map((x) => [x.id, x])), permanents: new Set(b.permanents), maj: b.maj, modes: Object.fromEntries(MODES.map(([k], i) => [k, m[i]])) };
 }
-/** Saison en cours d'un mode, à son étage le plus dur en difficulté normale. */
-function combat(mode) {
-  const l = D.modes[mode], now = new Date();
-  if (mode === "arbitrage") { const s = l.slice().sort((a, b) => b.id - a.id)[0]; return { mode, saison: s, niv: { ...s.niveaux[0], cavaliers: s.niveaux.filter((n) => !n.boss) }, difficulte: "normal" }; }
-  const s = l.find((x) => x.dates && serveur(x.dates.debut) <= now && now < serveur(x.dates.fin)) || l.filter((x) => x.dates && serveur(x.dates.debut) <= now).at(-1);
-  return { mode, saison: s, niv: s.etages.find((x) => x.etage === ETAGE[mode]), difficulte: "normal" };
+/** Saison en cours d'un mode, ou la `avant`-ième d'avant, à son étage le plus dur en difficulté normale. */
+function combat(mode, avant = 0) {
+  const l = D.modes[mode].slice().sort((a, b) => a.id - b.id), now = new Date(), arbitre = mode === "arbitrage";
+  const i = arbitre ? l.length - 1 : l.findLastIndex((x) => x.dates && serveur(x.dates.debut) <= now), s = l[i - avant];
+  if (!s) return null;
+  const niv = arbitre ? { ...s.niveaux[0], cavaliers: s.niveaux.filter((n) => !n.boss) } : s.etages.find((x) => x.etage === ETAGE[mode]);
+  return niv && { cle: cleSaison(mode, avant), mode, saison: s, niv, difficulte: "normal" };
 }
 const equiper = (options) => equiperAvenir(D.P, D.C, options);
-const modesDuJour = () => MODES.map(([k]) => combat(k));
+/** Les saisons en cours des quatre modes d'abord : la première réponse arrive vite, les saisons d'avant l'affinent. */
+const combats = () => Array.from({ length: SAISONS }, (_, avant) => MODES.map(([k]) => combat(k, avant))).flat().filter(Boolean);
 /** Personnages du jeu que le joueur n'a pas (ni une autre forme gratuite de l'un des siens), équipés comme les siens. */
 function absents() {
   const miens = persosPourCalcul(ctx.compte), ids = new Set(Object.values(miens).map((p) => String(idPerso(p) || p.gameId))), personnes = new Set([...ids].map((gameId) => personneDe({ id: gameId, gameId })));
@@ -70,9 +72,9 @@ function absents() {
   const l = Object.values(equiper({ rolls })).filter((p) => Number(p.gameId) < 8000 && !ids.has(p.gameId) && !personnes.has(personneDe(p))).sort((a, b) => rang(a) - rang(b));
   return { miens, ids, rolls, nouveaux: Object.fromEntries(l.map((p) => [p.id, p])) };
 }
-const cleModes = () => modesDuJour().map((c) => c.saison.id).join();
+const cleModes = () => combats().map((c) => c.saison.id).join();
 /** Calcul arrêté en route, pour les mêmes personnages et les mêmes saisons : il reprend où il en était. */
-const aReprendre = () => !!R && !R.fini && R.cle === cleModes() && R.sig === signature();
+const aReprendre = () => !!R && !R.fini && R.methode === METHODE && R.cle === cleModes() && R.sig === signature();
 const signature = () => empreinte(JSON.stringify(ctx.compte.data.personnages));
 function relire() { if (R) return; try { const x = JSON.parse(localStorage.getItem(CLE) || "null"); if (x && x.parMode) R = x; } catch { /* rien de gardé */ } }
 
@@ -81,13 +83,13 @@ function relire() { if (R) return; try { const x = JSON.parse(localStorage.getIt
 async function lancer() {
   const { miens, rolls, nouveaux } = absents(), sig = signature(), stop = new AbortController(), T = (tache = { part: 0, mode: "chaos", id: null, stop });
   const kits = Object.fromEntries(Object.values(nouveaux).map((p) => [p.id, p.gameId]));
-  const garder = (parMode, fini) => { R = { sig, cle, date: Date.now(), rolls, kits, parMode, fini }; try { localStorage.setItem(CLE, JSON.stringify(R)); } catch { /* place insuffisante : gardé pour cette visite */ } };
+  const garder = (parMode, fini) => { R = { methode: METHODE, sig, cle, date: Date.now(), rolls, kits, parMode, fini }; try { localStorage.setItem(CLE, JSON.stringify(R)); } catch { /* place insuffisante : gardé pour cette visite */ } };
   const cle = cleModes(), deja = aReprendre() ? R.parMode : {};
   rendre(true);
   try {
     const [DATA, prydwen, synergies] = await Promise.all([donneesCombat(ctx.compte), charger("data/reference/prydwen.json").catch(() => null), charger("data/modes/synergies.json").catch(() => null)]);
     const attaquants = Object.entries(miens).filter(([id, p]) => { const j = D.P[idPerso(p) || p.gameId]; return j && role({ id: p.kit || id, voie: j.voie }) === "attaquant"; }).map(([id]) => id);
-    const modes = modesDuJour().map((c) => ({ ...c, forces: forcesMode(c.mode, prydwen), equipes: equipesDuCompte(ctx.compte, c.mode, c.saison.id) }));
+    const modes = combats().map((c) => ({ ...c, forces: forcesMode(c.mode, prydwen), equipes: equipesDuCompte(ctx.compte, c.mode, c.saison.id) }));
     const parMode = await chercherPulls({ modes, personnages: miens, nouveaux, attaquants, DATA, synergies, equipesRef: (prydwen && prydwen.equipes) || {}, signal: stop.signal, deja }, (p) => {
       Object.assign(T, p);
       if (p.fini) garder(p.parMode, false);
@@ -106,7 +108,7 @@ async function lancer() {
 
 /* ---------------------------------- écran ---------------------------------- */
 
-const avance = () => `<b>${p100(tache.part)}</b> ${t(NOMS[tache.mode])}${tache.id ? ` · ${nom(absentsKits()[tache.id])}` : ` · ${t("tes équipes actuelles")}`}`;
+const avance = () => `<b>${p100(tache.part)}</b> ${t(NOMS[tache.mode])} ${tache.saison || ""}${tache.id ? ` · ${nom(absentsKits()[tache.id])}` : ` · ${t("tes équipes actuelles")}`}`;
 let kitsVus = null;
 const absentsKits = () => (kitsVus ||= Object.fromEntries(Object.values(equiper({})).map((p) => [p.id, p.gameId])));
 
@@ -119,28 +121,31 @@ function bannieres(miens) {
 }
 
 const equipes = (x) => Object.values(x.modes).filter((m) => m.g > 0).reduce((n, m) => n + m.noeuds.filter((q) => q.apres.some((y) => y === x.id)).length, 0);
-/** Pourquoi : les attaquants aidés, sinon les modes où il entre dans une équipe. */
+/** « Améliore 3 équipes, de 12 % en moyenne » : une par une, même celles qu'il ne peut pas jouer en même temps. */
+const aidees = (x) => { const l = x.aidees, m = l.length && p100(l.reduce((s, v) => s + v, 0) / l.length); return !l.length ? "" : t(l.length > 1 ? `Améliore ${l.length} équipes, de ${m} en moyenne` : `Améliore une équipe, de ${m}`); };
+const points = (x) => nb(Math.round(x.note * 100));
+/** Pourquoi : les équipes où il entre, puis celles qu'il améliore. */
 function pourquoi(x) {
-  const att = x.aide.filter(([, v]) => v >= 0.05).slice(0, 3).map(([id]) => te((ctx.compte.personnages[id] || {}).nom || id)), n = equipes(x), moi = role({ id: x.id, voie: (D.P[R.kits[x.id]] || {}).voie }) === "attaquant";
-  return `${!x.g ? t("Pas de gain net dans tes meilleures équipes.").replace(/\.$/, "") : t(n > 1 ? `Dans ${n} de tes meilleures équipes` : "Dans une de tes meilleures équipes")}${att.length && !moi ? `. ${t("Aide surtout :")} ${att.join(", ")}` : ""}`;
+  const att = x.aide.filter(([, v]) => v >= 0.05).slice(0, 3).map(([id]) => te((ctx.compte.personnages[id] || {}).nom || id)), n = equipes(x);
+  return `${!x.g ? t(x.note ? "Pas de gain net dans les saisons en cours, mais utile dans celles d'avant" : "Pas de gain net dans tes meilleures équipes") : `${t(n > 1 ? `Dans ${n} de tes meilleures équipes` : "Dans une de tes meilleures équipes")}, ${t(`combats ${p100(x.g)} plus courts aujourd'hui`)}`}${x.aidees.length ? `. ${aidees(x)}${att.length ? ` (${att.join(", ")})` : ""}` : ""}`;
 }
-const ligne = (x) => { const id = R.kits[x.id]; return `<button data-pp="${x.id}"><b class="pla">${x.g ? x.place : "–"}</b>${img(portrait(id), "", `r${D.P[id].rarete}`, true)}<span><b>${nom(id)} ${puce(id)}</b><small>${pourquoi(x)}</small></span><strong>${x.g ? `+${p100(x.g)}` : "0"}${provisoire(x.id) ? `<small>${t("provisoire")}</small>` : ""}</strong></button>`; };
+const ligne = (x) => { const id = R.kits[x.id]; return `<button data-pp="${x.id}"><b class="pla">${x.note ? x.place : "–"}</b>${img(portrait(id), "", `r${D.P[id].rarete}`, true)}<span><b>${nom(id)} ${puce(id)}</b><small>${pourquoi(x)}</small></span><strong>${points(x)}<small>${t("points")}</small>${provisoire(x.id) ? `<small>${t("provisoire")}</small>` : ""}</strong></button>`; };
 
-/** « Mémoire du Chaos 37 sur 37, Pure fiction 4 sur 37 » */
-const avancees = () => Object.entries(R.parMode).map(([m, r]) => t(`${t(NOMS[m])} : ${Object.keys(r).length} sur ${Object.keys(R.kits).length}`)).join(", ");
+/** « 3 saisons finies sur 16 » */
+const avancees = () => { const n = Object.keys(R.kits).length; return t(`${Object.values(R.parMode).filter((r) => Object.keys(r).length >= n).length} saisons finies sur ${R.cle.split(",").length}`); };
 function classement() {
   const tous = classer(R.parMode, Object.keys(R.kits)).filter((x) => D.P[R.kits[x.id]]), tenu = (x) => { const d = dispo(R.kits[x.id]); return V.f === "tous" || (V.f === "ici" ? d === "ici" : d === "annonce"); };
-  const l = tous.filter(tenu), utiles = l.filter((x) => x.g), nuls = l.filter((x) => !x.g), choix = tous.find((x) => x.g && ["ici", "annonce"].includes(dispo(R.kits[x.id])));
+  const l = tous.filter(tenu), utiles = l.filter((x) => x.note), nuls = l.filter((x) => !x.note), choix = tous.find((x) => x.note && ["ici", "annonce"].includes(dispo(R.kits[x.id])));
   const exAequo = choix ? tous.filter((x) => x !== choix && x.place === choix.place && ["ici", "annonce"].includes(dispo(R.kits[x.id]))) : [];
-  const tete = choix ? (() => { const id = R.kits[choix.id]; return `<button class="puh" data-pp="${choix.id}">${img(portrait(id))}<span><small>${t(R.fini ? "Le meilleur choix, parmi les bannières en cours et annoncées" : "Le meilleur pour l'instant : le calcul n'est pas fini")}</small><b>${nom(id)}</b>${t(`Tes combats durent en moyenne ${p100(choix.g)} de moins avec ce personnage.`)} ${pourquoi(choix)}.${exAequo.length ? ` ${t("Trop proche pour les départager :")} ${exAequo.map((x) => nom(R.kits[x.id])).join(", ")}.` : ""}<small>${dates(id)}</small></span></button>`; })()
+  const tete = choix ? (() => { const id = R.kits[choix.id]; return `<button class="puh" data-pp="${choix.id}">${img(portrait(id))}<span><small>${t(R.fini ? "Le meilleur choix, parmi les bannières en cours et annoncées" : "Le meilleur pour l'instant : le calcul n'est pas fini")}</small><b>${nom(id)}</b>${pourquoi(choix)}.${exAequo.length ? ` ${t("Presque à égalité :")} ${exAequo.map((x) => nom(R.kits[x.id])).join(", ")}.` : ""}<small>${dates(id)}</small></span></button>`; })()
     : !R.fini ? "" : `<p class="pun">${t("Aucun personnage en bannière ou annoncé n'améliore tes meilleures équipes. Garde tes sauts !")}</p>`;
-  const vieux = R.sig !== signature();
+  const vieux = R.sig !== signature(), ancien = R.methode !== METHODE;
   return `${tete}
 <div class="ong">${[["tous", "Tous"], ["ici", "En bannière"], ["annonce", "Annoncés"]].map(([k, n]) => `<button data-pf="${k}" aria-pressed="${V.f === k}">${t(n)}</button>`).join("")}</div>
-<p class="q">${t("Le chiffre dit de combien tes combats raccourcissent, en moyenne sur les modes calculés. Même numéro : l'écart est trop petit pour les départager.")}</p>
+<p class="q">${t("Les points comptent le temps gagné par ton compte et par chaque équipe améliorée, en moyenne sur les saisons en cours et les trois d'avant. Même numéro : trop proches pour les départager.")}</p>
 <div class="lgn pul">${utiles.map(ligne).join("") || `<p class="vid0">${t("Aucun ici n'améliore tes meilleures équipes.")}</p>`}</div>
 ${nuls.length ? `<details class="tlx"${V.plus ? " open" : ""}><summary>${t(`${nuls.length} personnages n'améliorent pas tes meilleures équipes, ou trop peu pour le dire`)}</summary><div class="lgn pul">${nuls.map(ligne).join("")}</div></details>` : ""}
-<p class="q">${t(`Calcul du ${new Date(R.date).toLocaleDateString(LOCALE)}.`)} ${R.fini ? "" : `<b>${t("Pas encore fini.")}</b> ${avancees()}.`} ${vieux ? `<b>${t("Tes personnages ont changé depuis : relance le calcul.")}</b> ` : ""}<button class="lien" data-pm>${t("Comment c'est calculé")}</button></p>`;
+<p class="q">${t(`Calcul du ${new Date(R.date).toLocaleDateString(LOCALE)}.`)} ${R.fini ? "" : `<b>${t("Pas encore fini.")}</b> ${avancees()}.`} ${ancien ? `<b>${t("La méthode a changé depuis : relance le calcul.")}</b> ` : vieux ? `<b>${t("Tes personnages ont changé depuis : relance le calcul.")}</b> ` : ""}<button class="lien" data-pm>${t("Comment c'est calculé")}</button></p>`;
 }
 
 function page() {
@@ -151,7 +156,7 @@ function page() {
   return `<div class="inf tls pus"><div class="tet"><button class="ret" data-na="base" aria-label="${t("Retour")}">‹</button><h2>${t("Pulls et personnages à venir")}</h2></div>
 ${bannieres(miens)}
 <h3 class="put">${t("Qui améliore le plus ton compte ?")}</h3>
-${R && !vide ? "" : `<p class="tli">${t("Le site rejoue tes combats sans puis avec chaque personnage que tu n'as pas, dans les 4 modes. Un soutien qui aide plusieurs de tes équipes gagne donc des points dans chacune.")} ${vide ? "" : t("Compte environ un quart d'heure sur ordinateur, bien plus sur téléphone. Tu peux l'arrêter et le reprendre.")}</p>`}
+${R && !vide ? "" : `<p class="tli">${t("Le site rejoue tes combats sans puis avec chaque personnage que tu n'as pas, dans les 4 modes, sur les saisons en cours et les trois d'avant. Il compte aussi combien de tes équipes chacun améliorerait.")} ${vide ? "" : t("Compte environ un quart d'heure sur ordinateur, bien plus sur téléphone. Tu peux l'arrêter et le reprendre.")}</p>`}
 ${action}${R && !vide ? classement() : ""}
 <p class="q">${t(`Bannières vérifiées le ${new Date(D.maj).toLocaleDateString(LOCALE)}, heures du serveur Europe.`)}</p></div>`;
 }
@@ -180,9 +185,10 @@ function fiche(x) {
   const id = R.kits[x.id], g = Object.entries(x.modes), ref = equiper({ rolls: R.rolls })[x.id];
   const aide = x.aide.slice(0, 6);
   ouvre(`<div class="dc">${img(portrait(id))}<div><h3>${nom(id)}</h3><p>${puce(id)}</p><p>${dates(id)}</p></div></div>
-<p class="tlg"><b>${x.g ? `+${p100(x.g)}` : "0"}</b> ${x.g ? t("de temps gagné en moyenne") : t("Pas de gain net dans tes meilleures équipes.")}</p>
-${provisoire(x.id) ? `<p class="q"><b>${t("Gain provisoire.")}</b> ${t("Ses compétences viennent de la bêta et peuvent encore changer. Une partie de ses règles est encore approchée.")}</p>` : ""}<h4>${t("Dans chaque mode")}</h4><table class="tlt">${g.map(([m, y]) => `<tr><th>${t(NOMS[m])}</th><td>${y.g >= 0.005 ? `+${p100(y.g)}` : "0"}</td></tr>`).join("")}</table>
-${aide.length ? `<h4>${t("Tes attaquants aidés")}</h4><p class="q">${t("Leur meilleure équipe avec ce personnage, comparée à leur meilleure équipe actuelle.")}</p><div class="tlb">${aide.map(([a, v]) => `<div><small>${te((ctx.compte.personnages[a] || {}).nom || a)}</small><i style="--v:${Math.round(v * 100)}%;--u:-9px"></i><b>+${p100(v)}</b></div>`).join("")}</div>` : ""}
+<p class="tlg"><b>${points(x)}</b> ${t("points, en moyenne sur les saisons calculées")}</p>
+${provisoire(x.id) ? `<p class="q"><b>${t("Gain provisoire.")}</b> ${t("Ses compétences viennent de la bêta et peuvent encore changer. Une partie de ses règles est encore approchée.")}</p>` : ""}<h4>${t("Points à chaque saison")}</h4><table class="tlt"><tr><th></th><td>${t("En cours")}</td>${[1, 2, 3].map((n) => `<td>−${n}</td>`).join("")}</tr>${MODES.map(([m, n]) => `<tr><th>${t(n)}</th>${Array.from({ length: SAISONS }, (_, i) => x.saisons[cleSaison(m, i)]).map((v) => `<td>${v === undefined ? "–" : nb(Math.round(v * 100))}</td>`).join("")}</tr>`).join("")}</table>
+<p class="q">${x.g ? t(`Aujourd'hui, tes combats seraient ${p100(x.g)} plus courts en moyenne.`) : t("Pas de gain net dans les saisons en cours.")}</p>
+${aide.length ? `<h4>${t("Tes attaquants aidés")}</h4><p class="q">${aidees(x)}. ${t("Leur meilleure équipe avec ce personnage, comparée à leur meilleure équipe actuelle, dans le mode où il les aide le plus. Il ne peut jouer que dans une équipe à la fois.")}</p><div class="tlb">${aide.map(([a, v]) => `<div><small>${te((ctx.compte.personnages[a] || {}).nom || a)}</small><i style="--v:${Math.round(v * 100)}%;--u:-9px"></i><b>+${p100(v)}</b></div>`).join("")}</div>` : ""}
 ${g.filter(([, y]) => y.g >= 0.005).map(([m, y]) => `<h4>${t(NOMS[m])}</h4>${y.noeuds.map((q, k) => (q.apres.slice().sort().join() === q.avant.slice().sort().join() ? "" : `<p class="q">${t(`Combat ${k + 1} : ${nb(q.tAvant)} de valeur d'action aujourd'hui, ${nb(q.tApres)} avec ce personnage.`)}</p><p class="q">${t("Aujourd'hui")}</p><div class="tle">${q.avant.map(membre).join("")}</div><p class="q">${t(`Avec ${nom(id)}`)}</p><div class="tle">${q.apres.map(membre).join("")}</div>`)).join("")}`).join("")}
 <h4>${t("Équipement supposé")}</h4><p>${t(`Niveau 80, ${D.P[id].rarete === 4 ? "E6" : "E0"}, sans son cône signature : ${te(ref.cone.nom)} (S${ref.cone.s}). Des reliques aussi bonnes que les tiennes.`)}</p>`, { large: true });
 }
@@ -195,11 +201,14 @@ function ficheBanniere(id) {
 function methode() {
   ouvre(`<h3>${t("Comment c'est calculé")}</h3><ul class="tlm">
 <li><b>${t("Ton compte d'abord.")}</b> ${t("Le site cherche tes meilleures équipes dans chaque mode, à l'étage le plus dur en difficulté normale, avec ton équipement réel.")}</li>
-<li><b>${t("Puis avec un personnage de plus.")}</b> ${t("Il prend chaque place de tes bonnes équipes et joue aussi dans ses équipes les plus connues. Les autres places sont ensuite réglées autour de lui.")}</li>
+<li><b>${t("Puis avec un personnage de plus.")}</b> ${t("Il prend chaque place de tes bonnes équipes, passe dans l'équipe de chacun de tes 12 meilleurs attaquants et joue aussi dans ses équipes les plus connues. Les autres places sont ensuite réglées autour de lui.")}</li>
 <li><b>${t("Tes équipes sont refaites en entier.")}</b> ${t("Personne ne joue deux fois. Si le nouveau libère un bon soutien pour une autre équipe, cela compte aussi.")}</li>
-<li><b>${t("Des combats neufs départagent.")}</b> ${t("Les deux versions de ton compte jouent les mêmes combats, en auto-combat. Le chiffre est le temps gagné, en moyenne sur les modes.")}</li>
+<li><b>${t("Des combats neufs départagent.")}</b> ${t("Les deux versions de ton compte jouent les mêmes combats, en auto-combat. Le temps gagné par ton compte donne les premiers points : 1 % de temps en moins, 1 point.")}</li>
+<li><b>${t("Chaque équipe améliorée compte.")}</b> ${t("Le même calcul est fait pour chacun de tes 12 meilleurs attaquants, équipe par équipe. Un personnage utile à trois équipes différentes marque donc des points trois fois. Deux attaquants de la même équipe ne comptent qu'une fois.")}</li>
+<li><b>${t("Quatre saisons par mode, pas une.")}</b> ${t("Un personnage fort seulement contre les ennemis du moment perd des points. Sur des comptes tirés au sort et rejoués pendant un an de saisons passées, ce classement annonce mieux l'utilité de l'année suivante que le gain du jour seul.")}</li>
+<li><b>${t("Aucun bonus de rôle.")}</b> ${t("Attaquants, soutiens et soigneurs suivent la même règle. Un soutien à 0 n'est pas mauvais : à E0, il ne fait pas mieux que ceux que tu as déjà.")}</li>
 <li><b>${t("Un équipement comme le tien.")}</b> ${t(`Niveau 80, E0 pour un 5★ et E6 pour un 4★, un cône facile à avoir, et des reliques de la qualité des tiennes.${R ? ` Ici : ${R.rolls} améliorations utiles.` : ""}`)}</li>
-<li><b>${t("Ce que le calcul ne dit pas.")}</b> ${t("Un seul personnage est ajouté à la fois, sans son cône signature. Les ennemis sont ceux des saisons en cours : le résultat peut changer à la prochaine.")}</li></ul>`, { large: true });
+<li><b>${t("Ce que le calcul ne dit pas.")}</b> ${t("Un seul personnage est ajouté à la fois, sans son cône signature. Les personnages qui sortiront plus tard ne sont pas connus : c'est une prévision, pas une certitude.")}</li></ul>`, { large: true });
 }
 
 surRetour(() => { if (A.page !== "pulls" || A.pc) return false; el("ec").querySelector(".ret").click(); return true; });

@@ -4106,7 +4106,7 @@ function hlPurifie(s, x) {
 function hlCondamne(s, e) {
   const c = cap(s, e, "Skill14"), l = hlServ(s, e), prets = l.filter((x) => x.hlSigne && hlActif(x)), n = l.filter((x) => !x.broken).length;
   s.say(`${e.nom} : ${c.nom} (${prets.length} Lotus)`);
-  if (prets.length && n) hlFrappe(s, e, c, { params: [c.params[n - 1]], mult: c.params[n - 1], elem: "imag", cible: "tous", plan: (frappe) => { for (const x of prets) if (x.hlSigne.alive) frappe(x.hlSigne); } });
+  if (prets.length && n) hlFrappe(s, e, c, { params: [c.params[n - 1]], mult: c.params[n - 1], elem: "imag", cible: "tous", plan: (frappe) => { for (const x of prets) if (x.hlSigne && x.hlSigne.alive) frappe(x.hlSigne); } });
   hlVide(s, e);
   varsIA(e, { AIFlag: 4 });
   e.av = 0;
