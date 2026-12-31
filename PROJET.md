@@ -3155,6 +3155,10 @@ Interface : choix de la version sur une ligne au téléphone, partie « Au fil d
 - Mars 7 Chasse : kit relu, conforme ; sa note basse vient de la tier list, qui la juge sur ses seuls DGT. Records d'Achéron en Pure fiction : dans la dispersion normale des combats (1 000 combats).
 - Règles « approche » restantes (27) : toutes attendent une valeur absente des fichiers du jeu, donc une vidéo.
 
+### 1.245.2 : tier list, prévenir que les résultats datent d'avant la 1.245.1
+
+`MOTEUR` dans `ui/tierlist.js` : dernière version dont une correction du moteur change la tier list. Un résultat calculé avec une version plus ancienne affiche l'avertissement ; il disparaît seul avec le nouveau calcul. À relever à chaque correction de ce genre.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
