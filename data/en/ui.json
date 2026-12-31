@@ -2737,6 +2737,7 @@
  "Un cycle.": "A cycle.",
  "C'est l'unité de temps du jeu : 150 de valeur d'action pour le premier, 100 pour les suivants. Quand une équipe ne finit pas à temps, le reste du combat est estimé au même rythme.": "This is the game's unit of time: 150 action value for the first, 100 for each one after. When a team does not finish in time, the rest of the fight is estimated at the same pace.",
  "Anciennes versions.": "Older versions.",
+ "Les versions 4.7 à 4.5 ont été calculées en moins de passages que la 4.8 : un écart de quelques points entre deux versions n'est pas sûr.": "Versions 4.7 to 4.5 were computed in fewer passes than 4.8, so a gap of a few points between two versions is not certain.",
  "Les combats et les personnages de l'époque, mais avec les règles d'aujourd'hui pour chaque personnage.": "The fights and characters of that time, but with today's rules for each character.",
  "Bat au moins {0} des autres attaquants": "Beats at least {0} of the other DPS",
  "Bat moins de {0} des autres attaquants": "Beats less than {0} of the other DPS",

@@ -3140,6 +3140,12 @@ Retour du joueur : « c'est décalé en haut il y a un trou à gauche de funkyll
 - « ? » avec cause non établie : Mars 7 Chasse et Ruan Mei, plus bas que l'avis des joueurs.
 - Piste pour le simulateur : en Pure fiction, les deux records du joueur avec Achéron dépassent la moyenne simulée de 7 à 9 % (27 320 pour 25 356, 30 120 pour 27 522).
 
+### 1.245.0 — tier list : versions 4.7, 4.6 et 4.5
+
+Même règle que la 1.244.0. Un seul passage par ancienne version, qui repart des meilleures équipes de la 4.8 ; la page dit qu'un écart de quelques points entre deux versions n'est pas sûr (écart non mesuré).
+Les personnages sortis après une version n'y figurent ni au classement ni dans les équipes. Leurs règles restent celles d'aujourd'hui.
+Interface : choix de la version sur une ligne au téléphone, partie « Au fil des versions » dans chaque fiche.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

@@ -1,10 +1,17 @@
 {
-  "version": "1.244.0",
+  "version": "1.245.0",
   "date": "2026-12-31",
   "notes": [
-    "Tier list : un attaquant est jugé sur ses dégâts et ceux de l'allié de son style, plus sur ceux de ses soutiens"
+    "Tier list : les versions 4.7, 4.6 et 4.5 sont là, et chaque fiche montre le rang du personnage au fil des versions"
   ],
   "historique": [
+    {
+      "version": "1.245.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Tier list : les versions 4.7, 4.6 et 4.5 sont là, et chaque fiche montre le rang du personnage au fil des versions"
+      ]
+    },
     {
       "version": "1.244.0",
       "date": "2026-12-31",
