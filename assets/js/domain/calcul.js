@@ -667,3 +667,13 @@ export async function chercherPulls({ modes, personnages, nouveaux, attaquants, 
     for (const w of pool) w.terminate();
   }
 }
+
+/** Note d'un build (note.js) : joue les combats `taches` et rend leurs résultats dans l'ordre. `surUne(part)` : avancement, de 0 à 1. */
+export async function jouerNote(taches, DATA, surUne = () => {}) {
+  const coeurs = (typeof navigator !== "undefined" && navigator.hardwareConcurrency) || 2, pool = Array.from({ length: Math.max(1, Math.min(8, coeurs - 1)) }, ouvrier);
+  try {
+    return await executerSur(pool, taches.map((data) => ({ type: "note", data: { ...data, DATA } })), (fait, total) => surUne(fait / total));
+  } finally {
+    for (const w of pool) w.terminate();
+  }
+}

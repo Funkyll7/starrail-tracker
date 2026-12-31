@@ -1,10 +1,17 @@
 {
-  "version": "1.248.0",
+  "version": "1.249.0",
   "date": "2026-12-31",
   "notes": [
-    "Personnages sur PC : l'affiche officielle de chaque personnage occupe tout l'écran, avec un décor qui la prolonge. Ceux de la bêta 5.0 aussi"
+    "Nouveau dans Personnages : la note du build. Le site joue tes combats avec tes reliques, puis avec l'équipement conseillé par le guide, et te donne une lettre de S à E, à cône et eidolons égaux."
   ],
   "historique": [
+    {
+      "version": "1.249.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Nouveau dans Personnages : la note du build. Le site joue tes combats avec tes reliques, puis avec l'équipement conseillé par le guide, et te donne une lettre de S à E, à cône et eidolons égaux."
+      ]
+    },
     {
       "version": "1.248.0",
       "date": "2026-12-31",

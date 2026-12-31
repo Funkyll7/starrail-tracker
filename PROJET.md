@@ -3192,6 +3192,16 @@ Le rang se calcule sur le chiffre arrondi qui est affiché. Restent inexpliqués
 `ui/personnages.js` : `fond(p)`, et `DECALE` quand une arme ou un compagnon tombait derrière un panneau. Sans fichier (personnage récent), l'illustration revient. Téléphone inchangé.
 Affiches de la 5.0 (scène dans un cercle) : `rond.py`. Le joueur a validé les 105 fonds le 31/12/2026.
 
+### 1.249.0 : note du build dans l'onglet Personnages
+
+Bouton « Note du build » sur la fiche (`ui/note.js`), calcul dans `domain/note.js`, banc fixe dans `data/reference/banc-note.json`.
+- Banc : pour chaque personnage, sa meilleure « équipe de rêve » de la tier list dans les 4 modes, soit 20 combats joués 10 fois. Alliés, ennemis, bénédictions et graines sont les mêmes pour tous les joueurs.
+- Deux chiffres : `reliques` (référence avec les mêmes eidolons et le même cône, donc niveau, traces et reliques seuls) et `force` (référence E0, cône du guide). 100 % = la référence de la tier list, 26 améliorations.
+- Lettre : S, A, B, C, D dès 32, 26, 20, 13, 6 améliorations utiles, sinon E. Attaquant : `reliques`, comparé à la vitesse mesurée avec autant d'améliorations (`seuils`, propres à chacun). Soutien et survie : améliorations lues sur le panneau, car leurs statistiques changent à peine la durée d'un combat (Ruan Mei : 96,6 % sans aucune sous-stat, 94,2 % avec dix).
+- Incertitude : environ 1 point (Castorice et Luciole rejouées sur d'autres graines). C'est un choix de présentation, pas une règle du jeu : aucune fiche de revue ne change.
+- Après chaque nouvelle tier list : `node tools/tierlist/banc.mjs` (le test le rappelle). Personnages de la bêta : pas de note.
+- Classement entre joueurs : attend l'accord du joueur (nouvelles tables Supabase). Aucune source publique utilisable : Enka demande de ne pas remplir de base avec ses données, Astral Terminal interdit la copie automatique.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

@@ -63,6 +63,8 @@ self.onmessage = (e) => {
         definirGlobaux(globauxDuCompte(x.personnages));
         try { res = evaluerEquipe(x, data); } finally { definirGlobaux(globauxDuCompte(donnees.personnages)); }
       } else res = evaluerEquipe(donnees, data);
+    } else if (type === "note") { // note d'un build (domain/note.js) : la tâche porte ses quatre personnages
+      res = evaluerEquipe(data, data);
     } else if (type === "mode-rejouer") {
       res = rejouerNoeud(donnees, data.tache);
     } else if (type === "mode") {

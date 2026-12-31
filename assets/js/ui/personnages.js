@@ -24,6 +24,7 @@ import { doublons, NOM_STAT, STAT_EN_PCT } from "../domain/mihomo.js";
 import { competencesNiveaux, NIVEAU_MAX_COMP } from "../domain/sim/eidolons.js";
 import { listeBuilds, copierBuild } from "../domain/sim/builds.js";
 import { importer } from "./liaison.js";
+import { chargerBanc, notable, noteDe, feuilleNote, lancerNote } from "./note.js";
 import { cadrage } from "./cadrages.js";
 import { persosBeta } from "../domain/beta.js";
 
@@ -51,7 +52,7 @@ const de = (nom) => t(`${/^[AEIOUYÉÈH]/i.test(nom) ? "d'" : "de "}${nom}`);
 /* ---------------------------------- données ---------------------------------- */
 
 async function charge() {
-  const [jeu, arbres, formes, ex, imgs, sets, cones, tous] = await Promise.all([chargerDonneesJeu(), chargerArbres(), chargerFormes(), chargerEx(), chargerImgsEidolons(), charger("data/reference/sets.json"), charger("data/reference/cones.json"), chargerPersosJeu(), dictionnaire("textes")]);
+  const [jeu, arbres, formes, ex, imgs, sets, cones, tous] = await Promise.all([chargerDonneesJeu(), chargerArbres(), chargerFormes(), chargerEx(), chargerImgsEidolons(), charger("data/reference/sets.json"), charger("data/reference/cones.json"), chargerPersosJeu(), chargerBanc(), dictionnaire("textes")]);
   J = { persos: jeu.persos, arbres, formes, ex, imgs, sets: Object.values(sets.sets), cones: cones.cones, tous };
 }
 const persos = () => [...persosBeta(), ...ctx.compte.listePersos()]; // beta : prêtés, jamais dans le compte
@@ -140,12 +141,12 @@ const nomBuild = (p, b) => (!b || b.id === "reliques" ? "" : b.id === "guide" ? 
 const exDe = (p) => J.ex[idDe(p)] || (p.exJeu && p.exJeu.nom ? p.exJeu : null); // Ex plus récent que le site : nom et texte de l'import
 
 const oDetails = (p) => {
-  const s = statsDe(p), c = coneDe(p.cone), e = p.eidolon || 0, sets = p.sets || [], choisi = p.buildChoisi && p.buildChoisi !== "reliques" ? listeBuilds(p).find((b) => b.id === p.buildChoisi) : null;
+  const s = statsDe(p), c = coneDe(p.cone), e = p.eidolon || 0, note = notable(p) ? noteDe(p) : null, sets = p.sets || [], choisi = p.buildChoisi && p.buildChoisi !== "reliques" ? listeBuilds(p).find((b) => b.id === p.buildChoisi) : null;
   const K = ["hp", "atk", "def", "spd", "cr", "cd", "dmg", "brk", "ehr", "res", "err", s.elation > 0 || p.voie === "Allégresse" ? "elation" : "heal"];
   return `<div class="vue0" data-gl><button class="niv" data-nv aria-label="${t("Changer le niveau")}">${t("Niv.")} <b>${p.niveau || 80}</b>${CRAYON}</button><span class="eto">${etoiles(p.rarete)}</span></div>
 <div class="bui"><button data-tb="1">${p.cone ? `${img(urlCone(p.cone.idJeu || p.cone.nom))}<span><small>${t("Cône")}, S${p.cone.s || 1}</small><em>${te(c ? c.nom : p.cone.nom)}</em></span>` : `<span><small>${t("Cône")}</small>${t("Aucun")}</span>`}</button><button data-tb="4" class="ei"><small>${t("Eidolons")}</small><span class="pip">${[1, 2, 3, 4, 5, 6].map((k) => `<i class="${k <= e ? "on" : ""}"></i>`).join("")}</span><b>${p.nonLu && p.eidolon == null ? "?" : e}/6${p.exEidolon === true ? " + Ex" : ""}</b></button><button data-tb="2" class="re">${sets.length ? sets.slice(0, 3).map((x) => `<span class="un">${img(urlSet(x.nom))}<span><em>${te((setDe(x.nom) || x).nom)}</em><small>${t(`${x.n} pièces`)}</small></span></span>`).join("") : t("Aucune relique")}</button></div>
 ${aDesStats(p) || Number.isFinite(s.atk) ? `<div class="sts">${K.map((k) => `<div><span>${t(STATS[k])}</span><b>${val(k, s[k] || 0)}</b></div>`).join("")}</div>` : `<div class="sts sans"><p>${p.nonLu ? t((ctx.compte.data.joueur || {}).hoyolab ? "Pas encore lu en jeu : HoYoLAB ne donne que la Voie active. Passe sur cette Voie en jeu, puis rouvre le site en étant connecté : elle sera relevée toute seule. En attendant, « Guide si meilleur » dans les réglages de la recherche l'équipe selon le guide du jeu." : "Pas encore lu en jeu : seule la Voie active est donnée. Lie ton compte HoYoLAB dans Compte : la Voie active sera alors relevée à chaque visite. En attendant, « Guide si meilleur » dans les réglages de la recherche l'équipe selon le guide du jeu.") : t("Pas encore de statistiques. Importe-le, ou remplis-les dans Réglages.")}</p></div>`}
-<div class="opt"><button data-gu>${t("Builds")}${choisi ? `<small>${t("Simulé :")} ${te(nomBuild(p, choisi))}</small>` : ""}</button><button data-rs>${t("Réglages")}</button></div>${limiteBeta(p, "perso")}`;
+<div class="opt ${notable(p) ? "tr3" : ""}">${notable(p) ? `<button data-no>${t("Note du build")}${note ? `<small>${note.rang}${note.vieux ? ` ${t("à refaire")}` : ""}</small>` : ""}</button>` : ""}<button data-gu>${t("Builds")}${choisi ? `<small>${t("Simulé :")} ${te(nomBuild(p, choisi))}</small>` : ""}</button><button data-rs>${t("Réglages")}</button></div>${limiteBeta(p, "perso")}`;
 };
 const oCone = (p) => {
   const q = p.cone, c = coneDe(q), autres = mesCones().filter((x) => x.voie === p.voie && !(q && x.gid === (q.idJeu || idCone(q.nom)))).sort((a, b) => b.r - a.r || b.s - a.s), b = c && c.base80;
@@ -394,6 +395,8 @@ surClic((b, d) => {
   else if ("be" in d || "bc" in d) { const x = "bc" in d ? mesBuilds(p)[V.build] : listeBuilds(p)[0], n = (p.builds || []).filter((y) => y && !y.supprime).length + 1; changeBuilds((q) => { q.builds = [...(q.builds || []), copierBuild(x, `Build ${n}`)]; }); V.build = 99; feuilleBuilds(true); }
   else if ("bx" in d) { const x = mesBuilds(p)[V.build], b0 = p; changeBuilds((q) => { q.builds = q.builds.filter((y) => y.id !== x.id); if (q.buildChoisi === x.id) q.buildChoisi = "reliques"; }); V.build = 0; ferme(); dit(`${x.nom} supprimé`, () => { changeBuilds((q) => { q.builds = b0.builds; q.buildChoisi = b0.buildChoisi; }); }); }
   else if ("bm" in d) { const q = structuredClone(p), x = q.builds.find((y) => y.id === mesBuilds(p)[V.build].id); ouvre(formulaireBuild(ctx, q, x, () => ctx.compte.enregistrerPerso(structuredClone(q)), ferme), { large: true, apres: () => rendre(true) }); }
+  else if ("no" in d) feuilleNote(p, () => rendre(true));
+  else if ("nog" in d) lancerNote(p, () => rendre(true));
   else if ("rs" in d) feuilleReglages();
   else if ("rm" in d) { ferme(); change((q) => { q.niveau = 80; q.elevation = 6; q.traces = {}; q.niveauxComp = Object.fromEntries(competencesNiveaux(idDe(q)).map((c) => [c.type, NIVEAU_MAX_COMP[c.type] || 10])); }, "Tout est au maximum"); }
   else if ("rf" in d) { ferme(); editerPerso(ctx, p.id, () => rendre(true)); }
