@@ -837,6 +837,11 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     for (const [x, e] of Object.entries(banc.equipes)) for (const [mode, m] of Object.entries(e)) assert.ok(parties[mode].length && new Set(m).size === 4 && m.includes(x) && m.every((y) => P[y]), `${x} ${mode}`);
     for (const [x, s] of Object.entries(banc.seuils)) assert.ok(s.length === 5 && s.every((v, i) => !i || v < s[i - 1]), x);
   });
+  const { temoin } = await import("./tierlist/temoin.mjs");
+  ok("note : même calcul que les notes déjà classées", () => {
+    assert.equal(temoin(banc), banc.calcul, "le moteur a changé : lancer node tools/tierlist/temoin.mjs, les anciennes notes sortiront du classement");
+    assert.ok(banc.calcul.length <= 12, "colonne banc de supabase/classement.sql");
+  });
   ok("note : le panneau rend les améliorations posées, et un autre cône ne les change pas", () => {
     for (const x of ["castorice", "acheron", "luocha"]) for (const rolls of [0, 12, 26]) for (const cone of ["guide", "accessible"]) {
       const p = compteReference({ rolls, cone })[x], pose = Object.values(p.rolls).reduce((a, b) => a + b, 0);

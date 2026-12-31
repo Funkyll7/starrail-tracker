@@ -3206,7 +3206,7 @@ Bouton « Note du build » sur la fiche (`ui/note.js`), calcul dans `domain/note
 
 Accord du joueur le 31/12/2026. Tables `classement_joueurs` et `classement_notes`, fonctions `classement_places` et `classement_liste` : `supabase/classement.sql`, déjà appliqué au projet.
 - Volontaire : on s'inscrit avec un pseudo depuis la note du build ; se retirer efface tout. L'UID n'est jamais envoyé, et la base refuse un pseudo de neuf chiffres. Chacun ne lit que ses lignes ; les autres passent par les fonctions, sans identifiant, pour les joueurs connectés seulement.
-- Un seul nombre par personnage, à eidolons et cône égaux. Seules les fiches lues par HoYoLAB ou par UID entrent. Notes d'un même banc seulement : après une nouvelle tier list, chacun recalcule.
+- Un seul nombre par personnage, à eidolons et cône égaux. Seules les fiches lues par HoYoLAB ou par UID entrent. Seules les notes du même calcul sont classées ensemble : `calcul` dans `banc-note.json` est l'empreinte de 192 combats témoins (`tools/tierlist/temoin.mjs`). Le moteur change : le test échoue, on relance l'outil, et les anciennes notes sortent du classement jusqu'à ce que chacun recalcule la sienne.
 - Limite connue : la note est calculée dans le navigateur, un tricheur peut en envoyer une fausse. À revoir si cela arrive.
 - Pas de place « mondiale » au sens du jeu entier : aucune source publique utilisable (Enka demande de ne pas remplir de base avec ses données, Astral Terminal interdit la copie automatique).
 

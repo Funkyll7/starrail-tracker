@@ -17,6 +17,7 @@ import { evaluerEquipe } from "../../assets/js/domain/sim/modes.js";
 import { definirGlobaux } from "../../assets/js/domain/sim/battle.js";
 import { globauxDuCompte } from "../../assets/js/domain/sim/profils.js";
 import { role } from "./roles.mjs";
+import { temoin } from "./temoin.mjs";
 
 const ROLLS = [32, 26, 20, 13, 6], COMBATS = 5;
 /** Bénédiction de chaque combat pour ces équipes : [[mode, équipe], …] → [[choix, …], …]. */
@@ -64,6 +65,6 @@ else {
   (await partager(taches.map((x) => x.slice(1)))).forEach((r, k) => { const [x, mode] = taches[k]; (choix[x] ||= {})[mode] = r; });
   const banc = { version, saisons: Object.fromEntries(MODES.map((m) => [m, VERSIONS[version][m]])), equipes, choix }, P = compteReference(), att = Object.keys(equipes).filter((x) => role(P[x]) === "attaquant");
   const seuils = await partager(att, banc);
-  writeFileSync(new URL("../../data/reference/banc-note.json", import.meta.url), JSON.stringify({ ...banc, seuils: Object.fromEntries(att.map((x, i) => [x, seuils[i]])) }) + "\n");
+  writeFileSync(new URL("../../data/reference/banc-note.json", import.meta.url), JSON.stringify({ ...banc, seuils: Object.fromEntries(att.map((x, i) => [x, seuils[i]])), calcul: temoin(banc) }) + "\n");
   console.log(version, Object.keys(equipes).length, "personnages");
 }

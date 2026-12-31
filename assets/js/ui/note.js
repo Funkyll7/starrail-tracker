@@ -24,8 +24,8 @@ const p100 = (v) => pct(Math.round(v * 100));
 
 export const chargerBanc = async () => { banc = await charger("data/reference/banc-note.json"); };
 export const notable = (p) => !p.beta && !!banc && !!banc.equipes[kitDe(p)];
-/** Note gardée : { rang, force, reliques, utiles, ref, role, vieux } ou null. `vieux` : le build ou le banc a changé depuis. */
-export function noteDe(p) { const x = notes()[p.id]; return x ? { ...x, vieux: x.sig !== signature(p) || x.banc !== banc.version } : null; }
+/** Note gardée : { rang, force, reliques, utiles, ref, role, vieux } ou null. `vieux` : le build ou le calcul (banc.calcul) a changé depuis. */
+export function noteDe(p) { const x = notes()[p.id]; return x ? { ...x, vieux: x.sig !== signature(p) || x.banc !== banc.calcul } : null; }
 
 async function noter(ctx, p, apres) {
   tache = { id: p.id, part: 0 };
@@ -36,7 +36,7 @@ async function noter(ctx, p, apres) {
     const { aideAha, ...DATA } = D; // réglage du compte : le banc est le même pour tous
     const x = preparerNote(p, { banc, persos: persos.persos, cones: Object.values(cones.cones), parties: partiesDuBanc(banc, Object.fromEntries(MODES.map((k, i) => [k, m[i]]))) });
     const r = finirNote(x, await jouerNote(x.taches, DATA, (part) => { tache.part = part; const b = vu === p.id && el("dlg").querySelector("[data-barre]"); if (b) b.style.width = `${part * 100}%`; }));
-    notes()[p.id] = { ...r, sig, banc: banc.version, v: APP_VERSION };
+    notes()[p.id] = { ...r, sig, banc: banc.calcul, v: APP_VERSION };
     try { localStorage.setItem(CLE, JSON.stringify(N)); } catch { /* place insuffisante : gardée pour cette visite */ }
     if (C && C.pseudo) await envoyer(ctx, [p]).catch(() => dit("Note calculée, mais pas envoyée au classement."));
   } catch (e) { dit(`Calcul impossible : ${e.message}`); }
@@ -57,12 +57,12 @@ function sens(x) {
 /** { user, pseudo, places } du joueur connecté ; null : pas encore lu. */
 let C = null;
 const lireClassement = async (ctx) => {
-  const user = ctx.nuage.user.id, [pseudo, places] = await Promise.all([ctx.nuage.inscritClassement(), ctx.nuage.placesClassement(banc.version)]);
+  const user = ctx.nuage.user.id, [pseudo, places] = await Promise.all([ctx.nuage.inscritClassement(), ctx.nuage.placesClassement(banc.calcul)]);
   C = { user, pseudo, places };
 };
 /** Envoie les notes à jour de ces personnages, puis relit les places. */
 async function envoyer(ctx, persos) {
-  await ctx.nuage.envoyerNotes(persos.map((p) => { const n = notable(p) && noteDe(p); return n && !n.vieux ? ligneClassement(p, n, banc.version) : null; }).filter(Boolean));
+  await ctx.nuage.envoyerNotes(persos.map((p) => { const n = notable(p) && noteDe(p); return n && !n.vieux ? ligneClassement(p, n, banc.calcul) : null; }).filter(Boolean));
   await lireClassement(ctx);
 }
 const rangEn = (n) => t(n === 1 ? "1er" : `${nb(n)}e`);
@@ -88,7 +88,7 @@ async function listeClassement(ctx, p) {
   vu = null;
   ouvre(`${titre}<p>${t("Chargement…")}</p>`);
   let l;
-  try { l = await ctx.nuage.listeClassement(kitDe(p), banc.version); } catch { return ouvre(`${titre}<p>${t("Le classement n'a pas pu être chargé.")}</p>`); }
+  try { l = await ctx.nuage.listeClassement(kitDe(p), banc.calcul); } catch { return ouvre(`${titre}<p>${t("Le classement n'a pas pu être chargé.")}</p>`); }
   const x = C && C.places[kitDe(p)];
   ouvre(`${titre}<p class="q">${t("Note à eidolons et cône égaux, sur les mêmes combats. Même note, même place.")}</p>${l.length ? `<table class="tlt cla2"><tbody>${l.map((y) => `<tr${y.moi ? ' class="moi"' : ""}><th scope="row"><b>${nb(y.place)}</b> ${esc(y.pseudo)}</th><td><small>E${Number(y.eidolon)}</small>${y.cone ? `${img(urlCone(y.cone))}<small>S${Number(y.s)}</small>` : ""} <b>${p100(y.note)}</b></td></tr>`).join("")}</tbody></table>` : `<p>${t("Personne n'a encore noté ce personnage.")}</p>`}${x && !l.some((y) => y.moi) ? `<p>${t("Toi :")} <b>${rangEn(x.place)}</b> ${t(`sur ${nb(x.total)} joueurs de Layrical`)}</p>` : ""}`);
 }
@@ -112,7 +112,7 @@ export function feuilleNote(ctx, p, apres) {
   const x = noteDe(p), ici = tache && tache.id === p.id;
   const res = x ? `<div class="nob" data-rang="${x.rang}"><b>${x.rang}</b><p>${sens(x)}</p></div>
 <table class="tlt"><tr><th scope="row">${t("Reliques, niveau et traces")}</th><td><b>${p100(x.reliques)}</b></td></tr><tr><th scope="row">${t("Avec ton cône et tes eidolons")}</th><td><b>${p100(x.force)}</b></td></tr><tr><th scope="row">${t("Améliorations utiles")}</th><td><b>${nb(x.utiles)}</b></td></tr></table>
-<p class="q">${t("100 % : l'équipement de référence. Un écart d'un point n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.")}${x.vieux ? ` <b>${t("Ce build a changé depuis : relance le calcul.")}</b>` : ""}</p>` : `<p>${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
+<p class="q">${t("100 % : l'équipement de référence. Un écart d'un point n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.")}${x.vieux ? ` <b>${t("Ce build ou le simulateur a changé depuis : relance le calcul.")}</b>` : ""}</p>` : `<p>${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
   const action = ici ? `<p>${t("Calcul en cours. Garde le site ouvert.")}</p><div class="bar"><i data-barre style="width:${tache.part * 100}%"></i></div>`
     : tache ? `<p>${t("Un autre personnage est en cours de calcul.")}</p>`
       : !aDesStats(p) ? `<p>${t("Ses statistiques n'ont pas encore été lues : importe ton compte, ou remplis-les à la main.")}</p>`
