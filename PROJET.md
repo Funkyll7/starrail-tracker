@@ -3226,6 +3226,8 @@ Demande du joueur (31/12/2026) : une page comme Pulls, où l'on choisit un perso
 - `data/reference/signatures.json` (`tools/signatures.mjs`) : cône signature de chaque 5★, premier cône du guide HoYoLAB ; Clara, Bailu et Jingliu d'après honkai-star-rail.fandom.com. **À chaque nouveau personnage : relancer l'outil et rejouer l'insertion dans la base.**
 - Base (`supabase/classement.sql`) : `classement_envoyer` lit elle-même les eidolons et les cônes du compte enregistré et ignore une catégorie sans droit ; plus aucune écriture directe des notes. Les inscrits et leurs notes sont gardés (catégorie « avant », non montrée), à recalculer une fois. Limite : un joueur peut modifier son propre compte enregistré ; seule une lecture HoYoLAB par le serveur prouverait davantage.
 - Les réglages de simulation du joueur (`surcharge`) ne comptent plus dans la note.
+- Présentation (deuxième retour du joueur, même jour) : bandeau avec l'illustration du personnage, podium des trois premiers, leurs statistiques dans les mêmes colonnes, pseudo et photo de profil bien visibles. `ui/insigne.js` dessine 1, 2, 3 et les lettres de la note : S et 1 reprennent le rang S affiché sous Louve d'argent Niv. 999 pendant son ultime (relevé sur une image de combat, hoyolab.com/article/45544182), A et 2 en or, B et 3 en argent.
+- Photo : personnage choisi dans le profil, sinon celle de Discord ou de Google. La base la lit elle-même (`classement_photo`), et rien n'est montré avant que le joueur ait vu et validé.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 

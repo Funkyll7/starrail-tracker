@@ -4,10 +4,11 @@
  */
 import { t } from "../core/langue.js";
 import { charger, ELEM_JEU, nomPerso, norm } from "./base.js";
+import { insigne } from "./insigne.js";
 import { urlJeu, urlElement, urlCone } from "./images.js";
 import { A, el, esc, te, nb, pct, img, dit, peindre, surClic, surRetour, pilules } from "./coque.js";
 import { STATS as NOMS } from "./personnages.js";
-import { chargerBanc, notable, noteDe, droits, aCalculer, importe, enCalcul, lancerNote, envoyer, gesteClassement, classementLu, lireClassement, rangEn, NOM_CAT } from "./note.js";
+import { chargerBanc, notable, noteDe, droits, aCalculer, importe, enCalcul, lancerNote, envoyer, gesteClassement, classementLu, lireClassement, rangEn, visage, NOM_CAT } from "./note.js";
 import { CATS, STATS, kitDe } from "../domain/note.js";
 import { kitPour } from "../domain/sim/profils.js";
 import { role } from "../domain/roles.js";
@@ -64,12 +65,12 @@ function participer() {
   const C = classementLu();
   if (!connecte()) return `<p class="pun">${t("Connecte-toi pour voir le classement et y participer.")}</p><button class="go" data-clo>${t("Se connecter")}</button>`;
   if (L && L.erreur) return `<p class="pun">${t("Le classement n'a pas pu être chargé.")}</p><button class="sec" data-kr>${t("Réessayer")}</button>`;
-  return C && !C.pseudo ? `<p class="pun">${t("Tu ne participes pas encore. Le nom de ton compte te sera montré avant de t'inscrire.")}</p><button class="go" data-cin>${t("Participer")}</button>`
-    : C && !C.erreur ? `<p class="q">${t("Tu participes sous le nom")} <b>${esc(C.pseudo)}</b>. <button class="lien" data-cqu>${t("Ne plus participer")}</button></p>` : "";
+  return C && !C.pseudo ? `<p class="pun">${t("Tu ne participes pas encore. Ton nom et ta photo te seront montrés avant de t'inscrire.")}</p><button class="go" data-cin>${t("Participer")}</button>`
+    : C && !C.erreur ? `<div class="cli">${visage(C.photo, C.pseudo)}<p>${t("Tu participes sous le nom")} <b>${esc(C.pseudo)}</b><br><button class="lien" data-cin>${t(C.photo ? "Changer ma photo" : "Montrer ma photo")}</button> <button class="lien" data-cqu>${t("Ne plus participer")}</button></p></div>` : "";
 }
 function case_(k) {
   const p = D.P[k], x = L && L.premiers && L.premiers[`${k} ${V.cat}`], C = classementLu(), moi = C && C.places && C.places[`${k} ${V.cat}`];
-  return `<button data-kp="${k}"><span class="im r${p.rarete}">${img(portrait(k), "", "", true)}</span><img class="el" src="${urlElement(ELEM_JEU[p.element])}" alt="">${moi ? `<u aria-label="${t("Ta place")} ${nb(moi.place)}">${rangEn(moi.place)}</u>` : ""}<span class="no">${nom(k)}</span><small>${x ? `<em>${esc(x.pseudo)}</em>` : L && L.premiers ? t("Place libre") : ""}</small></button>`;
+  return `<button data-kp="${k}"><span class="im r${p.rarete}">${img(portrait(k), "", "", true)}</span><img class="el" src="${urlElement(ELEM_JEU[p.element])}" alt="">${moi ? `<u${moi.place < 4 ? ' class="ui"' : ""} aria-label="${t("Ta place")} ${nb(moi.place)}">${insigne(moi.place) || rangEn(moi.place)}</u>` : ""}<span class="no">${nom(k)}</span><small>${x ? `<span class="tet1">${visage(x.photo, x.pseudo)}<b>${esc(x.pseudo)}</b></span>` : L && L.premiers ? t("Place libre") : ""}</small></button>`;
 }
 function grilles() {
   const q = norm(V.q), l = Object.keys(D.P).filter((k) => !q || norm(`${t(nomPerso(D.P[k]))} ${D.P[k].nomEn}`).includes(q)), miens = new Set(ctx.compte.listePersos().map(kitDe));
@@ -77,8 +78,9 @@ function grilles() {
   return [["Tes personnages", l.filter((k) => miens.has(k))], [miens.size ? "Les autres personnages" : "Tous les personnages", l.filter((k) => !miens.has(k))]].filter(([, x]) => x.length)
     .map(([n, x]) => `<section class="pub"><h3>${t(n)}</h3><div class="gri">${x.sort(recents).map(case_).join("")}</div></section>`).join("") || `<p class="vid0">${t("Rien ne correspond.")}</p>`;
 }
-const accueil = () => `<div class="inf tls pus"><div class="tet"><button class="ret" data-na="base" aria-label="${t("Retour")}">‹</button><h2>${t("Classement")}</h2></div>
-<p class="tli">${t("Choisis un personnage pour voir qui a le meilleur build parmi les joueurs de Layrical qui participent. Sous chaque portrait : le premier de la catégorie.")}</p>
+/** Bandeau du haut : l'illustration du jeu à droite, le titre à gauche. */
+const entete = (id, titre, sous, retour) => `<header class="clh"><img class="art" src="${urlJeu(`image/character_portrait_hd/${id}.png`)}" alt="" decoding="async"><button class="ret ret2" ${retour} aria-label="${t("Retour")}">‹</button><div><h2>${titre}</h2><p>${sous}</p></div></header>`;
+const accueil = () => `<div class="inf tls pus cla3 clac">${entete("1506", t("Classement"), t("Choisis un personnage et vois qui a le meilleur build parmi les joueurs de Layrical."), 'data-na="base"')}
 ${participer()}${onglets()}<p class="q">${t(REGLE[V.cat])}</p>
 <input class="plq" id="kfq" type="search" value="${esc(V.q)}" placeholder="${t("Chercher")}" aria-label="${t("Chercher")}"><div id="kfl">${grilles()}</div></div>`;
 
@@ -86,7 +88,16 @@ const chiffre = (k, v) => (ENTIER.has(k) ? nb(v) : pct(nb(v, 1)));
 const stats = (x) => `<span class="cls">${STATS.filter((k) => Number.isFinite(x[k])).map((k) => `<span>${t(NOMS[k])} <b>${chiffre(k, x[k])}</b></span>`).join("")}${Number.isFinite(x.utiles) ? `<span>${t("Améliorations utiles")} <b>${nb(x.utiles)}</b></span>` : ""}</span>`;
 /** Les eidolons et le cône réels, seulement là où ils comptent. */
 const vrai = (x) => (V.cat === "libre" ? ` <small>E${Number(x.eidolon)}${x.cone ? ` ${img(urlCone(x.cone))} S${Number(x.s)}` : ""}</small>` : "");
-const ligne = (x) => `<li${x.moi ? ' class="moi"' : ""}><b class="pla">${nb(x.place)}</b><span><b>${esc(x.pseudo)}${x.moi ? ` <em>${t("Toi")}</em>` : ""}${vrai(x)}</b>${stats(x.stats || {})}</span><strong>${note100(x.note)}</strong></li>`;
+const toi = (x) => (x.moi ? ` <em>${t("Toi")}</em>` : "");
+const ligne = (x) => `<li${x.moi ? ' class="moi"' : ""}><b class="pla">${insigne(x.place) || nb(x.place)}</b>${visage(x.photo, x.pseudo)}<span><b class="psd">${esc(x.pseudo)}${toi(x)}</b>${vrai(x)}${stats(x.stats || {})}</span><strong>${note100(x.note)}</strong></li>`;
+/** Les trois premiers, puis leurs statistiques l'une sous l'autre, dans les mêmes colonnes que les marches. */
+function podium(l) {
+  const M = [0, 1, 2].map((i) => l[i] || null), cles = [...STATS, "utiles"].filter((k) => M.some((x) => x && Number.isFinite((x.stats || {})[k])));
+  const marche = (x, i) => `<li data-m="${x ? Math.min(x.place, 3) : i + 1}" class="m${i + 1}${x ? "" : " libre3"}${x && x.moi ? " moi" : ""}">${x ? visage(x.photo, x.pseudo) : '<span class="vis"></span>'}<b class="psd">${x ? esc(x.pseudo) + toi(x) : t("À prendre")}</b>${x ? `<strong>${note100(x.note)}</strong>${vrai(x)}` : ""}<div>${insigne(x ? Math.min(x.place, 3) : i + 1, x ? rangEn(x.place) : "")}</div></li>`;
+  const mieux = (k) => { const v = M.map((x) => (x && (x.stats || {})[k]) || 0), m = Math.max(...v); return v.filter((y) => y === m).length === 1 ? m : null; };
+  const case1 = (x, k, i) => { const v = x && (x.stats || {})[k]; return `<td class="m${i + 1}${v && v === mieux(k) ? " top" : ""}">${Number.isFinite(v) ? (k === "utiles" ? nb(v) : chiffre(k, v)) : "–"}</td>`; };
+  return `<ol class="pod">${M.map(marche).join("")}</ol>${cles.length && l.length > 1 ? `<table class="cmp"><caption class="vh">${t("Statistiques des trois premiers")}</caption>${cles.map((k) => `<tr><th scope="row">${t(k === "utiles" ? "Améliorations utiles" : NOMS[k])}</th>${M.map((x, i) => case1(x, k, i)).join("")}</tr>`).join("")}</table>` : l.length === 1 ? stats(l[0].stats || {}) : ""}`;
+}
 
 /** Ce qui manque au joueur pour être dans cette catégorie, ou sa place. */
 function maPlace(k) {
@@ -96,18 +107,17 @@ function maPlace(k) {
   if (!importe(p)) return `<p class="pun">${t("Ses statistiques sont remplies à la main : il n'entre pas au classement.")}</p>`;
   const T = enCalcul(), ferme = droits(ctx, p)[V.cat], x = C.places[`${k} ${V.cat}`];
   if (T) return T.id === p.id ? `<div class="puc"><p>${t("Calcul en cours. Garde le site ouvert.")}</p><div class="bar"><i data-barre style="width:${T.part * 100}%"></i></div></div>` : `<p class="pun">${t("Un autre personnage est en cours de calcul.")}</p>`;
-  const place = x ? `<p class="pun">${t("Ta place :")} <b>${rangEn(x.place)}</b> ${t(`sur ${nb(x.total)}`)}</p>` : ferme ? `<p class="pun"><b>${t("Catégorie fermée pour toi.")}</b> ${t(ferme)}</p>` : "";
+  const place = x ? `<p class="mpl">${insigne(x.place)}<span>${t("Ta place :")} <b>${rangEn(x.place)}</b> ${t(`sur ${nb(x.total)}`)}</span></p>` : ferme ? `<p class="pun"><b>${t("Catégorie fermée pour toi.")}</b> ${t(ferme)}</p>` : "";
   return `${place}${aCalculer(ctx, p) ? `<button class="go" data-kn>${t(x || noteDe(p) ? "Recalculer mes places" : "Calculer mes places")}</button><p class="q">${t("Une à deux minutes, plus sur téléphone. Tes places et ses statistiques principales seront visibles des autres joueurs connectés.")}</p>`
     : !x && !ferme ? `<button class="go" data-ke>${t("Envoyer ma note")}</button>` : ""}`;
 }
 function fiche(k) {
-  const p = D.P[k], cle = `${k} ${V.cat}`, l = L && L.listes[cle], un = l && l[0];
-  return `<div class="inf tls pus"><div class="tet"><button class="ret ret2" data-kh aria-label="${t("Retour")}">‹</button><h2>${t("Classement")} ${nom(k)}</h2></div>
-${onglets()}<p class="q">${t(REGLE[V.cat])}</p>
-${un ? `<div class="puh">${img(portrait(k))}<span><small>${t("En tête")}</small><b>${esc(un.pseudo)}</b>${t(`Note ${note100(un.note)}, sur ${nb(un.total)} joueurs classés.`)}</span></div>`
-    : `<div class="puh">${img(portrait(k))}<span><small>${nom(k)}</small><b>${t(!connecte() ? "Classement réservé aux joueurs connectés" : l ? "Place libre" : L && L.erreur ? "Pas chargé" : "Chargement…")}</b>${l ? t("Personne n'est encore classé dans cette catégorie.") : ""}</span></div>`}
-${maPlace(k)}
-${l && l.length ? `<ol class="cll">${l.map(ligne).join("")}</ol>` : ""}
+  const p = D.P[k], l = L && L.listes[`${k} ${V.cat}`], suite = l ? l.slice(3) : [];
+  const vide = !connecte() ? "" : L && L.erreur ? "" : !l ? `<p class="att">${t("Chargement…")}</p>` : `${podium(l)}${l.length ? "" : `<p class="vid0">${t("Personne n'est encore classé dans cette catégorie.")}</p>`}`;
+  return `<div class="inf tls pus cla3">${entete(p.id, nom(k), t(REGLE[V.cat]), "data-kh")}
+${onglets()}
+<div class="clg"><div>${vide}</div><div>${maPlace(k)}
+${suite.length ? `<ol class="cll" start="4">${suite.map(ligne).join("")}</ol>` : ""}</div></div>
 <details class="tlx"><summary>${t("Comment c'est calculé")}</summary><ul class="tlm"><li>${t("Le personnage joue les mêmes combats pour tout le monde, avec les mêmes alliés, dans les 4 modes.")}</li>
 <li>${t("100 % : aussi vite que l'équipement conseillé par le guide, en E0 avec son cône S1. 120 % : 20 % plus vite. Un écart d'un point n'est pas sûr.")}</li>
 ${role({ id: k, voie: p.voie }) === "attaquant" ? "" : `<li>${t("Les statistiques d'un soutien ou d'un soigneur changent peu la durée d'un combat. E0S0, E0S1 et E2S1 le classent donc sur ses améliorations utiles : 26 valent 100 %. Sans limite le classe en combat.")}</li>`}

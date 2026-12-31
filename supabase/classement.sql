@@ -93,6 +93,34 @@ drop index if exists public.classement_notes_rang;
 create index classement_notes_rang on public.classement_notes (banc, perso, cat, note desc);
 revoke insert, update on public.classement_notes from authenticated;
 
+-- Photo de profil (demande du propriétaire, 31/12/2026) : celle que le joueur montre déjà sur Layrical, soit le personnage choisi (son identifiant du jeu), soit la photo
+-- de son compte Discord ou Google. La base la lit elle-même. Elle n'est gardée qu'une fois montrée au joueur, qui valide ; null : personne ne la voit.
+alter table public.classement_joueurs add column if not exists photo text;
+alter table public.classement_joueurs drop constraint if exists classement_joueurs_photo_check;
+alter table public.classement_joueurs add constraint classement_joueurs_photo_check
+  check (photo ~ '^([0-9]{4}|https://(cdn[.]discordapp[.]com/(avatars|embed/avatars)|lh3[.]googleusercontent[.]com)/[A-Za-z0-9/_.=-]{1,255})$');
+create or replace function public.classement_photo()
+returns text language sql stable security definer set search_path = '' as $$
+  select x.p from (
+    select 0 rang, c.data -> 'joueur' ->> 'photo' p from public.comptes c where c.user_id = auth.uid() and c.data -> 'joueur' ->> 'photo' ~ '^[0-9]{4}$'
+    union all
+    select 1, i.u from (select coalesce(nullif(identity_data ->> 'avatar_url', ''), identity_data ->> 'picture') u from auth.identities
+      where user_id = auth.uid() and provider in ('discord', 'google') order by provider, created_at limit 1) i
+    where i.u ~ '^https://(cdn[.]discordapp[.]com/(avatars|embed/avatars)|lh3[.]googleusercontent[.]com)/[A-Za-z0-9/_.=-]{1,255}$') x
+  order by x.rang limit 1;
+$$;
+-- S'inscrire, ou remettre sa photo à jour.
+create or replace function public.classement_inscrire()
+returns text language plpgsql security definer set search_path = '' as $$
+declare n text := public.classement_nom();
+begin
+  if n is null then raise exception 'nom' using errcode = '23514'; end if;
+  insert into public.classement_joueurs (user_id, pseudo, photo) values (auth.uid(), n, public.classement_photo()) on conflict (user_id) do update set photo = excluded.photo;
+  return n;
+end $$;
+revoke all on function public.classement_photo() from public, anon;
+grant execute on function public.classement_photo() to authenticated;
+
 -- Personnages classés : identifiants du jeu, cône signature (null : aucun) et son nom dans l'inventaire du site. Lignes écrites par tools/signatures.mjs.
 create table if not exists public.classement_persos (perso text primary key, jeu text[] not null, cone text, cat text);
 alter table public.classement_persos enable row level security;
@@ -232,6 +260,8 @@ end $$;
 
 drop function if exists public.classement_places(text);
 drop function if exists public.classement_liste(text, text);
+drop function if exists public.classement_liste(text, text, text);
+drop function if exists public.classement_premiers(text);
 -- Mes places, par personnage et par catégorie ; notes égales = même place.
 create or replace function public.classement_places(p_banc text)
 returns table (perso text, cat text, place bigint, total bigint)
@@ -242,20 +272,20 @@ language sql stable security definer set search_path = '' as $$
 $$;
 -- Les 50 premiers d'un personnage dans une catégorie, et moi si je suis plus loin.
 create or replace function public.classement_liste(p_perso text, p_banc text, p_cat text)
-returns table (place bigint, pseudo text, note numeric, eidolon smallint, cone text, s smallint, stats jsonb, maj timestamptz, moi boolean, total bigint)
+returns table (place bigint, pseudo text, note numeric, eidolon smallint, cone text, s smallint, stats jsonb, maj timestamptz, moi boolean, total bigint, photo text)
 language sql stable security definer set search_path = '' as $$
-  select l.place, l.pseudo, l.note, l.eidolon, l.cone, l.s, l.stats, l.maj, l.moi, l.total from (
+  select l.place, l.pseudo, l.note, l.eidolon, l.cone, l.s, l.stats, l.maj, l.moi, l.total, l.photo from (
     select rank() over (order by n.note desc) place, row_number() over (order by n.note desc, n.maj) ligne, count(*) over () total,
-      j.pseudo, n.note, n.eidolon, n.cone, n.s, n.stats, n.maj, n.user_id is not distinct from auth.uid() moi
+      j.pseudo, n.note, n.eidolon, n.cone, n.s, n.stats, n.maj, n.user_id is not distinct from auth.uid() moi, j.photo
     from public.classement_notes n join public.classement_joueurs j using (user_id)
     where n.perso = p_perso and n.banc = p_banc and n.cat = p_cat and p_cat <> 'avant') l
   where l.ligne <= 50 or l.moi order by l.ligne;
 $$;
 -- Le premier de chaque personnage dans chaque catégorie, et combien y participent.
 create or replace function public.classement_premiers(p_banc text)
-returns table (perso text, cat text, pseudo text, note numeric, total bigint)
+returns table (perso text, cat text, pseudo text, note numeric, total bigint, photo text)
 language sql stable security definer set search_path = '' as $$
-  select distinct on (n.perso, n.cat) n.perso, n.cat, j.pseudo, n.note, count(*) over (partition by n.perso, n.cat)
+  select distinct on (n.perso, n.cat) n.perso, n.cat, j.pseudo, n.note, count(*) over (partition by n.perso, n.cat), j.photo
   from public.classement_notes n join public.classement_joueurs j using (user_id)
   where n.banc = p_banc and n.cat <> 'avant' order by n.perso, n.cat, n.note desc, n.maj;
 $$;

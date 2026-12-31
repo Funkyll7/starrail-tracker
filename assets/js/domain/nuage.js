@@ -185,18 +185,23 @@ export class NuageSync {
 
   /**
    * Classement des builds (supabase/classement.sql), seulement pour qui s'inscrit. L'UID n'y va jamais.
-   * Rend le pseudo d'inscription, ou null.
+   * Rend { pseudo, photo } de l'inscription, ou null.
    */
   async inscritClassement() {
-    const { data, error } = await (await sb()).from("classement_joueurs").select("pseudo").eq("user_id", this.user.id).maybeSingle();
+    const { data, error } = await (await sb()).from("classement_joueurs").select("*").eq("user_id", this.user.id).maybeSingle();
     if (error) throw error;
-    return data ? data.pseudo : null;
+    return data;
   }
   /** Le nom du compte Discord ou Google que les autres verront : la base le lit elle-même, la page ne l'envoie pas. null : aucun nom convenable. */
   async nomClassement() {
     const { data, error } = await (await sb()).rpc("classement_nom");
     if (error) throw error;
     return data;
+  }
+  /** La photo que les autres verront : identifiant du personnage choisi, ou adresse Discord ou Google. Lue par la base dans le compte enregistré, qui part donc d'abord. */
+  async photoClassement() {
+    await this.envoyer();
+    return this.appelClassement("photo");
   }
   async inscrireClassement() {
     const { error } = await (await sb()).rpc("classement_inscrire");

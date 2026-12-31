@@ -5,8 +5,10 @@
  */
 import { t, empreinte } from "../core/langue.js";
 import { charger } from "./base.js";
-import { ouvre, ferme, esc, te, nb, pct, dit, el } from "./coque.js";
+import { ouvre, ferme, esc, te, nb, pct, dit, el, img } from "./coque.js";
 import { connexion } from "./moncompte.js";
+import { insigne } from "./insigne.js";
+import { urlJeu } from "./images.js";
 import { donneesCombat } from "./recherche.js";
 import { jouerNote } from "../domain/calcul.js";
 import { preparerNote, finirNote, partiesDuBanc, kitDe, lignesClassement, categories, CATS, SEUILS_UTILES, RANGS } from "../domain/note.js";
@@ -68,18 +70,20 @@ function sens(x) {
 }
 /* ---------------------------------- classement ---------------------------------- */
 
-/** { user, pseudo, places } du joueur connecté ; null : pas encore lu. */
+/** { user, pseudo, photo, places } du joueur connecté ; null : pas encore lu. */
 let C = null;
 export const classementLu = () => C;
 export const lireClassement = async (ctx) => {
-  const user = ctx.nuage.user.id, [pseudo, places] = await Promise.all([ctx.nuage.inscritClassement(), ctx.nuage.placesClassement(banc.calcul)]);
-  C = { user, pseudo, places };
+  const user = ctx.nuage.user.id, [moi, places] = await Promise.all([ctx.nuage.inscritClassement(), ctx.nuage.placesClassement(banc.calcul)]);
+  C = { user, pseudo: moi && moi.pseudo, photo: moi && moi.photo, places };
 };
 /** Envoie les notes à jour de ces personnages, puis relit les places. */
 export async function envoyer(ctx, persos) {
   await ctx.nuage.envoyerNotes(persos.flatMap((p) => { const n = notable(p) && noteDe(p); return n && !n.vieux ? lignesClassement(p, n) : []; }), banc.calcul);
   await lireClassement(ctx);
 }
+/** Photo d'un joueur : personnage choisi, photo Discord ou Google, sinon son initiale (dessous, au cas où l'image ne se charge pas). */
+export const visage = (photo, nom) => `<span class="vis"><s>${esc([...String(nom || "?")][0].toUpperCase())}</s>${photo ? img(/^\d+$/.test(photo) ? urlJeu(`icon/character/${photo}.png`) : photo).replace("<img", '<img referrerpolicy="no-referrer"') : ""}</span>`;
 export const rangEn = (n) => t(n === 1 ? "1er" : `${nb(n)}e`);
 function blocClassement(ctx, p) {
   const titre = `<h4>${t("Classement")}</h4>`;
@@ -96,13 +100,13 @@ export const NOM_CAT = { e0s0: "E0S0", e0s1: "E0S1", e2s1: "E2S1", libre: "Sans 
 const revoir = (ctx, p, apres) => { if (vu === p.id && el("dlg").open) feuilleNote(ctx, p, apres); };
 async function inscription(ctx, er = "") {
   vu = null;
-  const titre = `<h3>${t("Participer au classement")}</h3>`;
+  const deja = C && C.pseudo, titre = `<h3>${t(deja ? "Ma photo au classement" : "Participer au classement")}</h3>`;
   ouvre(`${titre}<p>${t("Chargement…")}</p>`);
-  let nom;
-  try { nom = await ctx.nuage.nomClassement(); } catch { return ouvre(`${titre}<p>${t("Le classement n'a pas pu être chargé.")}</p>`); }
+  let nom, photo;
+  try { [nom, photo] = await Promise.all([ctx.nuage.nomClassement(), ctx.nuage.photoClassement()]); } catch { return ouvre(`${titre}<p>${t("Le classement n'a pas pu être chargé.")}</p>`); }
   if (!nom) return ouvre(`${titre}<p>${t("Ton compte Discord ou Google n'a pas de nom qu'on puisse montrer.")}</p>`);
-  ouvre(`${titre}<p>${t("Tu y seras sous le nom de ton compte connecté :")} <b>${esc(nom)}</b></p><p>${t("Les autres joueurs connectés verront ce nom, tes personnages notés, leurs notes et leurs places, leurs statistiques principales, leurs eidolons, leur cône et la date. Jamais ton UID ni ton adresse e-mail.")}</p><p>${t("Tu peux arrêter quand tu veux : tout est alors effacé du classement.")}</p>
-${er ? `<p class="er" role="alert">${te(er)}</p>` : ""}<button class="go" data-cok>${t("Participer sous ce nom")}</button>`);
+  ouvre(`${titre}<div class="cli">${visage(photo, nom)}<p>${t("Voici ce que les autres verront :")} <b>${esc(nom)}</b></p></div><p>${t("Pour montrer une autre photo, choisis d'abord un de tes personnages dans Compte, Mon profil.")}</p><p>${t("Les autres joueurs connectés verront ce nom, cette photo, tes personnages notés, leurs notes et leurs places, leurs statistiques principales, leurs eidolons, leur cône et la date. Jamais ton UID ni ton adresse e-mail.")}</p><p>${t("Tu peux arrêter quand tu veux : tout est alors effacé du classement.")}</p>
+${er ? `<p class="er" role="alert">${te(er)}</p>` : ""}<button class="go" data-cok>${t(deja ? "Montrer cette photo" : "Participer avec ce nom et cette photo")}</button>`);
 }
 /** Gestes du classement ; true si le bouton était pour lui. `p` : le personnage de la feuille, null depuis la page Classement. */
 export function gesteClassement(ctx, d, p, apres) {
@@ -120,7 +124,7 @@ export function gesteClassement(ctx, d, p, apres) {
 export function feuilleNote(ctx, p, apres) {
   vu = p.id;
   const x = noteDe(p), ici = tache && tache.id === p.id, refaire = aCalculer(ctx, p);
-  const res = x ? `<div class="nob" data-rang="${x.rang}"><b>${x.rang}</b><p>${sens(x)}</p></div>
+  const res = x ? `<div class="nob" data-rang="${x.rang}">${insigne(x.rang, `${t("Rang")} ${x.rang}`)}<p>${sens(x)}</p></div>
 <table class="tlt"><tr><th scope="row">${t("Reliques, niveau et traces")}</th><td><b>${p100(x.reliques)}</b></td></tr><tr><th scope="row">${t("Avec ton cône et tes eidolons")}</th><td><b>${p100(x.force)}</b></td></tr><tr><th scope="row">${t("Améliorations utiles")}</th><td><b>${nb(x.utiles)}</b></td></tr></table>
 <p class="q">${t("100 % : l'équipement de référence. Un écart d'un point n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.")}${x.vieux ? ` <b>${t("Ce build ou le simulateur a changé depuis : relance le calcul.")}</b>` : ""}</p>` : `<p>${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
   const action = ici ? `<p>${t("Calcul en cours. Garde le site ouvert.")}</p><div class="bar"><i data-barre style="width:${tache.part * 100}%"></i></div>`
