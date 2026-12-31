@@ -3,15 +3,15 @@
  * Louve d'argent Niv. 999 pendant son ultime (rose, violet, cyan, bleu roi) ; or, argent et bronze ensuite. Demande du joueur, 31/12/2026.
  */
 const FORMES = {
-  S: "M13 0H47L60 13V26H39V17H21V31H47L60 44V67L47 80H13L0 67V54H21V63H39V49H13L0 36V13Z",
-  A: "M13 0H47L60 13V80H38V58H22V80H0V13ZM21 17V40H39V17Z",
-  B: "M0 0H47L60 13V32L53 40L60 48V67L47 80H0ZM21 17V31H39V17ZM21 48V63H39V48Z",
-  C: "M13 0H47L60 13V27H39V17H21V63H39V53H60V67L47 80H13L0 67V13Z",
-  D: "M0 0H46L60 14V66L46 80H0ZM21 17V63H39V17Z",
-  E: "M0 0H58V17H21V31H50V48H21V63H58V80H0Z",
-  1: "M6 18L30 0H48V80H24V28L6 36Z",
-  2: "M0 13L13 0H47L60 13V34L30 60H60V80H0V58L37 29V20H22V28H0Z",
-  3: "M0 13L13 0H47L60 13V31L52 39.5L60 48V67L47 80H13L0 67V54H21V63H39V48H19V31H39V17H21V26H0Z",
+  S: "M11 0H39L50 11V24H37V16L34 13H16L13 16V30L16 33.5H39L50 44.5V69L39 80H11L0 69V56H13V64L16 67H34L37 64V50L34 46.5H11L0 35.5V11Z",
+  A: "M11 0H39L50 11V80H37V53H13V80H0V11ZM16 13L13 16V40H37V16L34 13Z",
+  B: "M0 0H39L50 11V32L43.5 39.5L50 47V69L39 80H0ZM13 13V33.5H34L37 30V16L34 13ZM13 46.5V67H34L37 64V50L34 46.5Z",
+  C: "M11 0H39L50 11V25H37V16L34 13H16L13 16V64L16 67H34L37 64V55H50V69L39 80H11L0 69V11Z",
+  D: "M0 0H38L50 12V68L38 80H0ZM13 13V67H33L37 63V17L33 13Z",
+  E: "M0 0H46V13H13V33.5H40V46.5H13V67H46V80H0Z",
+  1: "M6 16L25 0H37V80H24V17L6 31Z",
+  2: "M0 11L11 0H39L50 11V34L17 67H50V80H0V62L37 28V16L34 13H16L13 16V24H0Z",
+  3: "M0 11L11 0H39L50 11V33L43.5 40L50 47V69L39 80H11L0 69V56H13V64L16 67H34L37 64V50L34 46.5H17V33.5H34L37 30V16L34 13H16L13 16V24H0Z",
 };
 /** Ton de chaque lettre ou place : [face de haut en bas ×4, bord sombre, tranche claire, tranche sombre, contour]. */
 const TONS = {
@@ -28,8 +28,8 @@ export function insigne(x, nom = "") {
   if (!d) return "";
   const c = TONS[TON[x] || "bronze"], id = `ins${n++}`;
   const degrade = (nomD, arrets, x2, y2) => `<linearGradient id="${id}${nomD}" x1="0" y1="0" x2="${x2}" y2="${y2}" gradientUnits="userSpaceOnUse">${arrets.map(([o, k]) => `<stop offset="${o}" stop-color="${k}"/>`).join("")}</linearGradient>`;
-  const tranche = Array.from({ length: 16 }, (_, i) => { const k = ((16 - i) * 0.62).toFixed(2); return `<use href="#${id}" transform="translate(${k} ${k})"/>`; }).join("");
-  return `<svg class="ins" viewBox="-6 -8 94 106" ${nom ? `role="img" aria-label="${nom}"` : 'aria-hidden="true"'}><defs>${degrade("f", [[0, c[0]], [0.46, c[1]], [0.5, c[2]], [1, c[3]]], 0, 80)}${degrade("b", [[0, "#fff"], [0.5, c[1]], [1, c[4]]], 60, 80)}${degrade("t", [[0, c[5]], [1, c[6]]], 0, 80)}<path id="${id}" d="${d}"/><clipPath id="${id}c"><path d="${d}" clip-rule="evenodd"/></clipPath></defs>
-<g transform="translate(14 0) skewX(-10)" fill-rule="evenodd"><g fill="${c[7]}" stroke="${c[7]}" stroke-linejoin="round"><use href="#${id}" transform="translate(5 5)" stroke-width="17"/><use href="#${id}" stroke-width="8"/></g><g fill="url(#${id}t)" stroke="url(#${id}t)" stroke-width=".6">${tranche}</g>
-<use href="#${id}" fill="url(#${id}f)"/><g clip-path="url(#${id}c)"><path d="M-10 -4H75V9L-10 40Z" fill="#fff" opacity=".28"/><use href="#${id}" fill="none" stroke="url(#${id}b)" stroke-width="5"/></g></g></svg>`;
+  const tranche = Array.from({ length: 8 }, (_, i) => { const k = ((8 - i) * 0.6).toFixed(2); return `<use href="#${id}" transform="translate(${k} ${k})"/>`; }).join("");
+  return `<svg class="ins" viewBox="-5 -5 79 95" ${nom ? `role="img" aria-label="${nom}"` : 'aria-hidden="true"'}><defs>${degrade("f", [[0, c[0]], [0.46, c[1]], [0.5, c[2]], [1, c[3]]], 0, 80)}${degrade("b", [[0, "#fff"], [0.5, c[1]], [1, c[4]]], 60, 80)}${degrade("t", [[0, c[5]], [1, c[6]]], 0, 80)}<path id="${id}" d="${d}"/><clipPath id="${id}c"><path d="${d}" clip-rule="evenodd"/></clipPath></defs>
+<g transform="translate(14 0) skewX(-10)" fill-rule="evenodd"><g fill="${c[7]}" stroke="${c[7]}" stroke-linejoin="round"><use href="#${id}" transform="translate(2.4 2.4)" stroke-width="9"/><use href="#${id}" stroke-width="4.5"/></g><g fill="url(#${id}t)" stroke="url(#${id}t)" stroke-width=".6">${tranche}</g>
+<use href="#${id}" fill="url(#${id}f)"/><g clip-path="url(#${id}c)"><path d="M-10 -4H75V9L-10 40Z" fill="#fff" opacity=".28"/><use href="#${id}" fill="none" stroke="url(#${id}b)" stroke-width="2.6"/></g></g></svg>`;
 }
