@@ -53,7 +53,7 @@ export function feuilleNote(p, apres) {
   const x = noteDe(p), ici = tache && tache.id === p.id;
   const res = x ? `<div class="nob" data-rang="${x.rang}"><b>${x.rang}</b><p>${sens(x)}</p></div>
 <table class="tlt"><tr><th scope="row">${t("Reliques, niveau et traces")}</th><td><b>${p100(x.reliques)}</b></td></tr><tr><th scope="row">${t("Avec ton cône et tes eidolons")}</th><td><b>${p100(x.force)}</b></td></tr><tr><th scope="row">${t("Améliorations utiles")}</th><td><b>${nb(x.utiles)}</b></td></tr></table>
-<p class="q">${t("100 % : l'équipement de référence. Un écart d'un point n'est pas sûr.")}${x.vieux ? ` <b>${t("Ce build a changé depuis : relance le calcul.")}</b>` : ""}</p>` : `<p>${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
+<p class="q">${t("100 % : l'équipement de référence. Un écart d'un point n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.")}${x.vieux ? ` <b>${t("Ce build a changé depuis : relance le calcul.")}</b>` : ""}</p>` : `<p>${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
   const action = ici ? `<p>${t("Calcul en cours. Garde le site ouvert.")}</p><div class="bar"><i data-barre style="width:${tache.part * 100}%"></i></div>`
     : tache ? `<p>${t("Un autre personnage est en cours de calcul.")}</p>`
       : !aDesStats(p) ? `<p>${t("Ses statistiques n'ont pas encore été lues : importe ton compte, ou remplis-les à la main.")}</p>`
