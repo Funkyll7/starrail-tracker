@@ -827,7 +827,7 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
 
 /* --- Note du build : banc, améliorations utiles, calcul --- */
 {
-  const { preparerNote, finirNote, partiesDuBanc, ligneClassement, COMBATS } = await import("../assets/js/domain/note.js");
+  const { preparerNote, finirNote, partiesDuBanc, lignesClassement, categories, STATS, COMBATS } = await import("../assets/js/domain/note.js");
   const { compteReference } = await import("./tierlist/reference.mjs");
   const lireD = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), "utf8"));
   const banc = lireD("reference/banc-note"), persos = lireD("reference/persos").persos, cones = Object.values(lireD("reference/cones").cones), parties = partiesDuBanc(banc, Object.fromEntries(Object.keys(banc.saisons).map((m) => [m, lireD(`modes/${m}`)])));
@@ -857,10 +857,35 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     assert.deepEqual([r.force, r.reliques, r.rang].map((v) => (v.toFixed ? Number(v.toFixed(6)) : v)), [2, 1, "A"]);
     assert.equal(preparerNote({ ...P.castorice, stats: {} }, D), null);
   });
-  ok("classement : une seule note par personnage, sans UID, jamais des statistiques remplies à la main", () => {
-    const n = { role: "attaquant", reliques: 0.98765, utiles: 13, ref: 26 }, p = { ...P.castorice, source: "hoyolab", uid: "700000000" };
-    assert.deepEqual(ligneClassement(p, n, "x"), { perso: "castorice", banc: "x", note: 0.988, eidolon: 0, cone: P.castorice.cone.idJeu, s: 1 });
-    assert.equal(ligneClassement(p, { ...n, role: "soutien" }, "x").note, 0.5);
-    assert.equal(ligneClassement({ ...p, source: "manuel" }, n, "x"), null);
+  const sig = lireD("reference/signatures").cones;
+  ok("classement : quatre catégories, eidolons et cône ramenés, réglages de simulation ignorés", () => {
+    const E6 = { ...compteReference({ portes: { 1407: { idJeu: sig[1407], s: 5 } } }).castorice, eidolon: 6, exEidolon: true, source: "hoyolab", surcharge: { mult: { x: 9 } } };
+    const x = preparerNote(E6, { ...D, cats: { e0s1: sig[1407], e2s1: sig[1407] } }), quel = (c) => x.taches.find((y) => y.v === x.numero[c]).personnages.castorice;
+    assert.deepEqual(["e0s0", "e0s1", "e2s1", "libre"].map((c) => [quel(c).eidolon, quel(c).exEidolon, quel(c).cone.s]), [[0, false, 5], [0, false, 1], [2, false, 1], [6, true, 5]]);
+    assert.notEqual(quel("e0s0").cone.idJeu, sig[1407]);
+    assert.ok(x.taches.every((y) => !y.personnages.castorice.surcharge));
+    assert.ok(Math.abs(x.stats.e0s1.hp - P.castorice.stats.hp) < 2, "ramené à S1, le panneau est celui de la référence");
+    const r = finirNote(x, x.taches.map((y) => ({ limite: 1e4, l: Array(COMBATS).fill({ v: 1, p: 40000, av: 100 * (y.v + 1) }) }))), l = lignesClassement(E6, r);
+    assert.deepEqual(l.map((y) => y.cat), ["e0s0", "e0s1", "e2s1", "libre"]);
+    assert.ok(l.every((y) => y.perso === "castorice" && !("uid" in y) && Object.keys(y.stats).every((k) => k === "utiles" || STATS.includes(k))));
+    assert.deepEqual(lignesClassement({ ...E6, source: "manuel" }, r), []);
+    assert.deepEqual(lignesClassement(E6, { ...r, cats: undefined }), [], "note d'avant les catégories");
+    assert.deepEqual([preparerNote(P.castorice, { ...D, cats: { e0s1: sig[1407] } }).versions, preparerNote(P.tribbie, { ...D, cats: { e0s1: sig[1403] } }).versions], [3, 2], "rien n'est joué deux fois ; un soutien n'est pas rejoué");
+    assert.equal(finirNote(preparerNote(P.tribbie, { ...D, cats: {} }), preparerNote(P.tribbie, D).taches.map((y) => ({ limite: 1e4, l: Array(COMBATS).fill({ v: 1, p: 40000, av: 100 }) }))).cats.e0s0.note, 1);
+  });
+  ok("classement : droits par catégorie", () => {
+    const ouvertes = (p, d) => Object.entries(categories(p, d)).filter(([, v]) => !v).map(([c]) => c).join();
+    assert.equal(ouvertes({ eidolon: 6 }, { signature: null, aCone: false }), "e0s0,libre");
+    assert.equal(ouvertes({ eidolon: 6 }, { signature: "1", aCone: false }), "e0s0,libre");
+    assert.equal(ouvertes({ eidolon: 1 }, { signature: "1", aCone: true }), "e0s0,e0s1,libre");
+    assert.equal(ouvertes({ eidolon: 2 }, { signature: "1", aCone: true }), "e0s0,e0s1,e2s1,libre");
+  });
+  ok("classement : la base connaît chaque personnage du banc et son cône signature", () => {
+    const sql = readFileSync(new URL("../supabase/classement.sql", import.meta.url), "utf8");
+    for (const k of Object.keys(banc.equipes)) {
+      const g = P[k].gameId, m = sql.match(new RegExp(`\\('${k}', '\\{([0-9,]+)\\}', (?:'(\\d+)'|null)`));
+      assert.ok(m && m[1].split(",").includes(g) && (m[2] || undefined) === sig[g], `${k} : lancer node tools/signatures.mjs, puis rejouer l'insertion dans la base`);
+      assert.ok(P[k].rarete === 4 || Number(g) > 8000 || sig[g], `${k} : cône signature`);
+    }
   });
 }

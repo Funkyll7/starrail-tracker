@@ -8,10 +8,13 @@
  *   utiles    améliorations de sous-stats utiles que son panneau montre, au-dessus d'un personnage sans aucune sous-stat (référence : ROLLS_REF).
  * Rang : `reliques` pour un attaquant. Pour un soutien ou un soigneur, `utiles` : au-delà de quelques seuils, ses statistiques changent à peine la durée d'un
  * combat (Ruan Mei : 96,6 % sans aucune sous-stat, 94,2 % avec dix), et l'ordre des tours l'emporterait sur la qualité des reliques.
+ * Catégories du classement (demande du joueur, 31/12/2026), toutes rapportées à la même référence :
+ *   e0s0   sans eidolon, le même cône facile à avoir pour tous ;   e0s1   sans eidolon, cône signature S1 ;   e2s1   E2 et cône signature S1 ;
+ *   libre  le vrai build. e0s1 et e2s1 demandent d'avoir vraiment le cône, et au moins E2 (categories ; la base le revérifie).
  */
 import { equiperReference, ROLLS_REF } from "./sim/reference.js";
 import { ROLLS } from "./sim/palier.js";
-import { kitPour, aDesStats, ajusterMineures, panneauCourant } from "./sim/profils.js";
+import { kitPour, aDesStats, ajusterMineures, panneauCourant, progression } from "./sim/profils.js";
 import { coneParId, trouverCone } from "./sim/catalogue-cones.js";
 import { moitiesDe } from "./sim/modes.js";
 import { guideDe } from "./sim/builds.js";
@@ -25,6 +28,9 @@ const AVANCEURS = ["sunday", "bronya"];
 export const RANGS = ["S", "A", "B", "C", "D", "E"];
 /** Améliorations utiles demandées par chaque lettre (soutien et survie). Attaquant : banc.seuils, la note obtenue avec autant d'améliorations. */
 export const SEUILS_UTILES = [32, 26, 20, 13, 6];
+export const CATS = ["e0s0", "e0s1", "e2s1", "libre"];
+/** Statistiques montrées au classement, dans l'ordre de l'écran : celles que le guide demande au personnage, cinq au plus. */
+export const STATS = ["atk", "hp", "def", "spd", "cr", "cd", "brk", "elation", "ehr", "res", "err", "heal", "dmg"];
 const rangDe = (v, seuils) => RANGS[seuils.findIndex((s) => v >= s)] || "E";
 
 export const kitDe = (p) => p.kit || kitPour(p);
@@ -40,53 +46,78 @@ function porte(p) {
   return idJeu ? { idJeu, s: c.s || 1 } : null;
 }
 
+/** Ce personnage peut-il entrer dans chaque catégorie ? null : oui, sinon pourquoi. `signature` : son cône signature, `aCone` : le joueur l'a sur son compte. */
+export function categories(p, { signature, aCone }) {
+  const cone = !signature ? "Ce personnage n'a pas de cône signature." : aCone ? null : "Il faut avoir son cône signature.";
+  return { e0s0: null, e0s1: cone, e2s1: cone && signature && (p.eidolon || 0) < 2 ? "Il faut avoir E2 et son cône signature." : cone || ((p.eidolon || 0) < 2 ? "Il faut avoir au moins E2." : null), libre: null };
+}
+/** Le même personnage ramené à des eidolons et un cône fixes, cône niveau 80 : ses reliques, son niveau et ses traces ne bougent pas. */
+function ramener(p, eidolon, { idJeu, nom, s }) {
+  const k = trouverCone(nom);
+  return { ...p, panneau: p.panneau || progression(p), eidolon, exEidolon: false, cone: { ...(k ? { id: k.id } : {}), idJeu: String(idJeu), nom, s, niveau: 80, elevation: 6 } };
+}
+const champ = (k) => k.replace("_pct", "").replace(/^dmg_.*/, "dmg");
+/** Statistiques que le guide demande : sous-stats, objectifs, stats principales. */
+const demandees = (nu) => { const g = guideDe(nu) || {}; return [...new Set([...(g.subs || (g.jeu || {}).subs || []).map(champ), ...Object.keys(g.cibles || {}), ...Object.values(g.mains || {}).map((x) => champ(x.split("/")[0]))])]; };
+const panneau = (p) => { const x = panneauCourant(p); return ajusterMineures(x, x.stats || {}, p.traces || null); };
+
 /** Améliorations de sous-stats utiles visibles sur le panneau : écart avec `nu`, le même personnage sans aucune sous-stat. */
 export function ameliorationsUtiles(p, nu) {
-  const g = guideDe(nu) || {}, moi = ajusterMineures(panneauCourant(p), panneauCourant(p).stats || {}, p.traces || null), champ = (k) => k.replace("_pct", "").replace(/^dmg_.*/, "dmg");
-  const mains = Object.values(g.mains || {}).map((x) => champ(x.split("/")[0]));
-  const K = new Set([...(g.subs || (g.jeu || {}).subs || []).map(champ), ...Object.keys(g.cibles || {}), ...mains]);
+  const moi = panneau(p);
   // Valeur d'une amélioration ; stat qui n'existe qu'en principale : la sienne / 11,1, comme pour les autres (43,2 / 3,888 = 64,8 / 5,832).
   const pct = (k) => ((nu.base[k] || 0) * ROLLS[`${k}_pct`].v) / 100;
   const UN = { hp: pct("hp"), atk: pct("atk"), def: pct("def"), spd: ROLLS.spd.v, cr: ROLLS.cr.v, cd: ROLLS.cd.v, brk: ROLLS.brk.v, ehr: 3.888, res: 3.888, err: 1.75, heal: 3.11, dmg: 3.5 };
   let n = 0;
-  for (const k of K) if (UN[k]) n += (Math.min(k === "cr" ? 100 : Infinity, moi[k] || 0) - (nu.stats[k] || 0)) / UN[k];
+  for (const k of demandees(nu)) if (UN[k]) n += (Math.min(k === "cr" ? 100 : Infinity, moi[k] || 0) - (nu.stats[k] || 0)) / UN[k];
   return Math.max(0, Math.round(n * 10) / 10);
 }
 
-/** `persos` : persos.json, `cones` : liste de cones.json, `parties` : partiesDuBanc. null : personnage sans banc (bêta, trop récent) ou jamais lu. */
-export function preparerNote(p, { banc, persos, cones, parties }) {
+/** `cats` : { e0s1: cône signature | null, e2s1: idem }, seulement pour un joueur du classement ; absent : la note seule. `persos` : persos.json, `cones` : liste de cones.json, `parties` : partiesDuBanc. null : personnage sans banc (bêta, trop récent) ou jamais lu. */
+export function preparerNote(p, { banc, persos, cones, parties, cats = null }) {
   const kit = kitDe(p), equipes = banc.equipes[kit];
   if (!equipes || !aDesStats(p)) return null;
   const R = equiperReference(persos, cones), ref = R[kit], cone = porte(p), portes = cone ? { [ref.gameId]: cone } : {};
   const memes = { eidolon: p.eidolon || 0, exEidolon: p.exEidolon === true };
   const egal = { ...equiperReference(persos, cones, { portes })[kit], ...memes }, nu = equiperReference(persos, cones, { portes, rolls: 0 })[kit];
-  const moi = { ...p, id: kit, kit, modeMain: false }, taches = [];
+  const moi = { ...p, id: kit, kit, modeMain: false, surcharge: undefined }, taches = []; // jamais les réglages de simulation du joueur : le banc est le même pour tous
   // Mêmes eidolons et même cône que la référence : une seule comparaison suffit.
   const pareil = !memes.exEidolon && ref.eidolon === memes.eidolon && (!cone || (String(cone.idJeu) === ref.cone.idJeu && cone.s === ref.cone.s)), versions = pareil ? [ref, moi] : [ref, moi, egal];
+  const r = role({ id: kit, voie: persos[ref.gameId].voie }), numero = {}, stats = {}, utiles = ameliorationsUtiles(p, nu);
+  if (cats) {
+    const sig = (id) => ({ idJeu: id, nom: cones.find((c) => String(c.id) === String(id)).nom, s: 1 }), K = STATS.filter((k) => demandees(nu).slice(0, 5).includes(k));
+    const B = { e0s0: ramener(moi, 0, equiperReference(persos, cones, { cone: "accessible" })[kit].cone), ...(cats.e0s1 ? { e0s1: ramener(moi, 0, sig(cats.e0s1)) } : {}), ...(cats.e2s1 ? { e2s1: ramener(moi, 2, sig(cats.e2s1)) } : {}), libre: moi };
+    for (const [c, x] of Object.entries(B)) {
+      const s = panneau(x);
+      stats[c] = { ...Object.fromEntries(K.filter((k) => Number.isFinite(s[k])).map((k) => [k, Math.round(s[k] * 10) / 10])), utiles };
+      // Un soutien ne joue pas ses builds ramenés : il y est classé sur ses améliorations utiles. Un build déjà joué ne l'est pas deux fois.
+      if (c === "libre" || (x.eidolon === memes.eidolon && !memes.exEidolon && cone && x.cone.idJeu === String(cone.idJeu) && x.cone.s === cone.s && progression(p).cone.niveau === 80)) numero[c] = 1;
+      else if (r === "attaquant") numero[c] = versions.push(x) - 1;
+    }
+  }
   for (const [v, x] of versions.entries()) for (const [mode, membres] of Object.entries(equipes)) {
     const personnages = Object.fromEntries(membres.map((m) => [m, m === kit ? x : R[m]]));
     // Le meneur de l'équipe est toujours en premier dans le banc.
     for (const a of AVANCEURS) if (a !== kit && personnages[a]) personnages[a] = { ...personnages[a], stats: { ...personnages[a].stats, spd: Math.min(personnages[a].stats.spd, personnages[membres[0]].stats.spd - 4) } };
     parties[mode].forEach((_, k) => taches.push({ v, mode, k, membres, personnages, parties: parties[mode], choix: ((banc.choix[kit] || {})[mode] || [])[k] || null, deb: GRAINE, n: COMBATS }));
   }
-  return { kit, role: role({ id: kit, voie: persos[ref.gameId].voie }), taches, versions: versions.length, seuils: (banc.seuils || {})[kit] || null, utiles: ameliorationsUtiles(p, nu) };
+  return { kit, role: r, taches, versions: versions.length, pareil, numero, stats, seuils: (banc.seuils || {})[kit] || null, utiles };
 }
 
 /** Résultats des tâches (evaluerEquipe, dans l'ordre) → note. */
-export function finirNote({ role: r, taches, versions, seuils, utiles }, resultats) {
+export function finirNote({ role: r, taches, versions, pareil, numero, stats, seuils, utiles }, resultats) {
   const T = Array.from({ length: versions }, () => []);
   taches.forEach((x, i) => { for (const c of resultats[i].l) T[x.v].push(Math.log(tempsCombat(x.mode, c, resultats[i].limite))); });
-  const contre = (a) => Math.exp(T[a].reduce((s, y, i) => s + y - T[1][i], 0) / T[1].length);
-  const force = contre(0), reliques = contre(versions === 2 ? 0 : 2);
-  return { role: r, force, reliques, utiles, rang: r === "attaquant" && seuils ? rangDe(Math.round(reliques * 1000) / 1000, seuils) : rangDe(utiles, SEUILS_UTILES), ref: ROLLS_REF };
+  const contre = (a, b = 1) => Math.exp(T[a].reduce((s, y, i) => s + y - T[b][i], 0) / T[b].length);
+  const force = contre(0), reliques = contre(pareil ? 0 : 2), c3 = (x) => Math.round(x * 1000) / 1000;
+  const cats = Object.fromEntries(Object.keys(stats).map((c) => [c, { note: c3(r === "attaquant" || c === "libre" ? contre(0, numero[c]) : utiles / ROLLS_REF), stats: stats[c] }]));
+  return { role: r, force, reliques, utiles, rang: r === "attaquant" && seuils ? rangDe(Math.round(reliques * 1000) / 1000, seuils) : rangDe(utiles, SEUILS_UTILES), ref: ROLLS_REF, ...(cats.libre ? { cats } : {}) };
 }
 
 /**
- * Ligne envoyée au classement. Un seul nombre, à eidolons et cône égaux : `reliques` pour un attaquant, sinon la part des améliorations de la référence.
- * null : statistiques remplies à la main, elles ne prouvent rien.
+ * Lignes envoyées au classement, une par catégorie ouverte. La base lit elle-même les eidolons et le cône dans le compte enregistré, et refuse une catégorie sans droit.
+ * [] : note calculée avant l'inscription, ou statistiques remplies à la main (elles ne prouvent rien).
  */
-export function ligneClassement(p, note, banc) {
-  if (!["hoyolab", "uid"].includes(p.source)) return null;
-  const v = note.role === "attaquant" ? note.reliques : note.utiles / note.ref, c = porte(p);
-  return { perso: kitDe(p), banc, note: Math.min(3, Math.round(v * 1000) / 1000), eidolon: p.eidolon || 0, cone: c ? String(c.idJeu) : null, s: c ? c.s : null };
+export function lignesClassement(p, note) {
+  if (!["hoyolab", "uid"].includes(p.source)) return [];
+  return Object.entries(note.cats || {}).map(([cat, x]) => ({ id: p.id, perso: kitDe(p), cat, note: Math.min(99, x.note), stats: x.stats }));
 }

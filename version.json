@@ -1,10 +1,17 @@
 {
-  "version": "1.250.1",
+  "version": "1.251.0",
   "date": "2026-12-31",
   "notes": [
-    "Classement : ton nom est maintenant celui du compte Discord ou Google avec lequel tu es connecté. Il t'est montré avant de participer."
+    "Nouvelle page Classement : choisis un personnage et vois qui a le meilleur build, en E0S0, E0S1, E2S1 ou sans limite. L'E0S0 est ouvert à tous : même cône pour tout le monde, sans eidolons."
   ],
   "historique": [
+    {
+      "version": "1.251.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Nouvelle page Classement : choisis un personnage et vois qui a le meilleur build, en E0S0, E0S1, E2S1 ou sans limite. L'E0S0 est ouvert à tous : même cône pour tout le monde, sans eidolons."
+      ]
+    },
     {
       "version": "1.250.1",
       "date": "2026-12-31",

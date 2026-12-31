@@ -3216,6 +3216,17 @@ Demande du joueur le 31/12/2026, contre les abus. La base lit elle-même le nom 
 - Discord : noms uniques. Google : c'est souvent le vrai nom, donc il est montré avant de participer ; il n'est pas unique, le second devient « Nom (2) ». Jamais l'e-mail.
 - Le nom est lu à l'inscription. Pour le changer : se retirer, se reconnecter, participer à nouveau.
 
+### 1.251.0 : page Classement à part, quatre catégories
+
+Demande du joueur (31/12/2026) : une page comme Pulls, où l'on choisit un personnage et voit qui est premier, avec plusieurs statistiques et E0S0, E0S1, E2S1, sans limite.
+
+- `ui/classement.js` (menu sur ordinateur, tuile d'Infos du jeu sur téléphone ; `?onglet=classement&sous=<perso>`). L'inscription et le calcul restent dans `ui/note.js`.
+- `domain/note.js` : `categories` (droits), `ramener` (eidolons, cône et S imposés ; niveau, traces et reliques du joueur gardés), `lignesClassement`. Toutes les catégories ont la même référence (E0, cône du guide S1). E0S0 : le cône accessible de `reference.js`, S5. Un build déjà joué n'est pas rejoué. Contrôle : le même équipement avec E6 et S5 ramené en E0S1 rend 100 % (Castorice).
+- Soutien ou soigneur : améliorations utiles / 26 dans les trois catégories fixes, vitesse simulée en « sans limite ». 4★ et Pionnier : pas de cône signature, donc E0S0 et sans limite seulement.
+- `data/reference/signatures.json` (`tools/signatures.mjs`) : cône signature de chaque 5★, premier cône du guide HoYoLAB ; Clara, Bailu et Jingliu d'après honkai-star-rail.fandom.com. **À chaque nouveau personnage : relancer l'outil et rejouer l'insertion dans la base.**
+- Base (`supabase/classement.sql`) : `classement_envoyer` lit elle-même les eidolons et les cônes du compte enregistré et ignore une catégorie sans droit ; plus aucune écriture directe des notes. Les inscrits et leurs notes sont gardés (catégorie « avant », non montrée), à recalculer une fois. Limite : un joueur peut modifier son propre compte enregistré ; seule une lecture HoYoLAB par le serveur prouverait davantage.
+- Les réglages de simulation du joueur (`surcharge`) ne comptent plus dans la note.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

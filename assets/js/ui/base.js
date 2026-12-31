@@ -283,7 +283,7 @@ export function nomPerso(p) {
   if (!/\{NICKNAME\}/.test(p.nom)) return p.nom;
   return `${Number(p.id) % 2 ? "Pionnier" : "Pionnière"} (${VOIES[p.voie] || p.voie})`;
 }
-const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+export const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const passe = (x) => (!etat.voie || x.voie === etat.voie || x.voie === VOIES[etat.voie]) && (!etat.filtre || norm(`${x.nom} ${x.nomEn} ${x.id && /\{NICKNAME\}/.test(x.nom) ? nomPerso(x) : ""}`).includes(norm(etat.filtre)) || repondA({ ...x, gameId: x.id }, etat.filtre));
 
 async function rendrePersosJeu(ctx, corps) {

@@ -207,23 +207,22 @@ export class NuageSync {
     const { error } = await (await sb()).from("classement_joueurs").delete().eq("user_id", this.user.id);
     if (error) throw error;
   }
-  /** `notes` : [{ perso, banc, note, eidolon, cone, s }]. */
-  async envoyerNotes(notes) {
-    if (!notes.length) return;
-    const maj = new Date().toISOString(), { error } = await (await sb()).from("classement_notes").upsert(notes.map((n) => ({ ...n, user_id: this.user.id, maj })));
-    if (error) throw error;
-  }
-  /** { perso: { place, total } } pour le joueur connecté. */
-  async placesClassement(banc) {
-    const { data, error } = await (await sb()).rpc("classement_places", { p_banc: banc });
-    if (error) throw error;
-    return Object.fromEntries(data.map((x) => [x.perso, x]));
-  }
-  async listeClassement(perso, banc) {
-    const { data, error } = await (await sb()).rpc("classement_liste", { p_perso: perso, p_banc: banc });
+  async appelClassement(nom, args) {
+    const { data, error } = await (await sb()).rpc(`classement_${nom}`, args);
     if (error) throw error;
     return data;
   }
+  /** `notes` : lignesClassement(). La base vérifie les droits dans le compte enregistré : il part donc d'abord. Rend le nombre de lignes acceptées. */
+  async envoyerNotes(notes, banc) {
+    if (!notes.length) return 0;
+    await this.envoyer();
+    return this.appelClassement("envoyer", { p_banc: banc, p_notes: notes });
+  }
+  /** { "perso cat": { place, total } } pour le joueur connecté. */
+  async placesClassement(banc) { return Object.fromEntries((await this.appelClassement("places", { p_banc: banc })).map((x) => [`${x.perso} ${x.cat}`, x])); }
+  /** { "perso cat": { pseudo, note, total } } : le premier de chaque classement. */
+  async premiersClassement(banc) { return Object.fromEntries((await this.appelClassement("premiers", { p_banc: banc })).map((x) => [`${x.perso} ${x.cat}`, x])); }
+  listeClassement(perso, banc, cat) { return this.appelClassement("liste", { p_perso: perso, p_banc: banc, p_cat: cat }); }
 
   planifier() {
     if (!this.configure) return;

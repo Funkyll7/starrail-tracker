@@ -35,7 +35,7 @@ const V = { e: "liste", cur: null, tab: 0, cones: false, el: "", q: "", ch: fals
 const VOIES = ["Destruction", "Chasse", "Érudition", "Harmonie", "Nihilité", "Préservation", "Abondance", "Souvenir", "Allégresse", "Finalité"];
 const COMP = { Normal: "ATQ normale", BPSkill: "Compétence", Ultra: "Ultime", Talent: "Talent", Maze: "Technique", ElationDamage: "Comicompétence", MemospriteSkill: "Compétence de mnémesprit", MemospriteTalent: "Talent de mnémesprit", Finality: "Compétence de la Finalité", Innate: "Trace innée" };
 const EMPL = ["Tête", "Mains", "Corps", "Pieds", "Sphère", "Corde"];
-const STATS = { hp: "PV", atk: "ATQ", def: "DÉF", spd: "VIT", cr: "Taux CRIT", cd: "DGT CRIT", dmg: "Bonus DGT", brk: "Rupture", ehr: "Chances d'app.", res: "RÉS effets", err: "Régén. énergie", heal: "Soins", elation: "Allégresse" };
+export const STATS = { hp: "PV", atk: "ATQ", def: "DÉF", spd: "VIT", cr: "Taux CRIT", cd: "DGT CRIT", dmg: "Bonus DGT", brk: "Rupture", ehr: "Chances d'app.", res: "RÉS effets", err: "Régén. énergie", heal: "Soins", elation: "Allégresse" };
 const TABS = [["Détails", "details"], ["Cône", "cone"], ["Reliques", "reliques"], ["Traces", "traces"], ["Eidolons", "eidolons"]];
 const ico = (d) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const LOUPE = ico("M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20"), FILTRE = ico("M4 6h16M7 12h10M10 18h4"), CRAYON = ico("M4 20h4L19 9l-4-4L4 16z"), DROITE = ico("M9 5l7 7-7 7"), GAUCHE = ico("M15 5l-7 7 7 7");
