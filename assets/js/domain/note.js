@@ -5,14 +5,15 @@
  * avec les mêmes alliés équipés comme la référence, les mêmes ennemis et les mêmes graines pour tous les joueurs. Seul SON équipement change d'un compte à l'autre.
  *   force     temps de la référence (E0, cône du guide) / son temps : tout compte, eidolons et cône compris. 1 = la référence.
  *   reliques  la même mesure contre une référence qui a SES eidolons et SON cône : il ne reste que le niveau, les traces et les reliques.
- *   utiles    améliorations de sous-stats utiles que son panneau montre, au-dessus d'un personnage sans aucune sous-stat (référence : ROLLS_REF).
- * Rang : `reliques` pour un attaquant. Pour un soutien ou un soigneur, `utiles` : au-delà de quelques seuils, ses statistiques changent à peine la durée d'un
+ *   utiles    améliorations de sous-stats utiles que son panneau montre, au-dessus d'un personnage sans aucune sous-stat (`ref` : celles de la référence, 26 au plus).
+ * Rang (demande du joueur, 31/12/2026 : égaler le guide donne S) : banc.seuils, un seuil par lettre et par personnage (tools/tierlist/banc.mjs). Il se compare
+ * à `reliques` pour un attaquant. Pour un soutien ou un soigneur, à `utiles` : au-delà de quelques seuils, ses statistiques changent à peine la durée d'un
  * combat (Ruan Mei : 96,6 % sans aucune sous-stat, 94,2 % avec dix), et l'ordre des tours l'emporterait sur la qualité des reliques.
  * Catégories du classement (demande du joueur, 31/12/2026), toutes rapportées à la même référence :
  *   e0s0   sans eidolon, le même cône facile à avoir pour tous ;   e0s1   sans eidolon, cône signature S1 ;   e2s1   E2 et cône signature S1 ;
  *   libre  le vrai build. e0s1 et e2s1 demandent d'avoir vraiment le cône, et au moins E2 (categories ; la base le revérifie).
  */
-import { equiperReference, ROLLS_REF } from "./sim/reference.js";
+import { equiperReference } from "./sim/reference.js";
 import { ROLLS } from "./sim/palier.js";
 import { kitPour, aDesStats, ajusterMineures, panneauCourant, progression } from "./sim/profils.js";
 import { coneParId, trouverCone } from "./sim/catalogue-cones.js";
@@ -25,13 +26,12 @@ export const COMBATS = 10; // par combat du banc et par version du personnage
 const GRAINE = 50, ETAGE = { chaos: 12, fiction: 4, ombre: 4 };
 /** Alliés qui font rejouer l'attaquant : réglés un peu plus lents que lui, comme dans la tier list (tools/tierlist/echelle.mjs). */
 const AVANCEURS = ["sunday", "bronya"];
-export const RANGS = ["S", "A", "B", "C", "D", "E"];
-/** Améliorations utiles demandées par chaque lettre (soutien et survie). Attaquant : banc.seuils, la note obtenue avec autant d'améliorations. */
-export const SEUILS_UTILES = [32, 26, 20, 13, 6];
+export const RANGS = ["SSS", "SS", "S", "A", "B", "C", "D", "E"];
 export const CATS = ["e0s0", "e0s1", "e2s1", "libre"];
 /** Statistiques montrées au classement, dans l'ordre de l'écran : celles que le guide demande au personnage, cinq au plus. */
 export const STATS = ["atk", "hp", "def", "spd", "cr", "cd", "brk", "elation", "ehr", "res", "err", "heal", "dmg"];
-const rangDe = (v, seuils) => RANGS[seuils.findIndex((s) => v >= s)] || "E";
+/** Lettre d'une note. Arrondi au point, comme à l'écran : la mesure ne dit pas mieux. */
+export const rangDe = ({ role: r, reliques, utiles }, seuils) => RANGS[seuils.findIndex((s) => (r === "attaquant" ? Math.round(reliques * 100) / 100 : utiles) >= s)] || "E";
 
 export const kitDe = (p) => p.kit || kitPour(p);
 /** Saisons du banc → parties à jouer, par mode. `modes` : { chaos, fiction, ombre, arbitrage } (data/modes/*.json). */
@@ -67,8 +67,10 @@ export function ameliorationsUtiles(p, nu) {
   // Valeur d'une amélioration ; stat qui n'existe qu'en principale : la sienne / 11,1, comme pour les autres (43,2 / 3,888 = 64,8 / 5,832).
   const pct = (k) => ((nu.base[k] || 0) * ROLLS[`${k}_pct`].v) / 100;
   const UN = { hp: pct("hp"), atk: pct("atk"), def: pct("def"), spd: ROLLS.spd.v, cr: ROLLS.cr.v, cd: ROLLS.cd.v, brk: ROLLS.brk.v, ehr: 3.888, res: 3.888, err: 1.75, heal: 3.11, dmg: 3.5 };
+  // Au-delà, la statistique n'apporte plus rien : 100 % de Taux CRIT, chances d'application demandées par le guide.
+  const PLAFOND = { cr: 100, ehr: Math.max(nu.stats.ehr || 0, ((guideDe(nu) || {}).cibles || {}).ehr || Infinity) };
   let n = 0;
-  for (const k of demandees(nu)) if (UN[k]) n += (Math.min(k === "cr" ? 100 : Infinity, moi[k] || 0) - (nu.stats[k] || 0)) / UN[k];
+  for (const k of demandees(nu)) if (UN[k]) n += (Math.min(PLAFOND[k] || Infinity, moi[k] || 0) - (nu.stats[k] || 0)) / UN[k];
   return Math.max(0, Math.round(n * 10) / 10);
 }
 
@@ -82,7 +84,7 @@ export function preparerNote(p, { banc, persos, cones, parties, cats = null }) {
   const moi = { ...p, id: kit, kit, modeMain: false, surcharge: undefined }, taches = []; // jamais les réglages de simulation du joueur : le banc est le même pour tous
   // Mêmes eidolons et même cône que la référence : une seule comparaison suffit.
   const pareil = !memes.exEidolon && ref.eidolon === memes.eidolon && (!cone || (String(cone.idJeu) === ref.cone.idJeu && cone.s === ref.cone.s)), versions = pareil ? [ref, moi] : [ref, moi, egal];
-  const r = role({ id: kit, voie: persos[ref.gameId].voie }), numero = {}, stats = {}, utiles = ameliorationsUtiles(p, nu);
+  const r = role({ id: kit, voie: persos[ref.gameId].voie }), numero = {}, stats = {}, utiles = ameliorationsUtiles(p, nu), guide = ameliorationsUtiles(egal, nu);
   if (cats) {
     const sig = (id) => ({ idJeu: id, nom: cones.find((c) => String(c.id) === String(id)).nom, s: 1 }), K = STATS.filter((k) => demandees(nu).slice(0, 5).includes(k));
     const B = { e0s0: ramener(moi, 0, equiperReference(persos, cones, { cone: "accessible" })[kit].cone), ...(cats.e0s1 ? { e0s1: ramener(moi, 0, sig(cats.e0s1)) } : {}), ...(cats.e2s1 ? { e2s1: ramener(moi, 2, sig(cats.e2s1)) } : {}), libre: moi };
@@ -100,17 +102,17 @@ export function preparerNote(p, { banc, persos, cones, parties, cats = null }) {
     for (const a of AVANCEURS) if (a !== kit && personnages[a]) personnages[a] = { ...personnages[a], stats: { ...personnages[a].stats, spd: Math.min(personnages[a].stats.spd, personnages[membres[0]].stats.spd - 4) } };
     parties[mode].forEach((_, k) => taches.push({ v, mode, k, membres, personnages, parties: parties[mode], choix: ((banc.choix[kit] || {})[mode] || [])[k] || null, deb: GRAINE, n: COMBATS }));
   }
-  return { kit, role: r, taches, versions: versions.length, pareil, numero, stats, seuils: (banc.seuils || {})[kit] || null, utiles };
+  return { kit, role: r, taches, versions: versions.length, pareil, numero, stats, seuils: (banc.seuils || {})[kit] || null, utiles, guide };
 }
 
 /** Résultats des tâches (evaluerEquipe, dans l'ordre) → note. */
-export function finirNote({ role: r, taches, versions, pareil, numero, stats, seuils, utiles }, resultats) {
+export function finirNote({ role: r, taches, versions, pareil, numero, stats, seuils, utiles, guide }, resultats) {
   const T = Array.from({ length: versions }, () => []);
   taches.forEach((x, i) => { for (const c of resultats[i].l) T[x.v].push(Math.log(tempsCombat(x.mode, c, resultats[i].limite))); });
   const contre = (a, b = 1) => Math.exp(T[a].reduce((s, y, i) => s + y - T[b][i], 0) / T[b].length);
   const force = contre(0), reliques = contre(pareil ? 0 : 2), c3 = (x) => Math.round(x * 1000) / 1000;
-  const cats = Object.fromEntries(Object.keys(stats).map((c) => [c, { note: c3(r === "attaquant" || c === "libre" ? contre(0, numero[c]) : utiles / ROLLS_REF), stats: stats[c] }]));
-  return { role: r, force, reliques, utiles, rang: r === "attaquant" && seuils ? rangDe(Math.round(reliques * 1000) / 1000, seuils) : rangDe(utiles, SEUILS_UTILES), ref: ROLLS_REF, ...(cats.libre ? { cats } : {}) };
+  const cats = Object.fromEntries(Object.keys(stats).map((c) => [c, { note: c3(r === "attaquant" || c === "libre" ? contre(0, numero[c]) : utiles / guide), stats: stats[c] }]));
+  return { role: r, force, reliques, utiles, rang: seuils ? rangDe({ role: r, reliques, utiles }, seuils) : null, ref: guide, ...(cats.libre ? { cats } : {}) };
 }
 
 /**

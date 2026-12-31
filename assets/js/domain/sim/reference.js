@@ -8,6 +8,7 @@
  *   - le MÊME nombre d'améliorations de sous-stats pour tous (`rolls`), de valeur moyenne, posées selon les objectifs du guide.
  *     (Les panneaux de guides.js supposent tous les objectifs atteints : cela donnerait plus d'améliorations à certains persos qu'à d'autres.)
  *   - `portes` : { gameId: { idJeu, s } }, cône et superposition imposés (note d'un build à cône égal, domain/note.js) ;
+ *   - `nbmax` : améliorations au plus sur une même sous-stat ;
  *   - `ex` : le perso qui a son eidolon d'affinité (actif dès E0).
  */
 import { TRACES_JEU } from "./traces-jeu.js";
@@ -18,12 +19,11 @@ import { ROLLS } from "./palier.js";
 import { CAVERNES, PLANAIRES, statsConfig, lireConfig } from "./sets.js";
 
 export const ROLLS_REF = 26;
-const NBMAX = 14; // améliorations au plus sur une même sous-stat
 const ELEM = { Ice: "ice", Wind: "wind", Fire: "fire", Imaginary: "imag", Thunder: "lightning", Quantum: "quantum", Physical: "phys" };
 const MAIN = { hp_pct: 43.2, atk_pct: 43.2, def_pct: 54, cr: 32.4, cd: 64.8, ehr: 43.2, heal: 34.56, spd: 25.032, dmg: 38.88, brk: 64.8, err: 19.44 };
 const ROLL = { ...Object.fromEntries(Object.entries(ROLLS).map(([k, x]) => [k, x.v])), ehr: 3.888, res: 3.888 }; // valeur moyenne d'une amélioration 5★
 /** `persos` : persos.json, `cones` : liste de cones.json, `guides` : guides en plus par identifiant (bêta) ; un personnage sans guide est passé. */
-export function equiperReference(persos, cones, { rolls = ROLLS_REF, cone = "guide", e4 = 6, ex = "", guides = {}, portes = {} } = {}) {
+export function equiperReference(persos, cones, { rolls = ROLLS_REF, cone = "guide", e4 = 6, ex = "", guides = {}, portes = {}, nbmax = 14 } = {}) {
   const out = {}, gratuit = (c) => c.rarete === 4 || /^24/.test(String(c.id));
   const liste = (id) => ((guides[id] || GUIDES[id] || GUIDES_JEU[id] || { cones: [] }).cones).map((x) => cones.find((c) => Number(c.id) === Number(x))).filter(Boolean);
   const defaut = (voie) => { const n = {}; for (const p of Object.values(persos)) if (p.voie === voie) { const c = liste(String(p.id)).find(gratuit); if (c) n[c.id] = (n[c.id] || 0) + 1; } return cones.find((c) => String(c.id) === Object.entries(n).sort((a, b) => b[1] - a[1])[0][0]); };
@@ -49,14 +49,14 @@ export function equiperReference(persos, cones, { rolls = ROLLS_REF, cone = "gui
       spd: b.spd * (1 + (pct.spd_pct || 0) / 100) + (pct.plat || 0) + (r.spd || 0) * ROLL.spd, cr: 5 + q("cr"), cd: 50 + q("cd"), dmg: pct.dmg || 0, brk: q("brk"), err: pct.err || 0, ehr: q("ehr"), res: q("res"), heal: pct.heal || 0, elation: pct.elation || 0 }; };
     // Budget : d'abord les seuils du guide (VIT, chances d'application), puis la sous-stat la plus utile parmi celles du guide.
     const r = {}; let reste = rolls; const pose = (k) => { r[k] = (r[k] || 0) + 1; reste--; };
-    for (const k of ["spd", "ehr"]) while (cib[k] && reste > 0 && (r[k] || 0) < NBMAX && calc(r)[k] < cib[k] - 0.5) pose(k);
+    for (const k of ["spd", "ehr"]) while (cib[k] && reste > 0 && (r[k] || 0) < nbmax && calc(r)[k] < cib[k] - 0.5) pose(k);
     const libres = subs.filter((k) => ROLL[k]), st = ["atk_pct", "hp_pct", "def_pct"].find((k) => libres.includes(k));
     const cle = st ? st.split("_")[0] : "atk", crit = libres.includes("cr") || libres.includes("cd");
     const force = (s) => s[cle] * (1 + Math.min(100, s.cr) / 100 * s.cd / 100) * (libres.includes("brk") ? 1 + s.brk / 100 : 1);
     const poete = sets.some((x) => /Poétesse/.test(x.nom));
     // Ensuite : la sous-stat la plus loin de son objectif du guide ; objectifs atteints (ou absents) : celle qui rapporte le plus.
     while (reste > 0) {
-      const c = [...new Set([...libres, ...Object.keys(cib).map((k) => (["atk", "hp", "def"].includes(k) ? k + "_pct" : k))])].filter((k) => ROLL[k] && (r[k] || 0) < NBMAX && !((k === "spd" || k === "ehr") && (poete || cib[k])) && !(k === "cr" && calc(r).cr >= 100));
+      const c = [...new Set([...libres, ...Object.keys(cib).map((k) => (["atk", "hp", "def"].includes(k) ? k + "_pct" : k))])].filter((k) => ROLL[k] && (r[k] || 0) < nbmax && !((k === "spd" || k === "ehr") && (poete || cib[k])) && !(k === "cr" && calc(r).cr >= 100));
       if (!c.length) break;
       const v = calc(r), part = (k) => { const q = k.replace("_pct", ""); return cib[q] ? v[q] / cib[q] : 1; };
       const loin = c.filter((k) => part(k) < 0.995).sort((x, y) => part(x) - part(y))[0];

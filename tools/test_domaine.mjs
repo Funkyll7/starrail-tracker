@@ -827,7 +827,7 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
 
 /* --- Note du build : banc, améliorations utiles, calcul --- */
 {
-  const { preparerNote, finirNote, partiesDuBanc, lignesClassement, categories, STATS, COMBATS } = await import("../assets/js/domain/note.js");
+  const { preparerNote, finirNote, partiesDuBanc, lignesClassement, categories, rangDe, STATS, COMBATS } = await import("../assets/js/domain/note.js");
   const { compteReference } = await import("./tierlist/reference.mjs");
   const lireD = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), "utf8"));
   const banc = lireD("reference/banc-note"), persos = lireD("reference/persos").persos, cones = Object.values(lireD("reference/cones").cones), parties = partiesDuBanc(banc, Object.fromEntries(Object.keys(banc.saisons).map((m) => [m, lireD(`modes/${m}`)])));
@@ -835,7 +835,8 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
   ok("note : banc de la dernière tier list, une équipe de quatre par mode, seuils décroissants", () => {
     assert.equal(banc.version, lireD("tierlist/index").versions[0].id, "relancer tools/tierlist/banc.mjs");
     for (const [x, e] of Object.entries(banc.equipes)) for (const [mode, m] of Object.entries(e)) assert.ok(parties[mode].length && new Set(m).size === 4 && m.includes(x) && m.every((y) => P[y]), `${x} ${mode}`);
-    for (const [x, s] of Object.entries(banc.seuils)) assert.ok(s.length === 5 && s.every((v, i) => !i || v < s[i - 1]), x);
+    for (const [x, s] of Object.entries(banc.seuils)) assert.ok(s.length === 7 && s.every((v, i) => !i || v < s[i - 1]), x);
+    assert.deepEqual(Object.keys(banc.seuils).sort(), Object.keys(banc.equipes).sort());
   });
   const { temoin } = await import("./tierlist/temoin.mjs");
   ok("note : même calcul que les notes déjà classées", () => {
@@ -848,14 +849,17 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
       assert.ok(Math.abs(preparerNote(p, D).utiles - pose) < 0.2, `${x} ${rolls} ${cone}`);
     }
   });
-  ok("note : la référence vaut 100 % et A ; deux fois plus vite vaut 200 % et S ; eidolons comparés à part", () => {
+  ok("note : la référence vaut 100 % et S ; deux fois plus vite vaut 200 % et SSS ; eidolons comparés à part", () => {
     const jouer = (x, t) => x.taches.map((y) => ({ limite: 1e4, l: Array(COMBATS).fill({ v: 1, p: 40000, av: t[y.v] }) }));
     const a = preparerNote(P.castorice, D), b = preparerNote({ ...P.castorice, eidolon: 2 }, D);
     assert.equal(a.versions, 2);
-    assert.deepEqual([finirNote(a, jouer(a, [500, 500])).rang, finirNote(a, jouer(a, [500, 250])).rang], ["A", "S"]);
+    assert.deepEqual([finirNote(a, jouer(a, [500, 500])).rang, finirNote(a, jouer(a, [500, 250])).rang], ["S", "SSS"]);
     const r = finirNote(b, jouer(b, [600, 300, 300]));
-    assert.deepEqual([r.force, r.reliques, r.rang].map((v) => (v.toFixed ? Number(v.toFixed(6)) : v)), [2, 1, "A"]);
+    assert.deepEqual([r.force, r.reliques, r.rang].map((v) => (v.toFixed ? Number(v.toFixed(6)) : v)), [2, 1, "S"]);
     assert.equal(preparerNote({ ...P.castorice, stats: {} }, D), null);
+  });
+  ok("note : égaler le guide donne S à chaque soutien, même s'il n'utilise que peu d'améliorations", () => {
+    for (const x of Object.keys(banc.equipes)) { const { role, guide } = preparerNote(P[x], D); if (role !== "attaquant") assert.equal(rangDe({ role, utiles: guide }, banc.seuils[x]), "S", x); }
   });
   const sig = lireD("reference/signatures").cones;
   ok("classement : quatre catégories, eidolons et cône ramenés, réglages de simulation ignorés", () => {
