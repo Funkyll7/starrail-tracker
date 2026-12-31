@@ -3165,6 +3165,12 @@ Les quatre versions (4.8, 4.7, 4.6, 4.5), même règle de calcul. 4.8 : Tribbie 
 Mars 7 (Chasse) et le Pionnier de l'Allégresse sont classés soutiens : l'outil « Guide stratégique » de HoYoLAB (`avatar_number_type`) les y met dans toutes ses équipes relevées, et nos autres rôles y concordent. Mars 7 reste E (15 %).
 Le rang se calcule sur le chiffre arrondi qui est affiché. Restent inexpliqués : le bas rang de Ruan Mei et de Mars 7 (« ? »).
 
+### 1.246.0 : un fond par personnage sur PC
+
+105 fonds 2400 × 1080, bêta 5.0 comprise (`assets/img/fonds/`) : affiche officielle sans nom, logo ni étoiles, personnage au centre, décor prolongé des deux côtés. Outils, adresses des affiches et réglages par personnage : `tools/fonds_persos/`.
+`ui/personnages.js` : `fond(p)`, et `DECALE` quand une arme ou un compagnon tombait derrière un panneau. Sans fichier (personnage récent), l'illustration revient. Téléphone inchangé.
+Affiches de la 5.0 (scène dans un cercle) : `rond.py`. Le joueur a validé les 105 fonds le 31/12/2026.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

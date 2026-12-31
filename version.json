@@ -1,10 +1,17 @@
 {
-  "version": "1.245.3",
+  "version": "1.246.0",
   "date": "2026-12-31",
   "notes": [
-    "Tier list : tout est recalculé avec le simulateur corrigé, et Mars 7 (Chasse) et le Pionnier de l'Allégresse passent chez les soutiens"
+    "Personnages sur PC : l'affiche officielle de chaque personnage occupe tout l'écran, avec un décor qui la prolonge. Ceux de la bêta 5.0 aussi"
   ],
   "historique": [
+    {
+      "version": "1.246.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Personnages sur PC : l'affiche officielle de chaque personnage occupe tout l'écran, avec un décor qui la prolonge. Ceux de la bêta 5.0 aussi"
+      ]
+    },
     {
       "version": "1.245.3",
       "date": "2026-12-31",
