@@ -7,7 +7,7 @@
  *   ce nombre, `version` + une entrée `historique` dans version.json, et
  *   VERSION dans sw.js (`funkyllrail-<version>`). npm test vérifie qu'ils concordent.
  */
-export const APP_VERSION = "1.247.0";
+export const APP_VERSION = "1.248.0";
 
 export const CONFIG = {
   /** Dépôt où le site enregistre le compte (même principe que Funkylldex). */
@@ -16,8 +16,6 @@ export const CONFIG = {
     repo: "starrail-tracker",
     branch: "main",
     path: "data/compte.json",
-    /** Workflow d'import UID côté GitHub (secours si l'appel direct est bloqué). */
-    workflowImport: "import-uid.yml",
     /** Attendre que l'utilisateur ait fini de taper avant de commiter. */
     delayMs: 4000,
     /** …mais jamais plus longtemps que ça après la première modification. */

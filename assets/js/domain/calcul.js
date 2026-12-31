@@ -13,6 +13,7 @@ import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
 import { SURVIE, meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference, gagneNote, bilanEssais, meilleureFacon, reglerMain, seJoueALaMain, departsDivers, scoreEtage, candidatDe } from "./sim/modes.js";
 
+import { BancAvenir } from "./avenir.js";
 import { guideUtile, appliquerBuild } from "./sim/builds.js";
 import { explorer, valeurCombat } from "./sim/exploration.js";
 
@@ -280,7 +281,7 @@ function departsMode(propre, ids) {
 export async function explorerMode(pool, propre, parties, { essais, fin, graine = 1, lot = 48, surMieux = () => {}, auto = null }) {
   const { mode, saison, niv, difficulte, personnages, DATA } = propre;
   const ids = [...new Set(vivier(personnages, propre.exclus || [], { voies: true }))];
-  if (!auto) await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, DATA } }))); // une fois par cœur
+  if (!auto) await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, nouveaux: propre.nouveaux, DATA } }))); // une fois par cœur
   const objectifs = objectifsEtage(mode, parties), cyclesMax = parties[0].niv.cycles || 0;
   const deps = departsMode(propre, ids), acquis = DATA.synergies && DATA.synergies[mode];
   // Répertoire : les bonnes équipes déjà connues de cet étage, puis celles des autres étages du mode ; elles sont jouées avec les builds du compte.
@@ -481,7 +482,7 @@ async function centEssais(pool, propre, res, parties, objectifs, cyclesMax, prog
     res.equipes.forEach((equipe, k) => choix(mains[k]).forEach((main) => { taches.push({ type: "mode-rejouer", data: { tache: { k, equipe, deb, n: PAS, main } } }); noms.push(fait(k, main)); }));
   }
   progres({ etape: "100 combats", fait: 0, total: taches.length });
-  await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, DATA } }))); // une fois par cœur
+  await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, nouveaux: propre.nouveaux, DATA } }))); // une fois par cœur
   const l = await executerSur(pool, taches, (f, t) => progres({ etape: "100 combats", fait: f, total: t }));
   const bilanDe = (qui) => bilanEssais(mode, objectifs, res.equipes.map((_, k) => { const n = fait(k, mains[k].filter((id) => qui.includes(id))); return l.filter((x, i) => noms[i] === n).flat(); }), cyclesMax);
   const bilan = bilanDe([]), tous = [...new Set(mains.flat())].sort();
@@ -626,3 +627,43 @@ function apercuSansDoublon(vus, objectifs, cyclesMax) {
   };
 }
 
+/**
+ * Page Pulls : chaque personnage que le joueur n'a pas, essayé dans son compte, mode par mode (avenir.js).
+ * `modes` : [{ mode, saison, niv, difficulte, forces }] ; `nouveaux` : { id: personnage équipé }.
+ * `progres({ part, mode, id, parMode })` : avancement (0 à 1) et résultats des modes déjà finis. Rend { mode: { id: { g, et, noeuds, aide } } }.
+ */
+export async function chercherPulls({ modes, personnages, nouveaux, attaquants, DATA, equipesRef, synergies, signal, deja = {} }, progres = () => {}) {
+  const coeurs = (typeof navigator !== "undefined" && navigator.hardwareConcurrency) || 2, ids = Object.keys(nouveaux), parMode = { ...deja };
+  const pool = Array.from({ length: Math.max(1, Math.min(12, coeurs)) }, ouvrier), persos = { ...personnages, ...nouveaux }, donnees = { ...DATA, synergies };
+  let arreter;
+  const arret = new Promise((_, ko) => { arreter = () => ko(new DOMException("Recherche annulée", "AbortError")); });
+  arret.catch(() => {});
+  if (signal) { if (signal.aborted) arreter(); signal.addEventListener("abort", arreter, { once: true }); }
+  const attendre = (p) => Promise.race([p, arret]);
+  try {
+    for (const [i, m] of modes.entries()) {
+      const dire = (part, id = null) => progres({ part: (i + part) / modes.length, mode: m.mode, id, parMode });
+      const propre = { ...m, personnages, nouveaux, equipesRef: { compte: m.equipes || [], ...equipesRef }, DATA: donnees }, parties = moitiesDe(m.mode, m.saison, m.niv, m.difficulte);
+      if (new Set(vivier(personnages)).size < 4 * parties.length) continue; // trop peu de personnages pour ce mode
+      const res = (parMode[m.mode] ||= {}), reste = ids.filter((x) => !res[x]);
+      if (!reste.length) continue;
+      dire(0);
+      const base = await attendre(explorerMode(pool, propre, parties, { essais: Math.max(900, ESSAIS_PAR_NOEUD[m.mode] * parties.length), fin: Date.now() + BUDGET_MODE_MS, surMieux: (_, part) => dire(part * 0.2) }));
+      if (!base.meilleures.length) { delete parMode[m.mode]; continue; }
+      const jouer = (t) => attendre(executerSur(pool, t.map((x) => ({ type: "mode-eval", data: { ...x, avec: x.membres.find((y) => nouveaux[y]) || null } }))));
+      const banc = new BancAvenir({ mode: m.mode, nb: parties.length, vus: base.vus, jouer, personne: (id) => personneDe(persos[id]) });
+      const miens = vivier(personnages, [], { voies: true }), rang = miens.map((x) => ({ membres: [x], note: (m.forces || {})[x] ?? 0.4 }));
+      for (const X of reste) {
+        dire(1 - (0.8 * reste.filter((x) => !res[x]).length) / ids.length, X);
+        await banc.trier(X, { refs: amorcesReference(equipesRef, [...miens, X], rang).filter((e) => e.includes(X)).slice(0, 16) });
+        await banc.approfondir(X); // pour tous : à l'essai, Himeko • Nova passait de 0 après le tri à 10 % ensuite (Fantômes 3023)
+        res[X] = { ...((await banc.gain(X)) || { g: 0, et: 0, noeuds: [] }), aide: banc.aide(X, attaquants) };
+        banc.avec.delete(X);
+        progres({ parMode, fini: true }); // gardé tout de suite : un arrêt ne perd que le personnage en cours
+      }
+    }
+    return parMode;
+  } finally {
+    for (const w of pool) w.terminate();
+  }
+}

@@ -5,7 +5,7 @@
 
 ---
 
-Tu reprends le projet **Layrical** (dépôt courant). **Démarre en mode plan (rien n'est lancé ni modifié).** Lis d'abord, dans cet ordre et sans tout recopier : `docs/handoff.md` (passation en six parties : c'est ta mémoire, ne relis aucune ancienne conversation), `CLAUDE.md`, la fin de `PROJET.md` (section « 8 bis. En attente » et les 10 dernières entrées), `data/modes/calage.json` (`parMode`, `historique`, `runsReelles`).
+Tu reprends le projet **Layrical** (dépôt courant). **Démarre en mode plan (rien n'est lancé ni modifié).** Lis d'abord, dans cet ordre et sans tout recopier : `docs/handoff.md` (passation en six parties : c'est ta mémoire, ne relis aucune ancienne conversation), `CLAUDE.md`, la fin de `PROJET.md` (section « 8 bis. En attente » et les 10 dernières entrées), `data/modes/calage.json` (`parMode`, `historique`, `prive/records.json`).
 
 ## Ta mission : analyser le projet, pas le modifier tout de suite
 Produis un **audit** en 3 temps, puis attends mon feu vert avant de changer du code.

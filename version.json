@@ -1,15 +1,23 @@
 {
-  "version": "1.247.0",
+  "version": "1.248.0",
   "date": "2026-12-31",
   "notes": [
     "Personnages sur PC : l'affiche officielle de chaque personnage occupe tout l'écran, avec un décor qui la prolonge. Ceux de la bêta 5.0 aussi"
   ],
   "historique": [
     {
-      "version": "1.247.0",
+      "version": "1.248.0",
       "date": "2026-12-31",
       "notes": [
         "Personnages sur PC : l'affiche officielle de chaque personnage occupe tout l'écran, avec un décor qui la prolonge. Ceux de la bêta 5.0 aussi"
+      ]
+    },
+    {
+      "version": "1.247.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Nouvelle page Pulls : les bannières en cours et annoncées, et le personnage qui améliore le plus ton compte, calculé sur tes équipes dans les 4 modes.",
+        "Vie privée : le dépôt du site ne contient plus aucun compte de joueur ; les essais du simulateur utilisent un compte inventé."
       ]
     },
     {

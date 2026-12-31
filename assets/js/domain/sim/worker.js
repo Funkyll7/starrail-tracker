@@ -58,7 +58,11 @@ self.onmessage = (e) => {
       donnees = data; // compte et ennemis gardés : les tâches « mode-rejouer » n'envoient que l'équipe
       res = true;
     } else if (type === "mode-eval") {
-      res = evaluerEquipe(donnees, data);
+      if (data.avec) { // page Pulls : un personnage que le joueur n'a pas, avec ses effets de compte
+        const x = ((donnees.essai ||= {})[data.avec] ||= { ...donnees, personnages: { ...donnees.personnages, [data.avec]: donnees.nouveaux[data.avec] } });
+        definirGlobaux(globauxDuCompte(x.personnages));
+        try { res = evaluerEquipe(x, data); } finally { definirGlobaux(globauxDuCompte(donnees.personnages)); }
+      } else res = evaluerEquipe(donnees, data);
     } else if (type === "mode-rejouer") {
       res = rejouerNoeud(donnees, data.tache);
     } else if (type === "mode") {

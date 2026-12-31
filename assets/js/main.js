@@ -14,6 +14,7 @@ import { rendreCombats, bande } from "./ui/combats.js";
 import { rendrePersonnages, ouvrirPerso } from "./ui/personnages.js";
 import { rendreInfos } from "./ui/infos.js";
 import { rendreTierlist } from "./ui/tierlist.js";
+import { rendrePulls } from "./ui/pulls.js";
 import { rendreCompte, quitterCompte, connexion, photo } from "./ui/moncompte.js";
 import { reprendreLien, releverVoie, voiesEnCours, motVoies } from "./ui/liaison.js";
 import { rendreOmbre } from "./ui/ombre.js";
@@ -26,11 +27,13 @@ import { calculEnCours } from "./domain/calcul.js";
 import { installerBandeau, accueillirNouvelleVersion } from "./ui/maj.js";
 import { t as trad, EN, changerLangue, langueChargee, dictionnaire } from "./core/langue.js";
 
-/** Les cinq entrées du menu du bas, et la première adresse de chacune. */
-const MENU = [["accueil", "Combats", "accueil"], ["personnages", "Personnages", "personnages"], ["tierlist", "Tier list", "tierlist"], ["base", "Infos du jeu", "base"], ["reglages", "Compte", "reglages"]];
+/** Les entrées du menu, et la première adresse de chacune. */
+const MENU = [["accueil", "Combats", "accueil"], ["personnages", "Personnages", "personnages"], ["pulls", "Pulls", "pulls"], ["tierlist", "Tier list", "tierlist"], ["base", "Infos du jeu", "base"], ["reglages", "Compte", "reglages"]];
 const MODES = { "mode-chaos": "chaos", "mode-fiction": "fiction", "mode-ombre": "ombre", "mode-arbitrage": "arbitrage" };
+/** Pages sans onglet sur téléphone. */
+const BAS = new Set(["pulls", "tierlist"]);
 /** Adresse → page de la coque. */
-const PAGE = { accueil: "combats", personnages: "personnages", tierlist: "tierlist", base: "infos", savoir: "infos", reglages: "compte", hoyolab: "compte" };
+const PAGE = { accueil: "combats", personnages: "personnages", pulls: "pulls", tierlist: "tierlist", base: "infos", savoir: "infos", reglages: "compte", hoyolab: "compte" };
 const SUIVI = ["equipes", "palier", "top3", "runs"];
 /** Anciennes adresses (?onglet=equipes…) → nouvelles pages. */
 const ANCIENS = { compte: ["personnages"], equipes: ["mode-ombre", "equipes"], runs: ["mode-ombre", "runs"], palier: ["mode-ombre", "palier"], top3: ["mode-ombre", "top3"] };
@@ -94,6 +97,7 @@ const ctx = {
     else if (A.page === "compte") rendreCompte(ctx, !neuf);
     else if (A.page === "infos") rendreInfos(ctx, !neuf);
     else if (A.page === "tierlist") rendreTierlist(!neuf);
+    else if (A.page === "pulls") rendrePulls(ctx, !neuf);
     else {
       const vue = el("vue"), y = vue.scrollTop;
       montrerVue();
@@ -135,8 +139,8 @@ function entete() {
   if (el("haut").innerHTML !== x) el("haut").innerHTML = x;
 }
 function menu() {
-  // Téléphone : quatre onglets, cinq se touchent à 360 px. La tier list s'y ouvre depuis Infos du jeu.
-  const p = PAGE[ctx.onglet] || "combats", k = !A.pc && p === "tierlist" ? "infos" : p, cle = `${k}${A.pc}`, x = MENU.filter(([o]) => A.pc || o !== "tierlist").map(([o, nom, ico]) => `<button data-na="${o}" aria-current="${PAGE[o] === k}"><i class="mi" style="--i:url(${new URL(`assets/img/icones/nav-${ico}.webp`, document.baseURI)})"></i>${trad(nom)}</button>`).join("");
+  // Téléphone : quatre onglets, cinq se touchent à 360 px. La tier list et les pulls s'y ouvrent depuis Infos du jeu.
+  const p = PAGE[ctx.onglet] || "combats", k = !A.pc && BAS.has(p) ? "infos" : p, cle = `${k}${A.pc}`, x = MENU.filter(([o]) => A.pc || !BAS.has(o)).map(([o, nom, ico]) => `<button data-na="${o}" aria-current="${PAGE[o] === k}"><i class="mi" style="--i:url(${new URL(`assets/img/icones/nav-${ico}.webp`, document.baseURI)})"></i>${trad(nom)}</button>`).join("");
   if (el("nav").dataset.k === cle) return;
   el("nav").dataset.k = cle;
   el("nav").innerHTML = x;

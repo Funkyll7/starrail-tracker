@@ -6,7 +6,7 @@
 ## 1. En une phrase
 
 Un site statique (GitHub Pages, modules ES, aucun build) qui garde le compte
-Honkai: Star Rail dans `data/compte.json`, simule le Nœud 2 de l'Ombre
+Honkai: Star Rail (navigateur et compte en ligne, jamais dans le dépôt), simule le Nœud 2 de l'Ombre
 apocalyptique 4.7 et dit quelles sous-stats farmer pour atteindre un score.
 
 ## 2. Arborescence
@@ -52,14 +52,12 @@ assets/js/
     top3.js                 Fantômes de l'apocalypse > Top 3 (les 3 meilleures possibilités du compte)
     reglages.js             onglet Réglages (jeton, sauvegardes, calage)
 data/
-  compte.json               LE COMPTE (écrit par le site)
-  boss/as-4.7-noeud2.json   mécaniques, ensemble calé, runs réelles de référence
+  boss/as-4.7-noeud2.json   mécaniques, ensemble calé
   reference/                GÉNÉRÉ par tools/extraire_donnees.py (données du jeu 4.7, en français) :
     persos.json             101 persos : base niv. 80, compétences (texte + valeurs), traces, eidolons
     cones.json              174 cônes : base niv. 80, passif S1→S5, bonus de stats
     sets.json               64 sets : textes 2p/4p, bonus de stats
-  import/                   réponses Mihomo brutes écrites par le workflow Import UID
-.github/workflows/import-uid.yml   secours d'import côté GitHub
+prive/                      vrais comptes et vrais records, ignoré par git (facultatif, lu par les tests)
 tools/
   extraire_donnees.py       données du jeu (StarRailRes) → data/reference/ + kits-auto.js + eidolons-jeu.js
   battle.py                 ANCIENNE référence Python (figée au 2026-11-29 ; le JS fait foi depuis)
@@ -79,7 +77,7 @@ package.json                uniquement `"type": "module"` pour Node (tests) — 
 - Unités : le **compte** stocke ce que le jeu affiche (51,5 pour 51,5 %) ; le **simulateur**
   travaille en fractions (0,515). La conversion est dans `domain/sim/profils.js`, nulle part ailleurs.
 
-## 4. Données : `data/compte.json`
+## 4. Données : le compte (format de l'export du site)
 
 ```jsonc
 {
@@ -420,7 +418,7 @@ lignes (on garde le max). Le Pionnier a les ids 8001–8008 (Souvenir : 8007/800
 un nom qui peut être le pseudo du joueur : on se fie à l'id.
 
 Le CORS de l'API n'a pas pu être vérifié depuis l'environnement de développement :
-d'où les deux secours (collage, workflow GitHub).
+d'où le secours (collage). Le workflow « Import UID », qui écrivait la vitrine dans ce dépôt public, est retiré.
 
 ## 7 bis. Mises à jour du site
 
@@ -882,7 +880,7 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   * Sans multiplicateur, l'équipe de Phaénon (données complètes) met 15 cycles en Mémoire du chaos
     pour 7 en vrai : écart ×2 environ, contre ×6 pour les équipes dont les cônes / eidolons manquent.
 
-- **2026-12-02** — version 1.38.3 : import de la vitrine (UID 716650153) par GitHub Actions.
+- **2026-12-02** — version 1.38.3 : import de la vitrine (UID masqué) par GitHub Actions.
   * 8 persos mis à jour depuis Mihomo : Kafka, Ruan Mei (Messager 4 pièces), Dan Heng • PT, Feixiao
     (E0, Exploration de la mer stellaire S5), Aha (E1, L'Odyssée de Champi S5, Actrice des songes
     étoilés 4 pièces), Hook, Natasha, March 7th (Imaginaire). Aha et March 7th rattachés à leur fiche
@@ -1756,7 +1754,7 @@ Plan du § 8 bis, étape 1. Choix du joueur : nouveau projet Supabase, connexion
 
 ### 1.93.0 — compte vide par défaut, admin réservé à Funkyll, synchro GitHub retirée (2026-12-16)
 Le joueur s'est connecté avec Discord (« Connecté en tant que funky1. Tout est enregistré dans ton compte. »). Demandes : chaque visiteur part de zéro, seul son compte a les droits d'admin (calage et revue du simulateur), et la synchro GitHub ne sert plus.
-- compte.js : data/compte.json n'est plus chargé (c'était le compte de Funkyll pour tout le monde). Une fois (clé `srt.base-vide-1`) : la copie locale du compte de Funkyll (joueur.uid 716650153) chez un visiteur non connecté est effacée ; le vrai compte est dans Supabase. Le fichier reste dans le dépôt.
+- compte.js : data/compte.json n'est plus chargé (c'était le compte de Funkyll pour tout le monde). Une fois (clé `srt.base-vide-1`) : la copie locale du compte de Funkyll (joueur.uid masqué) chez un visiteur non connecté est effacée ; le vrai compte est dans Supabase. Le fichier reste dans le dépôt.
 - Admin : table `public.admins (user_id → auth.users)`, RLS « chacun ne voit que sa ligne » ; `NuageSync.lireAdmin()`, `ctx.estAdmin()`. Réservé à l'admin : croix ✗ de la revue (revue.js), onglet « Mes croix ✗ » (savoir.js), carte « Boss simulé » / calage (réglages). Contrôle côté site seulement : ces données restent propres à chaque compte, rien de partagé n'est modifiable par un autre joueur.
 - Synchro GitHub : plus utilisée ni affichée (main.js `SANS_SYNC`, réglages `AFFICHER_GITHUB = false`) ; le code de GitHubSync reste. L'import UID par GitHub Actions reste désactivé sans jeton.
 
@@ -2690,21 +2688,21 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Râle d'agonie (DGT à 10 %) réservé au Guide : il touchait tout allié sauvé d'un coup fatal.
 - Résultat : 3 467 (3 119-3 644 du pire au meilleur, 200 combats) pour 3 511, 18,5 % des combats au moins aussi bons, sans multiplicateur. `reels.mjs` affiche maintenant les vrais extrêmes (avant : 80 % des combats) et la part des combats au moins aussi bons. Encore refusé : 3022 stellaire nœud 1 (3 778 au mieux pour 3 849).
 
-### 1.191.1 (2026-12-27) — recherche arrêtée par un tour d'Ica (compte Ourzon, Chaos 1037 étage 12)
+### 1.191.1 (2026-12-27) — recherche arrêtée par un tour d'Ica (compte ami A, Chaos 1037 étage 12)
 - **Erreur** : « Cannot read properties of undefined (reading 'turn') ». Ica, le mnémesprit de Hyacine, n'a pas de tour (VIT 0 : `AvatarServantConfig` 11409, `SpeedBase` 0, `SpeedInherit` 0), donc pas de fonction `turn`.
 - **Cause** : au changement de vague de la Mémoire du chaos, le compteur de chaque unité repart à `10000 / VIT` ; celui d'Ica passait d'infini à 10 000. Avec assez d'avances d'action pour toute l'équipe (cône « Ça n'arrête pas de danser ! »), son tour arrivait et le combat plantait. Un seul combat planté arrêtait toute la recherche.
 - **Correction** : compteur d'Ica verrouillé à l'infini à sa création (`hyaIca`), donc pour toutes les remises à zéro et les actions immédiates (le Mécanoïde épéiste avait le même défaut).
 - **Vérifié** : deux tests dans `test_persos.mjs`, qui échouent sur la 1.191.0 ; combats tirés au hasard sur les deux comptes secondaires, résultats identiques à la 1.191.0 quand elle ne plantait pas. Aucun changement de calage.
 
 ### 1.192.0 (2026-12-27) — recherche stable, Délire, Moze et Robin • Summeretto au changement de vague
-- **Instabilité prouvée** (compte Ourzon, Chaos 1037 étage 12 stellaire, vraie page) : deux recherches de suite donnaient deux répartitions différentes, la première à 0 % de victoires, la seconde à 90 %. La première est enregistrée au compte, change les départs de la suivante, et rien ne les comparait ; la limite de 70 s coupait aussi la recherche.
+- **Instabilité prouvée** (compte ami A, Chaos 1037 étage 12 stellaire, vraie page) : deux recherches de suite donnaient deux répartitions différentes, la première à 0 % de victoires, la seconde à 90 %. La première est enregistrée au compte, change les départs de la suivante, et rien ne les comparait ; la limite de 70 s coupait aussi la recherche.
 - **Duel final** (`departager`, `calcul.js`) : les 3 meilleures répartitions en auto, les mêmes et les 3 meilleures à la main, et celles déjà enregistrées sur l'étage (`repartitionsDuCompte` : record en jeu, meilleure simulation) jouent les mêmes combats neufs, 24 puis 72 pour les têtes. Une répartition enregistrée ne cède qu'à une nettement meilleure (0,1 étoile attendue, sinon deux erreurs types). Limite de temps : 120 s.
 - **Garde-fou** (agent neuf) : moteur accepté (7 455 combats avec Moze / Robin • Summeretto sans plantage, 600 équipes hors Fiction identiques) ; duel refusé puis corrigé : partie Stellaire seule (`tierce`), records des trois Cavaliers réunis, bénédiction choisie sur 12 combats, toute candidate nettement meilleure. Robin • Summeretto à terre emporte maintenant la Liesse et les Gazouilleurs. Reste : en Fiction pure, si Moze finit la vague pendant son propre tour, ses 30 % sont perdus.
-- **Mesuré après** : stellaire, 3 recherches de suite, même répartition à 87-90 % de victoires ; Chaos 12 normal (Ourzon), Ombre 30224 et Fiction 20284 (Vhali), 2 recherches de suite, mêmes équipes.
+- **Mesuré après** : stellaire, 3 recherches de suite, même répartition à 87-90 % de victoires ; Chaos 12 normal (ami A), Ombre 30224 et Fiction 20284 (ami B), 2 recherches de suite, mêmes équipes.
 - **Délire** (`feverFrappe`) : le jeu compte 3 points par cible de toute l'attaque (`Plus2AddOn_Sub`, OnAfterAttack, `SetDynamicValueByAttackTargetCount`) ; les rebonds n'étaient comptés que pour la première frappe.
 - **Moze** (`mozeVague`) : `OnWaveMonster` retire `InShadowModifier`, puis « Pointe de dague » avance de 30 % à chaque vague (seulement au début du combat avant). **Robin • Summeretto** : compteur verrouillé pendant la Liesse (`LockActionDelayChange`, `SetEntityActionState false`).
-- **Records des comptes secondaires** (F = 1, 200 combats, après correction). Atteints ou dépassés : Ourzon Fiction 20283 (99 % et 100 %), Chaos 1037 étage 11 en auto (2 cycles, 30 %) ; Vhali Chaos 1037 étage 10 (3 cycles, 99 %), Fiction 20283 (100 % et 90 %), 20284 n2 (17 920, 90 %), Ombre 30224 (909, 24 %).
-  **Refusés**, réel puis simulé (min-médiane-max) : Fiction 20284 n1 Ourzon 20 080 / 7 200-9 812-16 540, Vhali 17 120 / 7 200-9 308-13 681 (médiane 8 103 avant) ; 20284 n2 Ourzon 27 040 / 24 010-24 146-25 429 ; Ombre 30223 Ourzon n1 3 263 / 3 007-3 122-3 218, n2 3 867 / 3 676-3 707-3 750 ; Vhali n1 3 399 / 599-2 977-3 278, n2 3 674 / 3 480-3 598-3 642. Cause non trouvée : une vidéo du nœud 1 de la Fiction 20284 est la donnée la plus utile. L'Ombre 30224 d'Ourzon (21 points, un seul nœud) ne sert pas de référence.
+- **Records des comptes secondaires** (F = 1, 200 combats, après correction). Atteints ou dépassés : ami A Fiction 20283 (99 % et 100 %), Chaos 1037 étage 11 en auto (2 cycles, 30 %) ; ami B Chaos 1037 étage 10 (3 cycles, 99 %), Fiction 20283 (100 % et 90 %), 20284 n2 (17 920, 90 %), Ombre 30224 (909, 24 %).
+  **Refusés**, réel puis simulé (min-médiane-max) : Fiction 20284 n1 ami A 20 080 / 7 200-9 812-16 540, ami B 17 120 / 7 200-9 308-13 681 (médiane 8 103 avant) ; 20284 n2 ami A 27 040 / 24 010-24 146-25 429 ; Ombre 30223 ami A n1 3 263 / 3 007-3 122-3 218, n2 3 867 / 3 676-3 707-3 750 ; ami B n1 3 399 / 599-2 977-3 278, n2 3 674 / 3 480-3 598-3 642. Cause non trouvée : une vidéo du nœud 1 de la Fiction 20284 est la donnée la plus utile. L'Ombre 30224 du compte ami A (21 points, un seul nœud) ne sert pas de référence.
 
 ### 1.192.1 (2026-12-28) — Mise à jour sans clic, Voies du Pionnier et de March 7th
 
@@ -2734,16 +2732,16 @@ Vidéos : Fiction 20284 nœud 1 (Anaxa), Ombre 30223 nœuds 1 (Anaxa) et 2 (Cast
 - **Garde-fou indépendant : refusé une première fois**, puis corrigé. (1) Messager du hackerspace posé sans que l'ultime parte (Cyrène, soigneurs, Robin à la main) : posé seulement si l'ultime est lancé. (2) « Aha joue à chaque cycle » perdu dès le premier Panache pour une équipe sans Allégresse (Chaos 1036). (3) Archer compte parmi ceux qui dépensent 2 PC. (4) Plantage de Hoolay quand un coup met fin au duel.
 - **Malus de fin de tour** (ancien défaut, trouvé en suivant le balayage du garde-fou en Ombre 3019) : `retirerMalus` lisait deux fois une règle qui décompte ; un malus de 2 tours partait au bout d'un seul sans rendre VIT, DÉF, ATQ ni DGT, et la perte s'accumulait. Corrigé, testé.
 - **Mesures** (200 combats, F = 1) ; réel : médiane (minimum-maximum), part des combats au moins aussi bons.
-  - Vhali, Ombre 30223 : n1 3 399 : 3 346 (860-3 508), 20 % ; n2 3 674 : 3 619 (3 541-3 719), 0,5 %.
-  - Vhali, Fiction 20284 : n1 17 120 : 14 596 (8 113-20 503), 9 % ; n2 17 920 : 19 993 (14 361-24 055), 79,5 %.
-  - Vhali, Chaos 1037 étage 10 (60 combats) : 3 cycles : 2 (1-3), 100 %.
-  - Ourzon, Fiction 20284 : n2 27 040 : 25 270 (24 136-27 127), 1 % ; **n1 20 080 : 10 813 (7 200-16 412), 0 %, REFUSÉ**.
-  - Ourzon, Ombre 30223 : **n1 3 263 : 3 174 (3 085-3 258), 0 %, REFUSÉ ; n2 3 867 : 3 813 (3 796-3 859), 0 %, REFUSÉ**.
+  - ami B, Ombre 30223 : n1 3 399 : 3 346 (860-3 508), 20 % ; n2 3 674 : 3 619 (3 541-3 719), 0,5 %.
+  - ami B, Fiction 20284 : n1 17 120 : 14 596 (8 113-20 503), 9 % ; n2 17 920 : 19 993 (14 361-24 055), 79,5 %.
+  - ami B, Chaos 1037 étage 10 (60 combats) : 3 cycles : 2 (1-3), 100 %.
+  - ami A, Fiction 20284 : n2 27 040 : 25 270 (24 136-27 127), 1 % ; **n1 20 080 : 10 813 (7 200-16 412), 0 %, REFUSÉ**.
+  - ami A, Ombre 30223 : **n1 3 263 : 3 174 (3 085-3 258), 0 %, REFUSÉ ; n2 3 867 : 3 813 (3 796-3 859), 0 %, REFUSÉ**.
   - Compte principal, Ombre 3022 nœud 3, Phaénon (60 combats) : 3 511 : 3 452 en auto, 3 458 à la main (maximum 3 542 et 3 530).
-- **Ouvert** : les trois nœuds refusés d'Ourzon (niveaux d'aptitude supposés, aucune vidéo). Sim au-dessus d'anciens records : Ombre 3022 nœud 3, Hysilens 2 970 pour 2 709 (déjà 2 964 en 1.183.0).
+- **Ouvert** : les trois nœuds refusés du compte ami A (niveaux d'aptitude supposés, aucune vidéo). Sim au-dessus d'anciens records : Ombre 3022 nœud 3, Hysilens 2 970 pour 2 709 (déjà 2 964 en 1.183.0).
 
 ### 1.195.0 (2026-12-27) — neuf vidéos et trois comptes du soir, Louve d'argent, Cyrène, Rupture, cible de l'auto
-F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation), Ombre 30223 (Castorice, Aglaé) et Fiction 20284 (Phaénon, Castorice) du compte Ourzon.
+F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation), Ombre 30223 (Castorice, Aglaé) et Fiction 20284 (Phaénon, Castorice) du compte ami A.
 - **Attaque conjointe** : chaque attaquant compte contre le Champ de force Aurora. Compteur lu à l'écran (Aglaé et la Costumière) : 5 → 7, 11 → 13, 14 → 16. `conjointe` dans `battle.js` (Costumière, Aile du néant, Mem).
 - **Louve d'argent Niv. 999** : l'ATQ renforcée s'arrête sans ennemi et reprend dans un tour inséré (`IsStackingSkill11Succession`) ; l'ultime coûte 60 de Score et rend l'excédent (`_tmp_OverflowSP`) ; Braises complétées même en MVP incontestée.
 - **E2 de Louve d'argent** (`MAvatar_SilverWolf999_00_Rank02_SumScore`) : compteur posé dès le début du combat et jamais remis à zéro ; tout Score gagné compte, hors MVP et avant le coût de l'ultime ; un tour inséré tous les 120. Un seul `DamagePerformFinish` par ATQ renforcée : ses trois Butins ne sont pas des attaques à part ; un Butin inséré (`Item_Insert`) en est une.
@@ -2756,7 +2754,7 @@ F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation),
 - **Reste refusé** : Ombre 30224 stellaire nœud 1 (Louve d'argent / Aha / Fu Xuan / Yao Guang), 3 754 à 3 826 pour 3 860 réels. Vérifiés, ne pas refaire : charge de Pommy (80), charges du Champ de force (16, comidégâts 2), immunités, bénédiction « Chute de la cité des démons », Braises 3110018, coût de l'ultime. Première Rupture à 99 AV : il manque peu de robustesse à 68 AV. Une vidéo de ce nœud trancherait (saison finie le 28/12/2026).
 - **Garde-fou du 2026-12-27 : REFUSÉE, non publiée** (trois records jamais atteints sur 200 combats). Pas mesuré : la recherche d'équipes face aux records, les chances d'étoiles.
 - **Reste refusé aussi** (200 combats) : Fiction 20284 nœud 1 Funkyll, 29 553 au mieux pour 29 680 (1 sur 500 avant les dernières corrections) ; Chaos 1037 étage 12 stellaire, 12 cycles au mieux avec Phaénon et Robin à la main pour 11 (en auto : 10 au mieux, 2 %).
-- Limites hautes, atteintes rarement : Fiction 20284 nœud 2 Funkyll 27 320 (2 %) ; Ombre 30223 nœud 2 Ourzon 3 867 (0,5 %).
+- Limites hautes, atteintes rarement : Fiction 20284 nœud 2 Funkyll 27 320 (2 %) ; Ombre 30223 nœud 2 ami A 3 867 (0,5 %).
 
 ### 1.196.0 (2026-12-27) — Voies relevées toutes seules, Allégresse relue sur vidéo
 
@@ -2778,7 +2776,7 @@ F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation),
 - **Repris après le garde-fou** : texte d'une Voie non lue selon que HoYoLAB est lié ou non ; relevé des Voies quand seul un niveau d'aptitude monte, nouvel essai après une panne ; pas de rechargement après une recherche aboutie (résultat perdu sinon) ; versions de base de Kafka (détonation 100 %) et de Louve d'argent (100 % de chances).
 - **Test remis à jour** : « dernier PC gardé au dernier tour de Matrice » échouait depuis la 1.196.0 (il lisait l'ancien signal), contrairement à ce qui était noté alors.
 - **Mesures** (200 combats, trois comptes) : records inchangés pour l'essentiel, équipes à peu d'eidolons 3 / 5 ; Chaos 1037 étage 12 stellaire désormais atteint aussi à la main (11 au mieux, 3 %). Jamais atteints : Ombre 30224 stellaire nœud 1 (3 826 pour 3 860) et Fiction 20284 nœud 1 (29 530 pour 29 680).
-- **Verdict 1.197.0 (2026-12-28) : REFUSÉE pour le réalisme** ; kits et mise à jour automatique acceptés, import accepté après corrections et publié à part en 1.192.1. Restent : Fiction 20284 nœud 1 (29 530 pour 29 680, 29 583 au mieux sur 1 000), Ombre 30224 stellaire nœud 1 (3 826 pour 3 860 ; 0,4 % sur 1 000), recherche d'équipes au Chaos 1037 étage 12 stellaire (12 cycles au mieux pour 11). Aucune étoile obtenue à 0 %. Le simulateur en ligne (1.192.0) manque, lui, 10 records : ces deux nœuds, ce même étage, Vhali Ombre 30223 n1 et n2, Fiction 20284 n1, Ourzon Ombre 30223 n1 et n2, Fiction 20284 n1 et n2.
+- **Verdict 1.197.0 (2026-12-28) : REFUSÉE pour le réalisme** ; kits et mise à jour automatique acceptés, import accepté après corrections et publié à part en 1.192.1. Restent : Fiction 20284 nœud 1 (29 530 pour 29 680, 29 583 au mieux sur 1 000), Ombre 30224 stellaire nœud 1 (3 826 pour 3 860 ; 0,4 % sur 1 000), recherche d'équipes au Chaos 1037 étage 12 stellaire (12 cycles au mieux pour 11). Aucune étoile obtenue à 0 %. Le simulateur en ligne (1.192.0) manque, lui, 10 records : ces deux nœuds, ce même étage, ami B Ombre 30223 n1 et n2, Fiction 20284 n1, ami A Ombre 30223 n1 et n2, Fiction 20284 n1 et n2.
 - **Fiction 20284 nœud 1, versions 1.188.1 à 1.197.0 rejouées** (1 000 combats chacune, deux graines neuves, Délire) : aucune régression, la médiane monte de 27 400 à 27 560. Record 29 680 atteint par 2 combats sur 1 000 en 1.197.0 (30 081 au mieux), aucun en 1.192.0 (29 523). Possible mais trop rare pour la règle des 200 combats : toujours refusé. Une nouvelle vidéo de ce nœud est nécessaire pour savoir si le record est un tirage rare ou un écart du moteur.
 - **Recherche d'équipes, Chaos 1037 étage 12 stellaire : le record est atteint** (le « 12 au mieux » venait de 100 combats seulement). Équipes proposées (Cygne noir / Hysilens / Kafka / Luocha, Terrae / Phaénon / Ruan Mei / Dimanche, Aha / Louve d'argent 999 / Tribbie / Yao Guang), 200 combats : 11 à 20 cycles, médiane 14, 1 % en 11 ou moins. Équipes du record : 10 à 90, médiane 17, 2,5 %. Sur 2 000 combats : 0,5 % contre 2,3 % en 11 ou moins, médiane 14 contre 17. À faire confirmer par le garde-fou. Restent refusés les deux nœuds de Fiction 20284 et d'Ombre 30224 stellaire.
 
@@ -2850,7 +2848,7 @@ Source : vidéo du joueur du 2026-12-29 (Ombre 30234 stellaire nœud 1, Achéron
 - **Contrôlé sur la vidéo** : PV du boss et des Conquis, cumuls d'Armure, dégâts d'un suivi de Kafka en Rupture (215 273 réels, 213 242 simulés), ultimes de Kafka à 63 / 176 / 302 AV (63 / 177 / 303 simulés).
 - **Mesures** (F = 1, 200 combats, équipement du 28/12 ; ancien Kafka pour la Fiction 20284 n1) : 30234 stellaire n1 2 602 (1 189-2 742) pour 2 722, 2 % (médiane 2 337 avant) ; Fiction 20284 n1 15,5 % ; Chaos 1037-12 stellaire 10 au mieux pour 11 (2,5 % ; à la main 1,5 %). Un seul record absent des 200 combats : 3 860 (30224 stellaire n1), 7 sur 2 000.
 - **Reste ouvert** : 3 860 ; Hysilens / Kafka / Achéron / Gallagher au Chaos 12 stellaire perdent 35 % des combats (16 % avant, grâce aux Rêves en trop). Dégâts sur la durée d'Hysilens 3,6 % trop bas dans la 2e Rupture (12 829 réels, 12 381), cause non trouvée.
-- Essai de tous les personnages : 27 734 combats au hasard, 96 kits, quatre modes, aucun plantage. Comptes de Vhali et d'Ourzon non rejoués (absents de la session).
+- Essai de tous les personnages : 27 734 combats au hasard, 96 kits, quatre modes, aucun plantage. Comptes des amis A et B non rejoués (absents de la session).
 
 ### 1.203.0 (2026-12-29) — vrais scores des vidéos, équipe d'Aha au coup près, règles officielles, équipe à risque
 
@@ -3172,7 +3170,23 @@ Le rang se calcule sur le chiffre arrondi qui est affiché. Restent inexpliqués
 - Pas simulés : invocations, VIT de Sam en Combustion, Étourdissement, pertes d'énergie et de points de compétence, « Forte », « Aimanté », cadence de la « Liesse » (la Bête Nian alterne ses deux attaques à son tour).
 - À remplacer par les vraies valeurs à la sortie de la 5.0 (`tools/extraire_modes.py`).
 
-### 1.247.0 : un fond par personnage sur PC
+### 1.247.0 : plus aucun vrai compte dans le dépôt (2026-12-31)
+- Retirés du suivi git et du cache hors ligne : `data/compte.json` (compte de Funkyll), la vitrine enregistrée dans `data/import/`, les combats réels de `data/boss/as-4.7-noeud2.json` et de `data/modes/calage.json` (`runsReelles`). L'historique git n'est pas réécrit : les anciennes versions y restent lisibles.
+- `tools/compte-exemple.mjs` : compte inventé (tous les persos, règle de la tier list, 22 améliorations), utilisé par les tests et les outils. `test_sim` compare ce compte à des repères (même tolérance de 160 AV).
+- Vrais compte et records : dossier local `prive/`, ignoré par git. S'il est là, `test_sim` rejoue aussi les combats réels ; sinon il écrit « NON VÉRIFIÉ ».
+- Workflow « Import UID » et ses deux boutons retirés : ils écrivaient la vitrine d'un joueur dans ce dépôt public. L'import par UID direct et par collage reste.
+- `compte.js` reconnaît l'ancienne copie laissée chez un visiteur à ses fiches relevées sur captures, plus à l'UID. UID et pseudos des amis masqués dans les documents.
+
+### 1.247.0 : page Pulls (2026-12-31)
+- `ui/pulls.js` : bannières (`data/bannieres.json`, dates et sources officielles ; à tenir à jour à chaque version), puis classement des personnages absents du compte. Sur ordinateur : onglet Pulls ; sur téléphone : tuile dans « Infos du jeu » (4 onglets en bas au plus).
+- `domain/avenir.js` + `chercherPulls` (`calcul.js`) : les équipes du compte sont cherchées par `explorer` ; chaque absent prend toutes les places des bonnes équipes, joue ses équipes de référence, puis un membre change autour de lui. Le gain compare la meilleure répartition sans et avec lui sur des combats neufs (16, jusqu'à 64 si l'erreur type dépasse 2 %), en temps logarithmique, en moyenne sur les modes.
+- Équipement supposé : niveau 80, E0 (4★ E6), cône facile à avoir, améliorations médianes du compte. Bêta (1601, 1602) : même règle, gain « provisoire » ; le Pionnier Finalité est gratuit, donc pas classé.
+- Pure fiction à 0 pour tous : les équipes approfondies employaient toutes des personnages déjà pris par l'autre combat. `choisir` garde aussi les meilleures équipes jouables à côté des autres nœuds.
+- Même place si l'écart est inférieur à 1,5 fois l'erreur ; gain sous 1,5 erreur type : compté 0.
+- Mesuré : 12 min dans Chromium sur 4 cœurs (34 absents). Deux recherches indépendantes (Node, navigateur) donnent les trois mêmes premiers. Le résultat est gardé personnage par personnage : le calcul s'arrête et reprend.
+- Limites : étage le plus dur en difficulté normale, saisons en cours ; un seul personnage ajouté à la fois. `tools/mesure/pulls.mjs` refait l'essai.
+
+### 1.248.0 : un fond par personnage sur PC
 
 105 fonds 2400 × 1080, bêta 5.0 comprise (`assets/img/fonds/`) : affiche officielle sans nom, logo ni étoiles, personnage au centre, décor prolongé des deux côtés. Outils, adresses des affiches et réglages par personnage : `tools/fonds_persos/`.
 `ui/personnages.js` : `fond(p)`, et `DECALE` quand une arme ou un compagnon tombait derrière un panneau. Sans fichier (personnage récent), l'illustration revient. Téléphone inchangé.

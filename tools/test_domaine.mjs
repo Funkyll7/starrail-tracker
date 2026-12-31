@@ -18,7 +18,7 @@ const ok = (nom, f) => { f(); n++; console.log(`ok  ${nom}`); };
 const A = (field, value, percent = false) => ({ field, name: field, icon: "", value, display: "", percent });
 const S = (type, field, value, percent, count) => ({ type, field, name: field, icon: "", value, display: "", percent, count, step: 0 });
 const reponse = {
-  player: { uid: "716650153", nickname: "Funkyll", level: 70 },
+  player: { uid: "700000001", nickname: "Exemple", level: 70 },
   characters: [
     {
       id: "1407", name: "Castorice", rarity: 5, rank: 0, level: 80, promotion: 6,
@@ -44,7 +44,7 @@ const reponse = {
 
 ok("lecture de la vitrine", () => {
   const { joueur, persos } = lireReponse(reponse);
-  assert.equal(joueur.pseudo, "Funkyll");
+  assert.equal(joueur.pseudo, "Exemple");
   assert.equal(persos.length, 2);
   const c = persos[0];
   assert.equal(c.id, "castorice");
@@ -186,8 +186,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { equipementHypothetique, statsPourSim as sps } from "../assets/js/domain/sim/profils.js";
 import { lireConfig, configVersSets } from "../assets/js/domain/sim/sets.js";
 import { trouverCone } from "../assets/js/domain/sim/catalogue-cones.js";
-const compte = JSON.parse(readFileSync(new URL("../data/compte.json", import.meta.url)));
-const P = compte.personnages;
+import { compteExemple } from "./compte-exemple.mjs";
+const P = compteExemple().personnages;
 let m = 0;
 const ok2 = (nom, f) => { f(); m++; console.log(`ok  ${nom}`); };
 
@@ -220,8 +220,8 @@ ok2("Luocha 2p ATQ+VIT → 2p Soins×2 : −12 % ATQ de base, −6 % VIT de base
 ok2("Castorice sans son cône signature : PV recalculés, plus de DÉF ignorée", () => {
   const st = sps(P.castorice, {}, { cone: { id: "sweat", s: 1 } });
   assert.equal(st.fleur, false);
-  assert.ok(st.hp < 8938 && st.hp > 6000, `PV ${st.hp}`);
-  assert.equal(Number(st.cr.toFixed(3)), Number((0.515 + 0.12).toFixed(3)));
+  assert.ok(st.hp < P.castorice.stats.hp && st.hp > 6000, `PV ${st.hp}`);
+  assert.equal(Number(st.cr.toFixed(3)), Number((P.castorice.stats.cr / 100 + 0.12).toFixed(3)));
   assert.ok(st.effets.some((e) => e.t === "dmgSiMemo" && e.v === 0.24));
 });
 
@@ -240,10 +240,11 @@ ok2("builds : sans bonus de sets, build perso appliqué, source « reliques » =
   assert.equal(Number((ph.stats.cd - sans.cd).toFixed(1)), 16);
   assert.equal(Math.round(sans.atk), Math.round(ph.stats.atk));
   const b = copierBuild(listeBuilds(ph)[0], "test");
+  const atk = ph.stats.atk;
   b.stats.atk = 3200;
   const q = appliquerBuild(ph, b);
   assert.equal(q.stats.atk, 3200);
-  assert.equal(ph.stats.atk, 2955, "le compte n'est pas modifié");
+  assert.equal(ph.stats.atk, atk, "le compte n'est pas modifié");
   assert.equal(persosAvecBuilds(P, "reliques"), P);
   const avec = persosAvecBuilds({ ...P, phainon: { ...ph, builds: [b], buildChoisi: b.id } }, "choisis");
   assert.equal(avec.phainon.stats.atk, 3200);
@@ -790,5 +791,36 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
       }
       if (id === I.versions[0].id) assert.deepEqual(Object.values(roster()).map((p) => p.gameId).filter((y) => !Object.values(T.global).some((g) => g.liste.some((a) => a.id === y))), [], "persos absents");
     }
+  });
+}
+
+/* --- Page Pulls : répartition, classement, équipement d'un personnage absent --- */
+{
+  const { repartir, classer, rollsDuCompte, ROLLS_DEFAUT, BancAvenir } = await import("../assets/js/domain/avenir.js");
+  const eq = (k, m, t) => ({ k, membres: m.split(""), t, l: Array(4).fill({ v: 1, av: Math.exp(t) }), limite: 450 }), id = (x) => x;
+  ok("Pulls : la répartition n'emploie personne deux fois", () => {
+    const r = repartir([eq(0, "abcd", 1), eq(0, "efgh", 2), eq(1, "abij", 1), eq(1, "klmn", 5)], 2, id);
+    assert.deepEqual(r.map((e) => e.membres.join("")), ["efgh", "abij"]);
+    assert.equal(repartir([eq(0, "abcd", 1), eq(1, "defg", 1)], 2, id), null);
+  });
+  ok("Pulls : les équipes gardées pour un nœud en comptent de jouables à côté de l'autre", () => {
+    const b = new BancAvenir({ mode: "chaos", nb: 2, vus: [eq(0, "abcd", 1), eq(0, "abce", 1.1), eq(0, "efgh", 2), eq(1, "abij", 0.5), eq(1, "klmn", 5)], jouer: null, personne: id });
+    assert.deepEqual(b.choisir(b.sans, 0, 1).map((e) => e.membres.join("")), ["abcd", "efgh"]);
+  });
+  ok("Pulls : écart dans le bruit = même place ; aucun gain = dernier", () => {
+    const l = classer({ chaos: { a: { g: 0.1, et: 0.03, aide: [] }, b: { g: 0.09, et: 0.03, aide: [] }, c: { g: 0.02, et: 0.03, aide: [] } } }, ["c", "b", "a"]);
+    assert.deepEqual(l.map((x) => [x.id, x.place]), [["a", 1], ["b", 1], ["c", 3]]);
+    const enCours = { chaos: { a: { g: 0.1, et: 0.03, aide: [] } } };
+    assert.deepEqual(classer(enCours, ["a", "b"]).map((x) => x.id), ["a"], "calcul en cours : personnages déjà faits");
+    assert.equal(classer({ chaos: { a: { g: 0.2, et: 0, aide: [] }, b: { g: 0, et: 0, aide: [] } }, fiction: { a: { g: 0, et: 0, aide: [] } } }, ["a", "b"])[0].g, 0.2, "un mode en cours ne compte pas");
+  });
+  ok("Pulls : qualité des reliques = médiane du compte", () => {
+    const p = (n) => ({ reliques: Array.from({ length: 6 }, () => ({ subs: [{ k: "cr", n }, { k: "def", n: 9 }] })) });
+    assert.equal(rollsDuCompte({ a: p(1) }, () => ["cr"]), ROLLS_DEFAUT);
+    assert.equal(rollsDuCompte({ a: p(2), b: p(3), c: p(4), d: p(4), e: p(5) }, () => ["cr"]), 24);
+  });
+  ok("Pulls : bannières lisibles, dates dans l'ordre, source citée", () => {
+    const b = JSON.parse(readFileSync(new URL("../data/bannieres.json", import.meta.url)));
+    for (const x of b.liste) { assert.match(x.source, /^https:/, x.id); if (x.fin) assert.ok(Date.parse(x.fin) > Date.parse(x.debut), x.id); else assert.equal(x.debut === null, x.type === "beta", x.id); }
   });
 }
