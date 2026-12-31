@@ -3159,6 +3159,12 @@ Interface : choix de la version sur une ligne au téléphone, partie « Au fil d
 
 `MOTEUR` dans `ui/tierlist.js` : dernière version dont une correction du moteur change la tier list. Un résultat calculé avec une version plus ancienne affiche l'avertissement ; il disparaît seul avec le nouveau calcul. À relever à chaque correction de ce genre.
 
+### 1.245.3 : tier list recalculée avec le moteur de la 1.245.1
+
+Les quatre versions (4.8, 4.7, 4.6, 4.5), même règle de calcul. 4.8 : Tribbie B→A, Robin D→C, Ashveil B→A, Sampo D→C ; Ruan Mei 33→37 % (reste D).
+Mars 7 (Chasse) et le Pionnier de l'Allégresse sont classés soutiens : l'outil « Guide stratégique » de HoYoLAB (`avatar_number_type`) les y met dans toutes ses équipes relevées, et nos autres rôles y concordent. Mars 7 reste E (15 %).
+Le rang se calcule sur le chiffre arrondi qui est affiché. Restent inexpliqués : le bas rang de Ruan Mei et de Mars 7 (« ? »).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

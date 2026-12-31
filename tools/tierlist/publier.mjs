@@ -93,7 +93,7 @@ export function construire(dossier, date) {
           ennemis: [["un", s.filter((z) => NB(z) === 1)], ["peu", s.filter((z) => NB(z) > 1 && NB(z) < 20)], ["foule", s.filter((z) => NB(z) >= 20)]].map(([n, l]) => [n, pc(l)]).filter(([, v]) => v !== null),
           ...(R === "attaquant" ? { faiblesse: [["oui", pc(s.filter(faible))], ["non", pc(s.filter((z) => !faible(z)))]].filter(([, v]) => v !== null) } : {}),
         };
-        return { id: J(nu(o.x)), ...(o.x.includes("@") ? { ex: true } : {}), rang: rang(o.v, "global"), v: ar(o.v, 4), e: ar(o.e), rangs: MODES.map((m) => { const y = parMode[m].l.find((z) => z.x === o.x); return rang(y.v, k); }), forces, cone: P[nu(o.x)].cone.idJeu, ...(d.length ? { d } : {}) };
+        return { id: J(nu(o.x)), ...(o.x.includes("@") ? { ex: true } : {}), rang: rang(ar(o.v, 4), "global"), v: ar(o.v, 4), e: ar(o.e), rangs: MODES.map((m) => { const y = parMode[m].l.find((z) => z.x === o.x); return rang(ar(y.v, 4), k); }), forces, cone: P[nu(o.x)].cone.idJeu, ...(d.length ? { d } : {}) };
       }).sort((a, b) => b.v - a.v),
     };
     for (const m of MODES) {
@@ -110,7 +110,7 @@ export function construire(dossier, date) {
             if (rang(med(base.map(t)) / t(o.x), k) !== rang(o.v, k)) d.push("boss");
           }
           if (serre(o.v, o.e, k)) d.push("limite");
-          return { id: J(nu(o.x)), ...(o.x.includes("@") ? { ex: true } : {}), rang: rang(o.v, k), v: ar(o.v, 4), t: Math.round(o.t), e: ar(o.e), equipes, cone: P[nu(o.x)].cone.idJeu, ...(d.length ? { d } : {}) };
+          return { id: J(nu(o.x)), ...(o.x.includes("@") ? { ex: true } : {}), rang: rang(ar(o.v, 4), k), v: ar(o.v, 4), t: Math.round(o.t), e: ar(o.e), equipes, cone: P[nu(o.x)].cone.idJeu, ...(d.length ? { d } : {}) };
         }).sort((x, y) => (k === "allie" ? x.v - y.v : y.v - x.v)),
       };
     }
