@@ -67,7 +67,7 @@ function explication(l) {
 const page = () => {
   const l = cadre().liste;
   return `<div class="inf tls"><div class="tet"><button class="ret" data-na="base" aria-label="${t("Retour")}">‹</button><h2>${t("Tier list")}</h2></div>
-<div class="tlv" role="group" aria-label="${t("Version du jeu")}">${I.versions.map((v) => `<button data-tv="${v.id}" aria-pressed="${v.id === V.v}">${t(`Version ${v.nom}`)}</button>`).join("")}</div>
+<div class="tlv" role="group" aria-label="${t("Version du jeu")}">${I.versions.map((v) => { const n = t(`Version ${v.nom}`), [a, b] = n.replace("Version ", "").split(", "); return `<button data-tv="${v.id}" aria-pressed="${v.id === V.v}" aria-label="${n}">${a}${b ? `<small>${b}</small>` : ""}</button>`; }).join("")}</div>
 <div class="mds tl5">${MODES.map(([k, n]) => `<button data-tm="${k}" aria-pressed="${k === V.m}">${img(`assets/img/icones/${k === "global" ? "nav-tierlist" : `mode-${k}`}.webp`)}${t(n)}</button>`).join("")}</div>
 <div class="ong">${ROLES.map(([k, n]) => `<button data-tr="${k}" aria-pressed="${k === V.r}">${t(n)}</button>`).join("")}</div>
 ${explication(l)}
