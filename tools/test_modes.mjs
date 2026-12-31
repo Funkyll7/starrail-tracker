@@ -7,10 +7,14 @@ import { meilleuresEquipes, moitiesDe, simulerMoitie, vaguesDe, journaliser, not
 import { tirePorteur, TIRAGE_DIMANCHE, TIRAGE_TINGYUN, TIRAGE_SPARKLE, maitreMarch, siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phCalcinContre, phRetientCalamite, phAttendRobin, phBossRompu, phFondation, ennemisCalamite, KITS_SIMULES, robinAttend } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 import { creerEtat, preparer, suivre } from "../assets/js/domain/sim/ia-ennemi.js";
+import { compteExemple } from "./compte-exemple.mjs";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
 const DATA = { ennemis: D("ennemis"), capacites: D("capacites"), calage: D("calage"), ia: D("ia") };
-const compte = JSON.parse(readFileSync(`${R}data/compte.json`));
+const compte = compteExemple();
+// Vivier de la recherche : assez de persos pour les 5 équipes d'un mode, assez peu pour qu'elle reste courte.
+const VIVIER = "castorice rmc tribbie luocha sunday ruanmei robin aventurine gallagher feixiao acheron jiaoqiu blackswan pela theherta himeko aha phainon kafka danhengpermansorterrae hysilens bronya silverwolflv999 yaoguang fuxuan lingsha hyacine dahlia".split(" ").filter((id) => compte.personnages[id]);
+const vivier = Object.fromEntries(VIVIER.map((id) => [id, compte.personnages[id]]));
 let ko = 0;
 const verif = (ok, msg) => { console.log(`${ok ? "ok " : "KO "} ${msg}`); if (!ok) ko += 1; };
 const team = [{ kit: "kafka", st: {} }, { kit: "blackswan", st: {} }, { kit: "ruanmei", st: {} }, { kit: "luocha", st: {} }];
@@ -24,7 +28,7 @@ for (const mode of ["chaos", "fiction", "ombre", "arbitrage"]) {
   verif(Number.isFinite(r.cycles.med) && Number.isFinite(r.points.med), `${mode} : une moitié se simule (${r.cycles.med} cycles, ${r.points.med} points)`);
   const st = moitiesDe(mode, s, niv, "stellaire");
   verif(st.length >= parts.length, `${mode} : Stellaire ≥ Normale (${parts.length} → ${st.length})`);
-  const m = meilleuresEquipes({ mode, saison: s, niv, personnages: compte.personnages, DATA, budget: 12, nFinal: 2 });
+  const m = meilleuresEquipes({ mode, saison: s, niv, personnages: vivier, DATA, budget: 12, nFinal: 2 });
   const tous = m.equipes.flatMap((e) => e.membres);
   verif(m.equipes.length === parts.length && new Set(tous).size === tous.length, `${mode} : ${m.equipes.length} équipe(s) distincte(s)`);
 }

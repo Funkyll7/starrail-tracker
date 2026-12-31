@@ -106,7 +106,6 @@ export function blocImport(ctx) {
 }
 
 function blocSecours(ctx, uid) {
-  const { sync } = ctx;
   const zone = h("textarea", { rows: 4, placeholder: "Colle ici tout le texte de la page ouverte (Ctrl+A, Ctrl+C)…" });
   const lireCollage = () => {
     try {
@@ -119,39 +118,15 @@ function blocSecours(ctx, uid) {
     }
     ctx.rafraichir();
   };
-  const viaGithub = async () => {
-    try {
-      await sync.lancerImport(uid);
-      toast("Import lancé sur GitHub. Compte une minute, puis « Lire l'import GitHub ».", "ok", 6000);
-    } catch (e) {
-      toast(`${e.message} Le jeton doit avoir le droit « Actions : lecture et écriture ».`, "erreur", 8000);
-    }
-  };
-  const lireGithub = async () => {
-    try {
-      const { json } = await sync.lireImport(uid);
-      etat.apercu = lireReponse(json);
-      etat.secours = false;
-      etat.message = `${pluriel(etat.apercu.persos.length, "personnage lu", "personnages lus")} depuis l'import GitHub.`;
-      ctx.rafraichir();
-    } catch (e) {
-      toast(e.message, "erreur", 6000);
-    }
-  };
   return h(
     "div",
     { class: "secours" },
-    h("h3", {}, "Le navigateur bloque l'appel direct — deux secours"),
+    h("h3", {}, "Le navigateur bloque l'appel direct"),
     h("ol", {},
       h("li", {}, "Ouvre ", h("a", { href: CONFIG.mihomo(uid), target: "_blank", rel: "noopener" }, "la réponse de l'API"), ", sélectionne tout, copie, colle ci-dessous :"),
     ),
     zone,
-    h("div", { class: "ligne" }, h("button", { class: "btn", type: "button", onclick: lireCollage }, "Lire le JSON collé")),
-    h("ol", { start: 2 },
-      h("li", {}, "Ou fais télécharger la vitrine par GitHub (workflow « Import UID ») puis relis le fichier produit :")),
-    h("div", { class: "ligne" },
-      h("button", { class: "btn", type: "button", onclick: viaGithub, disabled: !sync.configure, title: sync.configure ? "" : "Connecte d'abord le dépôt dans Réglages" }, "Lancer l'import GitHub"),
-      h("button", { class: "btn", type: "button", onclick: lireGithub }, "Lire l'import GitHub"))
+    h("div", { class: "ligne" }, h("button", { class: "btn", type: "button", onclick: lireCollage }, "Lire le JSON collé"))
   );
 }
 

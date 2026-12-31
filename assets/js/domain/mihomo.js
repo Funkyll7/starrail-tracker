@@ -7,12 +7,10 @@
  * autre perso, on le place en vitrine en jeu, on attend quelques minutes, on
  * réimporte. Les imports se cumulent, rien n'est effacé.
  *
- * Trois chemins, du plus simple au plus robuste :
+ * Deux chemins, du plus simple au plus robuste :
  *   1. appel direct depuis le navigateur ;
  *   2. si le navigateur bloque l'appel (CORS, extension, réseau) : ouvrir
- *      l'adresse dans un onglet, copier la page, la coller dans le site ;
- *   3. le workflow GitHub « Import UID » télécharge le JSON côté GitHub et le
- *      commite dans data/import/ ; le site le relit ensuite.
+ *      l'adresse dans un onglet, copier la page, la coller dans le site.
  *
  * Format (modèle pydantic de référence : github.com/KT-Yeh/mihomo) :
  *   characters[] : id, name, rarity, rank (eidolon), level, path{id,name},

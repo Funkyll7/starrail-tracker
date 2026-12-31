@@ -4,7 +4,7 @@ Simulateur d'équipes pour Honkai: Star Rail (anciennement FunkyllRail).
 
 Suivi perso **Honkai: Star Rail** : le compte (persos, eidolons, cônes, reliques), les équipes, les runs, et surtout la question qui compte : **« quelles stats farmer pour atteindre tel score ? »**
 
-Site statique, sans build ni dépendance, hébergé sur GitHub Pages, même principe que Funkylldex : le site écrit lui-même `data/compte.json` dans ce dépôt, avec un jeton GitHub à portée réduite.
+Site statique, sans build ni dépendance, hébergé sur GitHub Pages. Chaque compte reste dans le navigateur du joueur et, s'il se connecte, dans son compte en ligne.
 
 ➡️ **https://funkyll7.github.io/starrail-tracker/**
 
@@ -23,10 +23,7 @@ Site statique, sans build ni dépendance, hébergé sur GitHub Pages, même prin
 
 L'API Mihomo lit la **vitrine** du profil (les persos exposés, plus ceux de soutien). Pour importer un autre perso : en jeu, **Profil → Vitrine des personnages**, mets-le en vitrine, attends quelques minutes, réimporte. Les imports se cumulent, rien n'est effacé, et les notes écrites à la main sont gardées.
 
-Si le navigateur bloque l'appel direct (CORS, bloqueur de pubs, réseau d'entreprise), deux secours sont proposés à l'écran :
-
-1. ouvrir la réponse de l'API dans un onglet, tout copier, coller dans le site ;
-2. le workflow **Import UID** (onglet *Actions* du dépôt, ou bouton du site) télécharge la vitrine côté GitHub et la commite dans `data/import/` ; le site la relit ensuite.
+Si le navigateur bloque l'appel direct (CORS, bloqueur de pubs, réseau d'entreprise), un secours est proposé à l'écran : ouvrir la réponse de l'API dans un onglet, tout copier, coller dans le site.
 
 ### Le simulateur
 
@@ -48,7 +45,7 @@ C'est une **tendance fiable**, pas une promesse au tour près : compter ±50 à 
 
 Sans jeton, le site marche quand même : tout reste dans le navigateur (et l'export JSON).
 
-> Le dépôt est **public** : `data/compte.json` (stats, équipes, runs) est lisible par tous. Le jeton, lui, n'est jamais écrit dans le dépôt.
+> Le dépôt est **public** : aucun compte de joueur n'y est écrit. Les tests utilisent un compte inventé (`tools/compte-exemple.mjs`) ; les vrais comptes et records vont dans `prive/`, ignoré par git.
 
 ## Développement
 

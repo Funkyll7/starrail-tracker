@@ -23,7 +23,7 @@ git fetch origin claude/eloquent-ptolemy-4cen1b && git checkout claude/eloquent-
 
 ## 2. Ce que j'ai fait
 
-- **1.191.1 (en ligne)** : plantage du Chaos 12 corrigé (compte d'Ourzon) : Ica, le mnémesprit de Hyacine, n'a jamais de tour.
+- **1.191.1 (en ligne)** : plantage du Chaos 12 corrigé (compte ami A) : Ica, le mnémesprit de Hyacine, n'a jamais de tour.
 - **1.192.0 (en ligne)** : recherche d'équipes stable (duel final entre les meilleures répartitions) ; Délire compté sur les rebonds ; Moze et Robin • Summeretto au changement de vague.
 - **1.193.0** : guides des cinq Pionniers, simulables sans import ; avances d'action pendant son propre tour ; eidolons 3 et 5 des versions renforcées ; balayage de tous les personnages.
 - **1.194.0** : cinq combats filmés comparés coup par coup ; malus de fin de tour ; niveaux d'aptitude lus à l'import (cette lecture est aussi en ligne, avec la 1.192.1).
@@ -49,8 +49,8 @@ Voies non lues dans les exports du 27/12 à 21 h 54 :
 | Compte | Pionnier | March 7th |
 |---|---|---|
 | Funkyll | Destruction, Harmonie, Allégresse | Préservation |
-| Vhali | Destruction, Préservation, Harmonie | Préservation |
-| Ourzon | Destruction, Préservation, Harmonie, Allégresse | Préservation |
+| ami B | Destruction, Préservation, Harmonie | Préservation |
+| ami A | Destruction, Préservation, Harmonie, Allégresse | Préservation |
 
 Funkyll a filmé les builds de ses Pionniers : la vidéo peut servir à contrôler le résultat.
 
@@ -133,7 +133,7 @@ L'Ombre 30224 a pris fin le 28/12 : son record de 3 860 ne peut plus être film�
 - Partenaire ×1,033, d'origine inexpliquée.
 - Hysilens au nœud 3 de l'Ombre 3022 : 2 970 simulés pour 2 709, donc trop forte.
 - À relire dans les fichiers du jeu : Welt renforcé, Dahlia E6, `Talent_StageAbility` de l'Ombre, ensemble 127, Castorice E2 (`ReduceActionDelay`), dissipation des malus de Cyrène à 24 Réminiscences.
-- Records atteints de justesse : Fiction 20284 nœud 2 (1,5 %), Ombre 30223 nœud 2 d'Ourzon (0,5 %).
+- Records atteints de justesse : Fiction 20284 nœud 2 (1,5 %), Ombre 30223 nœud 2 du compte ami A (0,5 %).
 - Pages Ombre anciennes (« Top 3 ») : leur résultat peut être perdu lors d'une mise à jour automatique.
 - Une passation plus ancienne (`f67e32f`, branche `claude/intelligent-knuth-2xe62c`, version 1.191.0) n'est pas intégrée ; ce document la remplace.
 
