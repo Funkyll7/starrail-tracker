@@ -7,7 +7,7 @@ import { h } from "../core/dom.js";
 import { charger, compter, elemSite, ELEM_JEU, VOIES, RANGS, effetsCone, effetsSet, nomPerso } from "./base.js";
 import { genre, ELEMENTS, libelleMineure } from "./commun.js";
 import { urlJeu, urlVoie, urlElement, urlCone, urlSet, urlMonstre, ordreJeu } from "./images.js";
-import { A, el, esc, te, nb, pct, par, img, badgeBeta, ouvre, ferme, peindre, surClic, surRetour, suite, SAUTE, MONTE, pilules } from "./coque.js";
+import { A, el, esc, te, nb, pct, par, img, badgeBeta, limiteBeta, ouvre, ferme, peindre, surClic, surRetour, suite, SAUTE, MONTE, pilules } from "./coque.js";
 import { blocRevue, chargerFicheEnnemi, chargerFicheMode, chargerFichePerso, chargerIndexRevue, chargerMecaniques } from "./revue.js";
 import { chargerEx } from "./arbre-traces.js";
 import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
@@ -85,7 +85,8 @@ function section(k) { V.s = k; V.q = V.voie = V.type = ""; V.n = 60; ctx.situer(
 /* ---------------------------------- fiches ---------------------------------- */
 
 const onglets = (l) => `<div class="ong">${l.map(([k, x]) => `<button data-io="${k}" aria-pressed="${V.o === k}">${t(x)}</button>`).join("")}</div>`;
-const tete = (x, sous) => `<div class="dc">${img(x.src || "")}<div><h3>${te(x.nom)}</h3>${sous}</div></div>`;
+const INACTIFS = ["21063", "21067", "332"]; // beta : cônes et ensemble sans effet dans la simulation
+const tete = (x, sous) => `<div class="dc">${img(x.src || "")}<div><h3>${te(x.nom)}</h3>${sous}</div></div>${limiteBeta(x.jeu || x.variantes[0], { persos: "perso", ennemis: "ennemi" }[V.s] || "objet", INACTIFS.includes(String(x.id)) && "inactif")}`;
 const bloc = (k, titre, texte) => `<section class="cap"><small class="k">${k}</small><h4>${te(titre)}</h4>${par(texte)}</section>`;
 /** `fiche` de revue (jeu / simulateur), ajoutée sous la tête de la feuille une fois chargée. */
 function revue(html, promesse, prefixe, garde, joueur = null) {

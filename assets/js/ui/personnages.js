@@ -9,7 +9,7 @@ import { h, toast } from "../core/dom.js";
 import { charger } from "./base.js";
 import { urlJeu, urlVoie, urlPerso, urlElement, urlCone, urlSet, idPerso, idSet, idCone, ordreJeu } from "./images.js";
 import { ELEMENTS, genre, libelleMineure } from "./commun.js";
-import { A, el, esc, te, nb, pct, par, img, badgeBeta, bouge, suite, REB, RES, MONTE, SAUTE, pileF, fondu, ouvre, ferme, dit, tait, peindre, surClic, surRetour, surGlisse } from "./coque.js";
+import { A, el, esc, te, nb, pct, par, img, badgeBeta, limiteBeta, bouge, suite, REB, RES, MONTE, SAUTE, pileF, fondu, ouvre, ferme, dit, tait, peindre, surClic, surRetour, surGlisse } from "./coque.js";
 import { editerPerso, chargerDonneesJeu, kitDe, regleTraces } from "./persos.js";
 import { couvertureDe, poserStats } from "./scenario.js";
 import { blocRevue, chargerFichePerso } from "./revue.js";
@@ -140,7 +140,7 @@ const oDetails = (p) => {
   return `<div class="vue0" data-gl><button class="niv" data-nv aria-label="${t("Changer le niveau")}">${t("Niv.")} <b>${p.niveau || 80}</b>${CRAYON}</button><span class="eto">${etoiles(p.rarete)}</span></div>
 <div class="bui"><button data-tb="1">${p.cone ? `${img(urlCone(p.cone.idJeu || p.cone.nom))}<span><small>${t("Cône")}, S${p.cone.s || 1}</small><em>${te(c ? c.nom : p.cone.nom)}</em></span>` : `<span><small>${t("Cône")}</small>${t("Aucun")}</span>`}</button><button data-tb="4" class="ei"><small>${t("Eidolons")}</small><span class="pip">${[1, 2, 3, 4, 5, 6].map((k) => `<i class="${k <= e ? "on" : ""}"></i>`).join("")}</span><b>${p.nonLu && p.eidolon == null ? "?" : e}/6${p.exEidolon === true ? " + Ex" : ""}</b></button><button data-tb="2" class="re">${sets.length ? sets.slice(0, 3).map((x) => `<span class="un">${img(urlSet(x.nom))}<span><em>${te((setDe(x.nom) || x).nom)}</em><small>${t(`${x.n} pièces`)}</small></span></span>`).join("") : t("Aucune relique")}</button></div>
 ${aDesStats(p) || Number.isFinite(s.atk) ? `<div class="sts">${K.map((k) => `<div><span>${t(STATS[k])}</span><b>${val(k, s[k] || 0)}</b></div>`).join("")}</div>` : `<div class="sts sans"><p>${p.nonLu ? t((ctx.compte.data.joueur || {}).hoyolab ? "Pas encore lu en jeu : HoYoLAB ne donne que la Voie active. Passe sur cette Voie en jeu, puis rouvre le site en étant connecté : elle sera relevée toute seule. En attendant, « Guide si meilleur » dans les réglages de la recherche l'équipe selon le guide du jeu." : "Pas encore lu en jeu : seule la Voie active est donnée. Lie ton compte HoYoLAB dans Compte : la Voie active sera alors relevée à chaque visite. En attendant, « Guide si meilleur » dans les réglages de la recherche l'équipe selon le guide du jeu.") : t("Pas encore de statistiques. Importe-le, ou remplis-les dans Réglages.")}</p></div>`}
-<div class="opt"><button data-gu>${t("Builds")}${choisi ? `<small>${t("Simulé :")} ${te(nomBuild(p, choisi))}</small>` : ""}</button><button data-rs>${t("Réglages")}</button></div>`;
+<div class="opt"><button data-gu>${t("Builds")}${choisi ? `<small>${t("Simulé :")} ${te(nomBuild(p, choisi))}</small>` : ""}</button><button data-rs>${t("Réglages")}</button></div>${limiteBeta(p, "perso")}`;
 };
 const oCone = (p) => {
   const q = p.cone, c = coneDe(q), autres = mesCones().filter((x) => x.voie === p.voie && !(q && x.gid === (q.idJeu || idCone(q.nom)))).sort((a, b) => b.r - a.r || b.s - a.s), b = c && c.base80;

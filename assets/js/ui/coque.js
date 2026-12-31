@@ -17,6 +17,16 @@ export const te = (s) => esc(t(String(s ?? "")));
 export const nb = (x, d = 0) => nombre(x, d).replace(/\u202f/g, "\u00a0");
 export const pct = (x) => (EN ? `${x}%` : `${x}\u00a0%`);
 export const badgeBeta = (p) => (p && p.beta ? `<strong class="bet">${t("Bêta")}</strong>` : "");
+/** Ce que la simulation de la bêta ne sait pas encore, affiché sur la fiche. */
+const LIMITES = {
+  perso: "Noms français provisoires. Dans la simulation, les DGT de contre-rupture et le choix du meneur sont estimés : le jeu ne publie pas leur règle.",
+  objet: "Nom et effet provisoires.",
+  inactif: "Son effet n'est pas encore simulé.",
+  ennemi: "Nom français provisoire, capacités en anglais. Dans la simulation, il n'inflige pas de DGT et ses états spéciaux ne sont pas tous joués.",
+  saison: "Résultats trop favorables : les nouveaux ennemis n'infligent pas de DGT.",
+  etage: "Leurs DGT ne sont pas publiés et leurs états spéciaux ne sont pas tous joués. Luocha, Lingsha, Le Fossoyeur et Rappa jouent sans leurs changements de la 5.0.",
+};
+export const limiteBeta = (x, ...quoi) => (x && x.beta ? `<p class="q">${quoi.filter(Boolean).map((k) => t(LIMITES[k])).join(" ")}</p>` : "");
 export const par = (s) =>
   t(String(s || ""))
     .replace(/(?<![\d.,])1 tours\b/g, "1 tour") // pluriel fixe dans les textes français du jeu

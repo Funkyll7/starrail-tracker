@@ -1,6 +1,12 @@
 {
  "Bêta": "Beta",
- "Les nouveaux ennemis n'infligent pas de DGT : leurs valeurs ne sont pas publiées.": "The new enemies deal no DMG: their values are not published.",
+ "Noms français provisoires. Dans la simulation, les DGT de contre-rupture et le choix du meneur sont estimés : le jeu ne publie pas leur règle.": "Provisional French names. In the simulation, Contra-Break DMG and the choice of the Leader are estimated: the game does not publish their rules.",
+ "Nom et effet provisoires.": "Provisional name and effect.",
+ "Son effet n'est pas encore simulé.": "Its effect is not simulated yet.",
+ "Nom français provisoire, capacités en anglais. Dans la simulation, il n'inflige pas de DGT et ses états spéciaux ne sont pas tous joués.": "Provisional French name. In the simulation, it deals no DMG and not all of its special states are played.",
+ "Résultats trop favorables : les nouveaux ennemis n'infligent pas de DGT.": "Results too favorable: the new enemies deal no DMG.",
+ "Leurs DGT ne sont pas publiés et leurs états spéciaux ne sont pas tous joués. Luocha, Lingsha, Le Fossoyeur et Rappa jouent sans leurs changements de la 5.0.": "Their DMG is not published and not all of their special states are played. Luocha, Lingsha, Boothill and Rappa play without their 5.0 changes.",
+ "(dates supposées)": "(assumed dates)",
  "Mémoire du Chaos": "Memory of Chaos",
  "Modes": "Modes",
  "Personnages": "Characters",

@@ -442,7 +442,7 @@ html, body { height: 100%; overflow: hidden; }
 .n .det small.k { display:block;color:var(--or);font-size:13px;font-weight:600;margin-bottom:1px }
 .n .det p { color:var(--tex) }
 .n .det p+p { margin-top:7px }
-.n .det p.q { color:var(--dim);font-size:14px;margin-top:8px }
+.n .det p.q, .n p.q { color:var(--dim);font-size:14px;margin-top:8px }
 .n .det .hd { display:flex;gap:10px;align-items:flex-start;justify-content:space-between }
 .n .det .hd>div:first-child { flex:1 }
 .n { --bord:drop-shadow(1.5px 0 0 var(--ink)) drop-shadow(-1.5px 0 0 var(--ink)) drop-shadow(0 1.5px 0 var(--ink)) drop-shadow(0 -1.5px 0 var(--ink)) } /* objet choisi : trait blanc à sa forme */

@@ -3119,6 +3119,14 @@ Retour du joueur : « c'est décalé en haut il y a un trou à gauche de funkyll
 - Moteur, mesure seulement : une explosion de DoT compte pour celui qui la déclenche (`detonePar`). Correction : la compétence d'un ennemi gelant plantait quand tous les alliés étaient morts.
 - Cause non établie, « ? » affiché : Luciole et Achéron, plus bas que l'avis des joueurs.
 
+### 1.243.0 : contenu de la bêta 5.0 à l'essai
+- Demande du joueur (30/12/2026) : tous les nouveaux personnages de la bêta et leurs kits, les nouveaux ennemis et boss, prêtés à tous les comptes, badge rouge « Bêta », hors recherche automatique. Sans fond dessiné : ils seront faits après.
+- Source : hsr.gachabase.net (bêta 5.0). Luciole • Luminescence (1601), Apatris (1602), Pionnier de la Finalité (8011/8012), 5 cônes, 4 ensembles, 18 ennemis, Fantômes de l'apocalypse 3024 (difficulté 4 et nœud supplémentaire), Mémoire du Chaos 1039.
+- Pour tout retirer : `assets/js/domain/beta.js`, `beta-donnees.js`, `sim/kits-beta.js`, `data/beta/`, `tools/beta/`, `tools/test_beta.mjs` et les lignes marquées « beta ». Les fiches sont des propriétés non énumérables : jamais dans une liste, une sauvegarde ou la synchronisation. Mise à jour : `tools/beta/extraire.py`.
+- « Approche », sans preuve : formule de contre-rupture (super rupture × % de la compétence, avec CRIT), choix du meneur, noms français, dates du Chaos 1039. Pas simulés : DGT des nouveaux ennemis (non publiés, donc résultats trop favorables), une partie de leurs états spéciaux, cônes 21063 et 21067, ensemble 332. Les changements 5.0 de Luocha, Lingsha, Le Fossoyeur et Rappa ne sont pas repris. Ces limites sont affichées sur les fiches et les saisons.
+- La saison 3024 du site, sans nom, était une copie de la 3023 : la version bêta la remplace à l'affichage.
+- 816 séries de combats sur le compte de test (4 modes) : résultats identiques à la 1.242.0.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

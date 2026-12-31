@@ -6,7 +6,7 @@
 import { t, EN, dictionnaire } from "../core/langue.js";
 import { charger } from "./base.js";
 import { urlJeu, urlMonstre, urlPerso, idPerso, ordreJeu } from "./images.js";
-import { A, el, esc, te, nb, pct, par, img, badgeBeta, bouge, suite, MONTE, SAUTE, RM, pilules, pose, morph, anim, ouvre, ferme, dit, peindre, surClic, surRetour } from "./coque.js";
+import { A, el, esc, te, nb, pct, par, img, badgeBeta, limiteBeta, bouge, suite, MONTE, SAUTE, RM, pilules, pose, morph, anim, ouvre, ferme, dit, peindre, surClic, surRetour } from "./coque.js";
 import { animer, eclat } from "./effets.js";
 import { chercher, annuler, enCours, ranger, resultat, surProgres, oublierRecherches } from "./recherche.js";
 import { AIDE_MAIN, pasLisible, niveauAideAha } from "./simmode.js";
@@ -167,7 +167,7 @@ function scene() {
   const fig = (n) => (V.m === "ombre" ? "assets/img/icones/mode-ombre.webp" : V.m === "arbitrage" && n.boss ? "assets/img/icones/roi.webp" : D.decors.figures[f.fig]);
   const b = bilanSaison(V.m, s), arb = V.m === "arbitrage";
   return `<div class="sc m-${V.m}" id="sc"><div class="decormode" aria-hidden="true"><div class="fnd" style="background-image:linear-gradient(#080c18b3,#080c189e 12%,#080c1866 25%,#080c1833 36%,#080c1826 45%,#0c122033 60%,#0d13205c 75%,#0e15218c 88%,#0e1521a6)${fond ? `,url('${esc(fond)}')` : ""}"></div><canvas></canvas></div>${modes()}
-<div class="sai"><p><b>${te(s.nom || "Prochaine saison")}${badgeBeta(s)}</b>${reste(s)}${s.beta ? `<br>${t("Les nouveaux ennemis n'infligent pas de DGT : leurs valeurs ne sont pas publiées.")}` : ""}${b ? `, ${b} ${t("étoiles")}` : `<br>${vide() ? t("Importe pour voir tes étoiles") : t("Lie HoYoLAB pour voir tes étoiles")}`}</p>${V.m === "chaos" && V.mem ? "" : `<button class="sec" data-f="sai">${t("Autres saisons")}</button>`}</div>
+<div class="sai"><p><b>${te(s.nom || "Prochaine saison")}${badgeBeta(s)}</b>${reste(s)}${s.beta && V.m === "chaos" ? ` ${t("(dates supposées)")}` : ""}${b ? `, ${b} ${t("étoiles")}` : `<br>${vide() ? t("Importe pour voir tes étoiles") : t("Lie HoYoLAB pour voir tes étoiles")}`}</p>${V.m === "chaos" && V.mem ? "" : `<button class="sec" data-f="sai">${t("Autres saisons")}</button>`}</div>
 ${V.m === "chaos" ? `<div class="ong">${MEMOIRES.map((x, i) => `<button data-me="${i}" aria-pressed="${i === V.mem}">${te(x[0])}</button>`).join("")}</div>` : ""}
 <div class="cr ${V.m === "chaos" || V.m === "fiction" ? "" : "fige"}" style="--c:${f.c};--cp:${l.length > 12 ? 8 : f.cp};--h:${f.h};--f:${V.mem && V.m === "chaos" ? "hue-rotate(-38deg) " : ""}${f.f}">${l.map((n, i) => {
     const nom = nomEtage(V.m, s, n), x = etoiles(V.m, s, n);
@@ -318,7 +318,7 @@ function principal() {
   const besoin = 4 * parties().length, a = ctx.compte.listePersos().filter((p) => niveauSim(p)).length;
   if (a < besoin) return `<button class="go mq" data-hy><span>${t("Lier HoYoLAB")}<small>${t(`Il faut ${besoin} personnages, tu en as ${a}`)}</small></span></button>`;
   if (V.e === "etage" && trouve()) return `<button class="go" data-rv>${t("Voir mes équipes")}</button>`;
-  return `<button class="go" data-go>${V.e === "res" && trouve() ? t("Relancer la recherche") : t("Trouver mon équipe")}</button>`;
+  return `${limiteBeta(S.saison, "saison")}<button class="go" data-go>${V.e === "res" && trouve() ? t("Relancer la recherche") : t("Trouver mon équipe")}</button>`;
 }
 
 function accueil() {
@@ -593,7 +593,7 @@ function ennemis() {
     return `<details class="enr"><summary>${img(urlMonstre(e.icone) || "")}<span><b>${te(e.nom)}${n > 1 ? ` ×${n}` : ""}</b>${t(`${nb(e.pv)} PV`)}<span class="fai">${e.faiblesses.map((c) => img(urlJeu(`icon/element/${ELEM[c][0]}.png`), t(ELEM[c][1]))).join("")}</span></span></summary><div><div class="sts">${[["Niveau", e.niveau], ["ATQ", nb(Math.round(e.atq))], ["DÉF", nb(Math.round(e.def))], ["VIT", nb(e.vit)], ["Robustesse", nb(e.robustesse)], ["RÉS effets", pct(Math.round((e.resEffets || 0) * 100))]].filter((x) => x[1] !== "0").map((x) => `<div><span>${t(x[0])}</span><b>${x[1]}</b></div>`).join("")}</div>${res0(e) ? `<p class="rsi">${t("Résistances")} ${res0(e)}</p>` : ""}</div></details>`;
   };
   const compte = (v) => { const m = new Map(); for (const k of v) m.set(k, (m.get(k) || 0) + 1); return [...m]; };
-  ouvre(`<h3>${t("Détail des ennemis")}</h3>${l.map((p, i) => `${l.length > 1 ? `<h4>${t(`Équipe ${i + 1}`)}</h4>` : ""}${p.moitie.vagues.map((v, j) => `${p.moitie.vagues.length > 1 ? `<h5>${t(`Vague ${j + 1}`)}</h5>` : ""}${compte(v).map(([k, n]) => carte(k, n)).join("")}`).join("")}`).join("")}`);
+  ouvre(`<h3>${t("Détail des ennemis")}</h3>${limiteBeta(S.saison, "saison", "etage")}${l.map((p, i) => `${l.length > 1 ? `<h4>${t(`Équipe ${i + 1}`)}</h4>` : ""}${p.moitie.vagues.map((v, j) => `${p.moitie.vagues.length > 1 ? `<h5>${t(`Vague ${j + 1}`)}</h5>` : ""}${compte(v).map(([k, n]) => carte(k, n)).join("")}`).join("")}`).join("")}`);
 }
 
 /* Choisir mes équipes : on touche une place, puis un personnage. */

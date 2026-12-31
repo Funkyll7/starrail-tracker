@@ -1,10 +1,19 @@
 {
-  "version": "1.242.0",
-  "date": "2026-12-30",
+  "version": "1.243.0",
+  "date": "2026-12-31",
   "notes": [
-    "Tier list refaite : chaque personnage joue dans des équipes faites pour lui, de la plus chère à la plus F2P"
+    "Bêta 5.0 à l'essai : Luciole • Luminescence, Apatris et le Pionnier de la Finalité, prêtés à tous les comptes avec leurs cônes et leurs reliques. À choisir à la main : la recherche automatique ne les prend pas.",
+    "Nouveaux ennemis et boss de la bêta, avec les Fantômes de l'apocalypse « Chevalier éphémère » et la Mémoire du Chaos « Nouvel An de Taiping ». Les nouveaux ennemis n'infligent pas encore de DGT : leurs valeurs ne sont pas publiées."
   ],
   "historique": [
+    {
+      "version": "1.243.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Bêta 5.0 à l'essai : Luciole • Luminescence, Apatris et le Pionnier de la Finalité, prêtés à tous les comptes avec leurs cônes et leurs reliques. À choisir à la main : la recherche automatique ne les prend pas.",
+        "Nouveaux ennemis et boss de la bêta, avec les Fantômes de l'apocalypse « Chevalier éphémère » et la Mémoire du Chaos « Nouvel An de Taiping ». Les nouveaux ennemis n'infligent pas encore de DGT : leurs valeurs ne sont pas publiées."
+      ]
+    },
     {
       "version": "1.242.0",
       "date": "2026-12-30",
