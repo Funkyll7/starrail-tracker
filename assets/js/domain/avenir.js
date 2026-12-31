@@ -150,22 +150,26 @@ export class BancAvenir {
   /** Équipes `eqs` sur des combats neufs, les mêmes pour toutes : [temps logarithmique du combat i, tous nœuds confondus]. */
   async finale(eqs, n, deb = 5000) {
     this.neufs ||= new Map();
-    const t = eqs.filter((e) => !this.neufs.has(cleDe(e.k, e.membres)));
-    const PAS = 4, parts = Math.ceil(n / PAS); // par petits paquets : tous les cœurs travaillent
-    const r = await this.jouer(t.flatMap((e) => Array.from({ length: parts }, (_, i) => ({ k: e.k, membres: e.membres, deb: deb + i * PAS, n: PAS, choix: e.choix, coupe: Infinity }))));
-    this.combats += t.length * parts * PAS;
-    t.forEach((e, i) => this.neufs.set(cleDe(e.k, e.membres), r.slice(i * parts, (i + 1) * parts).flatMap((y) => y.l.map((x) => Math.log(tempsCombat(this.mode, x, y.limite))))));
-    return eqs.map((e) => this.neufs.get(cleDe(e.k, e.membres)));
+    const cle = (e) => cleDe(e.k, e.membres), PAS = 4, t = []; // par petits paquets : tous les cœurs travaillent
+    for (const e of new Map(eqs.map((x) => [cle(x), x])).values()) for (let i = (this.neufs.get(cle(e)) || []).length; i < n; i += PAS) t.push({ e, i });
+    const r = await this.jouer(t.map(({ e, i }) => ({ k: e.k, membres: e.membres, deb: deb + i, n: PAS, choix: e.choix, coupe: Infinity })));
+    this.combats += t.length * PAS;
+    t.forEach(({ e }, i) => this.neufs.set(cle(e), [...(this.neufs.get(cle(e)) || []), ...r[i].l.map((x) => Math.log(tempsCombat(this.mode, x, r[i].limite)))]));
+    return eqs.map((e) => this.neufs.get(cle(e)).slice(0, n));
   }
 
-  /** Gain mesuré : { g, et, noeuds: [{ avant, apres, g, x }] } ; `g` : part du temps en moins (0,1 = 10 % plus rapide), `et` : erreur type. */
+  /** Gain mesuré, sur 16 combats, puis jusqu'à 64 tant que l'erreur type dépasse 2 % : { g, et, noeuds: [{ avant, apres, g, x }] } ; `g` : part du temps en moins (0,1 = 10 % plus rapide), `et` : erreur type. */
   async gain(X, { n = 16 } = {}) {
     const s = this.surs(this.sans, 4), a = repartir(s.length ? s : this.sans, this.nb, this.personne), b = repartir([...s, ...this.surs(this.avec.get(X), 4)], this.nb, this.personne);
     if (!a || !b) return null;
-    const A = await this.finale(a, n), B = await this.finale(b, n);
-    const d = Array.from({ length: n }, (_, i) => moyenne(A.map((x, k) => x[i] - B[k][i]))), m = moyenne(d);
-    const et = Math.sqrt(d.reduce((q, y) => q + (y - m) ** 2, 0) / (n - 1) / n), part = (y) => 1 - Math.exp(-y);
-    return { g: part(m), et, noeuds: a.map((e, k) => ({ avant: e.membres, apres: b[k].membres, tAvant: Math.exp(moyenne(A[k])), tApres: Math.exp(moyenne(B[k])) })) };
+    const mesurer = async (n) => {
+      const A = await this.finale(a, n), B = await this.finale(b, n);
+      const d = Array.from({ length: n }, (_, i) => moyenne(A.map((x, k) => x[i] - B[k][i]))), m = moyenne(d);
+      const et = Math.sqrt(d.reduce((q, y) => q + (y - m) ** 2, 0) / (n - 1) / n), part = (y) => 1 - Math.exp(-y);
+      if (et > 0.02 && n < 64) return mesurer(n * 2);
+      return { g: part(m), et, noeuds: a.map((e, k) => ({ avant: e.membres, apres: b[k].membres, tAvant: Math.exp(moyenne(A[k])), tApres: Math.exp(moyenne(B[k])) })) };
+    };
+    return mesurer(n);
   }
 
   /** Attaquants du compte que X aide : pour chacun, sa meilleure équipe avec X contre sa meilleure sans, sur le même nœud. */
@@ -212,7 +216,7 @@ export function equiperAvenir(persos, cones, options) {
 /**
  * Bilan des modes calculés pour chaque personnage : [{ id, g, et, modes: { mode: gain }, aide: [[attaquant, part]…], place }], le meilleur d'abord.
  * Calcul en cours : seuls les modes finis comptent ; aucun fini, les personnages déjà faits dans le premier.
- * Un personnage qui n'entre dans aucune meilleure équipe vaut 0. Même place : l'écart est plus petit que l'incertitude des combats.
+ * Un personnage qui n'entre dans aucune meilleure équipe, ou dont le gain se perd dans l'incertitude, vaut 0. Même place : l'écart est plus petit que l'incertitude des combats.
  */
 export function classer(parMode, ids) {
   const tous = Object.keys(parMode), finis = tous.filter((m) => ids.every((x) => parMode[m][x]));
@@ -223,7 +227,7 @@ export function classer(parMode, ids) {
       id, g: d.length ? Math.max(0, moyenne(d.map((x) => Math.max(0, x.g)))) : 0, et: d.length ? Math.sqrt(d.reduce((s, x) => s + x.et ** 2, 0)) / d.length : 0,
       modes: Object.fromEntries(modes.filter((m) => parMode[m][id]).map((m) => [m, parMode[m][id]])), aide: [...aide].sort((a, b) => b[1] - a[1]),
     };
-  }).sort((a, b) => b.g - a.g || b.aide.length - a.aide.length);
+  }).map((x) => (x.g < Math.max(0.005, 1.5 * x.et) ? { ...x, g: 0 } : x)).sort((a, b) => b.g - a.g || b.aide.length - a.aide.length);
   let tete = null;
   l.forEach((x, i) => {
     if (!tete || (tete.g > 0) !== (x.g > 0) || tete.g - x.g > 1.5 * Math.hypot(tete.et, x.et)) { tete = x; x.place = i + 1; } else x.place = tete.place;

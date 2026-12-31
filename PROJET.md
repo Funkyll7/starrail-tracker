@@ -3138,6 +3138,15 @@ Retour du joueur : « c'est décalé en haut il y a un trou à gauche de funkyll
 - Workflow « Import UID » et ses deux boutons retirés : ils écrivaient la vitrine d'un joueur dans ce dépôt public. L'import par UID direct et par collage reste.
 - `compte.js` reconnaît l'ancienne copie laissée chez un visiteur à ses fiches relevées sur captures, plus à l'UID. UID et pseudos des amis masqués dans les documents.
 
+### 1.244.0 : page Pulls (2026-12-31)
+- `ui/pulls.js` : bannières (`data/bannieres.json`, dates et sources officielles ; à tenir à jour à chaque version), puis classement des personnages absents du compte. Sur ordinateur : onglet Pulls ; sur téléphone : tuile dans « Infos du jeu » (4 onglets en bas au plus).
+- `domain/avenir.js` + `chercherPulls` (`calcul.js`) : les équipes du compte sont cherchées par `explorer` ; chaque absent prend toutes les places des bonnes équipes, joue ses équipes de référence, puis un membre change autour de lui. Le gain compare la meilleure répartition sans et avec lui sur des combats neufs (16, jusqu'à 64 si l'erreur type dépasse 2 %), en temps logarithmique, en moyenne sur les modes.
+- Équipement supposé : niveau 80, E0 (4★ E6), cône facile à avoir, améliorations médianes du compte. Bêta (1601, 1602) : même règle, gain « provisoire » ; le Pionnier Finalité est gratuit, donc pas classé.
+- Pure fiction à 0 pour tous : les équipes approfondies employaient toutes des personnages déjà pris par l'autre combat. `choisir` garde aussi les meilleures équipes jouables à côté des autres nœuds.
+- Même place si l'écart est inférieur à 1,5 fois l'erreur ; gain sous 1,5 erreur type : compté 0.
+- Mesuré : 12 min dans Chromium sur 4 cœurs (34 absents). Deux recherches indépendantes (Node, navigateur) donnent les trois mêmes premiers. Le résultat est gardé personnage par personnage : le calcul s'arrête et reprend.
+- Limites : étage le plus dur en difficulté normale, saisons en cours ; un seul personnage ajouté à la fois. `tools/mesure/pulls.mjs` refait l'essai.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

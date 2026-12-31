@@ -808,7 +808,7 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     assert.deepEqual(b.choisir(b.sans, 0, 1).map((e) => e.membres.join("")), ["abcd", "efgh"]);
   });
   ok("Pulls : écart dans le bruit = même place ; aucun gain = dernier", () => {
-    const l = classer({ chaos: { a: { g: 0.1, et: 0.03, aide: [] }, b: { g: 0.09, et: 0.03, aide: [] }, c: { g: 0, et: 0, aide: [] } } }, ["c", "b", "a"]);
+    const l = classer({ chaos: { a: { g: 0.1, et: 0.03, aide: [] }, b: { g: 0.09, et: 0.03, aide: [] }, c: { g: 0.02, et: 0.03, aide: [] } } }, ["c", "b", "a"]);
     assert.deepEqual(l.map((x) => [x.id, x.place]), [["a", 1], ["b", 1], ["c", 3]]);
     const enCours = { chaos: { a: { g: 0.1, et: 0.03, aide: [] } } };
     assert.deepEqual(classer(enCours, ["a", "b"]).map((x) => x.id), ["a"], "calcul en cours : personnages déjà faits");

@@ -1,10 +1,17 @@
 {
-  "version": "1.243.2",
+  "version": "1.244.0",
   "date": "2026-12-31",
   "notes": [
-    "Vie privée : le dépôt du site ne contient plus aucun compte de joueur ; les essais du simulateur utilisent un compte inventé."
+    "Nouvelle page Pulls : les bannières en cours et annoncées, et le personnage qui améliore le plus ton compte, calculé sur tes équipes dans les 4 modes."
   ],
   "historique": [
+    {
+      "version": "1.244.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Nouvelle page Pulls : les bannières en cours et annoncées, et le personnage qui améliore le plus ton compte, calculé sur tes équipes dans les 4 modes."
+      ]
+    },
     {
       "version": "1.243.2",
       "date": "2026-12-31",

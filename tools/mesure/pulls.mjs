@@ -1,4 +1,4 @@
-// Page Pulls : gain de chaque personnage absent du compte. node tools/mesure/pulls.mjs <mode> <saison> (COMPTE=…, ROLLS=20, OUT=fichier json, BASE=fichier gardant les équipes du compte, PART=1/4 : un quart des personnages, à lancer en parallèle).
+// Page Pulls : gain de chaque personnage absent du compte. node tools/mesure/pulls.mjs <mode> <saison> (COMPTE=…, ROLLS=20, OUT=fichier json, BASE=fichier gardant les équipes du compte, PART=1/4 : un quart des personnages, à lancer en parallèle, X=avw,perle : ceux-là seulement).
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 const R=new URL("../../",import.meta.url).href;
 const { lireCompte } = await import(R+"tools/mesure/compte.mjs");
@@ -22,7 +22,7 @@ const parties=moitiesDe(mode,s,niv);
 const mine=new Set(vivier(P,[],{voies:true}).map(x=>String(P[x].gameId||x)));
 const kits=new Set(Object.values(P).map(p=>p.kit||kitPour(p)||p.id));
 const PART=(process.env.PART||"1/1").split("/").map(Number);
-const X=Object.values(REF).filter(p=>!kits.has(p.id)&&!mine.has(String(p.gameId))&&p.gameId<8000).map(p=>p.id).filter((_,i)=>i%PART[1]===PART[0]-1);
+const X=Object.values(REF).filter(p=>!kits.has(p.id)&&!mine.has(String(p.gameId))&&p.gameId<8000).map(p=>p.id).filter((x,i)=>process.env.X? process.env.X.split(",").includes(x) : i%PART[1]===PART[0]-1);
 const ids=vivier(P,[],{voies:true});
 const args={mode,saison:s,niv,personnages:{...P},DATA};
 for(const x of X) args.personnages[x]=REF[x];
