@@ -168,7 +168,7 @@ function classement() {
     : !finies ? "" : `<p class="pun">${t("Aucun personnage en bannière ou annoncé n'améliore tes meilleures équipes. Garde tes sauts !")}</p>`;
   const vieux = R.sig !== signature(), ancien = R.methode !== METHODE;
   const n = tous.length ? Object.keys(tous[0].saisons).length : 0, N = Object.keys(R.parMode).length;
-  const etat = R.fini ? "" : `<p class="q"><b>${t(finies ? "Pas encore fini." : "Classement provisoire.")}</b> ${t(finies ? `${tous.length} personnages sur ${Object.keys(R.kits).length}.` : `${n} saisons calculées sur ${N} : l'ordre peut encore changer.`)}</p>`;
+  const etat = R.fini ? "" : `<p class="q"><b>${t(finies ? "Pas encore fini." : "Classement provisoire.")}</b> ${t(finies ? `${tous.length} personnages sur ${Object.keys(R.kits).length}.` : n > 1 ? `${n} saisons calculées sur ${N} : l'ordre peut encore changer.` : `Une saison calculée sur ${N} : l'ordre peut encore changer.`)}</p>`;
   return `${tete}${etat}
 <div class="ong">${[["tous", "Tous"], ["ici", "En bannière"], ["annonce", "Annoncés"]].map(([k, n]) => `<button data-pf="${k}" aria-pressed="${V.f === k}">${t(n)}</button>`).join("")}</div>
 <p class="q">${t("Les points comptent le temps gagné par ton compte et par chaque équipe améliorée, en moyenne sur les saisons en cours et les trois d'avant. Un = devant le numéro : à égalité, l'écart est trop petit pour les départager.")}</p>

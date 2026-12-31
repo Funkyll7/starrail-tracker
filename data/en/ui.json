@@ -2852,6 +2852,7 @@
  "Encore environ {0} h {1} min.": "About {0} h {1} min left.",
  "Tu peux changer de page, le calcul continue. Garde le site ouvert. Sur téléphone, garde l'écran allumé : le calcul se met en pause sinon.": "You can change page, the calculation goes on. Keep the site open. On a phone, keep the screen on, otherwise it pauses.",
  "Classement provisoire.": "Provisional ranking.",
+ "Une saison calculée sur {0} : l'ordre peut encore changer.": "One of {0} seasons calculated: the order may still change.",
  "{0} saisons calculées sur {1} : l'ordre peut encore changer.": "{0} of {1} seasons calculated: the order may still change.",
  "{0} personnages sur {1}.": "{0} of {1} characters.",
  "Les personnages en bannière d'abord, les autres si tu le demandes. Tu peux l'arrêter et le reprendre.": "Characters on banners first, the others if you ask. You can stop and resume it.",
