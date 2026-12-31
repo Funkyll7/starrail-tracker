@@ -192,9 +192,15 @@ export class NuageSync {
     if (error) throw error;
     return data ? data.pseudo : null;
   }
-  async inscrireClassement(pseudo) {
-    const { error } = await (await sb()).from("classement_joueurs").upsert({ user_id: this.user.id, pseudo });
-    if (error) throw new Error(error.code === "23505" ? "Ce pseudo est déjà pris." : error.code === "23514" ? "Ce pseudo n'est pas accepté : 2 à 20 caractères, et pas ton UID." : error.message);
+  /** Le nom du compte Discord ou Google que les autres verront : la base le lit elle-même, la page ne l'envoie pas. null : aucun nom convenable. */
+  async nomClassement() {
+    const { data, error } = await (await sb()).rpc("classement_nom");
+    if (error) throw error;
+    return data;
+  }
+  async inscrireClassement() {
+    const { error } = await (await sb()).rpc("classement_inscrire");
+    if (error) throw error;
   }
   /** Efface l'inscription ; la base efface ses notes avec elle. */
   async quitterClassement() {

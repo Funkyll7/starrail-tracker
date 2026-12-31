@@ -3205,10 +3205,16 @@ Bouton « Note du build » sur la fiche (`ui/note.js`), calcul dans `domain/note
 ### 1.250.0 : classement des builds entre joueurs
 
 Accord du joueur le 31/12/2026. Tables `classement_joueurs` et `classement_notes`, fonctions `classement_places` et `classement_liste` : `supabase/classement.sql`, déjà appliqué au projet.
-- Volontaire : on s'inscrit avec un pseudo depuis la note du build ; se retirer efface tout. L'UID n'est jamais envoyé, et la base refuse un pseudo de neuf chiffres. Chacun ne lit que ses lignes ; les autres passent par les fonctions, sans identifiant, pour les joueurs connectés seulement.
+- Volontaire : on s'inscrit depuis la note du build ; se retirer efface tout. L'UID n'est jamais envoyé. Chacun ne lit que ses lignes ; les autres passent par les fonctions, sans identifiant, pour les joueurs connectés seulement.
 - Un seul nombre par personnage, à eidolons et cône égaux. Seules les fiches lues par HoYoLAB ou par UID entrent. Seules les notes du même calcul sont classées ensemble : `calcul` dans `banc-note.json` est l'empreinte de 192 combats témoins (`tools/tierlist/temoin.mjs`). Une règle qui ne joue dans aucun de ces combats passe inaperçue : augmenter alors `GENERATION`. Pas d'empreinte du code lui-même : il change plusieurs fois par jour, le classement serait toujours vide. Si un combat témoin change, le test échoue : on relance l'outil, et les anciennes notes sortent du classement jusqu'à ce que chacun recalcule la sienne.
 - Limite connue : la note est calculée dans le navigateur, un tricheur peut en envoyer une fausse. À revoir si cela arrive.
 - Pas de place « mondiale » au sens du jeu entier : aucune source publique utilisable (Enka demande de ne pas remplir de base avec ses données, Astral Terminal interdit la copie automatique).
+
+### 1.250.1 : le nom du classement est celui du compte connecté
+
+Demande du joueur le 31/12/2026, contre les abus. La base lit elle-même le nom Discord ou Google (`classement_nom`, `classement_inscrire`) dans `auth.identities`, que le joueur ne peut pas écrire ; la page ne l'envoie plus et n'a plus le droit d'écrire la table.
+- Discord : noms uniques. Google : c'est souvent le vrai nom, donc il est montré avant de participer ; il n'est pas unique, le second devient « Nom (2) ». Jamais l'e-mail.
+- Le nom est lu à l'inscription. Pour le changer : se retirer, se reconnecter, participer à nouveau.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 

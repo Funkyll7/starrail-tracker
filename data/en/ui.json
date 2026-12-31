@@ -2924,17 +2924,17 @@
  "1er": "1st",
  "{0}e": "#{0}",
  "Toi :": "You:",
- "Ton pseudo": "Your nickname",
  "Ses statistiques sont remplies à la main : il n'entre pas au classement.": "Their stats were filled in by hand, so they don't enter the leaderboard.",
  "Calcule sa note pour connaître sa place.": "Calculate their score to see their rank.",
- "Les autres joueurs connectés verront ton pseudo, tes personnages notés, leur note, leurs eidolons, leur cône et la date. Jamais ton UID.": "Other signed-in players will see your nickname, your scored characters, their score, Eidolons, Light Cone and the date. Never your UID.",
  "Tu peux arrêter quand tu veux : tout est alors effacé du classement.": "You can stop whenever you want: everything is then deleted from the leaderboard.",
  "Note à eidolons et cône égaux, sur les mêmes combats. Même note, même place.": "Score with the same Eidolons and Light Cone, on the same fights. Same score, same rank.",
  "Personne n'a encore noté ce personnage.": "Nobody has scored this character yet.",
  "Tu participes au classement.": "You have joined the leaderboard.",
  "Tes notes sont effacées du classement.": "Your scores have been deleted from the leaderboard.",
  "Note calculée, mais pas envoyée au classement.": "Score calculated, but not sent to the leaderboard.",
- "Ce pseudo est déjà pris.": "This nickname is already taken.",
- "Ce pseudo n'est pas accepté : 2 à 20 caractères, et pas ton UID.": "This nickname isn't accepted: 2 to 20 characters, and not your UID.",
- "Classement : {0}": "Leaderboard: {0}"
+ "Classement : {0}": "Leaderboard: {0}",
+ "Tu y seras sous le nom de ton compte connecté :": "You will appear under the name of the account you signed in with:",
+ "Participer sous ce nom": "Join under this name",
+ "Ton compte Discord ou Google n'a pas de nom qu'on puisse montrer.": "Your Discord or Google account has no name we can show.",
+ "Les autres joueurs connectés verront ce nom, tes personnages notés, leur note, leurs eidolons, leur cône et la date. Jamais ton UID ni ton adresse e-mail.": "Other signed-in players will see this name, your scored characters, their score, Eidolons, Light Cone and the date. Never your UID or your email address."
 }

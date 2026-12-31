@@ -78,10 +78,15 @@ function blocClassement(ctx, p) {
 }
 /** Recharge la feuille si elle montre encore ce personnage. */
 const revoir = (ctx, p, apres) => { if (vu === p.id && el("dlg").open) feuilleNote(ctx, p, apres); };
-function inscription(ctx, er = "", pseudo = (ctx.compte.data.joueur || {}).pseudo || "") {
+async function inscription(ctx, er = "") {
   vu = null;
-  ouvre(`<h3>${t("Participer au classement")}</h3><p>${t("Les autres joueurs connectés verront ton pseudo, tes personnages notés, leur note, leurs eidolons, leur cône et la date. Jamais ton UID.")}</p><p>${t("Tu peux arrêter quand tu veux : tout est alors effacé du classement.")}</p>
-${er ? `<p class="er" role="alert">${te(er)}</p>` : ""}<input class="plq" id="clp" maxlength="20" autocomplete="off" value="${esc(pseudo)}" placeholder="${t("Ton pseudo")}" aria-label="${t("Ton pseudo")}"><button class="go" data-cok>${t("Participer")}</button>`);
+  const titre = `<h3>${t("Participer au classement")}</h3>`;
+  ouvre(`${titre}<p>${t("Chargement…")}</p>`);
+  let nom;
+  try { nom = await ctx.nuage.nomClassement(); } catch { return ouvre(`${titre}<p>${t("Le classement n'a pas pu être chargé.")}</p>`); }
+  if (!nom) return ouvre(`${titre}<p>${t("Ton compte Discord ou Google n'a pas de nom qu'on puisse montrer.")}</p>`);
+  ouvre(`${titre}<p>${t("Tu y seras sous le nom de ton compte connecté :")} <b>${esc(nom)}</b></p><p>${t("Les autres joueurs connectés verront ce nom, tes personnages notés, leur note, leurs eidolons, leur cône et la date. Jamais ton UID ni ton adresse e-mail.")}</p><p>${t("Tu peux arrêter quand tu veux : tout est alors effacé du classement.")}</p>
+${er ? `<p class="er" role="alert">${te(er)}</p>` : ""}<button class="go" data-cok>${t("Participer sous ce nom")}</button>`);
 }
 async function listeClassement(ctx, p) {
   const titre = `<h3>${t("Classement")} ${te(p.nom)}</h3>`;
@@ -99,10 +104,8 @@ export function gesteClassement(ctx, d, p, apres) {
   else if ("cre" in d) { C = null; feuilleNote(ctx, p, apres); }
   else if ("cin" in d) inscription(ctx);
   else if ("cli" in d) listeClassement(ctx, p);
-  else if ("cok" in d) {
-    const pseudo = el("clp").value.trim();
-    ctx.nuage.inscrireClassement(pseudo).then(() => envoyer(ctx, ctx.compte.listePersos())).then(() => { dit("Tu participes au classement."); feuilleNote(ctx, p, apres); }, (e) => inscription(ctx, e.message, pseudo));
-  } else if ("cqu" in d) ctx.nuage.quitterClassement().then(() => { C = { ...C, pseudo: null, places: {} }; dit("Tes notes sont effacées du classement."); revoir(ctx, p, apres); }, rate);
+  else if ("cok" in d) ctx.nuage.inscrireClassement().then(() => envoyer(ctx, ctx.compte.listePersos())).then(() => { dit("Tu participes au classement."); feuilleNote(ctx, p, apres); }, (e) => inscription(ctx, `Classement : ${e.message}`));
+  else if ("cqu" in d) ctx.nuage.quitterClassement().then(() => { C = { ...C, pseudo: null, places: {} }; dit("Tes notes sont effacées du classement."); revoir(ctx, p, apres); }, rate);
   else return false;
   return true;
 }
