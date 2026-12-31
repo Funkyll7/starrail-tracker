@@ -131,7 +131,9 @@ const sous = (p) => `<small>${p.element ? img(urlElement(p.element)) : ""}${p.vo
 const art = (p) => { const i = idDe(p), c = cadrage(i), u = urlJeu(`image/character_portrait/${i}.png`) || ""; return `<img class="art" src="${u}" srcset="${u} 860w, ${urlJeu(`image/character_portrait_hd/${i}.png`)} 1440w" sizes="${A.pc ? "max(720px, 92vh)" : "530px"}" alt="" style="--fx:${c[0]};--fy:${c[1]};--fp:${c[2] ?? c[0]}">`; };
 /** Fond PC (assets/img/fonds, tools/fonds_persos/) : affiche officielle sans texte, personnage au centre. Sans fond (personnage plus récent que le site) : l'illustration. */
 const sansFond = new Set();
-const fond = (p) => (sansFond.has(idDe(p)) ? art(p) : `<img class="art fond" data-i="${idDe(p)}" src="assets/img/fonds/${idDe(p)}.webp" alt="">`);
+/** Décalage horizontal du fond (50 = centré) quand l'arme ou le compagnon tombe derrière un panneau. */
+const DECALE = { 1006: 15, 1207: 15, 1209: 15, 1210: 10, 1220: 90, 1224: 95, 1312: 5, 1402: 10, 1403: 35, 1414: 25, 1509: 15 };
+const fond = (p) => (sansFond.has(idDe(p)) ? art(p) : `<img class="art fond" data-i="${idDe(p)}" src="assets/img/fonds/${idDe(p)}.webp" alt="" style="object-position:${DECALE[idDe(p)] ?? 50}% 50%">`);
 const rail = () => `<div class="fpg n" role="group">${TABS.map((x, i) => `<button data-tb="${i}" aria-current="${V.tab === i}"><span class="mi" style="--i:url(${new URL(`assets/img/icones/tab-${x[1]}.webp`, document.baseURI)})"></span>${t(x[0])}</button>`).join("")}</div>`;
 const nomBuild = (p, b) => (!b || b.id === "reliques" ? "" : b.id === "guide" ? "Guide" : b.nom);
 const exDe = (p) => J.ex[idDe(p)] || (p.exJeu && p.exJeu.nom ? p.exJeu : null); // Ex plus récent que le site : nom et texte de l'import
