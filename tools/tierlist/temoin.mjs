@@ -2,7 +2,7 @@
  * temoin.mjs — empreinte du calcul de la note : deux notes ne se comparent que si elles ont la même (`calcul` dans data/reference/banc-note.json).
  *   node tools/tierlist/temoin.mjs   après un changement du moteur : remet `calcul` à jour (moins d'une minute). Les notes déjà classées sont alors à refaire.
  * Chaque personnage du banc joue un combat avec le cône du guide et un avec un cône accessible, sur des combats répartis entre les quatre modes.
- * shortcut: une règle qui ne joue dans aucun de ces combats (cône ou ensemble rare) passe inaperçue ; relancer alors banc.mjs avec un nouveau nom de version.
+ * shortcut: une règle qui ne joue dans aucun de ces combats (cône ou ensemble rare) passe inaperçue. Changer alors GENERATION à la main.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -14,16 +14,20 @@ import { definirGlobaux } from "../../assets/js/domain/sim/battle.js";
 import { globauxDuCompte } from "../../assets/js/domain/sim/profils.js";
 import { empreinte } from "../../assets/js/core/langue.js";
 
+/** À augmenter pour écarter les anciennes notes quand un changement utile échappe aux combats témoins. */
+const GENERATION = 1;
 export function temoin(banc) {
   const persos = D("reference/persos").persos, cones = Object.values(D("reference/cones").cones), parties = partiesDuBanc(banc, Object.fromEntries(MODES.map((m) => [m, D(`modes/${m}`)])));
-  const res = [COMBATS];
+  const res = [COMBATS, GENERATION];
   for (const [c, cone] of ["guide", "accessible"].entries()) {
     const P = compteReference({ cone });
     Object.keys(banc.equipes).sort().forEach((kit, i) => {
       const x = preparerNote(P[kit], { banc, persos, cones, parties }), l = x.taches.filter((y) => y.v === 1), y = l[(i * 7 + c * 10) % l.length];
       definirGlobaux(globauxDuCompte(y.personnages));
+      globalThis.SOURCES = {}; // DGT par source : un petit changement ne déplace pas toujours la fin du combat
       const r = evaluerEquipe({ ...y, DATA }, { ...y, n: 1 });
-      res.push([kit, x.utiles, y.deb, r.limite, r.l]);
+      res.push([kit, x.utiles, y.deb, r.limite, r.l, Object.entries(globalThis.SOURCES).map(([k, z]) => [k, Math.round(z.d)]).sort()]);
+      globalThis.SOURCES = null;
     });
   }
   return `${banc.version}-${empreinte(JSON.stringify(res)).slice(0, 5)}`;
