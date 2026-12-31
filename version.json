@@ -1,10 +1,17 @@
 {
-  "version": "1.243.1",
+  "version": "1.244.0",
   "date": "2026-12-31",
   "notes": [
-    "Arbitre de l'instable, combat du Roi : deux bénédictions n'avaient aucun effet et comptent maintenant. Vitalité sanguine (saison 2) donne +50 % de DGT CRIT à l'équipe, Esprits passionnés (saison 3) +40 % d'ATQ."
+    "Tier list : un attaquant est jugé sur ses dégâts et ceux de l'allié de son style, plus sur ceux de ses soutiens"
   ],
   "historique": [
+    {
+      "version": "1.244.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Tier list : un attaquant est jugé sur ses dégâts et ceux de l'allié de son style, plus sur ceux de ses soutiens"
+      ]
+    },
     {
       "version": "1.243.1",
       "date": "2026-12-31",

@@ -3133,6 +3133,13 @@ Retour du joueur : « c'est décalé en haut il y a un trou à gauche de funkyll
 - Saisons 2 et 3 seulement. Équipe Phaénon du joueur, 200 combats : victoire 67 % → 92 % (saison 2), 98,5 % → 100 % (saison 3). Records de l'Arbitre des deux comptes (saisons 10 à 12) identiques ; la tier list (saisons 8 à 12) n'est pas concernée.
 - Leur seconde partie (Arc-en-ciel de la guérison : PV max +60 % ; Écho de l'horizon lointain : ATQ +20 % cumulable) marchait déjà, dans `ennemis-propres.js`.
 
+### 1.244.0 : tier list, seuls les dégâts de l'attaquant comptent
+- Cause des rangs trop bas de Luciole et d'Achéron : les DGT des soutiens (Tribbie, Hyacine, Robin • Estivaria) comptaient pour l'attaquant. En équipe de rêve, Arlan ne faisait que 12 % des DGT de son équipe, Luciole 77 %.
+- `echelle.mjs` : le temps d'un attaquant est celui qu'il faudrait avec ses seuls DGT et ceux de l'allié de son style (Rupture, Allégresse, DoT), combat par combat ; la recherche d'équipes suit la même mesure. Rien ne change pour les soutiens et la survie.
+- Moteur non modifié : aucune erreur trouvée en relisant les kits de Luciole et d'Achéron.
+- « ? » avec cause non établie : Mars 7 Chasse et Ruan Mei, plus bas que l'avis des joueurs.
+- Piste pour le simulateur : en Pure fiction, les deux records du joueur avec Achéron dépassent la moyenne simulée de 7 à 9 % (27 320 pour 25 356, 30 120 pour 27 522).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

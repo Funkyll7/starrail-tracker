@@ -24,7 +24,8 @@ const DOUTES = {
 };
 /** À savoir sur un perso, sans douter de son rang. */
 const PC = "En auto, ses alliés gardent leur compétence tant que l'équipe n'a pas 7 points, pour les lui laisser. C'est ainsi dans le jeu, et cela le fait beaucoup baisser. À la main, tu peux l'éviter.";
-const NOTES = { 1015: PC, 1508: PC, 1224: "Elle se renforce quand son Maître attaque : elle est faite pour accompagner un autre attaquant. Ici, elle doit faire les dégâts presque seule, donc son rang est bas." };
+const NOTES = { 1015: PC, 1508: PC, 1310: "Les attaquants qui la devancent sont presque tous plus récents qu'elle. Et sans Le Dahlia, elle recule beaucoup.", 1224: "Elle se renforce quand son Maître attaque : elle est faite pour accompagner un autre attaquant. Ici, seuls ses dégâts comptent, donc son rang est bas." };
+const SANS_AFFINITE = "Ici, il joue sans son eidolon d'affinité. Les listes de joueurs le notent souvent avec : regarde aussi sa version « + affinité ».";
 const V = { m: "global", r: "attaquant", v: "", vu: "" };
 let I = null, T = null, P = null, C = null;
 
@@ -54,13 +55,13 @@ function explication(l) {
   const etapes = [
     `<b>${t("Chacun joue dans des équipes faites pour lui.")}</b> ${t("Elles viennent des équipes conseillées par le guide officiel du jeu. Luciole ne joue donc qu'en équipe de Rupture.")}`,
     `<b>${t("Trois équipes, de la plus chère à la plus F2P.")}</b> ${t("Équipe de rêve : des 5★ limités avec leur cône. Équipe moyenne : un seul partenaire 5★ limité. Équipe F2P : aucun partenaire 5★ limité. Seulement des 4★, des 5★ de la bannière permanente, le Pionnier et Astra Yao, offerte à tous en 4.8.")}`,
-    att ? t("À chaque palier, le simulateur essaie des dizaines d'équipes et garde la meilleure.") : t("À chaque palier, on compare la meilleure équipe avec lui et la meilleure équipe sans lui, chez les attaquants pour qui il est fait."),
+    att ? t("À chaque palier, le simulateur essaie des dizaines d'équipes et garde la meilleure pour lui. Seuls comptent ses dégâts et ceux de l'allié de son style (Rupture, Allégresse ou dégâts continus) : sinon, une bonne équipe porterait n'importe qui.") : t("À chaque palier, on compare la meilleure équipe avec lui et la meilleure équipe sans lui, chez les attaquants pour qui il est fait."),
     G ? t(`Chaque équipe joue ${n} combats dans les 4 modes, en auto-combat. À chaque fois, on regarde combien des autres il bat, puis on fait la moyenne.`)
       : t(`Chaque équipe joue ${T.modes[V.m].combats.length} combats de ce mode en auto-combat. On fait la moyenne des trois équipes.`),
     t("Au dernier étage, en auto et sans eidolon, presque toutes les équipes F2P échouent : c'est normal, ce n'est pas une erreur. On compte alors les cycles qu'il aurait fallu pour gagner, et ils changent beaucoup d'un personnage à l'autre."),
   ];
-  const clef = G ? t("Le premier est celui qui reste le plus fort partout.") : V.m === "fiction" ? t("Le chiffre est le nombre de cycles pour atteindre 40 000 points. Moins il y en a, mieux c'est.") : t("Le chiffre est le nombre de cycles pour gagner. Moins il y en a, mieux c'est.");
-  const exemple = G ? '' : t(`Avec ${nomLigne(x)}, un combat dure d'habitude ${cyc(x.t)} cycles.`);
+  const clef = G ? t("Le premier est celui qui reste le plus fort partout.") : att ? t("Le chiffre est le nombre de cycles qu'il lui faudrait avec ses seuls dégâts. Moins il y en a, mieux c'est.") : V.m === "fiction" ? t("Le chiffre est le nombre de cycles pour atteindre 40 000 points. Moins il y en a, mieux c'est.") : t("Le chiffre est le nombre de cycles pour gagner. Moins il y en a, mieux c'est.");
+  const exemple = G ? "" : att ? t(`Avec ses seuls dégâts, ${nomLigne(x)} finirait un combat en ${cyc(x.t)} cycles.`) : t(`Avec ${nomLigne(x)}, un combat dure d'habitude ${cyc(x.t)} cycles.`);
   return `<p class="tli"><b>${clef}</b> ${G ? `${t(`${nomLigne(x)} bat en moyenne ${p100(x.v)} ${AUTRES[V.r]}, toutes situations confondues.`)} ` : ""}${t("Tous ont le même équipement, ce n'est pas le tien.")}</p><details class="tlx"${V.ouvert ? " open" : ""}><summary>${t("Comment c'est calculé")}</summary><ol>${etapes.map((e) => `<li>${e}</li>`).join("")}</ol>${exemple ? `<p><b>${t("Exemple.")}</b> ${exemple}</p>` : ""}<button class="lien" data-tq>${t("Tous les détails")}</button></details>`;
 }
 const page = () => {
@@ -117,9 +118,10 @@ function faible(g) {
   const [nomme, v] = [...g.forces.equipe.map(([a, y]) => [T.paliers[a], y]), ...g.forces.mode.map(([a, y]) => [NOMS[a], y]), ...g.forces.ennemis.map(([a, y]) => [ENNEMIS[a], y])].sort((a, b) => a[1] - b[1])[0];
   return g.v - v < 0.05 ? "" : `${t("Ce qui le fait le plus baisser :")} <b>${te(nomme)}</b> (${p100(v)}).`;
 }
-/** Une équipe : [persos, temps, part de combats gagnés, points]. */
+/** Une équipe : [persos, temps, part de combats gagnés, points, part des dégâts qui compte (attaquant)]. */
 const perdu = (e) => (V.m === "fiction" ? false : e[2] < 0.5);
-const bilan = (e) => (V.m === "fiction" ? t(`${nb(e[3])} points en moyenne`) : perdu(e) ? t(`Échec : ${pct(Math.round(e[2] * 100))} des combats gagnés`) : t(`${pct(Math.round(e[2] * 100))} des combats gagnés`));
+const bilan = (e) => `${e[4] === undefined ? "" : `${t(`Dégâts comptés pour lui : ${p100(e[4])}`)}<br>`}${gagnes(e)}`;
+const gagnes = (e) => (V.m === "fiction" ? t(`${nb(e[3])} points en moyenne`) : perdu(e) ? t(`Échec : ${pct(Math.round(e[2] * 100))} des combats gagnés`) : t(`${pct(Math.round(e[2] * 100))} des combats gagnés`));
 /** Ses résultats par palier et par mode : cycles (ou échec) d'un attaquant, temps gagné ou perdu grâce à un allié. */
 function tableau(k) {
   const att = V.r === "attaquant", l = MODES.slice(1).map(([m]) => [m, T.modes[m][V.r].liste.find((y) => cle(y) === k)]);
@@ -130,7 +132,7 @@ function tableau(k) {
     const r = Math.exp(e.reduce((z, y) => z + Math.log(y[2][1] / y[3][1]), 0) / e.length) - 1;
     return `${r > 0.005 ? "+" : r < -0.005 ? "−" : ""}${pct(Math.round(Math.abs(r) * 100))}`;
   };
-  return `<table class="tlp"><tr><td></td>${l.map(([m]) => `<th scope="col">${img(`assets/img/icones/mode-${m}.webp`)}<span class="vh">${te(NOMS[m])}</span></th>`).join("")}</tr>${Object.keys(T.paliers).map((g) => `<tr><th scope="row">${palier(g)}</th>${l.map(([m, x]) => `<td>${cell(m, x, g)}</td>`).join("")}</tr>`).join("")}</table><p class="q">${att ? t("Cycles pour gagner. « Échec » : moins d'un combat sur deux gagné dans la limite du mode, en auto. C'est normal pour presque toutes les équipes F2P. Le chiffre dit combien de cycles il aurait fallu, et c'est lui qui départage.") : t("Temps du combat avec lui, face à la meilleure équipe sans lui. −20 % : le combat finit plus vite grâce à lui.")}</p>`;
+  return `<table class="tlp"><tr><td></td>${l.map(([m]) => `<th scope="col">${img(`assets/img/icones/mode-${m}.webp`)}<span class="vh">${te(NOMS[m])}</span></th>`).join("")}</tr>${Object.keys(T.paliers).map((g) => `<tr><th scope="row">${palier(g)}</th>${l.map(([m, x]) => `<td>${cell(m, x, g)}</td>`).join("")}</tr>`).join("")}</table><p class="q">${att ? t("Cycles de toute son équipe pour gagner. « Échec » : moins d'un combat sur deux gagné dans la limite du mode, en auto. C'est normal pour presque toutes les équipes F2P, et le chiffre dit combien de cycles il aurait fallu. Son rang, lui, ne compte que ses dégâts.") : t("Temps du combat avec lui, face à la meilleure équipe sans lui. −20 % : le combat finit plus vite grâce à lui.")}</p>`;
 }
 function fiche(k) {
   const l = cadre().liste, i = l.findIndex((x) => cle(x) === k), x = l[i];
@@ -138,7 +140,8 @@ function fiche(k) {
   const id = x.id, p = P[id], att = V.r === "attaquant", G = V.m === "global", jumeau = l.find((y) => y.id === id && y !== x);
   const g = T.global[V.r].liste.find((y) => cle(y) === k), eid = `${p.rarete === 4 || Number(id) > 8000 ? "E6" : "E0"}${x.ex ? ` ${t("+ affinité")}` : ""}`;
   const tete = `<div class="dc">${img(portrait(id))}<div><h3>${nomLigne(x)}</h3><p>${t(`Rang ${x.rang}`)}, ${t(`n° ${i + 1} sur ${l.length}`)}</p><p>${te(VOIES[p.voie] || p.voie)}, ${G ? t("Classement global") : te(NOMS[V.m])}</p></div></div>`;
-  const bas = `<table class="tlt">${jumeau ? ligne(t(x.ex ? "Sans son eidolon d'affinité" : "Avec son eidolon d'affinité"), `${chiffre(jumeau)}, ${t(`Rang ${jumeau.rang}`)}`) : ""}${ligne(t("Équipement de test"), `${eid}, ${cone(x.cone)}`)}</table>${NOTES[id] ? `<h4>${t("À savoir")}</h4><p>${t(NOTES[id])}</p>` : ""}${doutes(x)}`;
+  const note = NOTES[id] || (jumeau && !x.ex ? SANS_AFFINITE : "");
+  const bas = `<table class="tlt">${jumeau ? ligne(t(x.ex ? "Sans son eidolon d'affinité" : "Avec son eidolon d'affinité"), `${chiffre(jumeau)}, ${t(`Rang ${jumeau.rang}`)}`) : ""}${ligne(t("Équipement de test"), `${eid}, ${cone(x.cone)}`)}</table>${note ? `<h4>${t("À savoir")}</h4><p>${t(note)}</p>` : ""}${doutes(x)}`;
   if (G) {
     const h = I.versions.map((v) => [v, (I.rangs[id] || {})[v.id]]).filter(([, r]) => r);
     return ouvre(`${tete}<p class="tlg"><b>${p100(x.v)}</b> ${t(`${AUTRES[V.r]} battus en moyenne`)}</p><p>${dependance(g.forces.equipe)} ${faible(g)}</p>
@@ -149,7 +152,7 @@ function fiche(k) {
 ${h.length > 1 && !x.ex ? `<h4>${t("Au fil des versions")}</h4><table class="tlt">${h.map(([v, r]) => ligne(t(`Version ${v.nom}`), `${t(`Rang ${r[0]}`)}, ${p100(r[1])}`)).join("")}</table>` : ""}${bas}`, { large: true });
   }
   const une = (e, titre) => `<div class="tla"><div>${titre ? `<small>${titre}</small>` : ""}${equipe(e[0])}<small>${bilan(e)}</small></div><b>${enCycles(e[1])}</b></div>`;
-  ouvre(`${tete}<p class="tlg"><b>${enCycles(x.t)}</b> ${t(att ? "en moyenne avec ses trois équipes" : "pour un combat ordinaire avec lui")}</p>
+  ouvre(`${tete}<p class="tlg"><b>${enCycles(x.t)}</b> ${t(att ? "en moyenne, avec ses seuls dégâts" : "pour un combat ordinaire avec lui")}</p>
 ${Object.keys(T.paliers).map((g) => [g, x.equipes.filter((e) => e[0] === g)]).filter(([, l]) => l.length).map(([g, l]) => `<h4>${palier(g)}</h4>${l.map((e) => (att ? une(e.slice(1)) : une(e[2], t("Avec lui")) + une(e[3], t("Sans lui")))).join("")}`).join("")}${bas}`, { large: true });
 }
 function methode() {
@@ -157,7 +160,8 @@ function methode() {
   ouvre(`<h3>${t("Comment ce classement est calculé")}</h3><ul class="tlm">
 <li><b>${t("Le même équipement pour tous.")}</b> ${t(`Niveau 80, reliques du guide officiel (HoYoLAB), et le même nombre d'améliorations de sous-stats (${T.reference.sousStats}). Les 5★ sont en E0, les 4★ et le Pionnier en E6.`)}</li>
 <li><b>${t("De vrais combats du jeu.")}</b> ${t("Dernier étage en difficulté normale, dans la saison en cours et la précédente :")} ${s}.</li>
-<li><b>${t("Des équipes qui ont du sens.")}</b> ${t("Elles partent des équipes du guide officiel. Un attaquant de Rupture, d'Allégresse ou de dégâts continus garde toujours un allié de son style. Un second attaquant n'est permis que si le guide le met avec lui, et ses dégâts ne comptent pas.")}</li>
+<li><b>${t("Des équipes qui ont du sens.")}</b> ${t("Elles partent des équipes du guide officiel. Un attaquant de Rupture, d'Allégresse ou de dégâts continus garde toujours un allié de son style. Un second attaquant n'est permis que si le guide le met avec lui.")}</li>
+<li><b>${t("Ses seuls dégâts.")}</b> ${t("Pour un attaquant, on ne compte que ses dégâts et ceux de l'allié de son style (Rupture, Allégresse ou dégâts continus), car il ne peut pas s'en passer. Un soutien est jugé sur le temps qu'il fait gagner à toute l'équipe.")}</li>
 <li><b>${t("Les cônes.")}</b> ${t("Équipe de rêve : le cône du guide pour tous. Équipe moyenne : lui garde son cône, ses partenaires ont un cône 4★ ou de la boutique d'Herta. Équipe F2P : tout le monde a un cône 4★ ou de la boutique d'Herta, en S5.")}</li>
 <li><b>${t("Classement global.")}</b> ${t("On compte la part des autres qu'il bat dans chaque combat, à chaque palier, puis la moyenne ; les 4 modes comptent autant.")}</li>
 <li><b>${t("Un cycle.")}</b> ${t("C'est l'unité de temps du jeu : 150 de valeur d'action pour le premier, 100 pour les suivants. Quand une équipe ne finit pas à temps, le reste du combat est estimé au même rythme.")}</li>
