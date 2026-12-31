@@ -3,7 +3,7 @@
  * la recherche rend des équipes sans perso en double, la difficulté Stellaire ajoute le nœud.
  */
 import { readFileSync } from "node:fs";
-import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser, noteMoitie, seJoueALaMain, FEVER_CLES } from "../assets/js/domain/sim/modes.js";
+import { meilleuresEquipes, moitiesDe, simulerMoitie, vaguesDe, journaliser, noteMoitie, seJoueALaMain, FEVER_CLES } from "../assets/js/domain/sim/modes.js";
 import { tirePorteur, TIRAGE_DIMANCHE, TIRAGE_TINGYUN, TIRAGE_SPARKLE, maitreMarch, siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phCalcinContre, phRetientCalamite, phAttendRobin, phBossRompu, phFondation, ennemisCalamite, KITS_SIMULES, robinAttend } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 import { creerEtat, preparer, suivre } from "../assets/js/domain/sim/ia-ennemi.js";
