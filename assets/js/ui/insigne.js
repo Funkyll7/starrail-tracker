@@ -22,16 +22,20 @@ const TONS = {
   patine: ["#cfeadf", "#74b3a0", "#3f7a6c", "#8cc4b2", "#28544a", "#2c5a50", "#12302a", "#081714"],
   pierre: ["#c9c3bd", "#98918b", "#6d6762", "#8f8882", "#4a4541", "#4b4642", "#26221f", "#100e0d"],
 };
+/** SS et SSS : le S répété, celui de devant en dernier. [largeur du cadre, [décalage x, décalage y, taille], …] */
+const PLUSIEURS = { SS: [121, [0, 0, 1], [42, 0, 1]], SSS: [151, [0, 9, 0.86], [84, 9, 0.86], [36, 0, 1]] };
 const TON = { S: "prisme", 1: "prisme", A: "or", 2: "or", B: "argent", 3: "argent", C: "bronze", D: "patine", E: "pierre" };
 let n = 0;
 /** SVG décoratif : la place ou la lettre se lit dans le texte voisin, ou dans `nom`. */
 export function insigne(x, nom = "") {
+  const [large, ...places] = PLUSIEURS[x] || [79, [0, 0, 1]];
+  if (PLUSIEURS[x]) x = "S";
   const d = FORMES[x];
   if (!d) return "";
   const c = TONS[TON[x]], id = `ins${n++}`;
   const degrade = (nomD, arrets, x2, y2) => `<linearGradient id="${id}${nomD}" x1="0" y1="0" x2="${x2}" y2="${y2}" gradientUnits="userSpaceOnUse">${arrets.map(([o, k]) => `<stop offset="${o}" stop-color="${k}"/>`).join("")}</linearGradient>`;
   const tranche = Array.from({ length: 8 }, (_, i) => { const k = ((8 - i) * 0.6).toFixed(2); return `<use href="#${id}" transform="translate(${k} ${k})"/>`; }).join("");
-  return `<svg class="ins" viewBox="-5 -5 79 95" ${nom ? `role="img" aria-label="${nom}"` : 'aria-hidden="true"'}><defs>${degrade("f", [[0, c[0]], [0.46, c[1]], [0.5, c[2]], [1, c[3]]], 0, 80)}${degrade("b", [[0, "#fff"], [0.5, c[1]], [1, c[4]]], 60, 80)}${degrade("t", [[0, c[5]], [1, c[6]]], 0, 80)}<path id="${id}" d="${d}"/><clipPath id="${id}c"><path d="${d}" clip-rule="evenodd"/></clipPath></defs>
-<g transform="translate(14 0) skewX(-10)" fill-rule="evenodd"><g fill="${c[7]}" stroke="${c[7]}" stroke-linejoin="round"><use href="#${id}" transform="translate(2.4 2.4)" stroke-width="9"/><use href="#${id}" stroke-width="4.5"/></g><g fill="url(#${id}t)" stroke="url(#${id}t)" stroke-width=".6">${tranche}</g>
-<use href="#${id}" fill="url(#${id}f)"/><g clip-path="url(#${id}c)"><path d="M-10 -4H75V9L-10 40Z" fill="#fff" opacity="${{ C: 0.22, D: 0.14, E: 0.05 }[x] || 0.28}"/><use href="#${id}" fill="none" stroke="url(#${id}b)" stroke-width="2.6"/></g></g></svg>`;
+  return `<svg class="ins" viewBox="-5 -5 ${large} 95" ${nom ? `role="img" aria-label="${nom}"` : 'aria-hidden="true"'}><defs>${degrade("f", [[0, c[0]], [0.46, c[1]], [0.5, c[2]], [1, c[3]]], 0, 80)}${degrade("b", [[0, "#fff"], [0.5, c[1]], [1, c[4]]], 60, 80)}${degrade("t", [[0, c[5]], [1, c[6]]], 0, 80)}<path id="${id}" d="${d}"/><clipPath id="${id}c"><path d="${d}" clip-rule="evenodd"/></clipPath></defs>
+${places.map(([dx, dy, k]) => `<g transform="translate(${dx} ${dy}) scale(${k}) translate(14 0) skewX(-10)" fill-rule="evenodd"><g fill="${c[7]}" stroke="${c[7]}" stroke-linejoin="round"><use href="#${id}" transform="translate(2.4 2.4)" stroke-width="9"/><use href="#${id}" stroke-width="4.5"/></g><g fill="url(#${id}t)" stroke="url(#${id}t)" stroke-width=".6">${tranche}</g>
+<use href="#${id}" fill="url(#${id}f)"/><g clip-path="url(#${id}c)"><path d="M-10 -4H75V9L-10 40Z" fill="#fff" opacity="${{ C: 0.22, D: 0.14, E: 0.05 }[x] || 0.28}"/><use href="#${id}" fill="none" stroke="url(#${id}b)" stroke-width="2.6"/></g></g>`).join("")}</svg>`;
 }
