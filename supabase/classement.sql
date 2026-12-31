@@ -99,16 +99,25 @@ alter table public.classement_joueurs add column if not exists photo text;
 alter table public.classement_joueurs drop constraint if exists classement_joueurs_photo_check;
 alter table public.classement_joueurs add constraint classement_joueurs_photo_check
   check (photo ~ '^([0-9]{4}|https://(cdn[.]discordapp[.]com/(avatars|embed/avatars)|lh3[.]googleusercontent[.]com)/[A-Za-z0-9/_.=-]{1,255})$');
-create or replace function public.classement_photo()
+-- Photo du classement : celle du compte Layrical, relue chaque jour à 5 h, heure de Paris (demande du propriétaire, 31/12/2026).
+-- Le personnage choisi dans « Mon profil », sinon la photo du dernier compte Discord ou Google utilisé pour se connecter. Seulement pour les inscrits, prévenus avant de participer.
+create or replace function public.classement_photo_de(qui uuid)
 returns text language sql stable security definer set search_path = '' as $$
   select x.p from (
-    select 0 rang, c.data -> 'joueur' ->> 'photo' p from public.comptes c where c.user_id = auth.uid() and c.data -> 'joueur' ->> 'photo' ~ '^[0-9]{4}$'
+    select 0 rang, c.data -> 'joueur' ->> 'photo' p from public.comptes c where c.user_id = qui and c.data -> 'joueur' ->> 'photo' ~ '^[0-9]{4}$'
     union all
     select 1, i.u from (select coalesce(nullif(identity_data ->> 'avatar_url', ''), identity_data ->> 'picture') u from auth.identities
-      where user_id = auth.uid() and provider in ('discord', 'google') order by provider, created_at limit 1) i
+      where user_id = qui and provider in ('discord', 'google') order by last_sign_in_at desc nulls last, provider limit 1) i
     where i.u ~ '^https://(cdn[.]discordapp[.]com/(avatars|embed/avatars)|lh3[.]googleusercontent[.]com)/[A-Za-z0-9/_.=-]{1,255}$') x
   order by x.rang limit 1;
 $$;
+-- Sinon n'importe qui lirait la photo de n'importe quel compte.
+revoke all on function public.classement_photo_de(uuid) from public, anon, authenticated;
+create or replace function public.classement_photo()
+returns text language sql stable security definer set search_path = '' as $$ select public.classement_photo_de(auth.uid()); $$;
+revoke all on function public.classement_photo() from public, anon;
+grant execute on function public.classement_photo() to authenticated;
+
 -- S'inscrire, ou remettre sa photo à jour.
 create or replace function public.classement_inscrire()
 returns text language plpgsql security definer set search_path = '' as $$
@@ -118,8 +127,6 @@ begin
   insert into public.classement_joueurs (user_id, pseudo, photo) values (auth.uid(), n, public.classement_photo()) on conflict (user_id) do update set photo = excluded.photo;
   return n;
 end $$;
-revoke all on function public.classement_photo() from public, anon;
-grant execute on function public.classement_photo() to authenticated;
 
 -- Personnages classés : identifiants du jeu, cône signature (null : aucun) et son nom dans l'inventaire du site. Lignes écrites par tools/signatures.mjs.
 create table if not exists public.classement_persos (perso text primary key, jeu text[] not null, cone text, cat text);
@@ -291,3 +298,9 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke all on function public.classement_envoyer(text, jsonb), public.classement_places(text), public.classement_liste(text, text, text), public.classement_premiers(text) from public, anon;
 grant execute on function public.classement_envoyer(text, jsonb), public.classement_places(text), public.classement_liste(text, text, text), public.classement_premiers(text) to authenticated;
+
+create extension if not exists pg_cron;
+-- L'horloge de la base est en temps universel : 3 h et 4 h, et seul le passage qui tombe à 5 h à Paris agit, été comme hiver.
+select cron.schedule('classement-photos', '0 3,4 * * *', $$
+  update public.classement_joueurs j set photo = x.p from (select user_id, public.classement_photo_de(user_id) p from public.classement_joueurs) x
+  where x.user_id = j.user_id and j.photo is distinct from x.p and extract(hour from now() at time zone 'Europe/Paris') = 5 $$);

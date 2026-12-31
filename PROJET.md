@@ -3239,6 +3239,10 @@ Demande du joueur (31/12/2026) : un bouton pour noter tous les builds avec le te
 - `ui/revelation.js` : cartes de l'import (`arrivee.js`), lettre à côté, effet selon la lettre, final sur la dernière carte, « Tout révéler », récapitulatif. « Réduire les animations » mène droit au récapitulatif.
 - Une note calculée fenêtre ouverte s'affiche dans la fenêtre, sans carte.
 
+### 1.252.1 : la photo du classement suit celle du compte
+
+Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de` lit la photo du compte (personnage choisi, sinon le dernier compte Discord ou Google utilisé) et une tâche `pg_cron` la recopie à 5 h, heure de Paris, été comme hiver. Le bouton « Montrer ma photo » disparaît. Une photo changée sur Discord n'arrive qu'à la connexion suivante avec Discord.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

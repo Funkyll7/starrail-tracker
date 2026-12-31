@@ -1,10 +1,17 @@
 {
-  "version": "1.252.0",
+  "version": "1.252.1",
   "date": "2026-12-31",
   "notes": [
-    "Personnages : « Noter tous mes builds » note tout le compte en arrière-plan, avec le temps estimé sur ton appareil. Les notes s'ouvrent ensuite en cartes, de la moins bonne à la meilleure."
+    "Classement : ta photo suit celle de ton compte, mise à jour chaque jour à 5 h (heure de Paris)."
   ],
   "historique": [
+    {
+      "version": "1.252.1",
+      "date": "2026-12-31",
+      "notes": [
+        "Classement : ta photo suit celle de ton compte, mise à jour chaque jour à 5 h (heure de Paris)."
+      ]
+    },
     {
       "version": "1.252.0",
       "date": "2026-12-31",

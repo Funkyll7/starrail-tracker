@@ -66,7 +66,7 @@ function participer() {
   if (!connecte()) return `<p class="pun">${t("Connecte-toi pour voir le classement et y participer.")}</p><button class="go" data-clo>${t("Se connecter")}</button>`;
   if (L && L.erreur) return `<p class="pun">${t("Le classement n'a pas pu être chargé.")}</p><button class="sec" data-kr>${t("Réessayer")}</button>`;
   return C && !C.pseudo ? `<p class="pun">${t("Tu ne participes pas encore. Ton nom et ta photo te seront montrés avant de t'inscrire.")}</p><button class="go" data-cin>${t("Participer")}</button>`
-    : C && !C.erreur ? `<div class="cli">${visage(C.photo, C.pseudo)}<p>${t("Tu participes sous le nom")} <b>${esc(C.pseudo)}</b><br><button class="lien" data-cin>${t(C.photo ? "Changer ma photo" : "Montrer ma photo")}</button> <button class="lien" data-cqu>${t("Ne plus participer")}</button></p></div>` : "";
+    : C && !C.erreur ? `<div class="cli">${visage(C.photo, C.pseudo)}<p>${t("Tu participes sous le nom")} <b>${esc(C.pseudo)}</b><br>${t("Ta photo suit celle de ton compte, mise à jour chaque jour à 5 h (heure de Paris).")}<br><button class="lien" data-cqu>${t("Ne plus participer")}</button></p></div>` : "";
 }
 function case_(k) {
   const p = D.P[k], x = L && L.premiers && L.premiers[`${k} ${V.cat}`], C = classementLu(), moi = C && C.places && C.places[`${k} ${V.cat}`];

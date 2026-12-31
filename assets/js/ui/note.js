@@ -233,13 +233,13 @@ export const NOM_CAT = { e0s0: "E0S0", e0s1: "E0S1", e2s1: "E2S1", libre: "Sans 
 const revoir = (ctx, p, apres) => { if (vu === p.id && el("dlg").open) feuilleNote(ctx, p, apres); };
 async function inscription(ctx, er = "") {
   vu = null;
-  const deja = C && C.pseudo, titre = `<h3>${t(deja ? "Ma photo au classement" : "Participer au classement")}</h3>`;
+  const titre = `<h3>${t("Participer au classement")}</h3>`;
   ouvre(`${titre}<p>${t("Chargement…")}</p>`);
   let nom, photo;
   try { [nom, photo] = await Promise.all([ctx.nuage.nomClassement(), ctx.nuage.photoClassement()]); } catch { return ouvre(`${titre}<p>${t("Le classement n'a pas pu être chargé.")}</p>`); }
   if (!nom) return ouvre(`${titre}<p>${t("Ton compte Discord ou Google n'a pas de nom qu'on puisse montrer.")}</p>`);
-  ouvre(`${titre}<div class="cli">${visage(photo, nom)}<p>${t("Voici ce que les autres verront :")} <b>${esc(nom)}</b></p></div><p>${t("Pour montrer une autre photo, choisis d'abord un de tes personnages dans Compte, Mon profil.")}</p><p>${t("Les autres joueurs connectés verront ce nom, cette photo, tes personnages notés, leurs notes et leurs places, leurs statistiques principales, leurs eidolons, leur cône et la date. Jamais ton UID ni ton adresse e-mail.")}</p><p>${t("Tu peux arrêter quand tu veux : tout est alors effacé du classement.")}</p>
-${er ? `<p class="er" role="alert">${te(er)}</p>` : ""}<button class="go" data-cok>${t(deja ? "Montrer cette photo" : "Participer avec ce nom et cette photo")}</button>`);
+  ouvre(`${titre}<div class="cli">${visage(photo, nom)}<p>${t("Voici ce que les autres verront :")} <b>${esc(nom)}</b></p></div><p>${t("La photo suivra ensuite celle de ton compte, chaque jour à 5 h (heure de Paris). Pour en montrer une autre, choisis un de tes personnages dans Compte, Mon profil.")}</p><p>${t("Les autres joueurs connectés verront ce nom, cette photo, tes personnages notés, leurs notes et leurs places, leurs statistiques principales, leurs eidolons, leur cône et la date. Jamais ton UID ni ton adresse e-mail.")}</p><p>${t("Tu peux arrêter quand tu veux : tout est alors effacé du classement.")}</p>
+${er ? `<p class="er" role="alert">${te(er)}</p>` : ""}<button class="go" data-cok>${t("Participer avec ce nom et cette photo")}</button>`);
 }
 /** Gestes du classement ; true si le bouton était pour lui. `p` : le personnage de la feuille, null depuis la page Classement. */
 export function gesteClassement(ctx, d, p, apres) {
