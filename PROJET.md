@@ -3203,6 +3203,14 @@ Affiches de la 5.0 (scène dans un cercle) : `rond.py`. Le joueur a validé les 
 - Vidéos sans choix lisible entre deux attaquants : miyoushe 60884993, 63105565 (un seul attaquant par équipe), 66026812 (Hoolay, un seul attaquant), 77485139 (Guerre des devises).
 - Record de l'Arbitre III 1103 n1 du compte de contrôle (5 cycles) : 0,2 à 0,3 % de 4 000 combats de la 1.208.0 à la 1.238.0. Le mesurer avec 4 000 combats, pas 200.
 
+### Les 27 règles « approche » : ce qui prouverait chacune (2026-12-31)
+- 22 règles (Hoolay ×4, Super idole ×6, 1101, 1202, 1215, 1306, 1412, 1414, 1511, 1512, 8007 à 8010) tiennent à une seule donnée : la valeur de départ de l'étiquette DamageCarry (`AITagList` de `Config/ConfigCharacter/Avatar`). Preuve possible : un combat en auto où l'attaquant est choisi, ou jamais choisi, face à un porteur connu. 30 attaquants jamais vus : Ellen, Argenti, Arlan, Aventurine, Boothill, Cipher, Dan Heng, Dan Heng • Imbibitor Lunae, Guinaifen, Himeko, Himeko • Nova, Hook, Jingliu, Jing Yuan, Lingsha, Luka, Mars 7 Chasse, Pionnier Destruction, Micha, Moze, Qingque, Dr Ratio, Sampo, Seele, Serval, Sushang, Topaz, Xueyi, Yanqing, Yunli.
+- 1313 cible : étiquette d'Aile du néant (même donnée, pour un mnémesprit). 1313 dernier-pc : une vidéo en auto de Sunday avec Dan Heng • Imbibitor Lunae.
+- 1015 / 1508 auto-rang : seuil de gemmes = variable 275020710 de la config de Rin, valeur absente elle aussi. 1314 agent : `SourceMaxSkillTagWeight`, note par type de capacité, dans le code du jeu.
+- Copies des fichiers lues, toutes sans ces valeurs (l'extracteur écrit `{}` ou `ReadInfo None`) : historique de DimbreathBot de la 3.0 à la 4.8, versions 1.x et 2.x sur GitLab (hugefiver, yffjglcms, jianghanxia1, KitanoSakura), gffice, 0-0ARK, AstralPlus, tymarishadethefluent. Ne pas refaire.
+- Textes de joueurs relus sans preuve : miyoushe 76973037 (Jing Yuan avant Nocterna, sans mesure), taptap 461317520595355066 (Bronya et Blade / Jingliu en 1.4, ancienne IA), arca.live 127441066 et 82491789, 5ch du 2023-08-17.
+- Piste ouverte : la chaîne Odysee @bettertnothing a 32 vidéos en auto (1.3 à 2.6), dont Hoolay (d95b340a), Jing Yuan + Achéron (9a41172c), Himeko + Luciole (80fa05c4). Téléchargement refusé (429) trois fois en 14 minutes le 2026-12-31. L'IA a pu changer depuis la 2.6.
+
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
 - Phaénon : kit (KITS.phainon) à comparer aux tables du jeu (Cavalier III de l'Arbitrage, Mémoire du chaos).
 - Arbitrage : Joie suprême (Mécanoïde épéiste, BattleEvent 60061, valeurs de charge non résolues) ; Asat Pramad, Murata, Personnel bananacadémique ; Yabuli (Lysisgénèse ; la réduction flottante ne concerne que la variante d'histoire 5034011) ; Marteau et l'Enclume (bouclier posé sur soi) ; b-s10, b-autres, n-invocations, e-cav2 / e-cav3 / e-roi ; objectif F = 1 (1,5 aujourd'hui).
