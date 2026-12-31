@@ -1,4 +1,5 @@
 """recolter_guides_hoyolab.py — guides officiels de HoYoLAB (outil « Guide stratégique ») → data/reference/guides-hoyolab.json
+et les équipes proposées → data/reference/equipes-hoyolab.json (identifiants seulement)
 
   python3 -I tools/recolter_guides_hoyolab.py
 
@@ -42,16 +43,21 @@ def entree(m):
 
 
 if __name__ == "__main__":
-    persos = {}
+    persos, equipes = {}, {}
     for a in lire("avatar/list?")["avatars"]:
         i = a["item_id"]
-        for l in lire(f"lineup/recommends?item_id={i}&auto_replace=true&")["lineups"]:
+        propos = lire(f"lineup/recommends?item_id={i}&auto_replace=true&")["lineups"]
+        equipes[i] = [[x["item_id"] for x in l["avatar_group"][0]["group"]] for l in propos]
+        for l in propos:
             m = [x for x in l["avatar_group"][0]["group"] if x["item_id"] == i]
             if m:
                 persos[i] = entree(m[0])
                 break
         time.sleep(.25)
     persos = dict(sorted(persos.items()))
+    with open("data/reference/equipes-hoyolab.json", "w") as f:
+        f.write('{\n "source": "HoYoLAB, outil « Guide stratégique » de HoYoverse (toutes les équipes proposées)",\n "consulte": "%s",\n "equipes": {\n' % datetime.date.today()
+                + ",\n".join(f'  "{k}": {json.dumps(v)}' for k, v in sorted(equipes.items())) + "\n }\n}\n")
     with open("data/reference/guides-hoyolab.json", "w") as f:
         f.write('{\n "source": "HoYoLAB, outil « Guide stratégique » de HoYoverse (première équipe proposée)",\n "consulte": "%s",\n "persos": {\n' % datetime.date.today()
                 + ",\n".join(f'  "{k}": {json.dumps(v, ensure_ascii=False)}' for k, v in persos.items()) + "\n }\n}\n")

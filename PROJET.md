@@ -3101,11 +3101,34 @@ Signalé par le joueur : la simulation du Roi ne disait pas quelle bénédiction
 ### 1.240.0 : page Compte sur grand écran (2026-12-30)
 Retour du joueur : « c'est décalé en haut il y a un trou à gauche de funkyll ». Le texte suivait une colonne centrée de 1 100 px, les portraits allaient jusqu'au bord. Bandeau et cartes partent maintenant de 28 px, comme le logo et la photo de la barre (`.hro`, `.hro~.cte` dans `menus.css`) ; hauteur, nom et cartes grandissent avec l'écran. Sans bandeau, la colonne reste centrée.
 
+### 1.241.0 : versions Novaflare des 10 personnages (2026-12-30)
+- Cause : `persos.json` mélangeait les deux versions du kit (textes d'origine et renforcés). `tools/versions_novaflare.py` les sépare : la version Novaflare au premier niveau, l'autre dans `origine`. À lancer après `extraire_donnees.py` et `extraire_arbres.py`, avant `extraire_traces.mjs` et `traduire_jeu.py`.
+- Personnages : Welt, Kafka, Louve d'argent, Seele, Blade, Jingliu, Huohuo, Sparkle, Cygne noir, Luciole. Leurs 60 eidolons, leurs capacités et leurs traces sont comparés aux fichiers du jeu dans `test_domaine`.
+- La version suit le compte : HoYoLAB donne `cur_enhanced_id`. Sans cette information, la version Novaflare (celle du jeu par défaut) est jouée.
+- Moteur, version Novaflare : Sparkle (l'E1 n'allonge plus Énigme, bonus de DGT CRIT 2 tours, compté par allié), Cygne noir (E1 lu ennemi par ennemi, limite de 80 cumuls à l'E6 aussi après une détonation). Les huit autres étaient justes.
+- Moteur, version d'origine : règles complétées pour neuf personnages (Huohuo était juste).
+- Records : 200 combats, les deux comptes, tous modes : résultats identiques avant et après.
+
+### 1.242.0 : tier list par paliers
+- Demande du joueur (30/12/2026) : plus d'équipes au hasard, mais des équipes qui ont du sens, de plus en plus F2P, comparées dans les 4 modes.
+- Trois paliers (`tools/tierlist/equipes.mjs`) : équipe de rêve (3 partenaires 5★ limités), moyenne (un seul), F2P (aucun, cônes 4★ ou boutique d'Herta en S5). Astra Yao compte comme gratuite : offerte à tous de la 4.8 à la fin de la 5.0 (hoyolab.com/article/47911800).
+- Équipes permises d'après les 273 équipes du guide officiel (`data/reference/equipes-hoyolab.json`) : Rupture, Allégresse et DoT gardent un allié de leur style, dont les DGT comptent ; ceux d'un autre second attaquant ne comptent pas.
+- `echelle.mjs` cherche la meilleure équipe de chaque palier ; une seconde passe (`AVANT=`) repart des meilleures équipes trouvées par tous. Un allié se juge face à la meilleure équipe sans lui.
+- Sunday et Bronya sont réglés un peu plus lents que l'attaquant (avance d'action perdue sinon).
+- Un combat perdu compte avec le temps prolongé. En F2P, 54 attaquants sur 57 échouent en Mémoire du Chaos en auto : ils vont de 16 à 115 cycles, le palier départage donc bien.
+- Moteur, mesure seulement : une explosion de DoT compte pour celui qui la déclenche (`detonePar`). Correction : la compétence d'un ennemi gelant plantait quand tous les alliés étaient morts.
+- Cause non établie, « ? » affiché : Luciole et Achéron, plus bas que l'avis des joueurs.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
 
 - **Traduction anglaise du site entier** (demande du joueur, 2026-12-24) : anglais par défaut à l'arrivée, français au choix. À faire juste après la refonte (1.172.0).
+
+### Pistes fermées sur l'étiquette DamageCarry (2026-12-30, ne pas refaire)
+- `ExcelOutput/GridFightRoleAutoWeight.json` (`OverWriteDamageCarry`) donne une valeur par personnage, mais seulement pour la Guerre des devises : c'est un remplacement (-1 pour ceux qui jouent à l'arrière, attaquants compris). Elle met Hysilens (80) devant Kafka (60), alors qu'en mode normal les joueurs voient toujours Kafka passer avant (miyoushe 69635905, 69790957). Elle ne prouve donc rien pour les modes normaux.
+- Vidéos sans choix lisible entre deux attaquants : miyoushe 60884993, 63105565 (un seul attaquant par équipe), 66026812 (Hoolay, un seul attaquant), 77485139 (Guerre des devises).
+- Record de l'Arbitre III 1103 n1 du compte de contrôle (5 cycles) : 0,2 à 0,3 % de 4 000 combats de la 1.208.0 à la 1.238.0. Le mesurer avec 4 000 combats, pas 200.
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
 - Phaénon : kit (KITS.phainon) à comparer aux tables du jeu (Cavalier III de l'Arbitrage, Mémoire du chaos).

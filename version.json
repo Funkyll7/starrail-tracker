@@ -1,10 +1,24 @@
 {
-  "version": "1.240.0",
+  "version": "1.242.0",
   "date": "2026-12-30",
   "notes": [
-    "Page Compte : sur grand écran, ton nom et tes cartes sont alignés sur le logo, sans vide à gauche."
+    "Tier list refaite : chaque personnage joue dans des équipes faites pour lui, de la plus chère à la plus F2P"
   ],
   "historique": [
+    {
+      "version": "1.242.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Tier list refaite : chaque personnage joue dans des équipes faites pour lui, de la plus chère à la plus F2P"
+      ]
+    },
+    {
+      "version": "1.241.0",
+      "date": "2026-12-30",
+      "notes": [
+        "Eidolons, capacités et traces des 10 personnages Novaflare : les textes affichés sont ceux de la version que ton compte possède (avant, les anciens s'affichaient). Combat : Sparkle, Cygne noir et les versions d'origine corrigés d'après le jeu."
+      ]
+    },
     {
       "version": "1.240.0",
       "date": "2026-12-30",

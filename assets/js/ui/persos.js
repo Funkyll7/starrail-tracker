@@ -3,7 +3,7 @@
  */
 
 import { chargerPersosJeu, aCompleter } from "../domain/groupes.js";
-import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
+import { tracesDe } from "../domain/sim/traces-jeu.js";
 import { TRACES_BRANCHEES, RAISON_SANS_EFFET } from "../domain/sim/battle.js";
 import { imgPerso, imgCone, imgSet, imgElement, imgVoie, rarete } from "./images.js";
 import { couvertureDe } from "./scenario.js";
@@ -437,6 +437,9 @@ export async function chargerDonneesJeu() {
   return donneesJeu;
 }
 
+/** Fiche du jeu dans la version que le compte utilise : Novaflare, ou celle d'origine (`renforce: false`) si le joueur l'a remise. */
+export const kitDe = (c, p) => (c && c.origine && p && p.renforce === false ? { ...c, ...c.origine } : c);
+
 /** Compétences, traces et eidolons tels que le jeu les décrit, avec les valeurs au niveau max. */
 export function blocKitOfficiel(p) {
   const auto = p.id ? kitAutoDe(p) : null;
@@ -448,7 +451,7 @@ export function blocKitOfficiel(p) {
     if (!d.open || corps.dataset.pret) return;
     corps.dataset.pret = "1";
     const data = await chargerDonneesJeu();
-    const c = data.persos[id];
+    const c = kitDe(data.persos[id], p);
     vider(corps);
     if (!c) {
       corps.append(h("p", { class: "aide" }, "Perso introuvable dans les données du jeu."));
@@ -485,7 +488,7 @@ export function blocKitOfficiel(p) {
  * décoche ce qui en dépend. Clés : "1".."4" traces majeures, "m201".."m210" traces mineures.
  */
 export function regleTraces(p, id, apres = () => {}) {
-  const noeuds = (TRACES_JEU[id] || {}).noeuds || [];
+  const noeuds = tracesDe(id, p).noeuds || [];
   const parent = Object.fromEntries(noeuds.map((n) => ["m" + n.cle, n.parent ? (/^\d$/.test(n.parent) ? n.parent : "m" + n.parent) : null]));
   const actif = (k) => !(p.traces && p.traces[k] === false);
   const poser = (k, v) => {
@@ -501,7 +504,7 @@ export function regleTraces(p, id, apres = () => {}) {
 }
 
 export function blocTraces(p, id, g = genre) {
-  const tj = TRACES_JEU[id] || {};
+  const tj = tracesDe(id, p);
   const noeuds = tj.noeuds || [];
   if (p.traces && p.traces.mineures === false) { // ancien réglage « toutes les mineures décochées »
     const t = { ...p.traces };

@@ -2,7 +2,7 @@
  "id": "1212",
  "nom": "Jingliu",
  "cleSim": "jingliu",
- "maj": "2026-12-15",
+ "maj": "2026-12-30",
  "resume": "DPS de la Destruction (glace), version renforcée par défaut : Syzygie, Migration spectrale (action avancée, CRIT +50 %), compétence renforcée gratuite, PV des coéquipiers consommés et Clair de lune. Corrigé le 2026-12-15 : énergie d'Éclair transcendant (20 et non 30), robustesse de l'ultime (20), gel de la technique en PV max. Restent : E1 (DGT supplémentaires sur cible unique) absent, E4 de la version d'origine non simulé.",
  "capacites": [
   {
@@ -254,7 +254,7 @@
    "groupe": "Eidolons",
    "titre": "E1 — Assaut des portes stellaires",
    "jeu": "Version renforcée : ultime ou compétence renforcée, DGT CRIT +36 % pendant 1 tour et 1 instance de DGT de glace de plus égale à 80 % des PV max sur l'ennemi désigné.",
-   "sim": "DGT CRIT +36 % 1 tour, posé avant les DGT de l'ultime et de la compétence renforcée ; 1 coup de glace de plus de 80 % des PV max sur la cible principale (24 % dans la version d'origine, sans coup en plus au même multiplicateur).",
+   "sim": "DGT CRIT +36 % 1 tour, posé avant les DGT de l'ultime et de la compétence renforcée ; 1 coup de glace de plus de 80 % des PV max sur la cible principale. Version d'origine : DGT CRIT +24 %, et un coup de plus de 100 % de l'ATQ seulement si une seule cible est touchée.",
    "statut": "exact",
    "source": "ExcelOutput/AvatarRankConfig.json 1121201",
    "params": [
