@@ -17,6 +17,7 @@ import { CONFIG } from "../config.js";
 import { maintenant } from "../core/dom.js";
 import { VOIE_KIT } from "./sim/catalogue-cones.js";
 import { kitPour, nomOfficiel } from "./sim/profils.js";
+import { avecPretes, estBeta, poserBeta } from "./beta.js";
 
 /** Voie manquante, retrouvée d'après le kit (rien n'est changé si le perso est inconnu). */
 function avecVoie(p) {
@@ -225,7 +226,7 @@ export class Compte {
   /* ------------------------------ lecture ------------------------------ */
 
   get personnages() {
-    const out = {};
+    const out = avecPretes(); // beta : trouvés par identifiant, absents de toute liste
     // HoYoLAB ne donne pas la Voie : sans elle, la recherche essayait des cônes d'autres Voies et la fiche restait incomplète.
     for (const [id, p] of Object.entries(this.data.personnages)) {
       if (p.supprime) continue;
@@ -259,6 +260,7 @@ export class Compte {
   /* ---------------------------- écriture ----------------------------- */
 
   enregistrerPerso(p) {
+    if (estBeta(p.id)) return void poserBeta(p); // beta : jamais écrit dans le compte
     this.data.personnages[p.id] = { ...p, maj: maintenant() };
     this.modifier(`perso ${p.nom}`);
   }
@@ -280,6 +282,7 @@ export class Compte {
   }
 
   supprimerPerso(id) {
+    if (estBeta(id)) return;
     const p = this.data.personnages[id];
     this.data.personnages[id] = { id, nom: p ? p.nom : id, supprime: true, maj: maintenant() };
     this.modifier(`suppression ${p ? p.nom : id}`);
@@ -287,6 +290,7 @@ export class Compte {
 
   /** Import en lot (UID) : une seule écriture, un seul commit. */
   enregistrerPersos(liste, raison) {
+    liste = liste.filter((p) => !estBeta(p.id));
     const m = maintenant();
     for (const p of liste) this.data.personnages[p.id] = { ...p, maj: m };
     this.modifier(raison);

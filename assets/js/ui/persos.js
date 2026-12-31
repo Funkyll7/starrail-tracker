@@ -15,6 +15,7 @@ import { rollsActuels } from "../domain/sim/palier.js";
 import { CONES, trouverCone, seulementS1 } from "../domain/sim/catalogue-cones.js";
 import { ELEMENTS, pastilleElement, etoiles, badgeSim, badgeSource, champ, genre, libelleMineure } from "./commun.js";
 import { t as trad } from "../core/langue.js";
+import { avecBeta } from "../domain/beta.js";
 
 const etat = { filtre: "", simulesSeulement: false, apercu: null, secours: false, message: "" };
 
@@ -432,7 +433,7 @@ export function blocReliques(p) {
 
 let donneesJeu = null;
 export async function chargerDonneesJeu() {
-  if (!donneesJeu) donneesJeu = fetch("data/reference/persos.json").then((r) => r.json());
+  if (!donneesJeu) donneesJeu = fetch("data/reference/persos.json").then((r) => r.json()).then(avecBeta("data/reference/persos.json"));
   return donneesJeu;
 }
 

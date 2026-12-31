@@ -7,7 +7,7 @@ import { h } from "../core/dom.js";
 import { charger, compter, elemSite, ELEM_JEU, VOIES, RANGS, effetsCone, effetsSet, nomPerso } from "./base.js";
 import { genre, ELEMENTS, libelleMineure } from "./commun.js";
 import { urlJeu, urlVoie, urlElement, urlCone, urlSet, urlMonstre, ordreJeu } from "./images.js";
-import { A, el, esc, te, nb, pct, par, img, ouvre, ferme, peindre, surClic, surRetour, suite, SAUTE, MONTE, pilules } from "./coque.js";
+import { A, el, esc, te, nb, pct, par, img, badgeBeta, limiteBeta, ouvre, ferme, peindre, surClic, surRetour, suite, SAUTE, MONTE, pilules } from "./coque.js";
 import { blocRevue, chargerFicheEnnemi, chargerFicheMode, chargerFichePerso, chargerIndexRevue, chargerMecaniques } from "./revue.js";
 import { chargerEx } from "./arbre-traces.js";
 import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
@@ -45,7 +45,7 @@ const accueil = () => `<div class="inf"><h2>${t("Infos du jeu")}</h2><div class=
 const filtre = (x) => va(x) && (!V.voie || x.voie === V.voie) && (!V.type || x.type === V.type || x.rang === V.type);
 const grille = () => {
   const l = J[V.s].filter(filtre), v = l.slice(0, V.n);
-  return `<div class="gri g-${V.s}">${v.map((x) => `<button data-if="${x.id}"><span class="im${x.r ? ` r${x.r}` : ""}">${x.src ? img(x.src, "", "", true) : ""}${V.s === "ennemis" ? `<b>${esc(t(x.nom).replace(/^[^\p{L}]+/u, "")[0] || "")}</b>` : ""}</span>${x.el ? `<img class="el" src="${urlElement(x.el)}" alt="${te(ELEMENTS[x.el].nom)}">` : ""}<span class="no">${te(x.nom)}</span></button>`).join("")}</div>${l.length ? "" : `<p class="vid0">${t("Rien ne correspond.")}</p>`}${l.length > v.length ? `<button class="lien" data-ig>${t(`Afficher les ${l.length - v.length} autres`)}</button>` : ""}`;
+  return `<div class="gri g-${V.s}">${v.map((x) => `<button data-if="${x.id}"><span class="im${x.r ? ` r${x.r}` : ""}">${x.src ? img(x.src, "", "", true) : ""}${V.s === "ennemis" ? `<b>${esc(t(x.nom).replace(/^[^\p{L}]+/u, "")[0] || "")}</b>` : ""}</span>${x.el ? `<img class="el" src="${urlElement(x.el)}" alt="${te(ELEMENTS[x.el].nom)}">` : ""}${badgeBeta(x.jeu || (x.variantes || [])[0])}<span class="no">${te(x.nom)}</span></button>`).join("")}</div>${l.length ? "" : `<p class="vid0">${t("Rien ne correspond.")}</p>`}${l.length > v.length ? `<button class="lien" data-ig>${t(`Afficher les ${l.length - v.length} autres`)}</button>` : ""}`;
 };
 const regles = () => {
   const g = [...new Set(J.mec.capacites.map((c) => c.groupe))].filter((x) => va({ nom: x }) || J.mec.capacites.some((c) => c.groupe === x && va({ nom: c.titre })));
@@ -85,7 +85,8 @@ function section(k) { V.s = k; V.q = V.voie = V.type = ""; V.n = 60; ctx.situer(
 /* ---------------------------------- fiches ---------------------------------- */
 
 const onglets = (l) => `<div class="ong">${l.map(([k, x]) => `<button data-io="${k}" aria-pressed="${V.o === k}">${t(x)}</button>`).join("")}</div>`;
-const tete = (x, sous) => `<div class="dc">${img(x.src || "")}<div><h3>${te(x.nom)}</h3>${sous}</div></div>`;
+const INACTIFS = ["21063", "21067", "332"]; // beta : cônes et ensemble sans effet dans la simulation
+const tete = (x, sous) => `<div class="dc">${img(x.src || "")}<div><h3>${te(x.nom)}</h3>${sous}</div></div>${limiteBeta(x.jeu || x.variantes[0], { persos: "perso", ennemis: "ennemi" }[V.s] || "objet", INACTIFS.includes(String(x.id)) && "inactif")}`;
 const bloc = (k, titre, texte) => `<section class="cap"><small class="k">${k}</small><h4>${te(titre)}</h4>${par(texte)}</section>`;
 /** `fiche` de revue (jeu / simulateur), ajoutée sous la tête de la feuille une fois chargée. */
 function revue(html, promesse, prefixe, garde, joueur = null) {

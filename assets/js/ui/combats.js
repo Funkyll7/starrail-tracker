@@ -6,7 +6,7 @@
 import { t, EN, dictionnaire } from "../core/langue.js";
 import { charger } from "./base.js";
 import { urlJeu, urlMonstre, urlPerso, idPerso, ordreJeu } from "./images.js";
-import { A, el, esc, te, nb, pct, par, img, bouge, suite, MONTE, SAUTE, RM, pilules, pose, morph, anim, ouvre, ferme, dit, peindre, surClic, surRetour } from "./coque.js";
+import { A, el, esc, te, nb, pct, par, img, badgeBeta, limiteBeta, bouge, suite, MONTE, SAUTE, RM, pilules, pose, morph, anim, ouvre, ferme, dit, peindre, surClic, surRetour } from "./coque.js";
 import { animer, eclat } from "./effets.js";
 import { chercher, annuler, enCours, ranger, resultat, surProgres, oublierRecherches } from "./recherche.js";
 import { AIDE_MAIN, pasLisible, niveauAideAha } from "./simmode.js";
@@ -18,6 +18,7 @@ import { coneParIdJeu, coneParId } from "../domain/sim/catalogue-cones.js";
 import { niveauSim, repondA } from "../domain/sim/profils.js";
 import { personneDe } from "../domain/groupes.js";
 import { importer, lier } from "./liaison.js";
+import { persosBeta } from "../domain/beta.js";
 
 const NOMS = { chaos: "Salle oubliée", fiction: "Pure fiction", ombre: "Fantômes de l'apocalypse", arbitrage: "Arbitre de l'instable" };
 const FICHIERS = { chaos: "chaos.json", fiction: "fiction.json", ombre: "ombre.json", arbitrage: "arbitrage.json" };
@@ -131,7 +132,7 @@ const gardee = () => (((ctx.compte.data || {}).meilleures || {})[cleNiveau(V.m, 
 /* ---------------------------------- personnages ---------------------------------- */
 
 const persoJeu = (gid) => ctx.compte.listePersos().find((p) => String(p.gameId) === String(gid) || idPerso(p) === String(gid)) || null;
-const COURTS = { 1414: "Dan Heng PT", 1213: "Dan Heng IL", 1506: EN ? "S. Wolf 999" : "Louve 999" };
+const COURTS = { 1601: EN ? "Firefly 5.0" : "Luciole 5.0", 1414: "Dan Heng PT", 1213: "Dan Heng IL", 1506: EN ? "S. Wolf 999" : "Louve 999" };
 function nomCourt(gid, p) {
   if (COURTS[gid]) return COURTS[gid];
   if (Number(gid) >= 8000 && Number(gid) < 9000) return t("Pionnier");
@@ -166,7 +167,7 @@ function scene() {
   const fig = (n) => (V.m === "ombre" ? "assets/img/icones/mode-ombre.webp" : V.m === "arbitrage" && n.boss ? "assets/img/icones/roi.webp" : D.decors.figures[f.fig]);
   const b = bilanSaison(V.m, s), arb = V.m === "arbitrage";
   return `<div class="sc m-${V.m}" id="sc"><div class="decormode" aria-hidden="true"><div class="fnd" style="background-image:linear-gradient(#080c18b3,#080c189e 12%,#080c1866 25%,#080c1833 36%,#080c1826 45%,#0c122033 60%,#0d13205c 75%,#0e15218c 88%,#0e1521a6)${fond ? `,url('${esc(fond)}')` : ""}"></div><canvas></canvas></div>${modes()}
-<div class="sai"><p><b>${te(s.nom || "Prochaine saison")}</b>${reste(s)}${b ? `, ${b} ${t("étoiles")}` : `<br>${vide() ? t("Importe pour voir tes étoiles") : t("Lie HoYoLAB pour voir tes étoiles")}`}</p>${V.m === "chaos" && V.mem ? "" : `<button class="sec" data-f="sai">${t("Autres saisons")}</button>`}</div>
+<div class="sai"><p><b>${te(s.nom || "Prochaine saison")}${badgeBeta(s)}</b>${reste(s)}${s.beta && V.m === "chaos" ? ` ${t("(dates supposées)")}` : ""}${b ? `, ${b} ${t("étoiles")}` : `<br>${vide() ? t("Importe pour voir tes étoiles") : t("Lie HoYoLAB pour voir tes étoiles")}`}</p>${V.m === "chaos" && V.mem ? "" : `<button class="sec" data-f="sai">${t("Autres saisons")}</button>`}</div>
 ${V.m === "chaos" ? `<div class="ong">${MEMOIRES.map((x, i) => `<button data-me="${i}" aria-pressed="${i === V.mem}">${te(x[0])}</button>`).join("")}</div>` : ""}
 <div class="cr ${V.m === "chaos" || V.m === "fiction" ? "" : "fige"}" style="--c:${f.c};--cp:${l.length > 12 ? 8 : f.cp};--h:${f.h};--f:${V.mem && V.m === "chaos" ? "hue-rotate(-38deg) " : ""}${f.f}">${l.map((n, i) => {
     const nom = nomEtage(V.m, s, n), x = etoiles(V.m, s, n);
@@ -317,7 +318,7 @@ function principal() {
   const besoin = 4 * parties().length, a = ctx.compte.listePersos().filter((p) => niveauSim(p)).length;
   if (a < besoin) return `<button class="go mq" data-hy><span>${t("Lier HoYoLAB")}<small>${t(`Il faut ${besoin} personnages, tu en as ${a}`)}</small></span></button>`;
   if (V.e === "etage" && trouve()) return `<button class="go" data-rv>${t("Voir mes équipes")}</button>`;
-  return `<button class="go" data-go>${V.e === "res" && trouve() ? t("Relancer la recherche") : t("Trouver mon équipe")}</button>`;
+  return `${limiteBeta(S.saison, "saison")}<button class="go" data-go>${V.e === "res" && trouve() ? t("Relancer la recherche") : t("Trouver mon équipe")}</button>`;
 }
 
 function accueil() {
@@ -582,7 +583,7 @@ const scenario = () => { const b = blocScenario(ctx, () => { oublierRecherches()
 
 function saisons() {
   const l = saisonsDe(V.m);
-  ouvre(`<h3>${t("Autres saisons")}</h3><div class="lst">${l.map((s) => { const b = bilanSaison(V.m, s); return `<button data-sa="${s.id}" aria-current="${s.id === S.saison.id}"><span><b>${te(s.nom || "Prochaine saison")}</b>${s.dates ? reste(s) : t(`Saison ${s.id}`)}</span>${b ? `<i>${b} ★</i>` : ""}</button>`; }).join("")}</div>${V.m === "ombre" ? `<button class="lien" data-su>${t("Mes runs et mes équipes notées à la main")}</button>` : ""}`);
+  ouvre(`<h3>${t("Autres saisons")}</h3><div class="lst">${l.map((s) => { const b = bilanSaison(V.m, s); return `<button data-sa="${s.id}" aria-current="${s.id === S.saison.id}"><span><b>${te(s.nom || "Prochaine saison")}${badgeBeta(s)}</b>${s.dates ? reste(s) : t(`Saison ${s.id}`)}</span>${b ? `<i>${b} ★</i>` : ""}</button>`; }).join("")}</div>${V.m === "ombre" ? `<button class="lien" data-su>${t("Mes runs et mes équipes notées à la main")}</button>` : ""}`);
 }
 function ennemis() {
   const l = parties(), res0 = (e) => Object.entries(e.res || {}).filter(([, v]) => v).map(([c, v]) => `<span>${img(urlJeu(`icon/element/${ELEM[c][0]}.png`))}${pct(Math.round(v * 100))}</span>`).join("");
@@ -592,7 +593,7 @@ function ennemis() {
     return `<details class="enr"><summary>${img(urlMonstre(e.icone) || "")}<span><b>${te(e.nom)}${n > 1 ? ` ×${n}` : ""}</b>${t(`${nb(e.pv)} PV`)}<span class="fai">${e.faiblesses.map((c) => img(urlJeu(`icon/element/${ELEM[c][0]}.png`), t(ELEM[c][1]))).join("")}</span></span></summary><div><div class="sts">${[["Niveau", e.niveau], ["ATQ", nb(Math.round(e.atq))], ["DÉF", nb(Math.round(e.def))], ["VIT", nb(e.vit)], ["Robustesse", nb(e.robustesse)], ["RÉS effets", pct(Math.round((e.resEffets || 0) * 100))]].filter((x) => x[1] !== "0").map((x) => `<div><span>${t(x[0])}</span><b>${x[1]}</b></div>`).join("")}</div>${res0(e) ? `<p class="rsi">${t("Résistances")} ${res0(e)}</p>` : ""}</div></details>`;
   };
   const compte = (v) => { const m = new Map(); for (const k of v) m.set(k, (m.get(k) || 0) + 1); return [...m]; };
-  ouvre(`<h3>${t("Détail des ennemis")}</h3>${l.map((p, i) => `${l.length > 1 ? `<h4>${t(`Équipe ${i + 1}`)}</h4>` : ""}${p.moitie.vagues.map((v, j) => `${p.moitie.vagues.length > 1 ? `<h5>${t(`Vague ${j + 1}`)}</h5>` : ""}${compte(v).map(([k, n]) => carte(k, n)).join("")}`).join("")}`).join("")}`);
+  ouvre(`<h3>${t("Détail des ennemis")}</h3>${limiteBeta(S.saison, "saison", "etage")}${l.map((p, i) => `${l.length > 1 ? `<h4>${t(`Équipe ${i + 1}`)}</h4>` : ""}${p.moitie.vagues.map((v, j) => `${p.moitie.vagues.length > 1 ? `<h5>${t(`Vague ${j + 1}`)}</h5>` : ""}${compte(v).map(([k, n]) => carte(k, n)).join("")}`).join("")}`).join("")}`);
 }
 
 /* Choisir mes équipes : on touche une place, puis un personnage. */
@@ -603,9 +604,9 @@ function composer(garde) {
   if (!V.place) { for (let k = 0; k < c.length && !V.place; k++) { const j = c[k].indexOf(null); if (j >= 0) V.place = [k, j]; } }
   const plein = c.every((e) => e.every(Boolean));
   const y = el("dlg").querySelector(".ros") ? el("dlg").querySelector(".ros").scrollTop : 0;
-  const persos = ctx.compte.listePersos().filter((p) => niveauSim(p)).sort(ordreJeu);
+  const persos = [...persosBeta(), ...ctx.compte.listePersos().filter((p) => niveauSim(p)).sort(ordreJeu)];
   ouvre(`<h3>${t("Choisir mes équipes")}</h3><div class="cpo">${c.map((e, k) => `<div><b>${l.length > 1 ? t(`Équipe ${k + 1}`) : t("Ton équipe")}</b>${e.map((id, j) => { const m = id && membre(id); return `<button data-pl="${k},${j}" aria-pressed="${!!V.place && V.place[0] === k && V.place[1] === j}" aria-label="${m ? `${t("Retirer")} ${esc(m.nom)}` : t("Place libre")}">${m ? img(m.src) : "+"}</button>`; }).join("")}</div>`).join("")}</div>
-${plein ? "" : `<input class="plq" id="roq" type="search" value="${esc(V.rq || "")}" placeholder="${t("Nom du personnage")}" aria-label="${t("Nom du personnage")}"><div class="ros">${persos.map((p) => { const m = membre(p.id); return `<button data-ch="${esc(p.id)}" ${pris.has(p.id) || gens.has(personneDe(p)) ? "disabled" : ""}>${img(m.src)}<span>${esc(m.nom)}${Number(m.gid) >= 8000 && Number(m.gid) < 9000 && p.voie ? `<small>${t(p.voie)}</small>` : ""}</span></button>`; }).join("")}</div>`}
+${plein ? "" : `<input class="plq" id="roq" type="search" value="${esc(V.rq || "")}" placeholder="${t("Nom du personnage")}" aria-label="${t("Nom du personnage")}"><div class="ros">${persos.map((p) => { const m = membre(p.id); return `<button data-ch="${esc(p.id)}" ${pris.has(p.id) || gens.has(personneDe(p)) ? "disabled" : ""}>${img(m.src)}${badgeBeta(p)}<span>${esc(m.nom)}${Number(m.gid) >= 8000 && Number(m.gid) < 9000 && p.voie ? `<small>${t(p.voie)}</small>` : ""}</span></button>`; }).join("")}</div>`}
 <div class="cpb">${R && !plein ? `<button class="lien" data-rj>${t("Reprendre mes équipes en jeu")}</button>` : ""}${trouve() && !plein ? `<button class="lien" data-rt>${t("Reprendre les équipes trouvées")}</button>` : ""}${pris.size ? `<button class="lien" data-vi>${t("Tout enlever")}</button>` : ""}</div>
 ${plein ? `<button class="go" data-te>${t("Jouer 100 combats")}</button>` : ""}`, { garde, annule: true });
   const r = el("dlg").querySelector(".ros");

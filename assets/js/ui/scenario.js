@@ -84,6 +84,7 @@ export function libelleScenario(compte) {
 
 /** Couverture de chaque eidolon d'un perso par la simulation (✓ exact, ≈ approché, – non modélisé). */
 export function couvertureDe(p) {
+  if (p.beta) return { 1: "approché", 2: "approché", 3: "approché", 4: "approché", 5: "approché", 6: "approché" };
   const kit = p.kit || kitPour(p);
   const id = ID_KIT[kit] || (kitAutoDe(p) || {}).id || "";
   return couvertureEidolons(id, Boolean(ID_KIT[kit]));
