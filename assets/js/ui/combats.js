@@ -132,7 +132,7 @@ const gardee = () => (((ctx.compte.data || {}).meilleures || {})[cleNiveau(V.m, 
 /* ---------------------------------- personnages ---------------------------------- */
 
 const persoJeu = (gid) => ctx.compte.listePersos().find((p) => String(p.gameId) === String(gid) || idPerso(p) === String(gid)) || null;
-const COURTS = { 1414: "Dan Heng PT", 1213: "Dan Heng IL", 1506: EN ? "S. Wolf 999" : "Louve 999" };
+const COURTS = { 1601: EN ? "Firefly 5.0" : "Luciole 5.0", 1414: "Dan Heng PT", 1213: "Dan Heng IL", 1506: EN ? "S. Wolf 999" : "Louve 999" };
 function nomCourt(gid, p) {
   if (COURTS[gid]) return COURTS[gid];
   if (Number(gid) >= 8000 && Number(gid) < 9000) return t("Pionnier");
@@ -167,7 +167,7 @@ function scene() {
   const fig = (n) => (V.m === "ombre" ? "assets/img/icones/mode-ombre.webp" : V.m === "arbitrage" && n.boss ? "assets/img/icones/roi.webp" : D.decors.figures[f.fig]);
   const b = bilanSaison(V.m, s), arb = V.m === "arbitrage";
   return `<div class="sc m-${V.m}" id="sc"><div class="decormode" aria-hidden="true"><div class="fnd" style="background-image:linear-gradient(#080c18b3,#080c189e 12%,#080c1866 25%,#080c1833 36%,#080c1826 45%,#0c122033 60%,#0d13205c 75%,#0e15218c 88%,#0e1521a6)${fond ? `,url('${esc(fond)}')` : ""}"></div><canvas></canvas></div>${modes()}
-<div class="sai"><p><b>${te(s.nom || "Prochaine saison")}</b>${reste(s)}${b ? `, ${b} ${t("étoiles")}` : `<br>${vide() ? t("Importe pour voir tes étoiles") : t("Lie HoYoLAB pour voir tes étoiles")}`}</p>${V.m === "chaos" && V.mem ? "" : `<button class="sec" data-f="sai">${t("Autres saisons")}</button>`}</div>
+<div class="sai"><p><b>${te(s.nom || "Prochaine saison")}${badgeBeta(s)}</b>${reste(s)}${s.beta ? `<br>${t("Les nouveaux ennemis n'infligent pas de DGT : leurs valeurs ne sont pas publiées.")}` : ""}${b ? `, ${b} ${t("étoiles")}` : `<br>${vide() ? t("Importe pour voir tes étoiles") : t("Lie HoYoLAB pour voir tes étoiles")}`}</p>${V.m === "chaos" && V.mem ? "" : `<button class="sec" data-f="sai">${t("Autres saisons")}</button>`}</div>
 ${V.m === "chaos" ? `<div class="ong">${MEMOIRES.map((x, i) => `<button data-me="${i}" aria-pressed="${i === V.mem}">${te(x[0])}</button>`).join("")}</div>` : ""}
 <div class="cr ${V.m === "chaos" || V.m === "fiction" ? "" : "fige"}" style="--c:${f.c};--cp:${l.length > 12 ? 8 : f.cp};--h:${f.h};--f:${V.mem && V.m === "chaos" ? "hue-rotate(-38deg) " : ""}${f.f}">${l.map((n, i) => {
     const nom = nomEtage(V.m, s, n), x = etoiles(V.m, s, n);
@@ -583,7 +583,7 @@ const scenario = () => { const b = blocScenario(ctx, () => { oublierRecherches()
 
 function saisons() {
   const l = saisonsDe(V.m);
-  ouvre(`<h3>${t("Autres saisons")}</h3><div class="lst">${l.map((s) => { const b = bilanSaison(V.m, s); return `<button data-sa="${s.id}" aria-current="${s.id === S.saison.id}"><span><b>${te(s.nom || "Prochaine saison")}</b>${s.dates ? reste(s) : t(`Saison ${s.id}`)}</span>${b ? `<i>${b} ★</i>` : ""}</button>`; }).join("")}</div>${V.m === "ombre" ? `<button class="lien" data-su>${t("Mes runs et mes équipes notées à la main")}</button>` : ""}`);
+  ouvre(`<h3>${t("Autres saisons")}</h3><div class="lst">${l.map((s) => { const b = bilanSaison(V.m, s); return `<button data-sa="${s.id}" aria-current="${s.id === S.saison.id}"><span><b>${te(s.nom || "Prochaine saison")}${badgeBeta(s)}</b>${s.dates ? reste(s) : t(`Saison ${s.id}`)}</span>${b ? `<i>${b} ★</i>` : ""}</button>`; }).join("")}</div>${V.m === "ombre" ? `<button class="lien" data-su>${t("Mes runs et mes équipes notées à la main")}</button>` : ""}`);
 }
 function ennemis() {
   const l = parties(), res0 = (e) => Object.entries(e.res || {}).filter(([, v]) => v).map(([c, v]) => `<span>${img(urlJeu(`icon/element/${ELEM[c][0]}.png`))}${pct(Math.round(v * 100))}</span>`).join("");

@@ -6,7 +6,7 @@ import { simulerMode, TEXTES } from "../domain/calcul.js";
 import { trouverCone } from "../domain/sim/catalogue-cones.js";
 import { cleNiveau, perfDeResultat, meilleureQue, repartitionsDuCompte } from "../domain/performances.js";
 import { persosPourCalcul, lireScenario } from "./scenario.js";
-import { estBeta, persosBeta } from "../domain/beta.js";
+import { donneesBeta, estBeta, persosBeta } from "../domain/beta.js";
 import { guideSiNonLu } from "../domain/sim/builds.js";
 import { empreinte } from "../core/langue.js";
 import { APP_VERSION } from "../config.js";
@@ -53,8 +53,12 @@ const lire = (chemin) => {
   return fichiers.get(chemin);
 };
 /** Données de combat (une seule lecture par visite). */
-export async function donneesCombat(compte) {
+export async function donneesCombat(compte, beta = false) {
   const [ennemis, capacites, calage, corruption, boss, ia] = await Promise.all(["ennemis", "capacites", "calage", "corruption", "boss", "ia"].map((f) => lire(`data/modes/${f}.json`)));
+  if (beta) { // saison de la bêta : ses ennemis en plus (copies : les fichiers du site gardent leur texte prêt pour les workers)
+    const b = await donneesBeta();
+    return { ennemis: { ...ennemis, ...b["data/modes/ennemis.json"] }, capacites: { ...capacites, ...b["data/modes/capacites.json"] }, calage, corruption, boss, ia, aideAha: niveauAideAha(compte) };
+  }
   return { ennemis, capacites, calage, corruption, boss, ia, aideAha: niveauAideAha(compte) };
 }
 
@@ -76,7 +80,7 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
   // Dernière étape sans mesure : la barre avance doucement.
   const pouls = setInterval(() => { if (t.etape === "simulation finale") { t.av = Math.min(91.5, t.av + 0.25); dire("barre"); } }, 500);
   try {
-    const [DATA, prydwen, synergies] = await Promise.all([donneesCombat(compte), lire("data/reference/prydwen.json").catch(() => null), lire("data/modes/synergies.json").catch(() => null)]);
+    const [DATA, prydwen, synergies] = await Promise.all([donneesCombat(compte, saison.beta), lire("data/reference/prydwen.json").catch(() => null), lire("data/modes/synergies.json").catch(() => null)]);
     if (tache !== t) return null;
     const { calage } = DATA;
     const persos = persosPourCalcul(compte), reels = persosPourCalcul(compte, "reliques");

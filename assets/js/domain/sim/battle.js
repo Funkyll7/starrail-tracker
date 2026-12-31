@@ -124,6 +124,7 @@ export class Battle {
       this.allies.push(KITS[m.kit].make(this, m.st || {}));
     }
     this.appliquerEffets(team);
+    if (this.enc && this.enc.cdPremier) this.allies[0].cd += this.enc.cdPremier; // beta
     // Aide d'Aha (jeu 4.6-4.7, MazeBuff 3034011-3034013) : dans les étapes touchées par la Corrosion de la Voracité,
     // ATQ, DÉF, PV max et VIT plats, DGT CRIT en %, pour tous les alliés.
     const aha = P.rencontre && P.rencontre.aideAha;
@@ -1369,6 +1370,7 @@ export class Battle {
       + ((owner.buffs.glutPen || 0) > 0 ? owner.glutPenV : 0) // Grande main du destin
       + (this.enc && this.enc.roi === "nettoyage" && typeDgt === "basic" ? 0.6 : 0) // Place au nettoyage (saison 12)
       + (this.enc && this.enc.roi === "serment" && owner === this.allies[0] && (typeDgt === "skill" || typeDgt === "ult") ? 0.5 : 0); // Serment du navigateur (saison 10) : PÉN de RÉS +50 % (compétence, ultime) du perso en position 1
+    if (this.buff === "regard" && typeDgt === "skill") pen += 0.25; // Ombre : Regard perçant (beta)
     if (this.buff === "genie" && (elem === "wind" || elem === "light")) pen += 0.4;
     if (this.buff === "pret" && elem === "phys") pen += 0.2; // Ombre : Prêt au combat (RÉS physique −20 %)
     if (this.buff === "souplesse" && ela) pen += 0.15; // Ombre : La souplesse vainc la fermeté
@@ -2685,6 +2687,7 @@ export class Battle {
     // États à « Endurance » (GameCoreConstValue, ModifierBehaviorFlagImmuneMap : STAT_CTRL) : Concerto, Main de dieu de Louve d'argent Niv. 999, Liesse, Parade avec sa trace.
     if (m.controle && ((u.name === "robin" && this.g.conc > 0) || (u.name === "sw999" && u.mvp) || (u.name === "robinest" && u.liesse) || (u.name === "yunli" && u.parade && T(u, 2)))) return false;
     if (m.controle && u.name === "aventurine" && sousMise(u) && !((u.buffs.avCtrlCd || 0) > 0)) { u.buffs.avCtrlCd = 2; return false; } // ResistCtrl, puis ResistCtrlCD : 2 tours
+    if (m.controle && u.name === "luminescence" && FIN.reduction(this) > 0) return false; // beta : E4
     if (m.controle && u.khaslana) return false; // talent de Khaslana : « immunisé aux malus de contrôle »
     const fx = this.get("fuxuan");
     if (m.controle && fx && T(fx, 3) && this.g.matrice > 0) {
@@ -2840,6 +2843,7 @@ export class Battle {
     if (this.has("perle") && (a.hp - (a.over || 0)) / a.max <= 0.5) f *= 1 - PJ(this.get("perle"), "talent.valeur2", nv(this.get("perle"), 0.3, "Talent"));
     if (a.name === "mcpreserv" && (a.buffs.mcpProv || 0) > 0) f *= 1 - PJ(a, "comp.valeur", nv(a, 0.5, "BPSkill"));
     if (a.name === "bladem" && a.courroux && T(a, 2)) f *= 0.5; // trace « Âme par mille fois reforgée »
+    if (this.fin) f *= 1 - FIN.reduction(this); // beta
     if ((a.buffs.techReduc || 0) > 0) f *= 0.1; // technique de Blade • Mortenax : DGT subis −90 % 2 tours
     // texte du jeu : le Fossoyeur subit +15 % de la cible en Confrontation ; E4 : cette augmentation est RÉDUITE de 12 % (15 % → 3 %), pas majorée
     if (a.name === "boothill" && this.g.confront > 0) f *= 1 + PJ(a, "comp.valeur2", 0.15) - (E(a, 4) ? PJ(a, "e4.valeur2", 0.12) : 0);
@@ -15063,6 +15067,7 @@ class Ennemi {
   }
 }
 
+const NIAN = 6024010; // beta
 class Rencontre {
   /**
    * cfg = { mode, vagues: [[données d'ennemis]], cycles, scoreMode, fiction?, particularites? }
@@ -15131,11 +15136,13 @@ class Rencontre {
       this.finie = true;
       return;
     }
+    if (this.finCharge && this.s.fin) FIN.charge(this.s, this.finCharge); // beta
     if (this.iVague > 0) mozeVague(this.s);
     const liste = this.vagues[this.iVague].map((d) => this.creer(d));
     // Vague 1 de Fiction pure : l'Agrégat fictif ne se frappe pas, il perd 5 % par ennemi vaincu. Marqué avant le choix de la cible,
     // sinon il restait la cible principale de toute la vague (coups perdus).
     if (this.mode === "fiction" && this.iVague === 0) for (const e of liste) if (e.elite) e.intouchable = e.horsPlace = true;
+    for (const e of liste) if (e.d.id === NIAN) e.intouchable = liste.length > 1; // beta : la Bête Nian se cible une fois ses parties vaincues
     const ach = this.iVague > 0 && this.s.get("acheron");
     if (ach && ach.techChemin) ach.chemin = Math.min(3, (ach.chemin || 0) + 1); // technique : aussi au début des vagues suivantes
     this.file = liste;
@@ -15680,6 +15687,9 @@ class Rencontre {
     }
     this.cdUlt = v && /^Augmente les DGT critiques/.test(p1) && /ultime/.test(p1) ? Number(v[1]) / 100 : 0;
     this.turb = null;
+    const c1 = /DGT critiques du personnage en position 1 dans l'équipe de (\d+)/.exec(bt), fv = /chaque vague ou cycle, l'équipe gagne (\d+) points d'énergie de la Finalité/.exec(bt); // beta : Mémoire du Chaos 1039
+    this.cdPremier = c1 ? Number(c1[1]) / 100 : 0;
+    this.finCharge = fv ? Number(fv[1]) : 0;
     if (/Turbulence mémorielle/.test(bt)) {
       // « Après qu'un personnage a utilisé… » ou (1038) « Lorsqu'une cible ennemie subit une Rupture… » : +1 frappe, +1 de plus dès le rang élite.
       const apres = (/(?:Après|Lorsqu)[^.]*/.exec(bt) || [""])[0];
@@ -15727,6 +15737,8 @@ class Rencontre {
   }
 
   mort(e) {
+    const nian = this.champ.find((x) => x.d.id === NIAN && x.intouchable); // beta
+    if (nian && !this.champ.some((x) => x !== e && x !== nian && x.alive)) nian.intouchable = false;
     const vague0 = this.iVague;
     if (e.phare > 0) { e.phare = 0; phareMaj(this.s, e); } // Deathrattle : protections retirées
     if (e.glut && e.phase === 2 && !e.etatVorace && !e.vorace) { // Désir primitif dévorant (PassiveSkill01 : [part à supprimer, PV au retour, r, r des comidégâts, PV au retour du boss])
@@ -16065,6 +16077,10 @@ class Rencontre {
     if (e.feuille) e.feuille = null; // MMonster_W2_Xuanlu_02_Break : contre retiré, AIFlag = 1
     if (s.surRupture) s.surRupture(par, e);
     if (s.fin && par) FIN.brisee(s, e); // beta
+    if (s.buff === "tempete" && par) for (const x of avecMnemesprits(s)) if (x.alive && !x.parti && x.spd > 0) { // Ombre : Tempête rapide, durée remise à neuf
+      const b = (x.lcTemp || []).find((y) => y.tag === "tempete" && y.fin > (x.toursJoues || 0)), fin = (x.toursJoues || 0) + s.tours(x, 2);
+      if (b) b.fin = fin; else { changerVit(x, 0.2 * x.vitBase); (x.lcTemp ||= []).push({ t: "spd", v: 0.2 * x.vitBase, fin, tag: "tempete" }); }
+    }
     if (this.turb && this.turb.rupture) this.turb.n = Math.min(this.turb.max, this.turb.n + this.turb.rupture + (/Elite|Boss/.test(e.d.rang || "") ? this.turb.ruptureElite : 0));
     if (this.cfg.inebranlable && estBoss(e) && !e.kar) this.braisesOmbre();
   }
@@ -16115,7 +16131,7 @@ class Rencontre {
 
   /** Fait avancer le compteur de cycles jusqu'à l'instant t. */
   avancerCycles(t) {
-    while (t > this.finCycle) { this.nCycle += 1; this.finCycle += 100; }
+    while (t > this.finCycle) { this.nCycle += 1; this.finCycle += 100; if (this.finCharge && this.s.fin) FIN.charge(this.s, this.finCharge); }
   }
 
   /** Instant où la limite de cycles du mode est atteinte (fin du dernier cycle autorisé). */
@@ -17828,7 +17844,7 @@ const OMBRE_FAIBLESSES = new Set([100401404, 100501404, 401403604, 801501204]);
  * Seconde phrase des Braises (MStrongChallengeEX_Environment_StageAbility_BOSS_001 à 018, OnBeforeBeingHitAll : Defender_AllDamageTypeTakenRatio
  * selon AttackType) : un pourcentage par proposition, le type de DGT écrit avant ou après.
  */
-const TYPES_BRAISES = [["mem", /mnémesprit/], ["fua", /ATQ de suivi/], ["contre", /DGT de contre/], ["superRupture", /rupture extrême/], ["rupture", /DGT de rupture/i], ["comi", /comidégâts/],
+const TYPES_BRAISES = [["temps", /contretemps/], ["mem", /mnémesprit/], ["fua", /ATQ de suivi/], ["contre", /DGT de contre/], ["superRupture", /rupture extrême/], ["rupture", /DGT de rupture/i], ["comi", /comidégâts/],
   ["dot", /dégâts sur la durée|DGT sur la durée/], ["basic", /ATQ normale/], ["ult", /ultime/], ["soin", /PV restaurés/], ["skill", /compétence/]];
 export function vulnBraises(texte) {
   const res = {};
@@ -17849,6 +17865,7 @@ export function effetsBraises(texte) {
     avance: /avanc|agissent immédiatement/.test(l),
     pv: /(?:restaure|récupèrent) (?:leurs|des) PV|récupèrent des PV/.test(l),
     controle: /contrôle/.test(l),
+    fin: /énergie de la Finalité/.test(l), // beta
   };
 }
 /** StrongChallengeEX_Test_StageAbility_001_EX_BeingBreak : PV à 100 %, jauges pleines, +5 PC, actions avancées de 100 %, contrôles dissipés. */
@@ -17856,6 +17873,7 @@ function braisesRupture(s, br) {
   // StrongChallengeEX_Test_StageAbility_001_EX_BeingBreak : AllLightTeamWithAllLightTeamUnselectable, mnémesprits compris.
   if (br.pv) for (const a of avecMnemesprits(s)) if (a.alive && a.max > 0) s.heal(a, a.max);
   if (br.ults) remplirJauges(s);
+  if (br.fin && s.fin) FIN.plein(s); // beta
   if (br.pc) s.sp = Math.max(s.sp, Math.min(s.spMax || 5, s.sp + 5));
   if (br.avance) for (const a of avecMnemesprits(s)) if (a.alive && !a.parti && a.spd > 0) avanceTour(s, a, 1); // ReduceActionDelay sur AllLightTeam : celui qui joue rejoue aussi
   if (br.controle) for (const a of s.allies) for (const m of (a.malus || []).slice()) if (m.controle) {

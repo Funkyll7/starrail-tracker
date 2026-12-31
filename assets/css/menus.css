@@ -379,7 +379,7 @@ html, body { height: 100%; overflow: hidden; }
 .n .gri .no { display:grid;place-items:center;min-height:36px;padding:3px 4px;overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:11 4 4 }
 .n .gri .el { position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#0b111bd9;padding:1px }
 .n .gri u { position:absolute;right:4px;top:4px;text-decoration:none;background:#0b111be0;border-radius:6px;padding:1px 6px;font-size:13px;font-weight:700 }
-.n .bet { position:absolute;z-index:1;right:3px;top:3px;padding:1px 6px;border-radius:6px;color:#fff;background:#d5202b;box-shadow:0 0 0 1.5px #fff,0 1px 4px #000a;font:800 12px/1.35 Figtree } .n .gri .be u { top:28px }
+.n .bet { position:absolute;z-index:1;right:3px;top:3px;padding:1px 6px;border-radius:6px;color:#fff;background:#d5202b;box-shadow:0 0 0 1.5px #fff,0 1px 4px #000a;font:800 12px/1.35 Figtree } .n .gri .be u { top:28px } .n .ros button { position:relative } .n .sai .bet, .n .lst .bet { position:static;margin:0 6px;box-shadow:none }
 .n .gri .co .im { aspect-ratio:232/272;object-fit:contain }
 .n .gri .aj .im { display:grid;place-items:center;font-size:30px;font-weight:400;background:var(--cas) }
 .n .gri [aria-current=true] { box-shadow:0 0 0 3px var(--or) }

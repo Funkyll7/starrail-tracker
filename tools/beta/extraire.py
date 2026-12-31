@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Bêta 5.0 — fiches des personnages, cônes et ensembles à partir des JSON de static.nanoka.cc (fichiers du jeu, anglais).
-Usage : extraire.py <dossier des JSON : character/ lightcone/ relicset/>
+Usage : extraire.py <dossier des JSON : character/ lightcone/ relicset/ monster/>, avec à côté EliteGroup, HardLevelGroup, monstervalue, maze1039 et t_boss_3024
 Écrit data/beta/donnees.json (morceaux ajoutés aux fichiers du site), data/beta/en.json et assets/js/domain/beta-donnees.js (fiches et valeurs des kits)."""
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
-import textes_persos as T
+import ennemis, textes_persos as T
 SRC, R = sys.argv[1], os.path.join(os.path.dirname(__file__), "..", "..")
 lit = lambda t, i: json.load(open(f"{SRC}/{t}/{i}.json"))
 en, sortie = {}, {k: {} for k in ("persos", "cones", "sets", "arbres")}
@@ -134,6 +134,7 @@ formes = json.load(open(f"{R}/data/reference/arbres-forme.json"))["Allégresse"]
 formes = {"points": {("24" if k == "22" else k): v for k, v in formes["points"].items()}, "lignes": formes["lignes"]}
 norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
 ecrire("data/beta/donnees.json", {
+    **ennemis.construire(SRC, R, lambda fr, ang: en.__setitem__(fr, ang)),
     "data/reference/persos.json": {"persos": sortie["persos"]}, "data/reference/cones.json": {"cones": sortie["cones"]}, "data/reference/sets.json": {"sets": sortie["sets"]},
     "data/reference/arbres.json": sortie["arbres"], "data/reference/arbres-forme.json": {"Finalité": formes}, "data/eidolons-img.json": ["1601", "1602", "8011", "8012"],
     "data/images.json": {"persos": {"lucioleluminescence": "1601", "apatris": "1602"}, "pionnier": {"Finality": "8011"}, "voies": {"Finality": "icon/path/Finality.png", "finalite": "icon/path/Finality.png"},

@@ -89,6 +89,7 @@ export function brancherBeta(J) {
     const f = s.fin, l = meneur(s), t = tbf(s);
     if (!f.debut) {
       f.debut = true;
+      if (s.enc && s.enc.finCharge) charge(s, s.enc.finCharge); // Mémoire du Chaos 1039, première vague
       if (l && l.name === "luminescence" && E(l, 1)) charge(s, eido(l, 1)[0]);
       if (t && t.cone5) gainFixe(s, t, t.cone5[2]);
     }
@@ -103,7 +104,7 @@ export function brancherBeta(J) {
   /** Bonus d'une attaque, lus par hit(). */
   function bonus(s, a, u, kind, o) {
     const f = s.fin, et = etat(s, u), t = tbf(s), l = s.get("luminescence"), ap = apa(s), b = { cr: 0, cd: 0, dmg: 0, pen: 0, ign: 0, brk: 0, mult: 1 };
-    if (t && t.heraut === u.name) { b.cr += comp(t, "801102")[0]; if (et === "temps") b.dmg += comp(t, "801102")[3]; }
+    if (t && t.heraut === u.name) { b.cr += comp(t, "801102")[0]; if (etat(s, t) === "temps") b.dmg += comp(t, "801102")[3]; }
     if (u === t && et && E(t, 2)) { b.cr += eido(t, 2)[1]; b.cd += eido(t, 2)[0]; }
     if (t && t.set4 === "136") b.cd += f.on ? 0.18 : 0.1;
     if (l && l.alive && f.on) {
@@ -111,6 +112,7 @@ export function brancherBeta(J) {
       if (E(l, 4)) b.pen += eido(l, 4)[1];
       if (l.cone5) b.brk += l.cone5[1];
     } else if (u === l && l.cone5) b.brk += l.cone5[1];
+    if (s.buff === "fission" && (o.contra || kind === "rupture")) b.cd += f.on ? 0.8 : 0.4; // Ombre 3024
     if (o.contra) b.ign += (u.set4 === "135" ? 0.15 : 0) + (u === l && f.aube && l.cone5 ? l.cone5[2] : 0);
     if (!ap) return b;
     const odyssee = !finalite(s), mien = second(s, u);
@@ -141,7 +143,7 @@ export function brancherBeta(J) {
     if (u === l && s.fin.on && E(l, 6)) amp += eido(l, 6)[0];
     if (mien && E(a, 6)) amp += eido(a, 6)[1];
     if (e) {
-      subis += fxStat(e, "ContretempsSubis") + (s.fin.saison || 0);
+      subis += fxStat(e, "ContretempsSubis") + ((s.enc && s.enc.braises && s.enc.braises.temps) || 0);
       if (s.fin.on && mene(s, t)) { const n = nbFaiblesses(s, e), p = comp(t, "801128"); subis += n >= p[3] ? p[6] : n >= p[2] ? p[5] : n >= p[0] ? p[4] : 0; }
     }
     return base * plus * amp * (1 + subis / Math.max(0.01, vu));
@@ -188,6 +190,8 @@ export function brancherBeta(J) {
     return (l && s.fin.on ? comp(l, "160128")[0] : 0) + (t && t.heraut === u.name && etat(s, u) === "rupt" ? comp(t, "801102")[2] : 0)
       + ((u.buffs || {}).finBE > 0 ? 0.45 : 0) + (u === t && t.enSuivi && T(t, 1) && etat(s, t) === "rupt" ? trace(t, 1)[0] : 0);
   }
+  /** E4 de Luciole pendant son Chœur : DGT subis par les alliés réduits, et elle ne craint plus les contrôles. */
+  const reduction = (s) => { const l = lum(s); return l && s.fin.on && E(l, 4) ? eido(l, 4)[0] : 0; };
   /** Robustesse retirée par un allié : énergie de la Finalité, Lueurs de braise, contre-robustesse. */
   function robustesse(s, e, x, rob) {
     const f = s.fin, l = lum(s);
@@ -436,7 +440,7 @@ export function brancherBeta(J) {
     apatris: { g: "dimension", prio: 80, f(s, u) { cap(u, comp(u, "160207")[1]); designer(s, u); } },
     mcfinalite: { g: "soutien", prio: 80, f(s, u) { const p = comp(u, "801107"); charge(s, p[0] + (mene(s, u) ? p[1] : 0)); } },
   };
-  return { techniques, verif, bonus, coup, rupture, be, robustesse, brisee, recuperable, apresUlt, apresAction, charge, plein: (s) => charge(s, MAX) };
+  return { techniques, verif, bonus, coup, rupture, be, robustesse, brisee, recuperable, reduction, apresUlt, apresAction, charge, plein: (s) => charge(s, MAX) };
 }
 export const VIT_ATQ_BETA = { luminescence: [105, false], apatris: [102, true], mcfinalite: [106, true] };
 export const DEFAUTS_BETA = { luminescence: { hp: 3818, atk: 1406, df: 1094, spd: 157, cr: 0.53, cd: 1.8, brk: 1.7 }, apatris: { hp: 3203, atk: 2796, df: 948, spd: 152, cr: 0.25, cd: 1.86 }, mcfinalite: { hp: 3363, atk: 1531, df: 1111, spd: 154, cr: 0.85, cd: 1.04, brk: 0.75 } };

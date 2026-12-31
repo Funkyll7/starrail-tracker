@@ -32,4 +32,4 @@ function fusion(d, plus) {
   return d;
 }
 /** À poser après la lecture d'un fichier du site : y ajoute ce que la bêta apporte. */
-export const avecBeta = (chemin) => async (d) => { const plus = CHEMINS.has(chemin) && (await donneesBeta())[chemin]; return plus ? fusion(d, plus) : d; };
+export const avecBeta = (chemin) => async (d) => { const plus = (CHEMINS.has(chemin) || /revue\/ennemis\//.test(chemin)) && (await donneesBeta())[chemin]; return plus ? (d ? fusion(d, plus) : plus) : d; };
