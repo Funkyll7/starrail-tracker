@@ -25,7 +25,7 @@ const DOUTES = {
 };
 /** À savoir sur un perso, sans douter de son rang. */
 const PC = "En auto, ses alliés gardent leur compétence tant que l'équipe n'a pas 7 points, pour les lui laisser. C'est ainsi dans le jeu, et cela le fait beaucoup baisser. À la main, tu peux l'éviter.";
-const NOTES = { 1015: PC, 1508: PC, 1310: "Les attaquants qui la devancent sont presque tous plus récents qu'elle. Et sans Le Dahlia, elle recule beaucoup.", 1224: "Elle se renforce quand son Maître attaque : elle est faite pour accompagner un autre attaquant. Ici, seuls ses dégâts comptent, donc son rang est bas." };
+const NOTES = { 1015: PC, 1508: PC, 1310: "Les attaquants qui la devancent sont presque tous plus récents qu'elle. Et sans Le Dahlia, elle recule beaucoup.", 1224: "Elle accompagne un attaquant, son Maître : elle le renforce et attaque avec lui. Le guide officiel de HoYoverse la classe parmi les soutiens, nous aussi. On regarde donc combien de cycles l'équipe gagne avec elle, ses propres dégâts compris.", 8010: "Il fait des dégâts, mais surtout il renforce l'équipe Allégresse. Le guide officiel de HoYoverse le classe parmi les soutiens, nous aussi. On regarde donc combien de cycles l'équipe gagne avec lui, ses propres dégâts compris." };
 const SANS_AFFINITE = "Ici, il joue sans son eidolon d'affinité. Les listes de joueurs le notent souvent avec : regarde aussi sa version « + affinité ».";
 const V = { m: "global", r: "attaquant", v: "", vu: "" };
 let I = null, T = null, P = null, C = null;
