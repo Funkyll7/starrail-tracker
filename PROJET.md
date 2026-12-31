@@ -3230,6 +3230,15 @@ Demande du joueur (31/12/2026) : une page comme Pulls, où l'on choisit un perso
 - Photo : personnage choisi dans le profil, sinon celle de Discord ou de Google. La base la lit elle-même (`classement_photo`), et rien n'est montré avant que le joueur ait vu et validé.
 - Lettres (demande du joueur, 31/12/2026 : égaler le guide donne S, le reste descend, SS et SSS au-dessus) : `banc-note.json` `seuils` a 7 limites par personnage. S : 99 % de la référence (un point d'incertitude), ou une amélioration de moins que le guide pour un soutien. A, B, C, D : 20, 13, 6 et 0 améliorations. SS et SSS : reliques que `tools/tierlist/ferme.mjs` donne après 6 mois (médiane) et un an (10 % des joueurs) de farm pour ce seul personnage. Attaquants : SS de 102 à 115 %, SSS de 103 à 117 % ; 120 % n'est jamais atteint avec les reliques seules. `node tools/tierlist/banc.mjs --seuils` ne refait que les limites.
 
+### 1.252.0 : noter tout le compte, notes en cartes
+
+Demande du joueur (31/12/2026) : un bouton pour noter tous les builds avec le temps estimé, toujours en arrière-plan, puis une ouverture de cartes de la pire note à la meilleure.
+
+- `ui/note.js` : une seule file (`srt.file`) pour un personnage ou tout le compte. Elle repart au chargement : un téléphone qui met la page en pause ou la ferme ne perd que le personnage en cours. Avancement dans `#bnn`, au-dessus du menu. Un verrou du navigateur évite qu'un second onglet reprenne la même file.
+- Temps estimé : combats à jouer × durée d'un combat mesurée sur l'appareil (`srt.vitesse` ; 16 combats d'essai la première fois, puis affinée à chaque note). Les combats restent les mêmes : aucune baisse de qualité.
+- `ui/revelation.js` : cartes de l'import (`arrivee.js`), lettre à côté, effet selon la lettre, final sur la dernière carte, « Tout révéler », récapitulatif. « Réduire les animations » mène droit au récapitulatif.
+- Une note calculée fenêtre ouverte s'affiche dans la fenêtre, sans carte.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

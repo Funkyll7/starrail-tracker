@@ -17,6 +17,7 @@ import { rendreTierlist } from "./ui/tierlist.js";
 import { rendrePulls } from "./ui/pulls.js";
 import { rendreClassement } from "./ui/classement.js";
 import { rendreCompte, quitterCompte, connexion, photo } from "./ui/moncompte.js";
+import { enCalcul, gesteNotes, reprendreNotes } from "./ui/note.js";
 import { reprendreLien, releverVoie, voiesEnCours, motVoies } from "./ui/liaison.js";
 import { rendreOmbre } from "./ui/ombre.js";
 import { oublierRecherches, enCours as rechercheEnCours, rechercheFaite } from "./ui/recherche.js";
@@ -76,10 +77,10 @@ const ctx = {
     menu();
   },
   entete: () => entete(),
-  /** Recherche, calcul ou saisie en cours : pas le moment de changer les personnages sous les yeux du joueur. */
+  /** Recherche, calcul ou saisie en cours : pas le moment de changer les personnages sous les yeux du joueur. Les notes, elles, se calculent sur une copie. */
   occupe() {
     const r = rechercheEnCours(), x = document.activeElement;
-    return calculEnCours() || !!(r && !r.fin && !r.erreur) || !!document.querySelector("dialog[open] :is(input, textarea, select)") || !!(x && x.matches("input, textarea, select, [contenteditable]"));
+    return (calculEnCours() && !enCalcul()) || !!(r && !r.fin && !r.erreur) || !!document.querySelector("dialog[open] :is(input, textarea, select)") || !!(x && x.matches("input, textarea, select, [contenteditable]"));
   },
   chercheFaite: rechercheFaite,
   ouvrirPerso(id) { ctx.situer("personnages"); ouvrirPerso(ctx, id); },
@@ -149,6 +150,7 @@ function menu() {
   pilules(el("lay"));
 }
 surClic((b, d) => {
+  if (gesteNotes(ctx, d)) return true;
   if (d.na) ctx.aller(d.na === "accueil" && A.page !== "combats" ? `mode-${ctx.dernierMode || "chaos"}` : d.na);
   else if ("lo" in d && b.closest("#haut")) ctx.aller("accueil");
   else if ("l" in d && b.closest("#haut")) ctx.changerLangue();
@@ -214,6 +216,7 @@ async function demarrer() {
 
   // Session Supabase existante, ou retour de la connexion : fusion avec le compte en ligne.
   if (await nuage.demarrer()) { ctx.rafraichir(); reprendreLien(ctx); }
+  reprendreNotes(ctx).catch(() => {}); // hors ligne : à la prochaine ouverture
   const voie = () => releverVoie(ctx).then((n) => { if (n) ctx.rafraichir(); }).catch(() => {}); // HoYoLAB muet : le prochain passage réessaie
   voie();
 
@@ -231,7 +234,7 @@ async function demarrer() {
   // Mises à jour du site : service worker + version.json (core/maj.js).
   installerBandeau();
   // Une recherche en cours ou un résultat obtenu depuis l'ouverture (perdu au changement de version) retiennent la mise à jour : elle se fera à la prochaine ouverture.
-  miseAJour.automatique(() => ctx.occupe() || voiesEnCours() || rechercheFaite() || !!document.querySelector("dialog[open]"));
+  miseAJour.automatique(() => ctx.occupe() || !!enCalcul() || voiesEnCours() || rechercheFaite() || !!document.querySelector("dialog[open]"));
   miseAJour.demarrer().then(() => accueillirNouvelleVersion()).catch(() => {});
 }
 

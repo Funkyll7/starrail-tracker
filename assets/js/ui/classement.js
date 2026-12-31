@@ -106,7 +106,7 @@ function maPlace(k) {
   if (!p) return `<p class="pun">${t("Tu n'as pas ce personnage dans ton compte.")}</p>`;
   if (!importe(p)) return `<p class="pun">${t("Ses statistiques sont remplies à la main : il n'entre pas au classement.")}</p>`;
   const T = enCalcul(), ferme = droits(ctx, p)[V.cat], x = C.places[`${k} ${V.cat}`];
-  if (T) return T.id === p.id ? `<div class="puc"><p>${t("Calcul en cours. Garde le site ouvert.")}</p><div class="bar"><i data-barre style="width:${T.part * 100}%"></i></div></div>` : `<p class="pun">${t("Un autre personnage est en cours de calcul.")}</p>`;
+  if (T && T.ids.includes(p.id, T.i)) return T.id === p.id ? `<div class="puc"><p>${t("Calcul en cours. Tu peux continuer à utiliser le site.")}</p><div class="bar"><i data-barre style="width:${T.part * 100}%"></i></div></div>` : `<p class="pun">${t("Dans la file : son tour arrive.")}</p>`;
   const place = x ? `<p class="mpl">${insigne(x.place)}<span>${t("Ta place :")} <b>${rangEn(x.place)}</b> ${t(`sur ${nb(x.total)}`)}</span></p>` : ferme ? `<p class="pun"><b>${t("Catégorie fermée pour toi.")}</b> ${t(ferme)}</p>` : "";
   return `${place}${aCalculer(ctx, p) ? `<button class="go" data-kn>${t(x || noteDe(p) ? "Recalculer mes places" : "Calculer mes places")}</button><p class="q">${t("Une à deux minutes, plus sur téléphone. Tes places et ses statistiques principales seront visibles des autres joueurs connectés.")}</p>`
     : !x && !ferme ? `<button class="go" data-ke>${t("Envoyer ma note")}</button>` : ""}`;
