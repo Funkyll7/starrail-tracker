@@ -22,7 +22,7 @@ import { guideDe } from "./sim/builds.js";
 import { GUIDES_JEU } from "./sim/guides-jeu.js";
 import { tempsCombat } from "./avenir.js";
 import { role } from "./roles.js";
-import { lieuxEpreuve, partEpreuve, LOT } from "./epreuve.js";
+import { lieuxEpreuve, valeurEpreuve, partsEpreuve, LOT } from "./epreuve.js";
 import { empreinte } from "../core/langue.js";
 
 export const COMBATS = 10; // par combat du banc et par version du personnage
@@ -90,7 +90,7 @@ const EFFET = new Set(["hp", "atk", "def", "cd", "brk", "elation", "heal"]);
 export function objectifs(p, ref, r, guide = null) {
   const g = guide || guideDe(ref) || {}, moi = panneau(p), lui = panneau(ref), nue = { ...ref.base, cr: 5, cd: 50 }, cib = { ...(g.cibles || {}) }, l = [];
   const cordes = ((GUIDES_JEU[ref.gameId] || {}).mains || {}).corde || [];
-  if (!guide && !cib.err && cordes.length === 1 && cordes[0] === "err") cib.err = 19.44; // seulement si le guide ne conseille aucune autre corde (Ruan Mei : Rupture aussi)
+  if ((!guide || guide.mains.corde === "err") && !cib.err && cordes.length === 1 && cordes[0] === "err") cib.err = 19.44; // seulement si le guide ne conseille aucune autre corde (Ruan Mei : Rupture aussi)
   let poids = 0, base = 0, plus = 0, effets = 0;
   for (const [k, c] of Object.entries(cib)) {
     const n = nue[k] || 0, vise = EFFET.has(k) ? lui[k] : Math.min(c, lui[k]);
@@ -118,7 +118,8 @@ export function objectifsDe(p, { banc, persos, cones, styles = {} }, style = 0) 
 /** Façons de jouer notées. Attaquant : la meilleure équipe du banc, puis ses autres styles, sur un combat du banc sur deux (le temps de calcul ne triple pas). Les autres : l'épreuve de chaque style (epreuve.js). */
 function scenes(kit, r, banc, styles) {
   const l = styles[kit] || [], bancs = banc.equipes[kit];
-  if (!surObjectifs(kit, r, banc)) return [{ equipes: bancs }, ...l.map((s) => ({ ...s, demi: true, equipes: Object.fromEntries(Object.keys(bancs).map((m) => [m, s.equipe])) }))];
+  // `banc` : pas une autre équipe, seulement le guide de sa meilleure équipe quand un build officiel y fait mieux que le guide général.
+  if (!surObjectifs(kit, r, banc)) return [{ equipes: bancs, ...((g) => g && { guide: g.guide })(l.find((s) => s.banc)) }, ...l.filter((s) => !s.banc).map((s) => ({ ...s, demi: true, equipes: Object.fromEntries(Object.keys(bancs).map((m) => [m, s.equipe])) }))];
   return l.length ? l.map((s) => ({ ...s, danger: r === "survie" ? "survie" : "soutien" })) : [{ equipes: bancs }];
 }
 const mille = (x) => Math.round(x * 1000) / 1000;
@@ -149,8 +150,8 @@ export function preparerNote(p, { banc, persos, cones, parties, styles = {}, tem
     if (deja >= 0) return deja;
     const m = mesures.push({ cle, epreuve: !!s.danger, vu: temps[cle] || null, cases: [] }) - 1;
     if (s.danger) {
-      const lieux = lieuxEpreuve(s.danger, [...new Set(s.equipe.map((a) => R[a].element))]), P = equipe(R, s, s.equipe, kit, x);
-      lieux.forEach((_, k) => { mesures[m].cases.push([]); for (let d = 0; d < s.n; d += LOT) if (!mesures[m].vu) taches.push({ m, c: k, mode: "chaos", k, membres: s.equipe, personnages: P, parties: lieux, choix: null, deb: GRAINE + d, n: Math.min(LOT, s.n - d) }); });
+      const P = equipe(R, s, s.equipe, kit, x), { cases } = mesures[m];
+      lieuxEpreuve(s, [...new Set(s.equipe.map((a) => R[a].element))]).forEach(({ c, lieu, n }, i) => { cases[c] ||= []; for (let d = 0; d < n; d += LOT) if (!mesures[m].vu) taches.push({ m, c, mode: "chaos", k: 0, membres: s.equipe, personnages: P, parties: [lieu], choix: null, deb: GRAINE + 100 * i + d, n: Math.min(LOT, n - d) }); });
     } else for (const [mode, membres] of Object.entries(s.equipes)) {
       const P = equipe(R, s, membres, kit, x);
       parties[mode].forEach((_, k) => { if (s.demi && (k % 4) % 3) return; mesures[m].cases.push([]); if (!mesures[m].vu) taches.push({ m, c: mesures[m].cases.length - 1, mode, k, membres, personnages: P, parties: parties[mode], choix: ((banc.choix[kit] || {})[mode] || [])[k] || null, deb: GRAINE, n: COMBATS }); });
@@ -161,7 +162,7 @@ export function preparerNote(p, { banc, persos, cones, parties, styles = {}, tem
     if (cats && i !== style) return null;
     // Référence du classement (ref) : la même pour tous. Celle de la lettre (egal) : ses eidolons et son cône.
     const o = { principales: s.principales, objectifs: s.objectifs, guide: s.guide }, zero = { rolls: 0, nue: true };
-    const sans = s.danger ? { ...s, n: Math.ceil(s.n / 40) * 10 } : s; // sans relique : ne sert qu'à l'échelle, un quart des combats suffit
+    const sans = s.danger ? { ...s, n: Math.ceil(s.n / 40) * 10, moitie: true } : s; // sans relique : ne sert qu'à l'échelle, moins de combats suffisent
     return { moi: mesurer(s, moi), ref: mesurer(s, guide(o)), refNue: mesurer(sans, guide(zero)), ...(cats ? {} : { egal: mesurer(s, { ...guide({ portes, ...o }), ...memes }), egalNue: s.danger && mesurer(sans, { ...guide({ portes, ...zero }), ...memes }) }), cats: {} };
   });
   if (cats) {
@@ -191,7 +192,7 @@ function equipe(R, s, membres, kit, x) {
 
 /** Résultats des tâches (evaluerEquipe, dans l'ordre) → combats joués, à garder pour ne pas les refaire { clé: mesures }. */
 export function mesuresDe({ taches, mesures }, resultats) {
-  taches.forEach((x, i) => { mesures[x.m].cases[x.c].push(...resultats[i].l.map((c) => (mesures[x.m].epreuve ? c.dg : Math.log(tempsCombat(x.mode, c, resultats[i].limite))))); });
+  taches.forEach((x, i) => { mesures[x.m].cases[x.c].push(...resultats[i].l.map((c) => (mesures[x.m].epreuve ? valeurEpreuve(x.c, c) : Math.log(tempsCombat(x.mode, c, resultats[i].limite))))); });
   return Object.fromEntries(mesures.filter((m) => !m.vu && m.cases[0].length).map((m) => [m.cle, m.cases.map((c) => Number((c.reduce((a, b) => a + b, 0) / c.length).toPrecision(5)))]));
 }
 /**
@@ -200,14 +201,15 @@ export function mesuresDe({ taches, mesures }, resultats) {
  */
 export function finirNote({ role: r, scenes: S, l, style, taches, mesures, stats, objectifs: o, utiles, guide }, resultats) {
   const neufs = mesuresDe({ taches, mesures }, resultats), V = mesures.map((m) => m.vu || neufs[m.cle]);
-  const part = (x, m, g) => (S[x].danger ? partEpreuve(V[m], V[g]) : Math.exp(V[g].reduce((s, y, i) => s + y - V[m][i], 0) / V[g].length));
-  // `nue` et `sur` : la même référence sans et avec reliques.
-  const contre = (x, m, g, nue = l[x].refNue, sur = l[x].ref) => mille(etirer(part(x, m, g), part(x, nue, sur)));
+  const parts = (x, m, g) => (S[x].danger ? partsEpreuve(V[m], V[g]) : [Math.exp(V[g].reduce((s, y, i) => s + y - V[m][i], 0) / V[g].length)]);
+  // `nue` et `sur` : la même référence sans et avec reliques. Un soigneur a deux parts, appui et survie : la note est leur moyenne.
+  const axes = (x, m, g, nue = l[x].refNue, sur = l[x].ref) => { const n = parts(x, nue, sur); return parts(x, m, g).map((p, i) => etirer(p, n[i])); };
+  const contre = (...a) => { const y = axes(...a); return mille(y.reduce((s, v) => s + v, 0) / y.length); };
   if (stats.libre) return { cats: Object.fromEntries(Object.entries(l[style].cats).map(([c, m]) => [c, { note: contre(style, m, l[style].guides[c]), stats: { ...stats[c], ...(S[style].equipe ? { style: S[style].equipe.join("+") } : {}) } }])), neufs };
-  const notes = l.map((x, i) => (x.egalNue !== false ? contre(i, x.moi, x.egal, x.egalNue, x.egal) : contre(i, x.moi, x.egal))), top = notes.indexOf(Math.max(...notes)), reliques = notes[top], epreuve = !!S[top].danger;
+  const face = (x, i) => [i, x.moi, x.egal, ...(x.egalNue !== false ? [x.egalNue, x.egal] : [])], notes = l.map((x, i) => contre(...face(x, i))), top = notes.indexOf(Math.max(...notes)), reliques = notes[top], epreuve = !!S[top].danger, deux = axes(...face(l[top], top));
   return {
     role: r, reliques, force: contre(top, l[top].moi, l[top].ref), style: top, styles: S.map((s, i) => ({ ...(s.nom ? { nom: s.nom } : {}), equipe: s.equipe || s.equipes.chaos, v: notes[i] })),
-    utiles, ref: guide, ...(epreuve ? { epreuve } : {}), ...(o ? { objectifs: o } : {}), rang: rangDe({ reliques, epreuve, objectifs: o }), neufs,
+    utiles, ref: guide, ...(epreuve ? { epreuve } : {}), ...(deux[1] === undefined ? {} : { axes: deux.map(mille) }), ...(o ? { objectifs: o } : {}), rang: rangDe({ reliques, epreuve, objectifs: o }), neufs,
   };
 }
 

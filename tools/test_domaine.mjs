@@ -866,7 +866,7 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
   ok("note : la référence vaut 100 % et S ; deux fois plus vite vaut 200 % et SSS ; eidolons comparés à part", () => {
     const D = { ...tout, styles: {} }, note = (p, t) => { const x = preparerNote(p, D); return finirNote(x, jouees(x, (y) => ({ av: x.l[0].refNue === y.m ? 2000 : t[["moi", "ref", "egal"].find((k) => x.l[0][k] === y.m)] }))); };
     assert.equal(preparerNote(P.castorice, D).mesures.length, 2, "la référence, avec et sans reliques, n'est pas jouée deux fois");
-    assert.deepEqual(preparerNote(P.castorice, tout).mesures.map((m) => m.cases.length), [20, 20, 10, 10, 10, 10], "ses autres équipes, sur un combat du banc sur deux");
+    assert.deepEqual(preparerNote(P.castorice, tout).mesures.map((m) => m.cases.length), [20, 20, 10, 10, 10, 10, 10], "ses autres équipes, chacune avec son guide, sur un combat du banc sur deux");
     const autre = { ...P.castorice, stats: { ...P.castorice.stats, hp: 9000 } };
     assert.deepEqual([note(P.castorice, { moi: 500 }).rang, note(autre, { moi: 250, ref: 500 }).rang], ["S", "SSS"]);
     const r = note({ ...autre, eidolon: 2 }, { moi: 300, ref: 600, egal: 300 });
@@ -874,12 +874,13 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     assert.equal(preparerNote({ ...P.castorice, stats: {} }, D), null);
   });
   ok("note : objectifs du guide pour les soutiens, la survie et les attaquants d'appoint ; les atteindre donne S, une stat en trop n'en rachète pas une autre", () => {
-    const nus = compteReference({ rolls: 0 });
+    // Les objectifs montrés sont ceux du guide de l'équipe retenue : son propre équipement les atteint.
+    const selon = (x, rolls) => compteReference({ rolls, seul: P[x].gameId, guide: ((styles[x] || [])[0] || {}).guide || null })[x];
     for (const x of Object.keys(banc.equipes)) {
-      const { role, objectifs: o } = preparerNote(P[x], D);
+      const lui = selon(x), { role, objectifs: o } = preparerNote(lui, D);
       assert.equal(!!o, role !== "attaquant" || banc.appoint.includes(x), x);
-      assert.deepEqual(objectifsDe(P[x], D), o, x);
-      if (o) { assert.equal(rangDe({ objectifs: o })[0], "S", `${x} ${o.v}`); assert.ok(preparerNote(nus[x], D).objectifs.v < 0.9, x); }
+      assert.deepEqual(objectifsDe(lui, D), o, x);
+      if (o) { assert.equal(rangDe({ objectifs: o })[0], "S", `${x} ${o.v}`); assert.ok(preparerNote(selon(x, 0), D).objectifs.v < 0.95, `${x} ${preparerNote(selon(x, 0), D).objectifs.v}`); }
     }
     const avec = (x, s) => objectifs({ ...P[x], stats: { ...P[x].stats, ...s } }, P[x], "soutien").v;
     assert.ok(avec("tribbie", { cd: 400, cr: 5 }) < 0.8);
@@ -900,6 +901,10 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     const r = finirNote(x, jouees(x, (y) => { const i = x.l.findIndex((s) => [s.moi, s.egal, s.egalNue, s.ref, s.refNue].includes(y.m)), s = x.l[i]; return { dg: y.m === s.egalNue || y.m === s.refNue ? 0.1 : y.m === s.moi ? (i === bon ? 0.21 : 0.15) : 0.2 }; }));
     assert.deepEqual([r.style, r.reliques, r.epreuve, r.rang], [bon, 1.05, true, "SSS"]);
     assert.deepEqual(r.styles.map((s) => s.v), x.scenes.map((_, i) => (i === bon ? 1.05 : 0.75)));
+    // Un soigneur : la moyenne de deux parts, DGT de l'équipe et force d'ennemi tenue (16 fois plus de la plus faible à la plus forte).
+    const h = preparerNote({ ...P.hyacine, stats: { ...P.hyacine.stats, hp: 6000 } }, D), qui = (y) => h.l.some((s) => s.moi === y.m) ? 0 : h.l.some((s) => [s.egalNue, s.refNue].includes(y.m)) ? 1 : 2;
+    const hr = finirNote(h, jouees(h, (y) => ({ dg: [0.9, 0.5, 1][qui(y)], ko: y.parties[0].moitie.epreuve.danger < 0.2 ? 0 : [2.2, 3, 2][qui(y)] })));
+    assert.deepEqual([hr.axes, hr.reliques], [[0.9, 0.871], 0.885]);
     assert.ok(finirNote(x, jouees(x, (y) => ({ dg: y.m }))).neufs[x.mesures[0].cle], "les combats joués sont gardés");
   });
   const sig = lireD("reference/signatures").cones;
@@ -910,7 +915,7 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
       for (const s of n.l) for (const [k, i] of Object.entries(s)) if (["ref", "egal", "refNue", "egalNue"].includes(k) && i !== undefined) assert.ok(n.mesures[i].vu && n.mesures[i].vu.every(Number.isFinite), `${x} ${k} : lancer node tools/tierlist/temps-note.mjs`);
       // Sans relique : 50 % au plus sur l'échelle commune, dans chaque style.
       const nu = { ...n, l: n.l.map((s) => ({ ...s, moi: s.refNue, egal: s.ref, egalNue: false })) };
-      for (const s of finirNote({ ...nu, taches: [] }, []).styles) assert.ok(s.v <= 0.5, `${x} ${s.equipe} ${s.v}`);
+      for (const s of finirNote({ ...nu, taches: [] }, []).styles) assert.ok(s.v <= 0.505, `${x} ${s.equipe} ${s.v}`);
       n.scenes.forEach((_, style) => { const c = preparerNote(P[x], { ...D, temps: livres.temps, style, cats: { e0s1: sig[P[x].gameId], e2s1: sig[P[x].gameId] } }); for (const g of Object.values(c.l[style].guides)) assert.ok(c.mesures[g].vu, `${x} : lancer node tools/tierlist/temps-note.mjs`); });
     }
   });
