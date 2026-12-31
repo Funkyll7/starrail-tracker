@@ -389,6 +389,11 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const ste = { ...st, atk: 3000, elation: 1.5 };
   const e = simulerMoitie(["sw999", "aion", "yaoguang", "danhengpt"].map((k) => ({ kit: k, id: k, st: { ...ste } })), "arbitrage", part.niv, part.moitie, { ...DATAR, calage: { facteurDegats: 1, parMode: {} } }, 2, 1);
   verif(e.buffRoi === "Esclaffade", "Roi 12 : Esclaffade choisie par l'équipe Allégresse");
+  // Bénédictions données aux alliés dès le départ (saisons 2 et 3 : MazeBuff 3033020 et 3033033).
+  const roi = (buffRoi) => new Battle([{ kit: "seele", st: {} }], null, { rencontre: { mode: "arbitrage", vagues: vaguesDe(part.moitie, D("ennemis")), cycles: 6, capacites: D("capacites"), ennemis: D("ennemis"), ia: D("ia"), facteur: 1, buffTexte: "", buffRoi, particularites: [] } }, 1).allies[0];
+  const nu = roi(""), vit = roi("Vitalité sanguine"), esp = roi("Esprits passionnés");
+  verif(Math.abs(vit.cd - nu.cd - 0.5) < 1e-9, "Roi, Vitalité sanguine : DGT CRIT +50 % aux alliés");
+  verif(Math.abs(esp.atk - nu.atk - 0.4 * nu.batk) < 1e-6, "Roi, Esprits passionnés : ATQ +40 % aux alliés");
 }
 {
   // L'Invincible dévasté (Ombre 3023) : Armure de guerre, Gloire, Conquis, phase 2.

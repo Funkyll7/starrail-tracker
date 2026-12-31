@@ -124,6 +124,7 @@ export class Battle {
       this.allies.push(KITS[m.kit].make(this, m.st || {}));
     }
     this.appliquerEffets(team);
+    if (this.enc) roiDepart(this.enc); // après la création des alliés : installerRencontre passe avant
     if (this.enc && this.enc.cdPremier) this.allies[0].cd += this.enc.cdPremier; // beta
     // Aide d'Aha (jeu 4.6-4.7, MazeBuff 3034011-3034013) : dans les étapes touchées par la Corrosion de la Voracité,
     // ATQ, DÉF, PV max et VIT plats, DGT CRIT en %, pour tous les alliés.
@@ -15112,8 +15113,6 @@ class Rencontre {
     this.roi = /^Joie suprême/.test(roi) ? "joie" : /^Baiser de fin/.test(roi) ? "baiser" : /^Le Marteau/.test(roi) ? "marteau"
       : /^Nuit d'extase/.test(roi) ? "extase" : /^Serment du navigateur/.test(roi) ? "serment" : /^Place au nettoyage/.test(roi) ? "nettoyage" : /^Esclaffade/.test(roi) ? "esclaffade" : /^Vitalité sanguine/.test(roi) ? "vitalite" : /^Surtension/.test(roi) ? "surtension" : /^Vive traversée/.test(roi) ? "traversee" : roiCle(roi);
     this.roiMax = cfg.roiCumuls || 4;
-    if (this.roi === "vitalite") for (const x of this.s.allies) x.cd += 0.5; // MazeBuff 3033020
-    roiDepart(this);
     this.pa = lireParticularites(cfg.particularites || []);
     this.nouvelleVague();
   }
@@ -16895,6 +16894,7 @@ const roiCle = (nom) => ROI_NOMS[nom] || "";
 const roiBrk = (s) => (s.enc && s.enc.roi === "regne" ? 0.6 : 0);
 function roiDepart(enc) {
   const s = enc.s;
+  if (enc.roi === "vitalite") for (const x of s.allies) x.cd += 0.5; // MazeBuff 3033020
   if (enc.roi === "esprits") for (const x of s.allies) x.atk += 0.4 * x.batk;
 }
 /** Bonus de DGT (AllDamageTypeAddedRatio), sans effet sur les comidégâts. */

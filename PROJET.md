@@ -3127,6 +3127,12 @@ Retour du joueur : « c'est décalé en haut il y a un trou à gauche de funkyll
 - La saison 3024 du site, sans nom, était une copie de la 3023 : la version bêta la remplace à l'affichage.
 - 816 séries de combats sur le compte de test (4 modes) : résultats identiques à la 1.242.0.
 
+### 1.243.1 : deux bénédictions du Roi sans effet (2026-12-31)
+- `roiDepart` était appelé dans le constructeur de `Rencontre`, avant la création des alliés : « Vitalité sanguine » (MazeBuff 3033020, +50 % de DGT CRIT) et « Esprits passionnés » (3033033, +40 % d'ATQ) ne s'appliquaient à personne. Il est maintenant appelé par `Battle` après `appliquerEffets`.
+- Même défaut cherché ailleurs : aucune autre lecture de `s.allies` pendant `installerRencontre` sur 1 483 combats (tous les modes, les 3 étages les plus hauts, toutes les bénédictions du Roi).
+- Saisons 2 et 3 seulement. Équipe Phaénon du joueur, 200 combats : victoire 67 % → 92 % (saison 2), 98,5 % → 100 % (saison 3). Records de l'Arbitre des deux comptes (saisons 10 à 12) identiques ; la tier list (saisons 8 à 12) n'est pas concernée.
+- Leur seconde partie (Arc-en-ciel de la guérison : PV max +60 % ; Écho de l'horizon lointain : ATQ +20 % cumulable) marchait déjà, dans `ennemis-propres.js`.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
