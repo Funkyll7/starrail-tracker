@@ -6,7 +6,7 @@ import { TRACES_JEU } from "../assets/js/domain/sim/traces-jeu.js";
 import assert from "node:assert/strict";
 import { lireReponse, fusionImport, tracesImportees } from "../assets/js/domain/mihomo.js";
 import { convertirHoyolab, importerDansCompte, voiesDesRecords, completerVoies, voiesNouvelles, fichesDesVoies, memeCompte, voiesNonLues, voiesIntactes } from "../assets/js/domain/hoyolab.js";
-import { fusionner, Compte, VIDE } from "../assets/js/domain/compte.js";
+import { fusionner, signature, Compte, VIDE } from "../assets/js/domain/compte.js";
 import { statsPourSim, kitPour, NOM_KIT, nomOfficiel, repondA } from "../assets/js/domain/sim/profils.js";
 import { ordreJeu } from "../assets/js/ui/images.js";
 import { deltaDepuisRolls } from "../assets/js/domain/sim/palier.js";
@@ -153,6 +153,18 @@ ok("fusion : l'eidolon Ex coché à la main survit à un import plus récent ven
   }
   const decoche = { ...vide, personnages: { x: { id: "x", exEidolon: false, exMaj: "2026-12-26", maj: "2026-12-20" } } };
   assert.equal(fusionner(coche, decoche).personnages.x.exEidolon, false);
+});
+
+ok("fusion : les notes suivent le personnage gardé, d'un appareil à l'autre", () => {
+  const vide = { equipes: [], runs: [], joueur: {}, palier: {} }, p = (atk, maj) => ({ id: "x", nom: "X", stats: { hp: 1, atk }, maj });
+  const c = (perso, sig, reliques, maj, plus = {}) => ({ ...vide, personnages: { x: perso }, notesBuild: { x: { sig, reliques, maj, ...plus } } });
+  const vieux = p(1, "2026-01-01"), neuf = p(2, "2026-01-02");
+  assert.equal(signature(neuf), signature({ maj: "autre", stats: { atk: 2, hp: 1 }, nom: "Y", id: "x" })); // la base range les clés autrement
+  assert.notEqual(signature(neuf), signature(vieux));
+  const pc = c(vieux, signature(vieux), 0.5, "2026-01-05"), tel = c(neuf, signature(neuf), 0.9, "2026-01-03"), apres = c(neuf, signature(neuf), 0.95, "2026-01-04");
+  for (const [a, b, v] of [[pc, tel, 0.9], [tel, apres, 0.95], [{ ...vide, personnages: { x: neuf } }, tel, 0.9]]) for (const f of [fusionner(a, b), fusionner(b, a)]) assert.equal(f.notesBuild.x.reliques, v);
+  assert.equal(fusionner(vide, vide).notesBuild, undefined);
+  assert.equal(fusionner(tel, { ...vide, personnages: { x: { id: "x", supprime: true, maj: "2026-02-01" } } }).notesBuild, undefined);
 });
 
 ok("fusion : une suppression récente n'est pas ressuscitée", () => {

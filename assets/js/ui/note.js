@@ -16,13 +16,21 @@ import { jouerNote } from "../domain/calcul.js";
 import { preparerNote, finirNote, partiesDuBanc, kitDe, lignesClassement, categories, objectifsDe, valeurDe, CATS, RANGS, SEUILS, rangDe } from "../domain/note.js";
 import { aDesStats, kitPour, NOM_KIT } from "../domain/sim/profils.js";
 import { trouverCone, coneParId } from "../domain/sim/catalogue-cones.js";
+import { signature } from "../domain/compte.js";
 import { APP_VERSION } from "../config.js";
 
 const CLE = "srt.notes", MODES = ["chaos", "fiction", "ombre", "arbitrage"];
-let N = null, banc = null, REF = null, SIG = null, STY = null, NOMS = null, tache = null, vu = null;
-const notes = () => { if (!N) try { N = JSON.parse(localStorage.getItem(CLE) || "{}"); } catch { N = {}; } return N; };
-/** Ce qui compte dans la note : tout le personnage, sauf ses notes, ses dates et ses autres builds. */
-const signature = (p) => { const { builds, buildChoisi, notes: _, maj, exMaj, source, ...x } = p; return empreinte(JSON.stringify(x)); };
+let compte = null, banc = null, REF = null, SIG = null, STY = null, NOMS = null, tache = null, vu = null;
+/** Les notes sont dans le compte : un autre appareil les retrouve. Celles d'avant la 1.254.0, gardées à part dans ce navigateur, y entrent. */
+export function brancherNotes(c) {
+  compte = c;
+  const avant = lis(CLE);
+  if (!avant) return;
+  c.data.notesBuild = { ...avant, ...c.data.notesBuild };
+  c.enregistrerLocal();
+  range(CLE, null);
+}
+const notes = () => (compte && compte.data.notesBuild) || {};
 // Arrondi au point : rejouée sur d'autres graines, la mesure bouge d'environ 1 point (Castorice, Luciole).
 /** Ce qu'il faut pour chaque lettre ; la sienne ressort. */
 const echelle = (rang) => `<ul class="ech">${SEUILS.map((s, i) => `<li${RANGS[i] === rang ? ' aria-current="true"' : ""}>${insigne(RANGS[i], RANGS[i])}<b>${p100(s)}</b></li>`).join("")}</ul>`;
@@ -39,9 +47,9 @@ export const chargerBanc = async () => {
 export const notable = (p) => !p.beta && !!banc && !!banc.equipes[kitDe(p)];
 /** Note gardée, lettre selon les règles actuelles : { rang, force, reliques, objectifs, utiles, ref, role, vieux } ou null. `vieux` : le build ou le calcul (banc.calcul) a changé depuis. */
 export function noteDe(p) {
-  const x = notes()[p.id];
-  if (!x) return null;
-  x.objectifs = objectifsDe(p, REF); // sans combat : toujours selon les règles actuelles
+  const gardee = notes()[p.id];
+  if (!gardee) return null;
+  const x = { ...gardee, objectifs: objectifsDe(p, REF) }; // sans combat : toujours selon les règles actuelles
   return { ...x, rang: rangDe(x), vieux: x.sig !== signature(p) || x.banc !== banc.calcul };
 }
 
@@ -160,8 +168,8 @@ async function noter(ctx, ids, { lot = false, duree = 0, apres = redessine(ctx),
       const sig = signature(p), D = await lireDonnees(), x = preparer(ctx, p, D, places);
       const { neufs, ...r } = finirNote(x, await jouer(x.taches, D.DATA, (part) => { T.part = part; bande(); for (const b of document.querySelectorAll("[data-barre]")) b.style.width = `${(b.dataset.barre === "lot" ? (T.i + part) / T.ids.length : part) * 100}%`; }, T.arret.signal));
       retenir(D, neufs);
-      notes()[p.id] = places ? { ...notes()[p.id], ...r } : { ...r, sig, banc: banc.calcul, v: APP_VERSION };
-      range(CLE, N);
+      delete r.objectifs; // refaits à chaque lecture
+      ctx.compte.enregistrerNote(p.id, places ? { ...notes()[p.id], ...r } : { ...r, sig, banc: banc.calcul, v: APP_VERSION });
       if (!places) faits.push(p.id);
       else if (C && C.pseudo) await envoyer(ctx, [p]).catch(() => dit("Note calculée, mais pas envoyée au classement."));
     } catch (e) { if (!T.arret.signal.aborted) rate = e.message; }
@@ -169,6 +177,7 @@ async function noter(ctx, ids, { lot = false, duree = 0, apres = redessine(ctx),
     if (T.i < T.ids.length - 1 && vu === p.id && el("dlg").open) feuilleNote(ctx, p, apres);
   }
   tache = null;
+  if (ctx.compte.sale) ctx.nuage.planifier();
   libere?.();
   range(FILE, null);
   if (vu && el("dlg").open && ctx.compte.personnages[vu]) feuilleNote(ctx, ctx.compte.personnages[vu], apres);
@@ -315,7 +324,7 @@ ${obj && x.epreuve ? `<h4>${t("Objectifs du guide, pour t'aider")}</h4>` : ""}${
 <h4>${t("Sa note en combat")}</h4>
 <table class="tlt"><tr><th scope="row">${t("Reliques, niveau et traces")}</th><td><b>${p100(x.reliques)}</b></td></tr><tr><th scope="row">${t("Avec ton cône et tes eidolons")}</th><td><b>${p100(x.force)}</b></td></tr><tr><th scope="row">${t("Améliorations utiles")}</th><td><b>${nb(x.utiles)}</b></td></tr></table>
 <h4>${t(obj && !x.epreuve ? "La lettre selon les objectifs du guide" : "La lettre selon la note des reliques")}</h4>${echelle(x.rang)}
-<p class="q">${t("100 % : l'équipement du guide. 50 % ou moins : aucune relique. Un écart de deux ou trois points n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.")}${x.vieux ? ` <b>${t("Ce build ou le simulateur a changé depuis : relance le calcul.")}</b>` : ""}</p>` : `<p>${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
+<p class="q">${t("100 % : l'équipement du guide. 50 % ou moins : le même personnage niveau 80, traces débloquées, mais sans aucune relique. Un écart de deux ou trois points n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.")}${x.vieux ? ` <b>${t("Ce build ou le simulateur a changé depuis : relance le calcul.")}</b>` : ""}</p>` : `<p>${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
   const action = ici ? `<p>${t("Calcul en cours. Tu peux continuer à utiliser le site.")}</p><div class="bar"><i data-barre style="width:${tache.part * 100}%"></i></div>`
     : tache && tache.ids.includes(p.id, tache.i + 1) ? `<p>${t("Dans la file : son tour arrive.")}</p>`
       : !aDesStats(p) ? `<p>${t("Ses statistiques n'ont pas encore été lues : importe ton compte, ou remplis-les à la main.")}</p>`

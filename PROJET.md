@@ -3260,6 +3260,7 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 - Temps : la référence « sans relique » ne joue qu'un quart des combats. Compte de Funkyll : 1 742 unités de combat avant les cartes contre 3 020 en 1.253.1.
 - **Échelle commune** (`etirer`, `note.js`) : 1 − (1 − part) × max(1 ; 0,5 / (1 − part sans relique)). Le guide vaut 100 %, un personnage sans relique 50 % au plus, comme l'attaquant ordinaire (médiane de 33 : 55 %). Yanqing et Kafka sans relique passent ainsi de 80 et 77 % à 50 %.
 - Classement : chaque catégorie a son guide (mêmes eidolons, même cône). Avant, un Pionnier E0 était comparé à un guide E6.
+- **Notes dans le compte** (`notesBuild`, `compte.js`) : fusionnées par personnage ; celle qui correspond à la fiche fusionnée gagne, sinon la plus récente. `signature` trie les clés (la base les range autrement). Envoi à la fin de la file ou quand la page est quittée.
 - Moteur : `empreinteUlts` compare des nombres au lieu de textes, 5 % plus rapide, témoin identique.
 - Référence de la lettre : équipement du guide avec les eidolons et le cône du joueur. Référence du classement : E0 et cône du guide, la même pour tous.
 - `data/reference/temps-note.json` : combats de référence livrés, refaits par `node tools/tierlist/temps-note.mjs` après tout changement du témoin, du banc ou des styles.
