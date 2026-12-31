@@ -1,10 +1,17 @@
 {
-  "version": "1.245.3",
+  "version": "1.246.0",
   "date": "2026-12-31",
   "notes": [
-    "Tier list : tout est recalculé avec le simulateur corrigé, et Mars 7 (Chasse) et le Pionnier de l'Allégresse passent chez les soutiens"
+    "Bêta 5.0 : les nouveaux ennemis et boss infligent maintenant des DGT. Leurs vraies valeurs ne sont pas publiées : elles viennent de la même attaque chez un ennemi du jeu actuel (Sam, Cauchemar de l'Essaim…), sinon d'attaques comparables. Chaque fiche d'ennemi dit d'où vient l'estimation."
   ],
   "historique": [
+    {
+      "version": "1.246.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Bêta 5.0 : les nouveaux ennemis et boss infligent maintenant des DGT. Leurs vraies valeurs ne sont pas publiées : elles viennent de la même attaque chez un ennemi du jeu actuel (Sam, Cauchemar de l'Essaim…), sinon d'attaques comparables. Chaque fiche d'ennemi dit d'où vient l'estimation."
+      ]
+    },
     {
       "version": "1.245.3",
       "date": "2026-12-31",
