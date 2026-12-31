@@ -29,6 +29,7 @@ const SANS_AFFINITE = "Ici, il joue sans son eidolon d'affinité. Les listes de 
 const V = { m: "global", r: "attaquant", v: "", vu: "" };
 let I = null, T = null, P = null, C = null;
 
+const PASSAGES = "Les versions 4.7 à 4.5 ont été calculées en moins de passages que la 4.8 : un écart de quelques points entre deux versions n'est pas sûr.";
 const p100 = (v) => pct(Math.round(v * 100));
 /** Valeur d'action → cycles du jeu : 150 pour le premier, 100 pour les suivants. */
 const cyc = (v) => { const x = Math.max(0, (v - 150) / 100); return nb(x, x < 9.95 ? 1 : 0); };
@@ -62,7 +63,7 @@ function explication(l) {
   ];
   const clef = G ? t("Le premier est celui qui reste le plus fort partout.") : att ? t("Le chiffre est le nombre de cycles qu'il lui faudrait avec ses seuls dégâts. Moins il y en a, mieux c'est.") : V.m === "fiction" ? t("Le chiffre est le nombre de cycles pour atteindre 40 000 points. Moins il y en a, mieux c'est.") : t("Le chiffre est le nombre de cycles pour gagner. Moins il y en a, mieux c'est.");
   const exemple = G ? "" : att ? t(`Avec ses seuls dégâts, ${nomLigne(x)} finirait un combat en ${cyc(x.t)} cycles.`) : t(`Avec ${nomLigne(x)}, un combat dure d'habitude ${cyc(x.t)} cycles.`);
-  return `<p class="tli"><b>${clef}</b> ${G ? `${t(`${nomLigne(x)} bat en moyenne ${p100(x.v)} ${AUTRES[V.r]}, toutes situations confondues.`)} ` : ""}${t("Tous ont le même équipement, ce n'est pas le tien.")}</p><details class="tlx"${V.ouvert ? " open" : ""}><summary>${t("Comment c'est calculé")}</summary><ol>${etapes.map((e) => `<li>${e}</li>`).join("")}</ol>${exemple ? `<p><b>${t("Exemple.")}</b> ${exemple}</p>` : ""}<button class="lien" data-tq>${t("Tous les détails")}</button></details>`;
+  return `<p class="tli"><b>${clef}</b> ${G ? `${t(`${nomLigne(x)} bat en moyenne ${p100(x.v)} ${AUTRES[V.r]}, toutes situations confondues.`)} ` : ""}${t("Tous ont le même équipement, ce n'est pas le tien.")}</p>${V.v === I.versions[0].id ? "" : `<p class="tli">${t(PASSAGES)}</p>`}<details class="tlx"${V.ouvert ? " open" : ""}><summary>${t("Comment c'est calculé")}</summary><ol>${etapes.map((e) => `<li>${e}</li>`).join("")}</ol>${exemple ? `<p><b>${t("Exemple.")}</b> ${exemple}</p>` : ""}<button class="lien" data-tq>${t("Tous les détails")}</button></details>`;
 }
 const page = () => {
   const l = cadre().liste;
@@ -149,7 +150,7 @@ function fiche(k) {
 <h4>${t("Ses résultats, de l'équipe chère à la F2P")}</h4>${tableau(k)}
 <h4>${t("Face aux autres")}</h4><p class="q">${t("Chaque barre montre la part des autres qu'il bat. Le trait au milieu, c'est 50 % : s'il le dépasse, il bat plus de la moitié des autres.")}</p>${barres([...g.forces.equipe.map(([a, v]) => [palier(a), v]), ...g.forces.mode.map(([a, v]) => [te(NOMS[a]), v])])}
 <h4>${t("Selon les ennemis")}</h4>${barres([...g.forces.ennemis.map(([a, v]) => [t(ENNEMIS[a]), v]), ...(g.forces.faiblesse || []).map(([a, v]) => [t(FAIBLESSE[a]), v])])}
-${h.length > 1 && !x.ex ? `<h4>${t("Au fil des versions")}</h4><table class="tlt">${h.map(([v, r]) => ligne(t(`Version ${v.nom}`), `${t(`Rang ${r[0]}`)}, ${p100(r[1])}`)).join("")}</table>` : ""}${bas}`, { large: true });
+${h.length > 1 && !x.ex ? `<h4>${t("Au fil des versions")}</h4><table class="tlt">${h.map(([v, r]) => ligne(t(`Version ${v.nom}`), `${t(`Rang ${r[0]}`)}, ${p100(r[1])}`)).join("")}</table><p class="tli">${t(PASSAGES)}</p>` : ""}${bas}`, { large: true });
   }
   const une = (e, titre) => `<div class="tla"><div>${titre ? `<small>${titre}</small>` : ""}${equipe(e[0])}<small>${bilan(e)}</small></div><b>${enCycles(e[1])}</b></div>`;
   ouvre(`${tete}<p class="tlg"><b>${enCycles(x.t)}</b> ${t(att ? "en moyenne, avec ses seuls dégâts" : "pour un combat ordinaire avec lui")}</p>
@@ -168,7 +169,7 @@ function methode() {
 <li><b>${t("Rang incertain : « ? ».")}</b> ${t("Le calcul est refait en retirant une partie des combats à la fois. Si cela peut suffire à changer un personnage de rang, il porte un « ? ».")}</li>
 <li><b>${t("Eidolon d'affinité.")}</b> ${t("Offert au choix pendant la version 4.7, il marche dès E0. Achéron, Jing Yuan et Dan Heng • Imbibitor Lunae sont donc classés sans, puis avec.")}</li>
 <li><b>${t("Tout est joué en auto-combat.")}</b> ${t("Un joueur qui joue à la main peut faire mieux, surtout avec Phaénon et Robin.")}</li>
-<li><b>${t("Anciennes versions.")}</b> ${t("Les combats et les personnages de l'époque, mais avec les règles d'aujourd'hui pour chaque personnage.")}</li>
+<li><b>${t("Anciennes versions.")}</b> ${t("Les combats et les personnages de l'époque, mais avec les règles d'aujourd'hui pour chaque personnage.")} ${t(PASSAGES)}</li>
 <li><b>${t("Ce que le classement ne dit pas.")}</b> ${t("Il dépend des ennemis des saisons choisies, et de ton équipement. Pour ton compte, lance une recherche dans Combats.")}</li></ul>
 <p class="q">${t(`${nb(T.combats)} combats simulés.`)}</p>`, { large: true });
 }
