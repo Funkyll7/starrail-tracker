@@ -1,15 +1,16 @@
 {
 "consulte":"2026-12-31",
 "regle":"sources : au moins trois des quatre membres y jouent ensemble. n : combats joués par paire d'ennemis et par danger, pour une note à 2 points près environ. Attaquants : leurs autres équipes, gardées seulement si un build sans sous-statistique, ou sans relique, y perd nettement.",
+"guides":"guide : build officiel HoYoLAB (outil de culture, act.hoyolab.com/sr/event/cultivation-tool) de l'équipe la plus proche (commun : membres en commun, lui compris), s'il vaut au moins le guide général en combat et reste à 3 % du meilleur build officiel essayé ; sinon le guide général du personnage. Sans guide : le guide général.",
 "styles":{
 "acheron":[
   {"equipe":["acheron","silverwolf","pela","hyacine"],"sources":["HoYoLAB"]}],
 "aglaea":[
   {"equipe":["aglaea","sunday","robin","huohuo"],"sources":["HoYoLAB","Prydwen"]}],
 "aion":[
-  {"equipe":["aion","sw999","yaoguang","perle"],"n":20,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["sparxie","aion","yaoguang","perle"],"n":30,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["avw","aion","yaoguang","perle"],"n":10,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["aion","sw999","yaoguang","perle"],"n":20,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Actrice des songes étoilés","n":4},{"nom":"Moment d'allégresse divin","n":2}],"mains":{"corps":"cr","pieds":"spd","sphere":"hp_pct","corde":"def_pct"},"subs":["spd","cr","cd","res"],"cibles":{"spd":180,"cr":88,"cd":160},"hoyolab":"6aeca7b3aaaaacd5669d1e4c","titre":"【真珠】满编阿哈欢愉队","commun":4}},
+  {"equipe":["sparxie","aion","yaoguang","perle"],"n":30,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Actrice des songes étoilés","n":4},{"nom":"Moment d'allégresse divin","n":2}],"mains":{"corps":"cr","pieds":"spd","sphere":"hp_pct","corde":"def_pct"},"subs":["spd","cr","cd","res"],"cibles":{"spd":180,"cr":88,"cd":160},"hoyolab":"6af1cbbbaaaaacd5669d1e51","titre":"【火花】满编阿哈欢愉队","commun":4}},
+  {"equipe":["avw","aion","yaoguang","perle"],"n":10,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Actrice des songes étoilés","n":4},{"nom":"Moment d'allégresse divin","n":2}],"mains":{"corps":"cr","pieds":"spd","sphere":"hp_pct","corde":"hp_pct"},"subs":["spd","cr","cd","res"],"cibles":{"spd":180,"cr":88,"cd":150},"hoyolab":"6afc13d7aaaaacd5669d1e59","titre":"【星神★阿哈】绯英欢愉队","commun":3}}],
 "archer":[
   {"equipe":["archer","silverwolf","sparkle","danhengpt"],"principales":{"pieds":"spd"},"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["archer","rmc","robin","sparkle"],"principales":{"pieds":"spd"},"sources":["HoYoLAB","Prydwen"]}],
@@ -19,17 +20,17 @@
 "asta":[
   {"equipe":["luciole","asta","dahlia","lingsha"],"n":100,"sources":["HoYoLAB","Prydwen"]}],
 "astrayao":[
-  {"equipe":["ellen","astrayao","huohuo","robinest"],"n":30,"sources":["HoYoLAB"]}],
+  {"equipe":["ellen","astrayao","huohuo","robinest"],"n":30,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Mousquetaire du blé sauvage","n":4},{"nom":"Lushaka, les mers englouties","n":2}],"mains":{"corps":"atk_pct","pieds":"spd","sphere":"atk_pct","corde":"err"},"subs":["spd","atk_pct","cr","cd"],"cibles":{"spd":158,"atk":4200,"cr":20},"hoyolab":"6b29765faaaaacd5669d1e5e","titre":"【艾莲】零号连携队","commun":4}}],
 "aventurine":[
-  {"equipe":["ratio","robin","aventurine","topaz"],"n":20,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["feixiao","aventurine","tribbie","ashveil"],"n":20,"sources":["Prydwen"]}],
+  {"equipe":["ratio","robin","aventurine","topaz"],"n":20,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Chevalier du palais de la pureté","n":4},{"nom":"Quille brisée","n":2}],"mains":{"corps":"def_pct","pieds":"def_pct","sphere":"def_pct","corde":"def_pct"},"subs":["def_pct","spd","res"],"cibles":{"def":4000},"hoyolab":"670f94508ce356a2caddb6bc","titre":"【真理医生】“真托”追击队","commun":4}},
+  {"equipe":["feixiao","aventurine","tribbie","ashveil"],"n":20,"sources":["Prydwen"],"guide":{"sets":[{"nom":"Chevalier du palais de la pureté","n":4},{"nom":"Quille brisée","n":2}],"mains":{"corps":"def_pct","pieds":"spd","sphere":"def_pct","corde":"def_pct"},"subs":["spd","def_pct","res","def"],"cibles":{"def":4000},"hoyolab":"6898593e3b7be56556584fb4","titre":"【海瑟音】黄泉双核队","commun":2}}],
 "avw":[
   {"equipe":["avw","ashveil","bladem","danhengpt"],"sources":["HoYoLAB","Prydwen"]}],
 "bailu":[
-  {"equipe":["jingyuan","sunday","bailu","robin"],"n":20,"sources":["HoYoLAB"]},
-  {"equipe":["bailu","clara","tingyun","yukong"],"n":20,"sources":["HoYoLAB"]}],
+  {"equipe":["jingyuan","sunday","bailu","robin"],"n":20,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Vagabond foulenuage","n":4},{"nom":"Quille brisée","n":2}],"mains":{"corps":"heal","pieds":"hp_pct","sphere":"hp_pct","corde":"hp_pct"},"subs":["spd","hp_pct","res","hp"],"cibles":{"spd":134,"hp":6000,"res":50},"hoyolab":"670e3b628ce356a2caddb6a1","titre":"【白露】雷系通配奶","commun":2}},
+  {"equipe":["bailu","clara","tingyun","yukong"],"n":20,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Vagabond foulenuage","n":4},{"nom":"Quille brisée","n":2}],"mains":{"corps":"heal","pieds":"hp_pct","sphere":"hp_pct","corde":"err"},"subs":["spd","hp_pct","res","hp"],"cibles":{"spd":134,"hp":6000,"res":50},"hoyolab":"670eb96d8ce356a2caddb6a9","titre":"【白露】常规泛用奶","commun":1}}],
 "blackswan":[
-  {"equipe":["blackswan","kafka","danhengpt","hysilens"],"n":10,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["blackswan","kafka","danhengpt","hysilens"],"n":10,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Prisonnier enchaîné","n":4},{"nom":"Rives enivrantes","n":2}],"mains":{"corps":"ehr","pieds":"atk_pct","sphere":"dmg","corde":"atk_pct"},"subs":["ehr","spd","atk_pct","atk"],"cibles":{"ehr":120,"atk":4000},"hoyolab":"69e62c7790899104fed2e2ee","titre":"【藿藿】DOT队","commun":3}}],
 "blade":[
   {"equipe":["blade","bronya","tingyun","lynx"],"sources":["HoYoLAB"]},
   {"equipe":["blade","sunday","tribbie","hyacine"],"principales":{"pieds":"spd"},"sources":["HoYoLAB"]}],
@@ -43,26 +44,26 @@
   {"equipe":["castorice","luocha","tribbie","rmc"],"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["castorice","cyrene","nocterna","hyacine"],"sources":["HoYoLAB","Prydwen"]}],
 "cerydra":[
-  {"equipe":["phainon","cerydra","danhengpt","sparkle"],"n":30,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["saber","cerydra","robin","huohuo"],"n":20,"sources":["Prydwen"]}],
+  {"equipe":["phainon","cerydra","danhengpt","sparkle"],"n":30,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Supplice du prêtre","n":4},{"nom":"Lushaka, les mers englouties","n":2}],"mains":{"corps":"atk_pct","pieds":"atk_pct","sphere":"atk_pct","corde":"atk_pct"},"subs":["atk_pct","spd","cd","atk"],"cibles":{"atk":4500,"spd":136},"hoyolab":"68b327c03b7be56556584fb8","titre":"【刻律德菈】满拐白厄队","commun":3}},
+  {"equipe":["saber","cerydra","robin","huohuo"],"n":20,"sources":["Prydwen"],"guide":{"sets":[{"nom":"Supplice du prêtre","n":4},{"nom":"Lushaka, les mers englouties","n":2}],"mains":{"corps":"atk_pct","pieds":"atk_pct","sphere":"atk_pct","corde":"err"},"subs":["atk_pct","spd","cd","atk"],"cibles":{"atk":4500,"spd":136},"hoyolab":"68b328f53b7be56556584fb9","titre":"【刻律德菈】战技输出通辅","commun":2}}],
 "cipher":[
-  {"equipe":["acheron","cipher","robinest","hyacine"],"n":20,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["feixiao","cipher","robin","aventurine"],"n":40,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["acheron","cipher","robinest","hyacine"],"n":20,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Exploratrice des abîmes","n":4},{"nom":"Glamoth, ligne de front du firmament","n":2}],"mains":{"corps":"cd","pieds":"spd","sphere":"dmg","corde":"atk_pct"},"subs":["spd","cr","cd","atk_pct"],"cibles":{"cr":40,"cd":160,"spd":170},"hoyolab":"698d921dc5ee4047f51930c7","titre":"【花火】黄泉主C队","commun":3}},
+  {"equipe":["feixiao","cipher","robin","aventurine"],"n":40,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Génies des étoiles","n":4},{"nom":"Glamoth, ligne de front du firmament","n":2}],"mains":{"corps":"cd","pieds":"spd","sphere":"dmg","corde":"atk_pct"},"subs":["spd","cr","cd","atk_pct"],"cibles":{"cr":40,"cd":160,"spd":170},"hoyolab":"684269dbeda5e7ddd2d7e549","titre":"【飞霄】高配追加攻击队","commun":4}}],
 "clara":[
   {"equipe":["clara","sparkle","robin","luocha"],"sources":["HoYoLAB"]},
   {"equipe":["clara","topaz","huohuo","sparkle"],"sources":["HoYoLAB"]}],
 "cyrene":[
-  {"equipe":["castorice","cyrene","robinest","hyacine"],"n":50,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["nocterna","cyrene","hyacine","robinest"],"n":30,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["castorice","cyrene","robinest","hyacine"],"n":50,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Libératrice d'un monde nouveau","n":4},{"nom":"Amphoreus, la terre éternelle","n":2}],"mains":{"corps":"cr","pieds":"spd","sphere":"dmg","corde":"hp_pct"},"subs":["spd","cr","cd","hp_pct"],"cibles":{"hp":5472,"spd":172,"cd":181,"cr":50},"hoyolab":"6a88ad9daaaaacd5669d1e36","titre":"【知更鸟•晴歌】黄金裔记忆队","commun":4}},
+  {"equipe":["nocterna","cyrene","hyacine","robinest"],"n":30,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Libératrice d'un monde nouveau","n":4},{"nom":"Amphoreus, la terre éternelle","n":2}],"mains":{"corps":"cd","pieds":"spd","sphere":"dmg","corde":"hp_pct"},"subs":["spd","cr","cd","hp_pct"],"cibles":{"hp":5472,"spd":200,"cd":100,"cr":50},"hoyolab":"6906f3a56bafd85f41118255","titre":"【昔涟】海瑟音DOT队","commun":2}}],
 "dahlia":[
   {"equipe":["luciole","dahlia","hyacine","robinest"],"n":40,"sources":["Prydwen"]},
-  {"equipe":["rappa","dahlia","ruanmei","lingsha"],"n":30,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["boothill","dahlia","ruanmei","lingsha"],"n":40,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["rappa","dahlia","ruanmei","lingsha"],"n":30,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Brigade de fer à l'assaut du fléau","n":4},{"nom":"Forge de la lanterne Kalpagni","n":2}],"mains":{"corps":"hp_pct","pieds":"spd","sphere":"hp_pct","corde":"brk"},"subs":["brk","spd"],"cibles":{"spd":150,"brk":200},"hoyolab":"6940018ac6acf6b5916f1221","titre":"【大丽花】传统击破队","commun":3}},
+  {"equipe":["boothill","dahlia","ruanmei","lingsha"],"n":40,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Brigade de fer à l'assaut du fléau","n":4},{"nom":"Forge de la lanterne Kalpagni","n":2}],"mains":{"corps":"hp_pct","pieds":"spd","sphere":"hp_pct","corde":"brk"},"subs":["brk","spd"],"cibles":{"spd":150,"brk":200},"hoyolab":"6940018ac6acf6b5916f1221","titre":"【大丽花】传统击破队","commun":2}}],
 "danheng":[
   {"equipe":["danheng","sparkle","robin","aventurine"],"sources":["HoYoLAB"]},
   {"equipe":["danheng","sparkle","tingyun","huohuo"],"sources":["HoYoLAB","Prydwen"]}],
 "danhengpt":[
-  {"equipe":["phainon","cerydra","danhengpt","sunday"],"n":30,"sources":["HoYoLAB","Prydwen"]},
+  {"equipe":["phainon","cerydra","danhengpt","sunday"],"n":30,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Ermite des étoiles","n":4},{"nom":"Lushaka, les mers englouties","n":2}],"mains":{"corps":"atk_pct","pieds":"spd","sphere":"atk_pct","corde":"atk_pct"},"subs":["spd","atk_pct"],"cibles":{"spd":134,"atk":3800},"hoyolab":"68eb9ecc6bafd85f41118247","titre":"【星期日】泛用单体辅助","commun":4}},
   {"equipe":["ashveil","danhengpt","avw","aion"],"n":20,"sources":["HoYoLAB"]}],
 "dhil":[
   {"equipe":["dhil","tingyun","sparkle","huohuo"],"sources":["HoYoLAB","Prydwen"]},
@@ -75,38 +76,38 @@
 "feixiao":[
   {"equipe":["feixiao","robin","topaz","aventurine"],"sources":["HoYoLAB","Prydwen"]}],
 "fugue":[
-  {"equipe":["boothill","ruanmei","fugue","gallagher"],"n":120,"sources":["HoYoLAB"]}],
+  {"equipe":["boothill","ruanmei","fugue","gallagher"],"n":120,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Brigade de fer à l'assaut du fléau","n":4},{"nom":"Forge de la lanterne Kalpagni","n":2}],"mains":{"corps":"ehr","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["brk","spd"],"cibles":{"brk":190,"spd":180},"hoyolab":"6763c146bb5236451eb786af","titre":"【波提欧】毕业击破队","commun":3}}],
 "fuxuan":[
-  {"equipe":["seele","fuxuan","robinest","tribbie"],"n":20,"sources":["Prydwen"]},
-  {"equipe":["fuxuan","acheron","sparkle","pela"],"n":10,"sources":["HoYoLAB"]},
-  {"equipe":["qingque","fuxuan","tribbie","robinest"],"n":10,"sources":["Prydwen"]}],
+  {"equipe":["seele","fuxuan","robinest","tribbie"],"n":20,"sources":["Prydwen"],"guide":{"sets":[{"nom":"Disciple longévive","n":2},{"nom":"Garde des neiges hurlantes","n":2},{"nom":"La vie sur Vonwacq","n":2}],"mains":{"corps":"hp_pct","pieds":"hp_pct","sphere":"hp_pct","corde":"err"},"subs":["hp_pct","spd"],"cibles":{"hp":8200},"hoyolab":"67147e9f8ce356a2caddb720","titre":"【符玄】高压流打法","commun":2}},
+  {"equipe":["fuxuan","acheron","sparkle","pela"],"n":10,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Disciple longévive","n":2},{"nom":"Garde des neiges hurlantes","n":2},{"nom":"La vie sur Vonwacq","n":2}],"mains":{"corps":"hp_pct","pieds":"hp_pct","sphere":"hp_pct","corde":"err"},"subs":["hp_pct","spd"],"cibles":{"hp":8200},"hoyolab":"67147e9f8ce356a2caddb720","titre":"【符玄】高压流打法","commun":2}},
+  {"equipe":["qingque","fuxuan","tribbie","robinest"],"n":10,"sources":["Prydwen"],"guide":{"sets":[{"nom":"Disciple longévive","n":2},{"nom":"Garde des neiges hurlantes","n":2},{"nom":"Quille brisée","n":2}],"mains":{"corps":"hp_pct","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["hp_pct","spd","def_pct","res"],"cibles":{"spd":150,"hp":8500,"def":1500},"hoyolab":"6712897c8ce356a2caddb70f","titre":"【青雀】青花赌狗","commun":2}}],
 "gallagher":[
-  {"equipe":["gallagher","castorice","rmc","pela"],"n":10,"sources":["HoYoLAB"]},
-  {"nom":"Rupture","equipe":["boothill","ruanmei","gallagher","fugue"],"principales":{"corde":"brk"},"n":40,"sources":["HoYoLAB"]}],
+  {"equipe":["gallagher","castorice","rmc","pela"],"n":10,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Messager du hackerspace","n":2},{"nom":"Vagabond foulenuage","n":2},{"nom":"Quille brisée","n":2}],"mains":{"corps":"heal","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["res","spd","brk"],"cibles":{"spd":160,"brk":120},"hoyolab":"670e49688b0284dfff0b6385","titre":"【佩拉】黄泉队就业","commun":2}},
+  {"nom":"Rupture","equipe":["boothill","ruanmei","gallagher","fugue"],"n":40,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Brigade de fer à l'assaut du fléau","n":2},{"nom":"Horloger, maître des machinations oniriques","n":2},{"nom":"La vie sur Vonwacq","n":2}],"mains":{"corps":"heal","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["brk","spd","hp_pct"],"cibles":{"spd":160,"brk":120,"hp":4500},"hoyolab":"671238738ce356a2caddb6e9","titre":"【米沙】击破副C流","commun":2}}],
 "gepard":[
   {"equipe":["gepard","yanqing","tingyun","pela"],"n":10,"sources":["HoYoLAB"]},
   {"equipe":["acheron","gepard","bladem","tribbie"],"n":40,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["feixiao","robin","gepard","ashveil"],"n":20,"sources":["Prydwen"]}],
 "guinaifen":[
-  {"equipe":["guinaifen","kafka","hysilens","huohuo"],"n":30,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["guinaifen","kafka","hysilens","huohuo"],"n":30,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Prisonnier enchaîné","n":4},{"nom":"Glamoth, ligne de front du firmament","n":2}],"mains":{"corps":"atk_pct","pieds":"spd","sphere":"dmg","corde":"atk_pct"},"subs":["spd","ehr","atk_pct","res"],"cibles":{"ehr":80,"atk":3000,"spd":160},"hoyolab":"67126e078ce356a2caddb70d","titre":"【桂乃芬】黄卡桂三C队","commun":2}}],
 "hanya":[
-  {"equipe":["dhil","hanya","sparkle","huohuo"],"n":20,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["dhil","hanya","sparkle","huohuo"],"n":20,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Supplice du prêtre","n":4},{"nom":"Quille brisée","n":2}],"mains":{"corps":"atk_pct","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["spd","res","hp_pct","atk_pct"],"cibles":{"spd":180,"res":50},"hoyolab":"670ebe728ce356a2caddb6ac","titre":"【寒鸦】饮月单核提速辅","commun":4}}],
 "himekonova":[
   {"equipe":["himekonova","rmc","sparkle","huohuo"],"principales":{"pieds":"atk_pct","corde":"atk_pct"},"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["himekonova","welt","robinest","danhengpt"],"sources":["HoYoLAB","Prydwen"]}],
 "huohuo":[
-  {"equipe":["jingyuan","sunday","huohuo","robin"],"n":30,"sources":["HoYoLAB"]},
-  {"equipe":["theherta","huohuo","robin","herta"],"n":40,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["saber","huohuo","gilgamesh","tribbie"],"n":40,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["jingyuan","sunday","huohuo","robin"],"n":30,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Messager du hackerspace","n":4},{"nom":"Lushaka, les mers englouties","n":2}],"mains":{"corps":"heal","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["spd","hp_pct"],"cibles":{"spd":180,"hp":5500},"hoyolab":"67d673679040c3bc143363d6","titre":"【星期日】高频召唤","commun":3}},
+  {"equipe":["theherta","huohuo","robin","herta"],"n":40,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Valkyrie du soleil et de la foudre","n":4},{"nom":"Arbre géant des réflexions profondes","n":2}],"mains":{"corps":"heal","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["spd","hp_pct","res","hp"],"cibles":{"spd":180,"hp":5500},"hoyolab":"68614601eda5e7ddd2d7e571","titre":"【知更鸟】双充双拉队","commun":2}},
+  {"equipe":["saber","huohuo","gilgamesh","tribbie"],"n":40,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Messager du hackerspace","n":4},{"nom":"Lushaka, les mers englouties","n":2}],"mains":{"corps":"heal","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["spd","hp_pct"],"cibles":{"spd":180,"hp":5500},"hoyolab":"67b7e83de42e4d50d0ab87bb","titre":"【云璃】反击队","commun":2}}],
 "hyacine":[
-  {"equipe":["jingliu","tribbie","hyacine","robin"],"n":10,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["castorice","rmc","hyacine","tribbie"],"n":20,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["nocterna","hyacine","robinest","castorice"],"n":10,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["jingliu","tribbie","hyacine","robin"],"n":10,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Valkyrie du soleil et de la foudre","n":4},{"nom":"Arbre géant des réflexions profondes","n":2}],"mains":{"corps":"heal","pieds":"spd","sphere":"hp_pct","corde":"hp_pct"},"subs":["spd","hp_pct","cd","res"],"cibles":{"hp":5500,"spd":200,"cd":80,"res":30},"hoyolab":"6854292deda5e7ddd2d7e54d","titre":"【镜流】镜日缇风","commun":3}},
+  {"equipe":["castorice","rmc","hyacine","tribbie"],"n":20,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Valkyrie du soleil et de la foudre","n":4},{"nom":"Arbre géant des réflexions profondes","n":2}],"mains":{"corps":"heal","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["spd","hp_pct","res","hp"],"cibles":{"hp":5500,"spd":200,"res":30},"hoyolab":"684100fceda5e7ddd2d7e546","titre":"【赛飞儿】赛蝶风缇","commun":3}},
+  {"equipe":["nocterna","hyacine","robinest","castorice"],"n":10,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Valkyrie du soleil et de la foudre","n":4},{"nom":"Arbre géant des réflexions profondes","n":2}],"mains":{"corps":"heal","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["spd","hp_pct","res","hp"],"cibles":{"hp":5500,"spd":200,"res":30},"hoyolab":"690780956bafd85f41118269","titre":"【长夜月】遐蝶记忆队","commun":3}}],
 "hysilens":[
-  {"equipe":["hysilens","kafka","blackswan","danhengpt"],"n":10,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["hysilens","kafka","blackswan","danhengpt"],"n":10,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Prisonnier enchaîné","n":4},{"nom":"Rives enivrantes","n":2}],"mains":{"corps":"ehr","pieds":"atk_pct","sphere":"dmg","corde":"atk_pct"},"subs":["ehr","spd","atk_pct","atk"],"cibles":{"ehr":120,"atk":3500},"hoyolab":"698c743cc5ee4047f51930bd","titre":"【黑天鹅】多核DOT队","commun":3}}],
 "jiaoqiu":[
-  {"equipe":["jiaoqiu","acheron","sparkle","aventurine"],"n":40,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["jiaoqiu","kafka","blackswan","huohuo"],"n":60,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["jiaoqiu","acheron","sparkle","aventurine"],"n":40,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Aigle de la frontière du crépuscule","n":4},{"nom":"La vie sur Vonwacq","n":2}],"mains":{"corps":"ehr","pieds":"spd","sphere":"dmg","corde":"err"},"subs":["ehr","spd","atk_pct"],"cibles":{"ehr":140,"spd":160},"hoyolab":"670e46d5a495e757546db99b","titre":"【椒丘】黄椒佩(花)","commun":4}},
+  {"equipe":["jiaoqiu","kafka","blackswan","huohuo"],"n":60,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Prisonnier enchaîné","n":4},{"nom":"Entreprise commerciale intersidérale","n":2}],"mains":{"corps":"ehr","pieds":"spd","sphere":"dmg","corde":"err"},"subs":["ehr","atk_pct","spd"],"cibles":{"ehr":140,"spd":145},"hoyolab":"671245c88ce356a2caddb6f2","titre":"【椒丘】卡黑椒dot队","commun":4}}],
 "jingliu":[
   {"equipe":["jingliu","sunday","tribbie","hyacine"],"sources":["HoYoLAB"]},
   {"equipe":["jingliu","tingyun","ruanmei","huohuo"],"principales":{"pieds":"hp_pct"},"sources":["HoYoLAB"]}],
@@ -116,18 +117,18 @@
   {"equipe":["kafka","blackswan","hysilens","huohuo"],"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["kafka","ruanmei","huohuo","sampo"],"sources":["HoYoLAB"]}],
 "lingsha":[
-  {"nom":"Rupture","equipe":["boothill","ruanmei","lingsha","fugue"],"principales":{"corde":"brk"},"n":30,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["feixiao","robin","lingsha","ashveil"],"n":40,"sources":["HoYoLAB","Prydwen"]}],
+  {"nom":"Rupture","equipe":["boothill","ruanmei","lingsha","fugue"],"n":30,"sources":["HoYoLAB","Prydwen"]},
+  {"equipe":["feixiao","robin","lingsha","ashveil"],"n":40,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Vagabond foulenuage","n":4},{"nom":"Forge de la lanterne Kalpagni","n":2}],"mains":{"corps":"heal","pieds":"spd","sphere":"atk_pct","corde":"err"},"subs":["brk","spd","atk_pct","atk"],"cibles":{"spd":150,"brk":200,"atk":3000},"hoyolab":"6764dc9fbb5236451eb786b2","titre":"【忘归人】乱破高配击破队","commun":1}}],
 "luciole":[
   {"equipe":["luciole","fugue","ruanmei","dahlia"],"sources":["HoYoLAB","Prydwen"]}],
 "luka":[
   {"equipe":["luka","boothill","ruanmei","gallagher"],"n":110,"sources":["HoYoLAB"]}],
 "luocha":[
-  {"equipe":["luocha","castorice","tribbie","rmc"],"n":20,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["avw","luocha","bladem","tribbie"],"n":40,"sources":["Prydwen"]}],
+  {"equipe":["luocha","castorice","tribbie","rmc"],"n":20,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Supplice du prêtre","n":2},{"nom":"Messager du hackerspace","n":2},{"nom":"Arbre géant des réflexions profondes","n":2}],"mains":{"corps":"heal","pieds":"spd","sphere":"atk_pct","corde":"atk_pct"},"subs":["spd","atk_pct","res","atk"],"cibles":{"spd":180,"atk":2900,"res":60},"hoyolab":"67ec9ad09040c3bc143363da","titre":"【罗刹】遐蝶队生存辅","commun":4}},
+  {"equipe":["avw","luocha","bladem","tribbie"],"n":40,"sources":["Prydwen"],"guide":{"sets":[{"nom":"Vagabond foulenuage","n":4},{"nom":"Quille brisée","n":2}],"mains":{"corps":"heal","pieds":"spd","sphere":"atk_pct","corde":"atk_pct"},"subs":["spd","atk_pct","res","atk"],"cibles":{"spd":180,"atk":2900,"res":60},"hoyolab":"67d5edf59040c3bc143363d5","titre":"【阮梅】泛用直伤辅","commun":2}}],
 "lynx":[
-  {"equipe":["lynx","blade","bronya","ruanmei"],"n":10,"sources":["HoYoLAB"]},
-  {"equipe":["lynx","clara","tingyun","sparkle"],"n":20,"sources":["HoYoLAB"]}],
+  {"equipe":["lynx","blade","bronya","ruanmei"],"n":10,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Messager du hackerspace","n":2},{"nom":"Disciple longévive","n":2},{"nom":"Flotte de l'éternel","n":2}],"mains":{"corps":"heal","pieds":"spd","sphere":"hp_pct","corde":"hp_pct"},"subs":["hp_pct","spd"],"cibles":{"hp":5500,"spd":150},"hoyolab":"6715e0118ce356a2caddb731","titre":"【克拉拉】仇恨反击流","commun":1}},
+  {"equipe":["lynx","clara","tingyun","sparkle"],"n":20,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Messager du hackerspace","n":2},{"nom":"Disciple longévive","n":2},{"nom":"Flotte de l'éternel","n":2}],"mains":{"corps":"heal","pieds":"spd","sphere":"hp_pct","corde":"hp_pct"},"subs":["hp_pct","spd"],"cibles":{"hp":5500,"spd":150},"hoyolab":"6715e0118ce356a2caddb731","titre":"【克拉拉】仇恨反击流","commun":4}}],
 "march":[
   {"equipe":["feixiao","march","robin","aventurine"],"n":60,"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["march","yunli","robin","huohuo"],"n":40,"sources":["HoYoLAB"]}],
@@ -135,77 +136,77 @@
   {"equipe":["topaz","march7p","ashveil","tribbie"],"n":30,"sources":["HoYoLAB"]},
   {"equipe":["march7p","yunli","robin","topaz"],"n":30,"sources":["HoYoLAB"]}],
 "mcelation":[
-  {"equipe":["sw999","mcelation","perle","aion"],"n":40,"sources":["HoYoLAB"]}],
+  {"equipe":["sw999","mcelation","perle","aion"],"n":40,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Oracle des horizons lointains","n":4},{"nom":"La vie sur Vonwacq","n":2}],"mains":{"corps":"cr","pieds":"spd","sphere":"atk_pct","corde":"err"},"subs":["cr","cd","spd"],"cibles":{"spd":168,"cr":60,"cd":120},"hoyolab":"69e62ab690899104fed2e2ea","titre":"【银狼LV.999】入门欢愉队","commun":2}}],
 "mcharmo":[
-  {"equipe":["rappa","dahlia","mcharmo","lingsha"],"n":100,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["luciole","ruanmei","mcharmo","gallagher"],"n":120,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["rappa","dahlia","mcharmo","lingsha"],"n":100,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Horloger, maître des machinations oniriques","n":4},{"nom":"Talia, royaume du banditisme","n":2}],"mains":{"corps":"hp_pct","pieds":"spd","sphere":"hp_pct","corde":"brk"},"subs":["brk","spd"],"cibles":{"spd":134,"brk":150},"hoyolab":"670f327a8ce356a2caddb6b2","titre":"【乱破】标准超击破队","commun":3}},
+  {"equipe":["luciole","ruanmei","mcharmo","gallagher"],"n":120,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Horloger, maître des machinations oniriques","n":4},{"nom":"Talia, royaume du banditisme","n":2}],"mains":{"corps":"hp_pct","pieds":"spd","sphere":"hp_pct","corde":"brk"},"subs":["brk","spd"],"cibles":{"spd":134,"brk":150},"hoyolab":"670f82348ce356a2caddb6bb","titre":"【加拉赫】通用超击破队生存","commun":4}}],
 "mcpreserv":[
   {"equipe":["feixiao","robin","mcpreserv","ashveil"],"n":40,"sources":["Prydwen"]}],
 "mydei":[
   {"equipe":["mydei","tribbie","luocha","ruanmei"],"sources":["HoYoLAB"]}],
 "natasha":[
-  {"equipe":["seele","natasha","robinest","sparkle"],"n":40,"sources":["Prydwen"]}],
+  {"equipe":["seele","natasha","robinest","sparkle"],"n":40,"sources":["Prydwen"],"guide":{"sets":[{"nom":"Vagabond foulenuage","n":4},{"nom":"Quille brisée","n":2}],"mains":{"corps":"heal","pieds":"hp_pct","sphere":"hp_pct","corde":"hp_pct"},"subs":["spd","hp_pct","hp","res"],"cibles":{"hp":5000,"spd":134,"res":90},"hoyolab":"670ec30b8ce356a2caddb6af","titre":"【娜塔莎】通用抵抗奶","commun":1}}],
 "pela":[
-  {"equipe":["pela","acheron","sparkle","fuxuan"],"n":30,"sources":["HoYoLAB"]},
+  {"equipe":["pela","acheron","sparkle","fuxuan"],"n":30,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Aigle de la frontière du crépuscule","n":4},{"nom":"Flotte de l'éternel","n":2}],"mains":{"corps":"ehr","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["spd","ehr"],"cibles":{"spd":160,"ehr":57},"hoyolab":"6715cc198b0284dfff0b70fd","titre":"【杰帕德】杰帕德黄泉虚构队","commun":3}},
   {"equipe":["pela","ratio","tingyun","huohuo"],"n":40,"sources":["HoYoLAB"]}],
 "perle":[
-  {"equipe":["sw999","yaoguang","perle","aion"],"n":40,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["sparxie","perle","aion","yaoguang"],"n":40,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["avw","perle","yaoguang","aion"],"n":40,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["sw999","yaoguang","perle","aion"],"n":40,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Actrice des songes étoilés","n":4},{"nom":"La vie sur Vonwacq","n":2}],"mains":{"corps":"def_pct","pieds":"spd","sphere":"def_pct","corde":"err"},"subs":["spd","def_pct","res","def"],"cibles":{"spd":166,"def":4000,"res":50},"hoyolab":"6aeca7b3aaaaacd5669d1e4c","titre":"【真珠】满编阿哈欢愉队","commun":4}},
+  {"equipe":["sparxie","perle","aion","yaoguang"],"n":40,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Actrice des songes étoilés","n":4},{"nom":"La vie sur Vonwacq","n":2}],"mains":{"corps":"def_pct","pieds":"spd","sphere":"def_pct","corde":"err"},"subs":["spd","def_pct","res","def"],"cibles":{"spd":166,"def":4000,"res":50},"hoyolab":"6af1cbbbaaaaacd5669d1e51","titre":"【火花】满编阿哈欢愉队","commun":4}},
+  {"equipe":["avw","perle","yaoguang","aion"],"n":40,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Actrice des songes étoilés","n":4},{"nom":"La vie sur Vonwacq","n":2}],"mains":{"corps":"def_pct","pieds":"spd","sphere":"def_pct","corde":"err"},"subs":["spd","def_pct","res","def"],"cibles":{"spd":166,"def":4000,"res":50},"hoyolab":"6aef2270aaaaacd5669d1e4e","titre":"【绯英】满编阿哈欢愉队","commun":3}}],
 "phainon":[
   {"equipe":["phainon","sunday","bronya","danhengpt"],"principales":{"pieds":"spd"},"objectifs":{"spd":136},"vit":{"sunday":135,"bronya":134},"sources":["HoYoLAB","Prydwen"]}],
 "rmc":[
-  {"equipe":["castorice","rmc","tribbie","hyacine"],"n":30,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["aglaea","rmc","robin","huohuo"],"n":110,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["castorice","rmc","tribbie","hyacine"],"n":30,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Libératrice d'un monde nouveau","n":4},{"nom":"Quille brisée","n":2}],"mains":{"corps":"hp_pct","pieds":"spd","sphere":"dmg","corde":"err"},"subs":["spd","cd","atk_pct","res"],"cibles":{"spd":160,"cd":180},"hoyolab":"68cfb1963b7be56556584fc3","titre":"【长夜月】长夜月主C队","commun":3}},
+  {"equipe":["aglaea","rmc","robin","huohuo"],"n":110,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Libératrice d'un monde nouveau","n":4},{"nom":"Amphoreus, la terre éternelle","n":2}],"mains":{"corps":"cd","pieds":"spd","sphere":"dmg","corde":"err"},"subs":["spd","cd","atk_pct"],"cibles":{"spd":164,"cd":220},"hoyolab":"6a61bc48aaaaacd5669d1e2c","titre":"【远坂凛】入门输出队","commun":2}}],
 "robin":[
-  {"equipe":["feixiao","robin","ashveil","danhengpt"],"n":30,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["ratio","robin","topaz","aventurine"],"n":50,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["feixiao","robin","ashveil","danhengpt"],"n":30,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Vaillance du guerrier du vent","n":2},{"nom":"Prisonnier enchaîné","n":2},{"nom":"La vie sur Vonwacq","n":2}],"mains":{"corps":"atk_pct","pieds":"atk_pct","sphere":"atk_pct","corde":"err"},"subs":["spd","atk_pct","atk","res"],"cibles":{"atk":4900},"hoyolab":"66f55caf8ce356a2caddb68f","titre":"【灵砂】直伤生存队","commun":2}},
+  {"equipe":["ratio","robin","topaz","aventurine"],"n":50,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Prisonnier enchaîné","n":2},{"nom":"Mousquetaire du blé sauvage","n":2},{"nom":"La vie sur Vonwacq","n":2}],"mains":{"corps":"atk_pct","pieds":"atk_pct","sphere":"atk_pct","corde":"err"},"subs":["atk_pct","spd"],"cibles":{"atk":4900},"hoyolab":"670f94508ce356a2caddb6bc","titre":"【真理医生】“真托”追击队","commun":4}}],
 "robinest":[
-  {"equipe":["ellen","robinest","hyacine","astrayao"],"n":20,"sources":["HoYoLAB"]}],
+  {"equipe":["ellen","robinest","hyacine","astrayao"],"n":20,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Libératrice d'un monde nouveau","n":4},{"nom":"La vie sur Vonwacq","n":2}],"mains":{"corps":"hp_pct","pieds":"spd","sphere":"hp_pct","corde":"hp_pct"},"subs":["spd","hp_pct","hp","cd"],"cibles":{"spd":175,"hp":6500},"hoyolab":"6b29765faaaaacd5669d1e5e","titre":"【艾莲】零号连携队","commun":3}}],
 "ruanmei":[
-  {"equipe":["jingyuan","ruanmei","sunday","huohuo"],"principales":{"corde":"err"},"n":20,"sources":["HoYoLAB"]},
-  {"equipe":["castorice","ruanmei","tribbie","hyacine"],"principales":{"corde":"err"},"n":30,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["kafka","ruanmei","blackswan","huohuo"],"principales":{"corde":"err"},"n":40,"sources":["HoYoLAB","Prydwen"]},
-  {"nom":"Rupture","equipe":["boothill","ruanmei","fugue","gallagher"],"principales":{"corde":"brk"},"n":120,"sources":["HoYoLAB"]}],
+  {"equipe":["jingyuan","ruanmei","sunday","huohuo"],"n":20,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Voleur de météorite filante","n":2},{"nom":"Messager du hackerspace","n":2},{"nom":"La vie sur Vonwacq","n":2}],"mains":{"corps":"hp_pct","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["brk","spd","hp_pct","res"],"cibles":{"brk":200,"spd":150},"hoyolab":"670ebd498ce356a2caddb6ab","titre":"【希露瓦】雷系AOE队","commun":2}},
+  {"equipe":["castorice","ruanmei","tribbie","hyacine"],"n":30,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Horloger, maître des machinations oniriques","n":4},{"nom":"La vie sur Vonwacq","n":2}],"mains":{"corps":"hp_pct","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["brk","spd"],"cibles":{"brk":180,"spd":150},"hoyolab":"67d5edf59040c3bc143363d5","titre":"【阮梅】泛用直伤辅","commun":2}},
+  {"equipe":["kafka","ruanmei","blackswan","huohuo"],"n":40,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Messager du hackerspace","n":4},{"nom":"La vie sur Vonwacq","n":2}],"mains":{"corps":"hp_pct","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["brk","spd","hp_pct","def_pct"],"cibles":{"brk":200,"spd":150},"hoyolab":"670f9bba8ce356a2caddb6c1","titre":"【寒鸦】无生存Dot队第4人","commun":3}},
+  {"nom":"Rupture","equipe":["boothill","ruanmei","fugue","gallagher"],"n":120,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Messager du hackerspace","n":4},{"nom":"La vie sur Vonwacq","n":2}],"mains":{"corps":"hp_pct","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["brk","spd"],"cibles":{"brk":160,"spd":150},"hoyolab":"6763c146bb5236451eb786af","titre":"【波提欧】毕业击破队","commun":3}}],
 "saber":[
   {"equipe":["saber","gilgamesh","tribbie","huohuo"],"principales":{"corde":"err"},"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["saber","rmc","sunday","huohuo"],"sources":["HoYoLAB","Prydwen"]}],
 "sampo":[
-  {"equipe":["blackswan","sampo","kafka","huohuo"],"n":80,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["blackswan","sampo","kafka","huohuo"],"n":80,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Prisonnier enchaîné","n":4},{"nom":"Glamoth, ligne de front du firmament","n":2}],"mains":{"corps":"ehr","pieds":"spd","sphere":"dmg","corde":"atk_pct"},"subs":["atk_pct","spd","brk","res"],"cibles":{"atk":3200,"spd":160,"ehr":80},"hoyolab":"67126ced8ce356a2caddb70c","titre":"【桑博】常规DOT双C队","commun":3}}],
 "seele":[
   {"equipe":["seele","silverwolf","sparkle","fuxuan"],"principales":{"pieds":"spd"},"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["seele","bronya","silverwolf","fuxuan"],"principales":{"pieds":"spd"},"sources":["HoYoLAB","Prydwen"]}],
 "silverwolf":[
-  {"equipe":["silverwolf","acheron","pela","hyacine"],"n":40,"sources":["HoYoLAB"]},
+  {"equipe":["silverwolf","acheron","pela","hyacine"],"n":40,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Supplice du prêtre","n":2},{"nom":"Messager du hackerspace","n":2},{"nom":"Quille brisée","n":2}],"mains":{"corps":"cr","pieds":"spd","sphere":"dmg","corde":"atk_pct"},"subs":["spd","cr","cd","atk_pct"],"cibles":{"spd":170,"cr":65,"cd":100,"ehr":50},"hoyolab":"68591b6beda5e7ddd2d7e561","titre":"【银狼】减防流黄泉队","commun":4}},
   {"equipe":["seele","silverwolf","sparkle","fuxuan"],"n":120,"sources":["HoYoLAB","Prydwen"]}],
 "sparkle":[
-  {"equipe":["archer","sparkle","danhengpt","rin"],"n":40,"sources":["HoYoLAB","Prydwen"]},
+  {"equipe":["archer","sparkle","danhengpt","rin"],"n":40,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Supplice du prêtre","n":4},{"nom":"Lushaka, les mers englouties","n":2}],"mains":{"corps":"cd","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["spd","cd","res"],"cibles":{"spd":168,"cd":200},"hoyolab":"698d928bc5ee4047f51930c8","titre":"【黑天鹅】通用减防辅","commun":3}},
   {"equipe":["sparxie","yaoguang","sparkle","danhengpt"],"n":20,"sources":["HoYoLAB","Prydwen"]}],
 "sparxie":[
   {"equipe":["sparxie","sparkle","yaoguang","danhengpt"],"sources":["HoYoLAB","Prydwen"]}],
 "sunday":[
-  {"equipe":["jingyuan","sunday","robin","huohuo"],"n":40,"sources":["HoYoLAB"]},
-  {"equipe":["aglaea","sunday","robin","huohuo"],"n":60,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["castorice","sunday","tribbie","hyacine"],"n":40,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["jingyuan","sunday","robin","huohuo"],"n":40,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Supplice du prêtre","n":4},{"nom":"Lushaka, les mers englouties","n":2}],"mains":{"corps":"cd","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["spd","cd"],"cibles":{"spd":134,"cd":220},"hoyolab":"68ebb68f6bafd85f4111824a","titre":"【丹恒·腾荒】​​攻击生存辅","commun":2}},
+  {"equipe":["aglaea","sunday","robin","huohuo"],"n":60,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Supplice du prêtre","n":4},{"nom":"Lushaka, les mers englouties","n":2}],"mains":{"corps":"cd","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["cd","spd"],"cibles":{"spd":160,"cd":260},"hoyolab":"67d673679040c3bc143363d6","titre":"【星期日】高频召唤","commun":4}},
+  {"equipe":["castorice","sunday","tribbie","hyacine"],"n":40,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Supplice du prêtre","n":4},{"nom":"Quille brisée","n":2}],"mains":{"corps":"hp_pct","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["spd","cd","res"],"cibles":{"spd":134,"cd":220,"res":50},"hoyolab":"68595aa7eda5e7ddd2d7e563","titre":"【风堇】烧血输出队","commun":3}}],
 "sw999":[
   {"equipe":["sw999","sparxie","yaoguang","huohuo"],"sources":["HoYoLAB","Prydwen"]}],
 "theherta":[
   {"equipe":["theherta","herta","robin","huohuo"],"principales":{"pieds":"spd"},"sources":["HoYoLAB","Prydwen"]},
   {"equipe":["theherta","anaxa","tribbie","danhengpt"],"sources":["HoYoLAB","Prydwen"]}],
 "tingyun":[
-  {"equipe":["argenti","tingyun","robin","huohuo"],"n":50,"sources":["HoYoLAB"]},
-  {"equipe":["clara","tingyun","sparkle","danhengpt"],"n":20,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["argenti","tingyun","robin","huohuo"],"n":50,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Supplice du prêtre","n":4},{"nom":"La vie sur Vonwacq","n":2}],"mains":{"corps":"atk_pct","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["atk_pct","hp_pct","spd"],"cibles":{"spd":160,"atk":2600},"hoyolab":"6715e1848ce356a2caddb732","titre":"【景元】景停花","commun":2}},
+  {"equipe":["clara","tingyun","sparkle","danhengpt"],"n":20,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Supplice du prêtre","n":4},{"nom":"Lushaka, les mers englouties","n":2}],"mains":{"corps":"atk_pct","pieds":"spd","sphere":"atk_pct","corde":"err"},"subs":["spd","atk_pct"],"cibles":{"spd":160,"atk":2600},"hoyolab":"6711f53d8ce356a2caddb6de","titre":"【丹恒】丹恒单C队","commun":2}}],
 "tribbie":[
-  {"equipe":["theherta","tribbie","herta","huohuo"],"n":40,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["castorice","tribbie","hyacine","rmc"],"n":50,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["aglaea","tribbie","robin","hyacine"],"n":40,"sources":["Prydwen"]}],
+  {"equipe":["theherta","tribbie","herta","huohuo"],"n":40,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Poétesse du déclin funèbre","n":4},{"nom":"Tranquille demeure des os","n":2}],"mains":{"corps":"cr","pieds":"hp_pct","sphere":"dmg","corde":"hp_pct"},"subs":["cr","cd","hp_pct","spd"],"cibles":{"cr":68,"cd":150,"hp":6000},"hoyolab":"680979fe8b901876f97b2a19","titre":"【大黑塔】智识双C队","commun":3}},
+  {"equipe":["castorice","tribbie","hyacine","rmc"],"n":50,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Poétesse du déclin funèbre","n":4},{"nom":"Tranquille demeure des os","n":2}],"mains":{"corps":"cr","pieds":"hp_pct","sphere":"hp_pct","corde":"hp_pct"},"subs":["cr","cd","hp_pct","spd"],"cibles":{"cr":68,"cd":150,"hp":6000},"hoyolab":"684100fceda5e7ddd2d7e546","titre":"【赛飞儿】赛蝶风缇","commun":3}},
+  {"equipe":["aglaea","tribbie","robin","hyacine"],"n":40,"sources":["Prydwen"],"guide":{"sets":[{"nom":"Poétesse du déclin funèbre","n":4},{"nom":"Tranquille demeure des os","n":2}],"mains":{"corps":"cr","pieds":"hp_pct","sphere":"hp_pct","corde":"hp_pct"},"subs":["cr","cd","hp_pct","spd"],"cibles":{"cr":68,"cd":150,"hp":6000},"hoyolab":"684100fceda5e7ddd2d7e546","titre":"【赛飞儿】赛蝶风缇","commun":2}}],
 "welt":[
   {"equipe":["welt","sparkle","robin","danhengpt"],"sources":["HoYoLAB","Prydwen"]}],
 "yaoguang":[
-  {"equipe":["sw999","yaoguang","aion","perle"],"n":20,"sources":["HoYoLAB","Prydwen"]},
-  {"equipe":["sparxie","yaoguang","aion","perle"],"n":30,"sources":["HoYoLAB","Prydwen"]}],
+  {"equipe":["sw999","yaoguang","aion","perle"],"n":20,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Oracle des horizons lointains","n":4},{"nom":"Lushaka, les mers englouties","n":2}],"mains":{"corps":"cr","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["spd","cr","cd"],"cibles":{"spd":192,"cr":72,"cd":110},"hoyolab":"69e626b990899104fed2e2e8","titre":"【银狼LV.999】狼爻欢愉队","commun":2}},
+  {"equipe":["sparxie","yaoguang","aion","perle"],"n":30,"sources":["HoYoLAB","Prydwen"],"guide":{"sets":[{"nom":"Oracle des horizons lointains","n":4},{"nom":"La vie sur Vonwacq","n":2}],"mains":{"corps":"cd","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["spd","cr","cd"],"cibles":{"spd":192,"cr":72,"cd":110},"hoyolab":"6af1cbbbaaaaacd5669d1e51","titre":"【火花】满编阿哈欢愉队","commun":4}}],
 "yukong":[
-  {"equipe":["yukong","dhil","tingyun","luocha"],"n":80,"sources":["HoYoLAB"]}],
+  {"equipe":["yukong","dhil","tingyun","luocha"],"n":80,"sources":["HoYoLAB"],"guide":{"sets":[{"nom":"Messager du hackerspace","n":2},{"nom":"Garde des neiges hurlantes","n":2},{"nom":"Penacony, terre des rêves","n":2}],"mains":{"corps":"cr","pieds":"spd","sphere":"hp_pct","corde":"err"},"subs":["spd","res"],"cibles":{"spd":160,"res":30,"hp":4000},"hoyolab":"670fed258ce356a2caddb6c8","titre":"【驭空】饮月单C队","commun":4}}],
 "yunli":[
   {"equipe":["yunli","tribbie","robin","huohuo"],"sources":["HoYoLAB"]}]
 }}

@@ -87,10 +87,10 @@ const EFFET = new Set(["hp", "atk", "def", "cd", "brk", "elation", "heal"]);
  * une statistique en trop n'en rachète pas une qui manque. v : la moyenne. CRIT d'un soigneur : moitié moins, il ne soigne ni ne protège mieux avec.
  * Tous atteints : ce qui dépasse sur les EFFET ajoute un cinquième (50 % au plus chacune). l : [stat, la sienne (null : jamais lue), visée].
  */
-export function objectifs(p, ref, r) {
-  const g = guideDe(ref) || {}, moi = panneau(p), lui = panneau(ref), nue = { ...ref.base, cr: 5, cd: 50 }, cib = { ...(g.cibles || {}) }, l = [];
+export function objectifs(p, ref, r, guide = null) {
+  const g = guide || guideDe(ref) || {}, moi = panneau(p), lui = panneau(ref), nue = { ...ref.base, cr: 5, cd: 50 }, cib = { ...(g.cibles || {}) }, l = [];
   const cordes = ((GUIDES_JEU[ref.gameId] || {}).mains || {}).corde || [];
-  if (!cib.err && cordes.length === 1 && cordes[0] === "err") cib.err = 19.44; // seulement si le guide du jeu ne conseille aucune autre corde (Ruan Mei : Rupture aussi)
+  if (!guide && !cib.err && cordes.length === 1 && cordes[0] === "err") cib.err = 19.44; // seulement si le guide ne conseille aucune autre corde (Ruan Mei : Rupture aussi)
   let poids = 0, base = 0, plus = 0, effets = 0;
   for (const [k, c] of Object.entries(cib)) {
     const n = nue[k] || 0, vise = EFFET.has(k) ? lui[k] : Math.min(c, lui[k]);
@@ -108,11 +108,11 @@ export function objectifs(p, ref, r) {
 
 /** Notés par l'épreuve ou, à défaut de combat qui juge bien leur équipement, sur les objectifs du guide : tous, sauf les attaquants qui font eux-mêmes les DGT. */
 const surObjectifs = (kit, r, banc) => r !== "attaquant" || (banc.appoint || []).includes(kit);
-/** Objectifs d'un personnage qui n'est pas un attaquant, sans combat : ce qu'il lui manque ; null pour les autres. */
-export function objectifsDe(p, { banc, persos, cones }) {
+/** Objectifs d'un personnage qui n'est pas un attaquant, sans combat : ce qu'il lui manque ; null pour les autres. `style` : rang de l'équipe retenue par sa note, dont le guide donne les objectifs. */
+export function objectifsDe(p, { banc, persos, cones, styles = {} }, style = 0) {
   const kit = kitDe(p), gameId = Object.keys(persos).find((id) => !(id > 8000 && id % 2) && kitPour({ nom: persos[id].nom, gameId: id }) === kit), cone = porte(p);
-  const r = gameId && role({ id: kit, voie: persos[gameId].voie });
-  return gameId && banc.equipes[kit] && surObjectifs(kit, r, banc) ? objectifs(p, equiperReference(persos, cones, { portes: cone ? { [gameId]: cone } : {}, seul: gameId })[kit], r) : null;
+  const r = gameId && role({ id: kit, voie: persos[gameId].voie }), guide = ((styles[kit] || [])[style] || {}).guide || null;
+  return gameId && banc.equipes[kit] && surObjectifs(kit, r, banc) ? objectifs(p, equiperReference(persos, cones, { portes: cone ? { [gameId]: cone } : {}, seul: gameId, guide })[kit], r, guide) : null;
 }
 
 /** Façons de jouer notées. Attaquant : la meilleure équipe du banc, puis ses autres styles, sur un combat du banc sur deux (le temps de calcul ne triple pas). Les autres : l'épreuve de chaque style (epreuve.js). */
@@ -160,7 +160,7 @@ export function preparerNote(p, { banc, persos, cones, parties, styles = {}, tem
   const S = scenes(kit, r, banc, styles), l = S.map((s, i) => {
     if (cats && i !== style) return null;
     // Référence du classement (ref) : la même pour tous. Celle de la lettre (egal) : ses eidolons et son cône.
-    const o = { principales: s.principales, objectifs: s.objectifs }, zero = { rolls: 0, nue: true };
+    const o = { principales: s.principales, objectifs: s.objectifs, guide: s.guide }, zero = { rolls: 0, nue: true };
     const sans = s.danger ? { ...s, n: Math.ceil(s.n / 40) * 10 } : s; // sans relique : ne sert qu'à l'échelle, un quart des combats suffit
     return { moi: mesurer(s, moi), ref: mesurer(s, guide(o)), refNue: mesurer(sans, guide(zero)), ...(cats ? {} : { egal: mesurer(s, { ...guide({ portes, ...o }), ...memes }), egalNue: s.danger && mesurer(sans, { ...guide({ portes, ...zero }), ...memes }) }), cats: {} };
   });
@@ -168,7 +168,7 @@ export function preparerNote(p, { banc, persos, cones, parties, styles = {}, tem
     const sig = (i) => ({ idJeu: i, nom: cones.find((c) => String(c.id) === String(i)).nom, s: 1 }), K = STATS.filter((k) => demandees(nu).slice(0, 5).includes(k));
     const B = { e0s0: ramener(moi, 0, guide({ cone: "accessible" }).cone), ...(cats.e0s1 ? { e0s1: ramener(moi, 0, sig(cats.e0s1)) } : {}), ...(cats.e2s1 ? { e2s1: ramener(moi, 2, sig(cats.e2s1)) } : {}), libre: moi };
     // Chaque catégorie a son guide : mêmes eidolons, même cône. « libre » : celui de la note, sans eidolon pour un 5★.
-    const o = { principales: S[style].principales, objectifs: S[style].objectifs }, G = { e0s0: [0, { cone: "accessible" }], e0s1: [0, { portes: { [id]: B.e0s1 && B.e0s1.cone } }], e2s1: [2, { portes: { [id]: B.e2s1 && B.e2s1.cone } }] };
+    const o = { principales: S[style].principales, objectifs: S[style].objectifs, guide: S[style].guide }, G = { e0s0: [0, { cone: "accessible" }], e0s1: [0, { portes: { [id]: B.e0s1 && B.e0s1.cone } }], e2s1: [2, { portes: { [id]: B.e2s1 && B.e2s1.cone } }] };
     l[style].guides = Object.fromEntries(Object.keys(B).map((c) => [c, G[c] ? mesurer(S[style], { ...guide({ ...o, ...G[c][1] }), eidolon: G[c][0], exEidolon: false }) : l[style].ref]));
     for (const [c, x] of Object.entries(B)) {
       const s = panneau(x);
@@ -178,7 +178,7 @@ export function preparerNote(p, { banc, persos, cones, parties, styles = {}, tem
       l[style].cats[c] = pareil ? l[style].moi : mesurer(S[style], x);
     }
   }
-  return { kit, role: r, scenes: S, l, style, taches, mesures, stats, objectifs: surObjectifs(kit, r, banc) ? objectifs(p, egal, r) : null, utiles, guide: ameliorationsUtiles(egal, nu) };
+  return { kit, role: r, scenes: S, l, style, taches, mesures, stats, objectifs: objectifsDe(p, { banc, persos, cones, styles }), utiles, guide: ameliorationsUtiles(egal, nu) };
 }
 /** L'équipe d'un style, avec `x` à la place du personnage noté. Dimanche et Bronya sont réglés juste derrière l'attaquant qu'ils font rejouer ; `s.vit` : VIT voulues par le style. */
 function equipe(R, s, membres, kit, x) {

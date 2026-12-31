@@ -40,7 +40,7 @@ const p100 = (v) => pct(Math.round(v * 100));
 export const chargerBanc = async () => {
   let persos, cones, styles;
   [banc, SIG, styles, persos, cones] = await Promise.all(["banc-note", "signatures", "styles", "persos", "cones"].map((f) => charger(`data/reference/${f}.json`)));
-  SIG = SIG.cones; STY = styles.styles; REF = { banc, persos: persos.persos, cones: Object.values(cones.cones) };
+  SIG = SIG.cones; STY = styles.styles; REF = { banc, persos: persos.persos, cones: Object.values(cones.cones), styles: STY };
   NOMS = Object.fromEntries(Object.entries(REF.persos).filter(([id]) => !(id > 8000 && id % 2)).map(([id, p]) => { const k = kitPour({ nom: p.nom, gameId: id }); return [k, /NICKNAME/.test(p.nom) ? NOM_KIT[k] : p.nom]; }));
   return banc;
 };
@@ -49,7 +49,7 @@ export const notable = (p) => !p.beta && !!banc && !!banc.equipes[kitDe(p)];
 export function noteDe(p) {
   const gardee = notes()[p.id];
   if (!gardee) return null;
-  const x = { ...gardee, objectifs: objectifsDe(p, REF) }; // sans combat : toujours selon les règles actuelles
+  const x = { ...gardee, objectifs: objectifsDe(p, REF, gardee.style) }; // sans combat : toujours selon les règles actuelles
   return { ...x, rang: rangDe(x), vieux: x.sig !== signature(p) || x.banc !== banc.calcul };
 }
 
@@ -314,13 +314,16 @@ export function gesteClassement(ctx, d, p, apres) {
   return true;
 }
 
+/** Équipement conseillé avec l'équipe retenue (styles.json) : ensembles et statistiques principales. */
+const conseil = ({ guide: g } = {}) => (g ? `<p class="q"><b>${t("Équipement du guide avec cette équipe")}</b> ${g.sets.map((x) => `${x.n} × ${te(x.nom)}`).join(", ")}. ${[["corps", "Corps"], ["pieds", "Pieds"], ["sphere", "Sphère"], ["corde", "Corde"]].map(([k, n]) => `${t(n)} : ${g.mains[k].split("/").map((m) => t(STATS[m.replace("_pct", "").replace(/^dmg_.*/, "dmg")])).join(" / ")}`).join(", ")}.</p>` : "");
+
 export function feuilleNote(ctx, p, apres) {
   vu = p.id;
   const x = noteDe(p), obj = !!(x ? x.objectifs : objectifsDe(p, REF)), ici = tache && tache.id === p.id, refaire = aCalculer(ctx, p), epr = obj && !!STY[kitDe(p)];
   const suite = !!(x && x.styles && x.styles.length > 1), avec = (s) => s.equipe.filter((k) => k !== kitDe(p)).map((k) => esc(NOMS[k] || k)).join(", ");
   const res = x ? `<div class="nob" data-rang="${x.rang}">${insigne(x.rang, `${t("Rang")} ${x.rang}`)}<p>${sens(x)}</p></div>
 ${x.epreuve || suite ? `<h4>${t(suite ? "Selon son équipe" : "Son équipe")}</h4><table class="tlt">${x.styles.map((s, i) => `<tr${suite && i === x.style ? ' class="top"' : ""}><th scope="row">${s.nom ? `${t(s.nom)} : ` : ""}${avec(s)}</th><td><b>${p100(s.v)}</b></td></tr>`).join("")}</table>${suite ? `<p class="q">${t("Il peut se jouer de plusieurs façons. La meilleure note est gardée.")}</p>` : ""}` : ""}
-${obj && x.epreuve ? `<h4>${t("Objectifs du guide, pour t'aider")}</h4>` : ""}${obj ? `<table class="tlt">${x.objectifs.l.map(([k, v, vise]) => `<tr><th scope="row">${t(STATS[k])}</th><td><b>${v == null ? t("non lue") : valeur(k, v)}</b> ${t(`visé ${valeur(k, vise)}`)}</td></tr>`).join("")}</table>` : ""}
+${obj && x.epreuve ? `<h4>${t("Objectifs du guide, pour t'aider")}</h4>` : ""}${obj ? `<table class="tlt">${x.objectifs.l.map(([k, v, vise]) => `<tr><th scope="row">${t(STATS[k])}</th><td><b>${v == null ? t("non lue") : valeur(k, v)}</b> ${t(`visé ${valeur(k, vise)}`)}</td></tr>`).join("")}</table>` : ""}${conseil((STY[kitDe(p)] || []).find((s) => `${s.equipe}` === `${((x.styles || [])[x.style] || {}).equipe}`))}
 <h4>${t("Sa note en combat")}</h4>
 <table class="tlt"><tr><th scope="row">${t("Reliques, niveau et traces")}</th><td><b>${p100(x.reliques)}</b></td></tr><tr><th scope="row">${t("Avec ton cône et tes eidolons")}</th><td><b>${p100(x.force)}</b></td></tr><tr><th scope="row">${t("Améliorations utiles")}</th><td><b>${nb(x.utiles)}</b></td></tr></table>
 <h4>${t(obj && !x.epreuve ? "La lettre selon les objectifs du guide" : "La lettre selon la note des reliques")}</h4>${echelle(x.rang)}

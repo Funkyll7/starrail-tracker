@@ -3044,5 +3044,6 @@
  "Sa note en combat": "Their combat score",
  "100 % : l'équipement du guide. 50 % ou moins : le même personnage niveau 80, traces débloquées, mais sans aucune relique. Un écart de deux ou trois points n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.": "100%: the guide's gear. 50% or less: the same character at level 80 with traces unlocked, but without any relics. A gap of two or three points is not certain. Near a limit, the letter can therefore move by one step.",
  "Son équipe joue deux fois le même combat : une fois avec l'équipement du guide, une fois avec le tien. Le site compare les DGT de toute l'équipe : ses bonus, ses propres DGT, et les alliés qu'il garde en vie. Sans aucune relique, il aurait 50 % ou moins.": "Their team plays the same fight twice: once with the guide's gear, once with yours. The site compares the whole team's DMG: their buffs, their own DMG, and the allies they keep alive. Without any relic, they would get 50% or less.",
- "Pour un attaquant, la note vient de la vitesse de ses combats. Sans aucune relique, il aurait 50 % ou moins.": "For a DPS, the score comes from how fast their fights are cleared. Without any relic, they would get 50% or less."
+ "Pour un attaquant, la note vient de la vitesse de ses combats. Sans aucune relique, il aurait 50 % ou moins.": "For a DPS, the score comes from how fast their fights are cleared. Without any relic, they would get 50% or less.",
+ "Équipement du guide avec cette équipe": "Guide gear with this team"
 }
