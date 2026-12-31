@@ -1,7 +1,8 @@
 /**
  * reference.mjs — compte de référence de la tier list : tous les persos, équipés selon la même règle.
  *   - niveau 80, aptitudes et traces au maximum ; 5★ en E0, 4★ et Pionnier en E6 (leurs copies sont gratuites ou presque) ;
- *   - cône : le premier du guide officiel (HoYoLAB), superposition 1. `cone: "accessible"` : le premier 4★ ou cône de la boutique d'Herta ;
+ *   - cône : le premier du guide officiel (HoYoLAB), superposition 1. `cone: "accessible"` : son premier 4★ ou cône de la boutique d'Herta, superposition 5
+ *     (à défaut, le plus conseillé de sa Voie) ;
  *   - sets, planaire et statistiques principales du guide, pièces 5★ +15 ;
  *   - le MÊME nombre d'améliorations de sous-stats pour tous (ROLLS_REF), de valeur moyenne, posées selon les objectifs du guide.
  *     (Les panneaux de guides.js supposent tous les objectifs atteints : cela donnerait plus d'améliorations à certains persos qu'à d'autres.)
@@ -26,14 +27,14 @@ const ELEM = { Ice: "ice", Wind: "wind", Fire: "fire", Imaginary: "imag", Thunde
 const MAIN = { hp_pct: 43.2, atk_pct: 43.2, def_pct: 54, cr: 32.4, cd: 64.8, ehr: 43.2, heal: 34.56, spd: 25.032, dmg: 38.88, brk: 64.8, err: 19.44 };
 const ROLL = { ...Object.fromEntries(Object.entries(ROLLS).map(([k, x]) => [k, x.v])), ehr: 3.888, res: 3.888 }; // valeur moyenne d'une amélioration 5★
 export function compteReference({ rolls = ROLLS_REF, cone = "guide", e4 = 6, ex = "" } = {}) {
-  const out = {};
+  const out = {}, gratuit = (c) => c.rarete === 4 || /^24/.test(String(c.id));
+  const liste = (id) => ((GUIDES[id] || GUIDES_JEU[id]).cones).map((x) => CONES.find((c) => Number(c.id) === Number(x))).filter(Boolean);
+  const defaut = (voie) => { const n = {}; for (const p of Object.values(PERSOS)) if (p.voie === voie) { const c = liste(String(p.id)).find(gratuit); if (c) n[c.id] = (n[c.id] || 0) + 1; } return CONES.find((c) => String(c.id) === Object.entries(n).sort((a, b) => b[1] - a[1])[0][0]); };
   for (const p of Object.values(PERSOS)) {
     const id = String(p.id), n = Number(id);
     if (n > 8000 && n % 2) continue; // un seul corps du Pionnier
     const g = GUIDES[id], j = GUIDES_JEU[id];
-    const listeCones = (g ? g.cones : j.cones).map((x) => CONES.find((c) => Number(c.id) === Number(x))).filter(Boolean);
-    const acc = listeCones.find((c) => c.rarete === 4 || /^24/.test(String(c.id)));
-    const cj = n > 8000 || cone === "accessible" ? acc || listeCones[0] : listeCones[0];
+    const listeCones = liste(id), cj = n > 8000 || cone === "accessible" ? listeCones.find(gratuit) || defaut(p.voie) : listeCones[0], sup = gratuit(cj) ? 5 : 1;
     const mains = g ? g.mains : Object.fromEntries(Object.entries(j.mains).map(([k, l]) => [k, l.join("/")]));
     const subs = [...new Set((g ? g.subs : j.subs) || [])], cib = (g ? g.cibles : j.cibles) || {};
     const sets = g ? g.sets : [{ nom: CAVERNES.find((x) => Number(x.idJeu) === j.s4[0]).nom, n: 4 }, { nom: PLANAIRES.find((x) => Number(x.idJeu) === j.s2[0]).nom, n: 2 }];
@@ -42,7 +43,7 @@ export function compteReference({ rolls = ROLLS_REF, cone = "guide", e4 = 6, ex 
     for (const t of Object.values(mains)) { const k = t.split("/")[0]; aj(k === "spd" ? "plat" : k, MAIN[k]); }
     for (const [k, v] of Object.entries(statsConfig(lireConfig(sets), ELEM[p.element]))) aj(k, v);
     let vc = 0;
-    for (const [k, v] of Object.entries((cj.stats || [])[0] || {})) k === "BaseSpeed" ? (vc += v) : k !== "HealTakenRatio" && aj(k, v);
+    for (const [k, v] of Object.entries((cj.stats || [])[sup - 1] || {})) k === "BaseSpeed" ? (vc += v) : k !== "HealTakenRatio" && aj(k, v);
     const b = { hp: p.base80.hp + cj.base80.hp, atk: p.base80.atk + cj.base80.atk, def: p.base80.def + cj.base80.def, spd: p.base80.spd + vc };
     const calc = (r) => { const q = (k) => (pct[k] || 0) + (k === "spd" ? 0 : (r[k] || 0) * ROLL[k] || 0); return {
       hp: b.hp * (1 + q("hp_pct") / 100) + 705.6, atk: b.atk * (1 + q("atk_pct") / 100) + 352.8, def: b.def * (1 + q("def_pct") / 100),
@@ -65,7 +66,7 @@ export function compteReference({ rolls = ROLLS_REF, cone = "guide", e4 = 6, ex 
     }
     const s = Object.fromEntries(Object.entries(calc(r)).map(([k, v]) => [k, Math.round(v * 10) / 10]));
     const kit = kitPour({ nom: p.nom, gameId: id });
-    out[kit] = { id: kit, gameId: id, nom: n > 8000 ? "Pionnier " + p.voie : p.nom + (kit === "march" ? " (Chasse)" : ""), kit, rarete: p.rarete, voie: p.voie, element: ELEM[p.element], niveau: 80, eidolon: p.rarete === 4 || n > 8000 ? e4 : 0, exEidolon: !!ex && kit === ex, cone: { nom: cj.nom, idJeu: String(cj.id), rarete: cj.rarete, s: 1, niveau: 80 }, sets, stats: s, base: b, reliques: [], rolls: r };
+    out[kit] = { id: kit, gameId: id, nom: n > 8000 ? "Pionnier " + p.voie : p.nom + (kit === "march" ? " (Chasse)" : ""), kit, rarete: p.rarete, voie: p.voie, element: ELEM[p.element], niveau: 80, eidolon: p.rarete === 4 || n > 8000 ? e4 : 0, exEidolon: !!ex && kit === ex, cone: { nom: cj.nom, idJeu: String(cj.id), rarete: cj.rarete, s: sup, niveau: 80 }, sets, stats: s, base: b, reliques: [], rolls: r };
   }
   return out;
 }

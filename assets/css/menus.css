@@ -838,12 +838,12 @@ dialog.arr[open] { display:grid;grid-template-rows:auto minmax(0,1fr) auto;justi
 .n .tlr .gri .im img { width:100%;height:100%;object-fit:cover;object-position:50% 12% } .n .tlr .gri .im { overflow:hidden }
 .n .tlr .gri b { display:block;padding:0 0 7px;font-size:15px;font-variant-numeric:tabular-nums }
 .n .tlr .gri button { position:relative } .n .tlr .gri button>i { position:absolute;left:0;top:30px;padding:1px 6px;border-radius:0 4px 4px 0;background:#6b46b8;color:#fff;font-size:11.5px;font-weight:600;font-style:normal;line-height:1.5 }
-.n .tln { padding:10px 14px;border-left:4px solid var(--or);border-radius:0 8px 8px 0;background:var(--pan) }
 .n .tli { font-size:15px;line-height:1.45;max-width:75ch }
 .n .tlx { background:var(--pan);border-radius:10px;padding:0 16px;font-size:15px;line-height:1.5 } .n .tlx summary { padding:12px 0;font-size:16px;font-weight:700;cursor:pointer } .n .tlx ol { display:grid;gap:8px;margin:0 0 12px;padding-left:22px;max-width:75ch } .n .tlx p { max-width:75ch } .n .tlx .lien { padding:10px 0 14px;font-weight:600 }
 .n .tlr>p { font-size:14px;color:var(--dim) } .n .tlr>p::first-letter { text-transform:uppercase }
 .n .vh { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%) }
-#dlg .tlm4 { display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 } #dlg .tlm4 span { padding:6px 2px;border-radius:8px;background:color-mix(in srgb,#8a7a5c 14%,transparent);text-align:center;font-size:13px } #dlg .tlm4 b { display:block;font-size:20px;line-height:1.2 }
+#dlg .tlp { width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums } #dlg .tlp :is(th,td) { padding:7px 2px;border-top:1px solid #dcd5c7;text-align:center;font-weight:600 } #dlg .tlp th[scope=row] { text-align:left;font-weight:400 } #dlg .tlp tr:first-child>* { border:0 } #dlg .tlp img { width:26px;height:26px } #dlg .tlk { display:block;color:#a3372b;font-weight:600 }
+#dlg .tlm4 { display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 } #dlg .tlm4 button { min-height:56px;color:inherit; padding:6px 2px;border-radius:8px;background:color-mix(in srgb,#8a7a5c 14%,transparent);text-align:center;font-size:13px } #dlg .tlm4 b { display:block;font-size:20px;line-height:1.2 }
 #dlg .tlg { font-size:16px;margin:10px 0 4px } #dlg .tlg b { font-size:26px;margin-right:4px }
 #dlg .tle { display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px } #dlg .tle span { font-size:13px;font-weight:600;text-align:center;line-height:1.2;overflow-wrap:anywhere;hyphens:auto }
 #dlg .tle img { width:100%;aspect-ratio:1/1.12;object-fit:cover;object-position:50% 12%;border-radius:8px;margin-bottom:4px;background:linear-gradient(#7d5b3c,#c99a5b) } #dlg .tle .r4 { background:linear-gradient(#453b7c,#7f6cc0) }

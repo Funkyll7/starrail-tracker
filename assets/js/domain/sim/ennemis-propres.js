@@ -1542,6 +1542,7 @@ const GLACE_IF = {
     Skill01(s, e, c) {
       noterRetard(e, c);
       const p = c.params, a = s.cibleBoss(s.cibles());
+      if (!a) return true; // plus aucun allié vivant
       attaqueEnnemie(s, e, { ...c, texte: "", malus: [], surCibles: [a], params: [enFolie(e) ? p[1] + (gele(a) ? p[4] : 0) : p[0]] });
       return true;
     },

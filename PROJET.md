@@ -3109,6 +3109,16 @@ Retour du joueur : « c'est décalé en haut il y a un trou à gauche de funkyll
 - Moteur, version d'origine : règles complétées pour neuf personnages (Huohuo était juste).
 - Records : 200 combats, les deux comptes, tous modes : résultats identiques avant et après.
 
+### 1.242.0 : tier list par paliers
+- Demande du joueur (30/12/2026) : plus d'équipes au hasard, mais des équipes qui ont du sens, de plus en plus F2P, comparées dans les 4 modes.
+- Trois paliers (`tools/tierlist/equipes.mjs`) : équipe de rêve (3 partenaires 5★ limités), moyenne (un seul), F2P (aucun, cônes 4★ ou boutique d'Herta en S5). Astra Yao compte comme gratuite : offerte à tous de la 4.8 à la fin de la 5.0 (hoyolab.com/article/47911800).
+- Équipes permises d'après les 273 équipes du guide officiel (`data/reference/equipes-hoyolab.json`) : Rupture, Allégresse et DoT gardent un allié de leur style, dont les DGT comptent ; ceux d'un autre second attaquant ne comptent pas.
+- `echelle.mjs` cherche la meilleure équipe de chaque palier ; une seconde passe (`AVANT=`) repart des meilleures équipes trouvées par tous. Un allié se juge face à la meilleure équipe sans lui.
+- Sunday et Bronya sont réglés un peu plus lents que l'attaquant (avance d'action perdue sinon).
+- Un combat perdu compte avec le temps prolongé. En F2P, 54 attaquants sur 57 échouent en Mémoire du Chaos en auto : ils vont de 16 à 115 cycles, le palier départage donc bien.
+- Moteur, mesure seulement : une explosion de DoT compte pour celui qui la déclenche (`detonePar`). Correction : la compétence d'un ennemi gelant plantait quand tous les alliés étaient morts.
+- Cause non établie, « ? » affiché : Luciole et Achéron, plus bas que l'avis des joueurs.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

@@ -2526,9 +2526,10 @@ export class Battle {
   }
 
   /** Fait exploser immédiatement les DoT présents (tous, ou ceux d'une cible). */
-  detoner(fraction, cible = null, filtre = null) {
+  detoner(fraction, cible = null, filtre = null, par = null) {
     const e = cible && this.enc ? this.enc.slot(cible) : null;
     if (cible && this.enc && !e) return;
+    this.detonePar = par; // mesure seulement (noterSource) : l'explosion compte pour celui qui la déclenche
     for (const d of Object.values(this.dotsBrut || this.dots)) {
       if (cible && (this.enc ? d.ennemi !== e : (d.cible || "boss") !== cible)) continue;
       if (filtre && !filtre(d)) continue;
@@ -2536,6 +2537,7 @@ export class Battle {
       if (d.arc && this.enc && d.src.renforce) d.n = Math.min(arcPlafond(d.src), d.n || 0); // OnCustomEvent : l'excédent se dissipe aussi après une explosion
     }
     if (this.enc && this.enc.delect) for (const x of e ? [e] : this.enc.champ.slice()) mareeTic(this, x, fraction);
+    this.detonePar = null;
   }
 
   poserDot(cle, d) {
@@ -5464,7 +5466,7 @@ function kafkaSuivi(s, k, cible = "boss") {
   stupefier(s, k, [cible]);
   reveAcheron(s); // Stupéfaction appliquée
   kafkaE1Pose(s, k, [cible], true);
-  if (k.renforce && T(k, 3)) s.detoner(PJ(k, "a6.valeur", 0.8), cible); // trace « Épines » : DoT de la cible à 80 %, sans les retirer
+  if (k.renforce && T(k, 3)) s.detoner(PJ(k, "a6.valeur", 0.8), cible, null, k); // trace « Épines » : DoT de la cible à 80 %, sans les retirer
   s.gain(k, PJ(k, "talent.energie", 10));
 }
 function kafkaUlt(s, a, free = false) {
@@ -5474,7 +5476,7 @@ function kafkaUlt(s, a, free = false) {
     kafkaE1Pose(s, a, tousEnnemis(s)); // E1 : après chacune de ses attaques, DoT subis +30 % 2 tours
     stupefier(s, a, tousEnnemis(s));
     reveAcheron(s);
-    s.detoner(PJ(a, "ult.valeur", nv(a, a.renforce ? 1.2 : 1, "Ultra")), null, a.renforce || T(a, 1) ? null : (d) => d.choc); // 1100503 : 120 % ; version de base (100503) : 100 %, sa Stupéfaction seulement sans la trace « Torture »
+    s.detoner(PJ(a, "ult.valeur", nv(a, a.renforce ? 1.2 : 1, "Ultra")), null, a.renforce || T(a, 1) ? null : (d) => d.choc, a); // 1100503 : 120 % ; version de base (100503) : 100 %, sa Stupéfaction seulement sans la trace « Torture »
     if (a.renforce && T(a, 3)) a.fua = Math.min(2, a.fua + 1); // A6 « Épines » : 1 activation de suivi rendue après l'ultime
     mom(s, a);
     tribbieFua(s, a);
@@ -5498,8 +5500,8 @@ KITS.kafka = {
       kafkaE1Pose(s, a, ["boss", "L", "R"]);
       // DoT de la cible à 75 %, des cibles adjacentes à 50 %.
       const dtExp = PJ(a, "comp.valeur", nv(a, 0.75, "BPSkill"));
-      s.detoner(dtExp, "boss");
-      if (a.renforce) for (const c of ["L", "R"]) s.detoner(dtExp * (0.5 / 0.75), c);
+      s.detoner(dtExp, "boss", null, a);
+      if (a.renforce) for (const c of ["L", "R"]) s.detoner(dtExp * (0.5 / 0.75), c, null, a);
       s.gain(a, PJ(a, "comp.energie", 30));
       a.lastSkill = true;
     } else {
@@ -6372,7 +6374,7 @@ function hysUlt(s, a, free = false) {
     if (!free) a.energy = energieUlt(a, PJ(a, "ult.energie", 5));
     hysZone(s, a);
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 2, "Ultra")), "phys", AOE(20), { kind: "ult" });
-    if (T(a, 2)) s.detoner(PJ(a, "a4.valeur", 1.5)); // trace « Bulles des banquets » : chaque ennemi touché par l'ultime (zone)
+    if (T(a, 2)) s.detoner(PJ(a, "a4.valeur", 1.5), null, null, a); // trace « Bulles des banquets » : chaque ennemi touché par l'ultime (zone)
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -16291,7 +16293,7 @@ function installerRencontre(s, cfg) {
 /** Mesure (tools/mesure/sources.mjs) : dégâts bruts cumulés par source, « perso | type | élément », dans globalThis.SOURCES. */
 function noterSource(x, d, s, e, partBoss = 0) {
   if (globalThis.SUIVI) globalThis.SUIVI.push([s.t, x.owner ? x.owner.name : "?", x.kind, x.elem, e.nom, d, e.broken ? 1 : 0, partBoss]);
-  const k = `${x.owner ? x.owner.name : "?"} | ${x.kind || "?"} | ${x.elem || "?"}`;
+  const o0 = s.detonePar || x.owner, k = `${o0 ? o0.name : "?"} | ${x.kind || "?"} | ${x.elem || "?"}`;
   const o = (globalThis.SOURCES[k] ||= { n: 0, d: 0 });
   o.n += 1;
   o.d += d;

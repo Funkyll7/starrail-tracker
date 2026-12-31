@@ -780,7 +780,11 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
           for (const a of m[r].liste) {
             assert.equal(a.rang, rang(a.v, k), `${id} ${r} ${a.id}`);
             assert.equal(a.rang, g.liste.find((x) => x.id === a.id && !x.ex === !a.ex).rangs[i]);
-            assert.ok(a.types.every((t) => t[1].includes(a.id) && t[1].every((y) => ids.has(y))) && a.mieux.m.includes(a.id));
+            assert.ok(a.equipes.length && a.equipes.every((e) => e[0] in T.paliers), `${id} ${a.id}`);
+            // Attaquant : [palier, équipe…]. Allié : [palier, attaquant, avec lui, sans lui].
+            for (const [avec, sans] of a.equipes.map((e) => (r === "attaquant" ? [e.slice(1)] : [e[2], e[3]]))) {
+              assert.ok(avec[0].includes(a.id) && avec[0].every((y) => ids.has(y)) && !sans?.[0].includes(a.id), `${id} ${a.id}`);
+            }
           }
         });
       }
