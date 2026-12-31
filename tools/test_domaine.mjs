@@ -827,16 +827,15 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
 
 /* --- Note du build : banc, améliorations utiles, calcul --- */
 {
-  const { preparerNote, finirNote, partiesDuBanc, lignesClassement, categories, rangDe, STATS, COMBATS } = await import("../assets/js/domain/note.js");
+  const { preparerNote, finirNote, partiesDuBanc, lignesClassement, categories, rangDe, objectifs, objectifsDe, SEUILS, STATS, COMBATS } = await import("../assets/js/domain/note.js");
   const { compteReference } = await import("./tierlist/reference.mjs");
   const lireD = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), "utf8"));
   const banc = lireD("reference/banc-note"), persos = lireD("reference/persos").persos, cones = Object.values(lireD("reference/cones").cones), parties = partiesDuBanc(banc, Object.fromEntries(Object.keys(banc.saisons).map((m) => [m, lireD(`modes/${m}`)])));
   const P = compteReference(), D = { banc, persos, cones, parties };
-  ok("note : banc de la dernière tier list, une équipe de quatre par mode, seuils décroissants", () => {
+  ok("note : banc de la dernière tier list, une équipe de quatre par mode, barème décroissant", () => {
     assert.equal(banc.version, lireD("tierlist/index").versions[0].id, "relancer tools/tierlist/banc.mjs");
     for (const [x, e] of Object.entries(banc.equipes)) for (const [mode, m] of Object.entries(e)) assert.ok(parties[mode].length && new Set(m).size === 4 && m.includes(x) && m.every((y) => P[y]), `${x} ${mode}`);
-    for (const [x, s] of Object.entries(banc.seuils)) assert.ok(s.length === 7 && s.every((v, i) => !i || v < s[i - 1]), x);
-    assert.deepEqual(Object.keys(banc.seuils).sort(), Object.keys(banc.equipes).sort());
+    assert.ok(SEUILS.length === 7 && SEUILS.every((v, i) => !i || v < SEUILS[i - 1]) && banc.appoint.every((x) => banc.equipes[x]));
   });
   const { temoin } = await import("./tierlist/temoin.mjs");
   ok("note : même calcul que les notes déjà classées", () => {
@@ -858,8 +857,19 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     assert.deepEqual([r.force, r.reliques, r.rang].map((v) => (v.toFixed ? Number(v.toFixed(6)) : v)), [2, 1, "S"]);
     assert.equal(preparerNote({ ...P.castorice, stats: {} }, D), null);
   });
-  ok("note : égaler le guide donne S à chaque soutien, même s'il n'utilise que peu d'améliorations", () => {
-    for (const x of Object.keys(banc.equipes)) { const { role, guide } = preparerNote(P[x], D); if (role !== "attaquant") assert.equal(rangDe({ role, utiles: guide }, banc.seuils[x]), "S", x); }
+  ok("note : objectifs du guide pour les soutiens, la survie et les attaquants d'appoint ; les atteindre donne S, une stat en trop n'en rachète pas une autre", () => {
+    const nus = compteReference({ rolls: 0 });
+    for (const x of Object.keys(banc.equipes)) {
+      const { role, objectifs: o } = preparerNote(P[x], D);
+      assert.equal(!!o, role !== "attaquant" || banc.appoint.includes(x), x);
+      assert.deepEqual(objectifsDe(P[x], D), o, x);
+      if (o) { assert.equal(rangDe({ objectifs: o })[0], "S", `${x} ${o.v}`); assert.ok(preparerNote(nus[x], D).objectifs.v < 0.9, x); }
+    }
+    const avec = (x, s) => objectifs({ ...P[x], stats: { ...P[x].stats, ...s } }, P[x], "soutien").v;
+    assert.ok(avec("tribbie", { cd: 400, cr: 5 }) < 0.8);
+    assert.ok(avec("ruanmei", { brk: 400 }) > 1.05 && Math.abs(avec("ruanmei", { spd: 300 }) - 1) < 0.02);
+    assert.ok(objectifs({ ...P.aventurine, stats: { ...P.aventurine.stats, cr: 5, cd: 50 } }, P.aventurine, "survie").v >= 0.5);
+    assert.deepEqual([1.049, 1.02, 0.986, 0.926, 0.6, 0.59].map((reliques) => rangDe({ reliques })), ["SSS", "SS", "S", "A", "D", "E"]);
   });
   const sig = lireD("reference/signatures").cones;
   ok("classement : quatre catégories, eidolons et cône ramenés, réglages de simulation ignorés", () => {

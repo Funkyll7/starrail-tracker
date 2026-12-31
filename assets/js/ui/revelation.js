@@ -19,16 +19,18 @@ const visuel = (p) => urlPerso(p, "preview") || urlPerso(p, "icon") || "";
 export async function reveler(l) {
   await chargerImages();
   const d = document.createElement("dialog");
-  let ferme = false, passe = null, tout = RM.matches;
+  const premier = l.findIndex((x) => !"EDC".includes(x.rang)); // de la pire à la meilleure : B, ou la première lettre au-dessus
+  let ferme = false, passe = null, tout = RM.matches, ici = 0, saut = 0;
   /** Attend `ms`, ou un appui. Infinity : seulement l'appui. */
-  const attendre = (ms) => (ferme || tout ? null : new Promise((ok) => { passe = ok; if (ms < 1e6) setTimeout(ok, ms); }));
+  const attendre = (ms) => (ferme || tout || ici < saut ? null : new Promise((ok) => { passe = ok; if (ms < 1e6) setTimeout(ok, ms); }));
   d.className = "arr rev gros";
   d.setAttribute("aria-label", t("Tes notes"));
-  d.innerHTML = `<div class="arr-ciel"><i></i><i></i><i></i></div><div class="rev-tete" aria-live="polite"></div><div class="arr-scene"></div><div class="rev-bas"><p>${t("Touche l'écran pour passer à la suite")}</p><button class="arr-passe" data-tout>${t(l.length > 1 ? "Tout révéler" : "Fermer")}</button></div>`;
+  d.innerHTML = `<div class="arr-ciel"><i></i><i></i><i></i></div><div class="rev-tete" aria-live="polite"></div><div class="arr-scene"></div><div class="rev-bas"><p>${t("Touche l'écran pour passer à la suite")}</p>${premier > 0 ? `<button class="arr-passe" data-saut>${t(`Passer au premier ${l[premier].rang}`)}</button>` : ""}<button class="arr-passe" data-tout>${t(l.length > 1 ? "Tout révéler" : "Fermer")}</button></div>`;
   const fini = new Promise((ok) => d.addEventListener("close", () => { ferme = true; passe && passe(); d.remove(); ok(); }, { once: true }));
   const scene = d.querySelector(".arr-scene"), tete = d.querySelector(".rev-tete");
   d.onclick = (e) => {
     if (e.target.closest("[data-fin]")) d.close();
+    else if (e.target.closest("[data-saut]")) { saut = premier; passe && passe(); }
     else if (e.target.closest("[data-tout]")) { if (l.length < 2) d.close(); else { tout = true; passe && passe(); } }
     else if (passe) passe();
   };
@@ -36,6 +38,8 @@ export async function reveler(l) {
   d.showModal();
   for (const [i, x] of l.entries()) {
     if (ferme || tout) break;
+    if ((ici = i) < saut) continue;
+    if (i === premier) d.querySelector("[data-saut]")?.remove();
     const [lumiere, duree, eclats] = EFFETS[x.rang], final = i === l.length - 1 && l.length > 1, suite = l[i + 1];
     if (suite) new Image().src = visuel(suite.p);
     d.style.setProperty("--lum", lumiere);
@@ -49,6 +53,7 @@ export async function reveler(l) {
     bouge(carte, [{ transform: "translateY(-100dvh) rotateY(180deg)" }, { transform: "translateY(0) rotateY(180deg)", offset: 0.4 }, ...(final ? [{ transform: "translateY(0) rotateY(180deg) scale(1.05)", offset: 0.75 }] : []), { transform: "translateY(0) rotateY(0deg)" }], { duration: chute * vite, easing: "cubic-bezier(.3,.7,.3,1)" });
     await attendre((chute + 220) * vite);
     if (ferme || tout) break;
+    if (i < saut) continue;
     note.style.visibility = "";
     const fort = eclats > 20 || final;
     bouge(note.querySelector(".ins"), [{ opacity: 0, scale: fort ? 4 : 2.4, rotate: "-16deg" }, { opacity: 1, scale: 0.86, rotate: "4deg", offset: 0.55 }, { scale: 1.08, rotate: "-2deg", offset: 0.8 }, { scale: 1, rotate: "0deg" }], { duration: fort ? 560 : 380, easing: "ease-in" });
@@ -59,7 +64,7 @@ export async function reveler(l) {
       bouge(u, [{ opacity: 1, translate: "0 0", scale: 1.4 }, { opacity: 0, translate: `${Math.cos(a) * r}px ${Math.sin(a) * r}px`, scale: 0.2 }], { duration: 700 + Math.random() * 500, delay: 300, easing: "ease-out", fill: "both" });
     });
     await attendre(final ? Infinity : l.length > 1 ? duree * vite : Infinity);
-    if (suite && !ferme && !tout) await bouge(scene.querySelector(".rev-duo"), [{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.8, translate: "0 6dvh" }], { duration: 160, fill: "forwards" })?.finished.catch(() => {});
+    if (suite && !ferme && !tout && i >= saut) await bouge(scene.querySelector(".rev-duo"), [{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.8, translate: "0 6dvh" }], { duration: 160, fill: "forwards" })?.finished.catch(() => {});
   }
   if (ferme) return fini;
   if (l.length < 2 && !RM.matches) { d.close(); return fini; }

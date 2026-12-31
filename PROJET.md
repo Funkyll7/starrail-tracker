@@ -3197,7 +3197,7 @@ Affiches de la 5.0 (scène dans un cercle) : `rond.py`. Le joueur a validé les 
 Bouton « Note du build » sur la fiche (`ui/note.js`), calcul dans `domain/note.js`, banc fixe dans `data/reference/banc-note.json`.
 - Banc : pour chaque personnage, sa meilleure « équipe de rêve » de la tier list dans les 4 modes, soit 20 combats joués 10 fois. Alliés, ennemis, bénédictions et graines sont les mêmes pour tous les joueurs.
 - Deux chiffres : `reliques` (référence avec les mêmes eidolons et le même cône, donc niveau, traces et reliques seuls) et `force` (référence E0, cône du guide). 100 % = la référence de la tier list, 26 améliorations.
-- Lettre : S, A, B, C, D dès 32, 26, 20, 13, 6 améliorations utiles, sinon E. Attaquant : `reliques`, comparé à la vitesse mesurée avec autant d'améliorations (`seuils`, propres à chacun). Soutien et survie : améliorations lues sur le panneau, car leurs statistiques changent à peine la durée d'un combat (Ruan Mei : 96,6 % sans aucune sous-stat, 94,2 % avec dix).
+- Lettre : voir 1.253.0.
 - Incertitude : environ 1 point (Castorice et Luciole rejouées sur d'autres graines). C'est un choix de présentation, pas une règle du jeu : aucune fiche de revue ne change.
 - Après chaque nouvelle tier list : `node tools/tierlist/banc.mjs` (le test le rappelle). Personnages de la bêta : pas de note.
 - Classement entre joueurs : 1.250.0.
@@ -3228,7 +3228,7 @@ Demande du joueur (31/12/2026) : une page comme Pulls, où l'on choisit un perso
 - Les réglages de simulation du joueur (`surcharge`) ne comptent plus dans la note.
 - Présentation (deuxième retour du joueur, même jour) : bandeau avec l'illustration du personnage, podium des trois premiers, leurs statistiques dans les mêmes colonnes, pseudo et photo de profil bien visibles. `ui/insigne.js` dessine 1, 2, 3 et les lettres de la note en métal penché, avec une tranche fine (repris après « les chiffres sont laids », puis allégés après « trop massifs » ; références regardées : le « 999 » de l'illustration de Louve d'argent Niv. 999, les places de Super Smash Bros. et Mario Kart Wii, les rangs de Zenless Zone Zero) : S et 1 ont les couleurs du rang S affiché sous elle pendant son ultime (hoyolab.com/article/45544182), A et 2 en or, B et 3 en argent.
 - Photo : personnage choisi dans le profil, sinon celle de Discord ou de Google. La base la lit elle-même (`classement_photo`), et rien n'est montré avant que le joueur ait vu et validé.
-- Lettres (demande du joueur, 31/12/2026 : égaler le guide donne S, le reste descend, SS et SSS au-dessus) : `banc-note.json` `seuils` a 7 limites par personnage. S : 99 % de la référence (un point d'incertitude), ou une amélioration de moins que le guide pour un soutien. A, B, C, D : 20, 13, 6 et 0 améliorations. SS et SSS : reliques que `tools/tierlist/ferme.mjs` donne après 6 mois (médiane) et un an (10 % des joueurs) de farm pour ce seul personnage. Attaquants : SS de 102 à 115 %, SSS de 103 à 117 % ; 120 % n'est jamais atteint avec les reliques seules. `node tools/tierlist/banc.mjs --seuils` ne refait que les limites.
+- Lettres (demande du joueur, 31/12/2026 : égaler le guide donne S, SS et SSS au-dessus) : remplacées en 1.253.0.
 
 ### 1.252.0 : noter tout le compte, notes en cartes
 
@@ -3242,6 +3242,14 @@ Demande du joueur (31/12/2026) : un bouton pour noter tous les builds avec le te
 ### 1.252.1 : la photo du classement suit celle du compte
 
 Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de` lit la photo du compte (personnage choisi, sinon le dernier compte Discord ou Google utilisé) et une tâche `pg_cron` la recopie à 5 h, heure de Paris, été comme hiver. Le bouton « Montrer ma photo » disparaît. Une photo changée sur Discord n'arrive qu'à la connexion suivante avec Discord.
+
+## Notes plus justes (1.253.0)
+- Demande du joueur (31/12/2026) : un très bon Phaénon avait B. Il finit ses combats à 92,6 % du guide ; ses limites propres étaient trop serrées (A dès 94 %). Bottes de VIT et sphère d'ATQ au lieu d'ATQ et DGT physiques : c'est tout son écart.
+- Barème unique (`SEUILS`, `domain/note.js`) : SSS 105, SS 102, S 99, A 90, B 80, C 70, D 60 % du guide. Attaquant : durée de ses combats.
+- Soutiens et survie : `objectifs`, la moyenne de ce que le personnage atteint de chaque objectif du guide (100 % au plus chacun). Avant, 257 % de DGT CRIT rachetaient une VIT de 132 pour 160, et une statistique principale différente coûtait 11 améliorations. Cible : celle du guide pour un palier (VIT, chances d'application, RÉS, recharge, Taux CRIT), celle de l'équipement de référence au même cône pour ce qui compte toujours (PV, ATQ, DÉF, DGT CRIT, Rupture). CRIT d'un soigneur : moitié moins.
+- `banc.appoint` : Hysilens, Cygne noir, Sampo, Guinaifen et Luka font moins d'un quart des DGT de leur équipe (mesuré, `tools/tierlist/banc.mjs --appoint`) ; un Sampo sans reliques y valait 90 %. Leur lettre vient des objectifs.
+- Le classement ne change pas (`calcul` identique) ; les notes gardées prennent leur nouvelle lettre sans rejouer de combat.
+- Cartes : bouton pour passer les E, D et C.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 

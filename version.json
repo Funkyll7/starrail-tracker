@@ -1,10 +1,17 @@
 {
-  "version": "1.252.1",
+  "version": "1.253.0",
   "date": "2026-12-31",
   "notes": [
-    "Classement : ta photo suit celle de ton compte, mise à jour chaque jour à 5 h (heure de Paris)."
+    "Notes des builds plus justes. La lettre dépend du pourcentage par rapport au guide, avec le même barème pour tous : un très bon attaquant n'est plus noté B. Soutiens et soigneurs sont notés sur les objectifs du guide qu'ils atteignent, et tu vois lesquels manquent. Tes notes déjà calculées sont corrigées sans attendre. Pendant l'ouverture des cartes, un bouton passe directement au premier B."
   ],
   "historique": [
+    {
+      "version": "1.253.0",
+      "date": "2026-12-31",
+      "notes": [
+        "Notes des builds plus justes. La lettre dépend du pourcentage par rapport au guide, avec le même barème pour tous : un très bon attaquant n'est plus noté B. Soutiens et soigneurs sont notés sur les objectifs du guide qu'ils atteignent, et tu vois lesquels manquent. Tes notes déjà calculées sont corrigées sans attendre. Pendant l'ouverture des cartes, un bouton passe directement au premier B."
+      ]
+    },
     {
       "version": "1.252.1",
       "date": "2026-12-31",

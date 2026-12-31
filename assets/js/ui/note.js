@@ -8,30 +8,36 @@ import { charger } from "./base.js";
 import { A, ouvre, ferme, esc, te, nb, pct, dit, el, img, bouge } from "./coque.js";
 import { connexion } from "./moncompte.js";
 import { insigne } from "./insigne.js";
+import { STATS } from "./personnages.js";
 import { reveler } from "./revelation.js";
 import { urlJeu } from "./images.js";
 import { donneesCombat } from "./recherche.js";
 import { jouerNote } from "../domain/calcul.js";
-import { preparerNote, finirNote, partiesDuBanc, kitDe, lignesClassement, categories, CATS, RANGS, rangDe } from "../domain/note.js";
-import { role } from "../domain/roles.js";
+import { preparerNote, finirNote, partiesDuBanc, kitDe, lignesClassement, categories, objectifsDe, valeurDe, CATS, RANGS, SEUILS, rangDe } from "../domain/note.js";
 import { aDesStats } from "../domain/sim/profils.js";
 import { trouverCone, coneParId } from "../domain/sim/catalogue-cones.js";
 import { APP_VERSION } from "../config.js";
 
 const CLE = "srt.notes", MODES = ["chaos", "fiction", "ombre", "arbitrage"];
-let N = null, banc = null, SIG = null, tache = null, vu = null;
+let N = null, banc = null, REF = null, SIG = null, tache = null, vu = null;
 const notes = () => { if (!N) try { N = JSON.parse(localStorage.getItem(CLE) || "{}"); } catch { N = {}; } return N; };
 /** Ce qui compte dans la note : tout le personnage, sauf ses notes, ses dates et ses autres builds. */
 const signature = (p) => { const { builds, buildChoisi, notes: _, maj, exMaj, source, ...x } = p; return empreinte(JSON.stringify(x)); };
 // Arrondi au point : rejouée sur d'autres graines, la mesure bouge d'environ 1 point (Castorice, Luciole).
-/** Ce qu'il faut à ce personnage pour chaque lettre ; la sienne ressort. */
-const echelle = (p, att, rang) => `<ul class="ech">${banc.seuils[kitDe(p)].map((s, i) => `<li${RANGS[i] === rang ? ' aria-current="true"' : ""}>${insigne(RANGS[i], RANGS[i])}<b>${att ? p100(s) : nb(s)}</b></li>`).join("")}</ul>`;
+/** Ce qu'il faut pour chaque lettre ; la sienne ressort. */
+const echelle = (rang) => `<ul class="ech">${SEUILS.map((s, i) => `<li${RANGS[i] === rang ? ' aria-current="true"' : ""}>${insigne(RANGS[i], RANGS[i])}<b>${p100(s)}</b></li>`).join("")}</ul>`;
+const valeur = (k, v) => (["hp", "atk", "def", "spd"].includes(k) ? nb(v) : pct(nb(v, 1)));
 const p100 = (v) => pct(Math.round(v * 100));
 
-export const chargerBanc = async () => { [banc, SIG] = await Promise.all([charger("data/reference/banc-note.json"), charger("data/reference/signatures.json").then((x) => x.cones)]); return banc; };
+export const chargerBanc = async () => { let persos, cones; [banc, SIG, persos, cones] = await Promise.all(["banc-note", "signatures", "persos", "cones"].map((f) => charger(`data/reference/${f}.json`))); SIG = SIG.cones; REF = { banc, persos: persos.persos, cones: Object.values(cones.cones) }; return banc; };
 export const notable = (p) => !p.beta && !!banc && !!banc.equipes[kitDe(p)];
-/** Note gardée, lettre selon les seuils actuels : { rang, force, reliques, utiles, ref, role, vieux } ou null. `vieux` : le build ou le calcul (banc.calcul) a changé depuis. */
-export function noteDe(p) { const x = notes()[p.id]; return x ? { ...x, rang: rangDe(x, banc.seuils[kitDe(p)]), vieux: x.sig !== signature(p) || x.banc !== banc.calcul } : null; }
+/** Note gardée, lettre selon les règles actuelles : { rang, force, reliques, objectifs, utiles, ref, role, vieux } ou null. `vieux` : le build ou le calcul (banc.calcul) a changé depuis. */
+export function noteDe(p) {
+  const x = notes()[p.id];
+  if (!x) return null;
+  if (x.objectifs === undefined) x.objectifs = objectifsDe(p, REF); // note d'avant la 1.253.0
+  return { ...x, rang: rangDe(x), vieux: x.sig !== signature(p) || x.banc !== banc.calcul };
+}
 
 /** Catégories du classement ouvertes à ce personnage (null) ou fermées (la raison). */
 export function droits(ctx, p) {
@@ -102,9 +108,8 @@ function bande() {
 function ouvrirCartes(ctx, ids) {
   cartes = null; range(CARTES, null); bande();
   const l = ids.map((id) => ctx.compte.personnages[id]).filter(Boolean).map((p) => ({ p, x: noteDe(p) })).filter((y) => y.x && RANGS.includes(y.x.rang));
-  const att = (x) => x.role === "attaquant", q = (x) => (att(x) ? x.reliques : x.utiles / x.ref);
-  l.sort((a, b) => RANGS.indexOf(b.x.rang) - RANGS.indexOf(a.x.rang) || q(a.x) - q(b.x));
-  return l.length ? reveler(l.map(({ p, x }) => ({ p, rang: x.rang, valeur: att(x) ? p100(x.reliques) : t(`${nb(x.utiles)} améliorations utiles`) }))) : null;
+  l.sort((a, b) => valeurDe(a.x) - valeurDe(b.x));
+  return l.length ? reveler(l.map(({ p, x }) => ({ p, rang: x.rang, valeur: p100(valeurDe(x)) }))) : null;
 }
 
 const redessine = (ctx) => () => { if (A.page === "personnages" || A.page === "classement") ctx.rafraichir(); };
@@ -196,7 +201,7 @@ export function gesteNotes(ctx, d) {
 
 /** Ce que la note dit, en une phrase. */
 function sens(x) {
-  if (x.role !== "attaquant") return t(`Ses statistiques montrent ${nb(x.utiles)} améliorations utiles de sous-statistiques. L'équipement de référence en a ${nb(x.ref)}.`);
+  if (x.objectifs) return x.rang[0] === "S" ? t("Ses statistiques atteignent tous les objectifs du guide.") : t(`Ses statistiques atteignent ${p100(x.objectifs.v)} des objectifs du guide.`);
   const d = Math.round(x.reliques * 100) - 100;
   return Math.abs(d) < 2 ? t("À cône et eidolons égaux, son équipe finit ses combats aussi vite qu'avec l'équipement de référence.")
     : t(`À cône et eidolons égaux, son équipe finit ses combats ${pct(Math.abs(d))} plus ${d > 0 ? "vite" : "lentement"} qu'avec l'équipement de référence.`);
@@ -256,10 +261,11 @@ export function gesteClassement(ctx, d, p, apres) {
 
 export function feuilleNote(ctx, p, apres) {
   vu = p.id;
-  const x = noteDe(p), att = role({ id: kitDe(p), voie: p.voie }) === "attaquant", ici = tache && tache.id === p.id, refaire = aCalculer(ctx, p);
+  const x = noteDe(p), obj = !!(x ? x.objectifs : objectifsDe(p, REF)), ici = tache && tache.id === p.id, refaire = aCalculer(ctx, p);
   const res = x ? `<div class="nob" data-rang="${x.rang}">${insigne(x.rang, `${t("Rang")} ${x.rang}`)}<p>${sens(x)}</p></div>
+${obj ? `<table class="tlt">${x.objectifs.l.map(([k, v, vise]) => `<tr><th scope="row">${t(STATS[k])}</th><td><b>${valeur(k, v)}</b> ${t(`visé ${valeur(k, vise)}`)}</td></tr>`).join("")}</table><h4>${t("Vitesse de ses combats")}</h4>` : ""}
 <table class="tlt"><tr><th scope="row">${t("Reliques, niveau et traces")}</th><td><b>${p100(x.reliques)}</b></td></tr><tr><th scope="row">${t("Avec ton cône et tes eidolons")}</th><td><b>${p100(x.force)}</b></td></tr><tr><th scope="row">${t("Améliorations utiles")}</th><td><b>${nb(x.utiles)}</b></td></tr></table>
-<h4>${t(att ? "La lettre selon la note des reliques" : "La lettre selon les améliorations utiles")}</h4>${echelle(p, att, x.rang)}
+<h4>${t(obj ? "La lettre selon les objectifs du guide" : "La lettre selon la note des reliques")}</h4>${echelle(x.rang)}
 <p class="q">${t("100 % : l'équipement de référence. Un écart d'un point n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.")}${x.vieux ? ` <b>${t("Ce build ou le simulateur a changé depuis : relance le calcul.")}</b>` : ""}</p>` : `<p>${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
   const action = ici ? `<p>${t("Calcul en cours. Tu peux continuer à utiliser le site.")}</p><div class="bar"><i data-barre style="width:${tache.part * 100}%"></i></div>`
     : tache && tache.ids.includes(p.id, tache.i + 1) ? `<p>${t("Dans la file : son tour arrive.")}</p>`
@@ -269,8 +275,8 @@ export function feuilleNote(ctx, p, apres) {
 <li>${t("Équipement de référence : niveau 80, sans eidolon pour un 5★, avec le cône et les reliques du guide et 26 améliorations de sous-statistiques au plus.")}</li>
 <li>${t("Son équipe est la meilleure de la tier list dans chacun des 4 modes. Ses alliés et les ennemis sont les mêmes pour tous les joueurs.")}</li>
 <li>${t("La lettre compare à cône et eidolons égaux. Un joueur qui n'a pas le cône signature n'est donc pas pénalisé.")}</li>
-<li>${t("S : aussi bien que le guide. SS et SSS le dépassent : environ 6 mois, puis plus d'un an de reliques cherchées pour lui seul.")}</li>
-<li>${t(att ? "Pour un attaquant, la lettre vient de la vitesse de ses combats." : "Pour un soutien ou un soigneur, la lettre vient de ses améliorations utiles : ses statistiques changent à peine la durée d'un combat.")}</li></ul></details>`, { garde: !!ici || !!x, apres: () => { vu = null; } });
+<li>${t("S : aussi bien que le guide, à un point près. SS et SSS le dépassent. Le barème est le même pour tous.")}</li>
+<li>${t(obj ? "Ses statistiques changent à peine la durée d'un combat. Sa lettre vient donc des objectifs du guide : la moyenne de ce qu'il en atteint, sans qu'une statistique en trop en rachète une qui manque." : "Pour un attaquant, la lettre vient de la vitesse de ses combats.")}</li></ul></details>`, { garde: !!ici || !!x, apres: () => { vu = null; } });
   if (ctx.nuage.configure && !C) lireClassement(ctx).catch(() => { C = { user: ctx.nuage.user.id, erreur: true }; }).then(() => revoir(ctx, p, apres));
 }
 export const lancerNote = (ctx, p, apres, page = false) => { if (!(tache && tache.id === p.id)) noter(ctx, [p.id], { apres, discret: () => page && A.page === "classement" }); };
