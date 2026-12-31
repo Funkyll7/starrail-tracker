@@ -33,9 +33,9 @@
       "groupe": "Compétences",
       "titre": "Compétence — Aria de la plume",
       "jeu": "DGT de tous les alliés +50 % pendant 3 tours (−1 au début de chaque tour de Robin). Énergie +30, coûte 1 point de compétence.",
-      "sim": "turn : si g.robin ≤ 1 et peutPC() : depensePC(), g.robin = 3, gain(30, 35 avec A6). g.robin −1 à chaque fin de tour. hit() : dmg += nv(0,5).",
+      "sim": "turn : g.robin −1 au début de chaque tour (ModifierPhase1End), puis, si l'effet a disparu et peutPC() : depensePC(), g.robin = 3, gain(30, 35 avec A6). hit() : dmg += nv(0,5).",
       "statut": "exact",
-      "note": "Recast quand il reste ≤ 1 tour : règle du simulateur.",
+      "note": "1.245.1 : en auto, compétence relancée seulement quand son effet a disparu (IA du jeu, CheckCasterBuff), donc tous les 3 tours et non tous les 2.",
       "source": "texte du jeu + AvatarSkillConfig 130902",
       "params": [
         {

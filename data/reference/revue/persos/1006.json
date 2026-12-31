@@ -39,7 +39,7 @@
       "groupe": "Compétences",
       "titre": "Compétence — Autoriser les modifications ?",
       "jeu": "Version renforcée : 120 % de chances de base d'appliquer à 1 ennemi la Faiblesse du type du 1er allié de l'équipe ; RÉS à ce type −20 % pendant 3 tours (si l'ennemi n'avait pas déjà cette Faiblesse) ; 100 % de chances de réduire toutes les RÉS de 13 % pendant 2 tours ; 196 % de l'ATQ. Une seule Faiblesse de Louve par ennemi. Version de base : 85 %, 2 tours, RÉS −10 %. Coûte 1 PC, +30 énergie, robustesse 20.",
-      "sim": "turn : Faiblesse du 1er allié, RÉS −20 % 3 tours, toutes RÉS −13 % 2 tours (base : −10 %), 196 % ATQ, Bug, +30 énergie.",
+      "sim": "turn : Faiblesse du 1er allié, RÉS −20 % 3 tours, toutes RÉS −13 % 2 tours, décomptés au début du tour de l'ennemi (base : −10 %), 196 % ATQ, Bug, +30 énergie.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-15 (données du jeu) : le −3 % supplémentaire avec ≥ 3 malus n'est plus appliqué à la version renforcée (c'est l'A6 de la version de base, AvatarSkillTreeConfig 1006 PointB3 [3, 0.03]).",
       "source": "texte du jeu ; AvatarSkillConfig 100602",
@@ -81,7 +81,7 @@
       "groupe": "Compétences",
       "titre": "Ultime — Compte bloqué",
       "jeu": "Version renforcée : 120 % de chances de base de réduire la DÉF de tous les ennemis de 45 % pendant 3 tours ; 380 % de l'ATQ sur tous. Version de base : 1 cible, 100 %. Coût 110 énergie, +5 énergie, robustesse 30.",
-      "sim": "DÉF −45 % 3 tours : un jet de 120 % de chances de base par ennemi, avant les DGT ; tous les ennemis dans la version renforcée ; puis un Bug sur chaque ennemi touché.",
+      "sim": "DÉF −45 % 3 tours, décomptés au début du tour de l'ennemi : un jet de 120 % de chances de base par ennemi, avant les DGT ; tous les ennemis dans la version renforcée ; puis un Bug sur chaque ennemi touché.",
       "statut": "exact",
       "source": "Config/ConfigAbility/Avatar/Avatar_Silwolf_00_Ability.json (version renforcée, Ultra_DefenceRatioDown)",
       "params": [

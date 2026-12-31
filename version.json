@@ -1,10 +1,17 @@
 {
-  "version": "1.245.0",
+  "version": "1.245.1",
   "date": "2026-12-31",
   "notes": [
-    "Tier list : les versions 4.7, 4.6 et 4.5 sont là, et chaque fiche montre le rang du personnage au fil des versions"
+    "Ruan Mei, Robin et Tribbie jouent maintenant leur compétence tous les 3 tours en auto-combat, comme dans le jeu, et non tous les 2. Leurs effets perdent un tour au début de leur tour : la zone de Ruan Mei et de Tribbie dure donc ses 2 tours complets. Les malus de Louve d'argent (DÉF et RÉS) finissent au début du tour de l'ennemi."
   ],
   "historique": [
+    {
+      "version": "1.245.1",
+      "date": "2026-12-31",
+      "notes": [
+        "Ruan Mei, Robin et Tribbie jouent maintenant leur compétence tous les 3 tours en auto-combat, comme dans le jeu, et non tous les 2. Leurs effets perdent un tour au début de leur tour : la zone de Ruan Mei et de Tribbie dure donc ses 2 tours complets. Les malus de Louve d'argent (DÉF et RÉS) finissent au début du tour de l'ennemi."
+      ]
+    },
     {
       "version": "1.245.0",
       "date": "2026-12-31",
