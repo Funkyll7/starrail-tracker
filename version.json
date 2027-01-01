@@ -1,10 +1,17 @@
 {
-  "version": "1.261.0",
+  "version": "1.261.1",
   "date": "2027-01-01",
   "notes": [
-    "Page Personnages sur ordinateur : l'affiche officielle de chaque personnage remplace les fonds redessinés"
+    "Combats : sur ordinateur, les portraits des équipes trouvées montrent le visage en entier."
   ],
   "historique": [
+    {
+      "version": "1.261.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Combats : sur ordinateur, les portraits des équipes trouvées montrent le visage en entier."
+      ]
+    },
     {
       "version": "1.261.0",
       "date": "2027-01-01",
