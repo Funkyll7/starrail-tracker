@@ -478,13 +478,15 @@ html, body { height: 100%; overflow: hidden; }
 .n .con>img { height:clamp(140px,25cqh,220px);filter:drop-shadow(0 8px 16px #04081e) }
 .n .con h3 { font-size:20px;line-height:1.15;margin-bottom:6px }
 .n .con p { font-size:14px;color:var(--dim) }
-.n .sup5 { display:flex;gap:5px;margin:7px 0 }
-.n .sup5 i { width:25px;height:25px;border-radius:7px;font:700 13px/25px Figtree;text-align:center;background:var(--cas);color:var(--dim) }
-.n .sup5 i.on { background:var(--or);color:var(--sor) }
+.n .sup5 { grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:8px }
+.n .sup5 button { border-radius:8px;font:700 15px Figtree;background:var(--cas);color:var(--dim) }
+.n .sup5 .on { background:var(--or);color:var(--sor) }
+.n .sup5 [aria-pressed=true] { box-shadow:0 0 0 1px var(--nui),0 0 0 3px #fff }
+.n .det small.k:has(b) { display:flex;flex-wrap:wrap;gap:3px 8px;margin-bottom:4px } .n .det small.k b { padding:0 7px;border-radius:5px;background:var(--cas);color:var(--ink) }
 .n .aut { flex:none }
 .n .aut>p { font-size:14px;color:var(--dim);margin-bottom:5px }
-.n .aut>div { display:flex;gap:8px;overflow:auto hidden;margin:0 -12px;padding:0 12px;scrollbar-width:none }
-.n .aut button { position:relative;flex:none;display:flex;flex-direction:column;width:96px;border-radius:9px;background:var(--pan);overflow:hidden;align-self:stretch }
+.n .aut>div { display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px }
+.n .aut button { position:relative;display:flex;flex-direction:column;min-width:0;border-radius:9px;background:var(--pan);overflow:hidden;align-self:stretch }
 .n .aut button>span { display:block;flex:none;height:64px;background:linear-gradient(#7d5b3c,#c99a5b) }
 .n .aut .r4>span { background:linear-gradient(#453b7c,#7f6cc0) }
 .n .aut .r3>span { background:linear-gradient(#2c4a76,#4f7fb8) }
@@ -542,8 +544,7 @@ html, body { height: 100%; overflow: hidden; }
 /* Effet de carte au passage de la souris (ui/carte.js) */
 .holo { transition:transform .16s ease-out }
 x-reflet { position:absolute;pointer-events:none;opacity:0;mix-blend-mode:screen;transition:transform .16s ease-out,opacity .35s;-webkit-mask:var(--m,none) center/contain no-repeat;mask:var(--m,none) center/contain no-repeat;
-  background:radial-gradient(circle at var(--x) var(--y),#ffffff40,#fff0 45%),linear-gradient(115deg,#ff3b5c66,#ffb03b66,#7dff6a5c,#3bffd05c,#4a8bff66,#c04aff66,#ff3b5c66) var(--x) var(--y)/280% 280% }
-.n .dec x-reflet { z-index:-1 }
+  background:linear-gradient(115deg,#a85c6a3c,#a8885c3c,#6f9c6a36,#5c9c8a36,#6a80a83c,#8c6aa83c,#a85c6a3c) var(--x) var(--y)/280% 280% }
 .n .dec .flou { position:absolute;z-index:-2;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);object-fit:cover;filter:blur(38px) brightness(.45) }
 .n .pcp .cen h2 { font-size:32px;line-height:1.1;text-shadow:0 2px 8px #04081e }
 .n .pcp .cen h2 small { display:flex;align-items:center;gap:7px;font-size:15px;font-weight:500;color:var(--ink);margin-top:6px }
@@ -590,7 +591,6 @@ x-reflet { position:absolute;pointer-events:none;opacity:0;mix-blend-mode:screen
   .n .rg p { font-size:13px }
   .n .fpt h2 { font-size:18px }
   .n .con h3 { font-size:18px }
-  .n .aut button { width:90px }
   .n .aut button>span { height:46px }
   .n .con>img { height:140px!important }
   .n .aut>p { margin-bottom:3px }

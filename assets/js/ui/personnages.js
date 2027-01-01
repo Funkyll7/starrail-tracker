@@ -34,7 +34,7 @@ import { persosBeta } from "../domain/beta.js";
 
 let ctx = null, J = null;
 /** e : liste, fiche (téléphone) ; cur : perso affiché ; tab : onglet ; cones : liste des cônes. */
-const V = { e: "liste", cur: null, tab: 0, cones: false, el: "", q: "", ch: false, voie: "", tri: "jeu", triC: "rar", rel: 0, nd: 1, eid: 1, build: 0, y: 0, sens: 0, vu: "", eAv: 0, tv: false, aj: "" };
+const V = { e: "liste", cur: null, tab: 0, cones: false, el: "", q: "", ch: false, voie: "", tri: "jeu", triC: "rar", rel: 0, nd: 1, eid: 1, sup: 0, supDe: null, build: 0, y: 0, sens: 0, vu: "", eAv: 0, tv: false, aj: "" };
 
 const VOIES = ["Destruction", "Chasse", "Érudition", "Harmonie", "Nihilité", "Préservation", "Abondance", "Souvenir", "Allégresse", "Finalité"];
 const COMP = { Normal: "ATQ normale", BPSkill: "Compétence", Ultra: "Ultime", Talent: "Talent", Maze: "Technique", ElationDamage: "Comicompétence", MemospriteSkill: "Compétence de mnémesprit", MemospriteTalent: "Talent de mnémesprit", Finality: "Compétence de la Finalité", Innate: "Trace innée" };
@@ -154,9 +154,11 @@ const oDetails = (p) => {
 ${aDesStats(p) || Number.isFinite(s.atk) ? `<div class="sts">${K.map((k) => `<div><span>${t(STATS[k])}</span><b>${val(k, s[k] || 0)}</b></div>`).join("")}</div>` : `<div class="sts sans"><p>${p.nonLu ? t((ctx.compte.data.joueur || {}).hoyolab ? "Pas encore lu en jeu : HoYoLAB ne donne que la Voie active. Passe sur cette Voie en jeu, puis rouvre le site en étant connecté : elle sera relevée toute seule. En attendant, « Guide si meilleur » dans les réglages de la recherche l'équipe selon le guide du jeu." : "Pas encore lu en jeu : seule la Voie active est donnée. Lie ton compte HoYoLAB dans Compte : la Voie active sera alors relevée à chaque visite. En attendant, « Guide si meilleur » dans les réglages de la recherche l'équipe selon le guide du jeu.") : t("Pas encore de statistiques. Importe-le, ou remplis-les dans Réglages.")}</p></div>`}
 <div class="opt ${notable(p) ? "tr3" : ""}">${notable(p) ? `<button data-no>${t("Note du build")}${note ? `<small class="lno">${insigne(note.rang, note.rang)}${note.vieux ? ` ${t("à refaire")}` : ""}</small>` : ""}</button>` : ""}<button data-gu>${t("Builds")}${choisi ? `<small>${t("Simulé :")} ${te(nomBuild(p, choisi))}</small>` : ""}</button><button data-rs>${t("Réglages")}</button></div>${limiteBeta(p, "perso")}`;
 };
+/** Effet du cône porté, à sa superposition ou à celle regardée (V.sup, simple aperçu : rien n'est enregistré). */
+const effetCone = (q, c) => { const a = q.s || 1, k = V.sup || a; return `<small class="k">${t(`Effet, superposition ${k}`)}${k === a ? "" : `<b>${t(`Aperçu : ton cône est S${a}`)}</b>`}</small><h3>${te(c.passif)}</h3>${par((c.textes || [])[k - 1] || (c.textes || [])[0])}`; };
 const oCone = (p) => {
   const q = p.cone, c = coneDe(q), autres = mesCones().filter((x) => x.voie === p.voie && !(q && x.gid === (q.idJeu || idCone(q.nom)))).sort((a, b) => b.r - a.r || b.s - a.s), b = c && c.base80;
-  return `${q ? `<div class="con">${img(urlCone(q.idJeu || q.nom, "portrait"))}<div><h3>${te(c ? c.nom : q.nom)}</h3><p>${etoiles(c ? Number(c.rarete) : 0)}<br>${t(`Niveau ${q.niveau || 80}`)}</p><div class="sup5" role="img" aria-label="${t(`Superposition ${q.s || 1} sur 5`)}">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= (q.s || 1) ? "on" : ""}">S${k}</i>`).join("")}</div>${b ? `<p>${t("PV")} ${nb(Math.round(b.hp))}, ${t("ATQ")} ${nb(Math.round(b.atk))}, ${t("DÉF")} ${nb(Math.round(b.def))}</p>` : ""}</div></div>${c ? `<div class="det"><small class="k">${t(`Effet, superposition ${q.s || 1}`)}</small><h3>${te(c.passif)}</h3>${par((c.textes || [])[(q.s || 1) - 1] || (c.textes || [])[0])}</div>` : ""}` : `<div class="det"><p>${t("Aucun cône porté lors de l'import.")}</p></div>`}${autres.length ? `<div class="aut"><p>${t("Tes autres cônes, essayés par la recherche")}</p><div>${autres.map((x) => `<button class="r${x.r}" data-ci="${esc(x.id)}" aria-label="${te(x.nom)}, S${x.s}"><span>${img(urlCone(x.gid))}</span><u>S${x.s}</u><em>${te(x.nom)}</em></button>`).join("")}</div></div>` : ""}`;
+  return `${q ? `<div class="con">${img(urlCone(q.idJeu || q.nom, "portrait"))}<div><h3>${te(c ? c.nom : q.nom)}</h3><p>${etoiles(c ? Number(c.rarete) : 0)}<br>${t(`Niveau ${q.niveau || 80}`)}</p>${b ? `<p>${t("PV")} ${nb(Math.round(b.hp))}, ${t("ATQ")} ${nb(Math.round(b.atk))}, ${t("DÉF")} ${nb(Math.round(b.def))}</p>` : ""}</div><div class="sup5" role="group" aria-label="${t(`Superposition ${q.s || 1} sur 5`)}">${[1, 2, 3, 4, 5].map((k) => `<button data-sp="${k}" class="${k <= (q.s || 1) ? "on" : ""}" aria-pressed="${k === (V.sup || q.s || 1)}" ${c && (c.textes || [])[k - 1] ? "" : "disabled"}>S${k}</button>`).join("")}</div></div>${c ? `<div class="det" aria-live="polite">${effetCone(q, c)}</div>` : ""}` : `<div class="det"><p>${t("Aucun cône porté lors de l'import.")}</p></div>`}${autres.length ? `<div class="aut"><p>${t("Tes autres cônes, essayés par la recherche")}</p><div>${autres.map((x) => `<button class="r${x.r}" data-ci="${esc(x.id)}" aria-label="${te(x.nom)}, S${x.s}"><span>${img(urlCone(x.gid))}</span><u>S${x.s}</u><em>${te(x.nom)}</em></button>`).join("")}</div></div>` : ""}`;
 };
 const ICO_STAT = { hp: "MaxHP", atk: "Attack", def: "Defence", spd: "Speed", cr: "CriticalChance", cd: "CriticalDamage", ehr: "StatusProbability", res: "StatusResistance", brk: "BreakUp", elation: "Joy", dmg_phys: "PhysicalAddedRatio", dmg_physical: "PhysicalAddedRatio", dmg_fire: "FireAddedRatio", dmg_ice: "IceAddedRatio", dmg_light: "ThunderAddedRatio", dmg_lightning: "ThunderAddedRatio", dmg_wind: "WindAddedRatio", dmg_quantum: "QuantumAddedRatio", dmg_imag: "ImaginaryAddedRatio", dmg_imaginary: "ImaginaryAddedRatio" };
 const icoStat = (k) => { const n = ICO_STAT[String(k).replace("_pct", "")]; return `<i class="ics" aria-hidden="true">${n ? img(urlJeu(`icon/property/Icon${n}.png`)) : ""}</i>`; };
@@ -223,6 +225,7 @@ function rendre(doux = false) {
   const p = perso();
   if (!p) { V.cur = null; V.e = "liste"; }
   if (A.pc && !V.cones && !p) V.cur = (vus().find((x) => !x.beta) || vus()[0] || persos()[0] || {}).id || null;
+  if (V.supDe !== V.cur) { V.sup = 0; V.supDe = V.cur; } // autre personnage : fin de l'aperçu du cône
   const q = perso(), fic = !A.pc && V.e === "fiche" && q, Q = el("ec"), y = Q.querySelector(".pl")?.scrollTop;
   peindre({ html: fic ? pageFiche(q) : A.pc ? pagePC(q) : page(), fic: !!fic || A.pc, rail: fic ? rail() : "", doux });
   secoursFond(Q.querySelector(".dec .fond"));
@@ -383,6 +386,12 @@ surClic((b, d) => {
   else if ("qp" in d) retour();
   else if (d.sv) voisin(Number(d.sv));
   else if (d.tb) { V.tab = Number(d.tb); rendre(true); }
+  else if (d.sp) {
+    V.sup = Number(d.sp);
+    el("ec").querySelectorAll(".sup5 button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sp === d.sp));
+    el("ec").querySelector(".det").innerHTML = effetCone(p.cone, coneDe(p.cone));
+    detail();
+  }
   else if (d.vc) { V.cones = d.vc === "1"; V.voie = V.q = ""; V.ch = false; rendre(); }
   else if ("ip" in d) importer(ctx);
   else if ("rl2" in d) rendrePersonnages(ctx);

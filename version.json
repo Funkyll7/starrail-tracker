@@ -1,10 +1,19 @@
 {
-  "version": "1.266.1",
+  "version": "1.267.0",
   "date": "2027-01-01",
   "notes": [
-    "Sur téléphone, les lettres de note sont plus petites et ne couvrent plus les personnages."
+    "Page Personnages : S1 à S5 montrent l'effet du cône à chaque superposition, en aperçu",
+    "Page Personnages : plus de reflet sur les affiches, reflet plus mat sur les cônes, et tes autres cônes tiennent tous dans la colonne"
   ],
   "historique": [
+    {
+      "version": "1.267.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Personnages : S1 à S5 montrent l'effet du cône à chaque superposition, en aperçu",
+        "Page Personnages : plus de reflet sur les affiches, reflet plus mat sur les cônes, et tes autres cônes tiennent tous dans la colonne"
+      ]
+    },
     {
       "version": "1.266.1",
       "date": "2027-01-01",
