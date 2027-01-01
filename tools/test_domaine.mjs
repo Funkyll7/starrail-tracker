@@ -883,7 +883,8 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
 
 /* --- Note du build : banc, améliorations utiles, calcul --- */
 {
-  const { preparerNote, finirNote, partiesDuBanc, lignesClassement, categories, rangDe, objectifs, objectifsDe, SEUILS, STATS, COMBATS } = await import("../assets/js/domain/note.js");
+  const { preparerNote, finirNote, mesuresDe, partiesDuBanc, lignesClassement, categories, rangDe, objectifs, objectifsDe, SEUILS, STATS, COMBATS } = await import("../assets/js/domain/note.js");
+  const { tempsEquipe } = await import("../assets/js/domain/avenir.js");
   const { compteReference } = await import("./tierlist/reference.mjs");
   const lireD = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), "utf8"));
   const banc = lireD("reference/banc-note"), persos = lireD("reference/persos").persos, cones = Object.values(lireD("reference/cones").cones), parties = partiesDuBanc(banc, Object.fromEntries(Object.keys(banc.saisons).map((m) => [m, lireD(`modes/${m}`)])));
@@ -916,6 +917,12 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     const r = note({ ...autre, eidolon: 2 }, { moi: 300, ref: 600, egal: 300 });
     assert.deepEqual([r.force, r.reliques, r.rang].map((v) => (v.toFixed ? Number(v.toFixed(6)) : v)), [2, 1, "S"]);
     assert.equal(preparerNote({ ...P.castorice, stats: {} }, D), null);
+  });
+  ok("note : une équipe qui tombe paie ses essais perdus, comptés sur tous les combats de la case", () => {
+    const x = preparerNote(P.acheron, { ...tout, styles: {} }), t = x.taches.findIndex((y) => y.mode === "chaos"), { m, c } = x.taches[t], L = 3000;
+    const res = x.taches.map((y) => ({ limite: L, l: Array.from({ length: y.n }, (_, i) => (i % 2 ? { v: 0, av: 400, pr: 0.5, p: 40000 } : { v: 1, av: 800, pr: 1, p: 40000 })) }));
+    const attendu = tempsEquipe("chaos", res[t].l, L).reduce((s, v) => s + Math.log(v), 0) / x.taches[t].n;
+    assert.ok(Math.abs(mesuresDe(x, res)[x.mesures[m].cle][c] - attendu) < 1e-3 && attendu > Math.log(1000));
   });
   ok("note : objectifs du guide pour les soutiens, la survie et les attaquants d'appoint ; les atteindre donne S, une stat en trop n'en rachète pas une autre", () => {
     // Les objectifs montrés sont ceux du guide de l'équipe retenue : son propre équipement les atteint.

@@ -1,11 +1,17 @@
 {
-  "version": "1.256.0",
+  "version": "1.257.0",
   "date": "2027-01-01",
   "notes": [
-    "Infos du jeu, Pulls et Classement : nouvelle présentation, avec les grandes illustrations du jeu, sur téléphone et sur ordinateur.",
-    "Note du build : une échelle de E à SSS montre où tu te situes, et des barres te comparent au guide."
+    "Notes des attaquants : une équipe qui tombe avant la fin coûte maintenant le temps de ses essais perdus, comme sur la page Pulls. Les notes des soutiens et des soigneurs ne changent pas. Relance « Noter tous mes builds » : seuls tes attaquants sont rejoués."
   ],
   "historique": [
+    {
+      "version": "1.257.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Notes des attaquants : une équipe qui tombe avant la fin coûte maintenant le temps de ses essais perdus, comme sur la page Pulls. Les notes des soutiens et des soigneurs ne changent pas. Relance « Noter tous mes builds » : seuls tes attaquants sont rejoués."
+      ]
+    },
     {
       "version": "1.256.0",
       "date": "2027-01-01",

@@ -3291,6 +3291,11 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 - Repères communs : panneaux penchés (`--pen`), `.arc` / `.bdo` (en-tête illustré), `.gal` (cartes), `.cat` (onglets), `.tfi` (haut des fiches). Colonne de gauche de 256 px sur ordinateur.
 - Pulls : bannières en panneaux (`.bnr`), meilleur choix illustré, avancement du calcul avant la réponse tant qu'il n'est pas fini.
 
+### 1.257.0 — notes : une équipe qui tombe compte comme sur la page Pulls (01/01/2027)
+- Accord du joueur (01/01/2027). `mesuresDe` (`domain/note.js`) : `tempsEquipe` à la place de `tempsCombat`, sur tous les combats d'une même case.
+- Mesuré sur les mêmes combats, deux comptes, 53 attaquants : 7 lettres changent. Compte du joueur : Castorice S → A, Feixiao SSS → SS, Jade A → B, Archer B → A, Clara C → B. Second compte : Feixiao SSS → S, Dr Ratio C → B. Soutiens et soigneurs identiques : l'épreuve ne compte pas de durée.
+- `banc.pareil` : anciens calculs encore valables pour les notes de l'épreuve (`temoin.mjs --epreuve-pareille`). Le site renvoie ces notes au classement sous le nouveau calcul, sans rejouer un combat (`lireClassement`).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
