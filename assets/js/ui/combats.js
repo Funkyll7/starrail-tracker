@@ -183,11 +183,15 @@ const interrupteur = () => {
 };
 const tete = (b = "", suffixe = "") => `<div class="tit"><button class="ret" data-ar aria-label="${t("Retour")}">‹</button><h2>${esc(nomEtage(V.m, S.saison, S.n))}${suffixe}</h2>${b}</div>`;
 
+/** Ennemi principal d'une moitié, et les faiblesses à afficher avec lui. */
+const adversaire = (p) => { const e = teteDe(p.moitie); return { e, f: (p.moitie.faiblesses && p.moitie.faiblesses.length ? p.moitie.faiblesses : p.niv.faiblesses) || (e ? e.faiblesses : []) }; };
+const faiblesses = (f) => `<div class="fai" aria-label="${t("Faiblesses")}">${f.map((c) => `<span>${img(urlJeu(`icon/element/${ELEM[c][0]}.png`))}${te(ELEM[c][1])}</span>`).join("")}</div>`;
+
 function etage() {
   const l = parties(), max = l[0].niv.cycles || 0, j = S.n.cavaliers ? null : etoilesJeu(V.m, S.saison, S.n);
   const cart = l.map((p, i) => {
-    const e = teteDe(p.moitie), f = (p.moitie.faiblesses && p.moitie.faiblesses.length ? p.moitie.faiblesses : p.niv.faiblesses) || (e ? e.faiblesses : []);
-    return `<article>${img(imgEnnemi(e))}<div><b>${te(e ? e.nom : "?")}</b>${l.length > 1 ? `${t(`Équipe ${i + 1}`)}, ` : ""}${t(`niveau ${p.moitie.niveau || p.niv.niveau || S.n.niveau || "?"}`)}<div class="fai" aria-label="${t("Faiblesses")}">${f.map((c) => `<span>${img(urlJeu(`icon/element/${ELEM[c][0]}.png`))}${te(ELEM[c][1])}</span>`).join("")}</div></div></article>`;
+    const { e, f } = adversaire(p);
+    return `<article>${img(imgEnnemi(e))}<div><b>${te(e ? e.nom : "?")}</b>${l.length > 1 ? `${t(`Équipe ${i + 1}`)}, ` : ""}${t(`niveau ${p.moitie.niveau || p.niv.niveau || S.n.niveau || "?"}`)}${faiblesses(f)}</div></article>`;
   }).join("");
   const obj = objectifs(l), acquis = j ? Math.min(3, V.d === "stellaire" && V.m !== "arbitrage" ? (j.stellaire ? j.stellaire.etoiles : j.tierce ? j.etoiles : 0) || 0 : j.etoiles || 0) : 0;
   // HoYoLAB donne le nombre d'étoiles, pas lesquelles : coche seulement quand elles sont toutes là.
@@ -607,10 +611,10 @@ function composer(garde) {
   const plein = c.every((e) => e.every(Boolean));
   const y = el("dlg").querySelector(".ros") ? el("dlg").querySelector(".ros").scrollTop : 0;
   const persos = [...persosBeta(), ...ctx.compte.listePersos().filter((p) => niveauSim(p)).sort(ordreJeu)];
-  ouvre(`<h3>${t("Choisir mes équipes")}</h3><div class="cpo">${c.map((e, k) => `<div><b>${l.length > 1 ? t(`Équipe ${k + 1}`) : t("Ton équipe")}</b>${e.map((id, j) => { const m = id && membre(id); return `<button data-pl="${k},${j}" aria-pressed="${!!V.place && V.place[0] === k && V.place[1] === j}" aria-label="${m ? `${t("Retirer")} ${esc(m.nom)}` : t("Place libre")}">${m ? img(m.src, "", rar(m)) : "+"}</button>`; }).join("")}</div>`).join("")}</div>
-${plein ? "" : `<input class="plq" id="roq" type="search" value="${esc(V.rq || "")}" placeholder="${t("Nom du personnage")}" aria-label="${t("Nom du personnage")}"><div class="ros">${persos.map((p) => { const m = membre(p.id); return `<button data-ch="${esc(p.id)}" ${pris.has(p.id) || gens.has(personneDe(p)) ? "disabled" : ""}>${img(m.src, "", rar(m))}${badgeBeta(p)}<span>${esc(m.nom)}${Number(m.gid) >= 8000 && Number(m.gid) < 9000 && p.voie ? `<small>${t(p.voie)}</small>` : ""}</span></button>`; }).join("")}</div>`}
+  ouvre(`<h3>${t("Choisir mes équipes")}</h3><div class="cpo${plein ? " fini" : ""}">${c.map((e, k) => { const x = adversaire(l[k]); return `<div><b>${l.length > 1 ? t(`Équipe ${k + 1}`) : t("Ton équipe")}</b><div class="adv">${img(imgEnnemi(x.e))}<span>${te(x.e ? x.e.nom : "?")}</span>${faiblesses(x.f)}</div>${e.map((id, j) => { const m = id && membre(id); return `<button data-pl="${k},${j}" aria-pressed="${!!V.place && V.place[0] === k && V.place[1] === j}" aria-label="${m ? `${t("Retirer")} ${esc(m.nom)}` : t("Place libre")}">${m ? `${img(m.src, "", rar(m))}<span>${esc(m.nom)}</span>` : "+"}</button>`; }).join("")}</div>`; }).join("")}</div>
+<input class="plq" id="roq" type="search" value="${esc(V.rq || "")}" placeholder="${t("Nom du personnage")}" aria-label="${t("Nom du personnage")}"><div class="ros">${persos.map((p) => { const m = membre(p.id); return `<button data-ch="${esc(p.id)}" ${plein || pris.has(p.id) || gens.has(personneDe(p)) ? "disabled" : ""}>${img(m.src, "", rar(m))}${badgeBeta(p)}<span>${esc(m.nom)}${Number(m.gid) >= 8000 && Number(m.gid) < 9000 && p.voie ? `<small>${t(p.voie)}</small>` : ""}</span></button>`; }).join("")}</div>
 <div class="cpb">${R && !plein ? `<button class="lien" data-rj>${t("Reprendre mes équipes en jeu")}</button>` : ""}${trouve() && !plein ? `<button class="lien" data-rt>${t("Reprendre les équipes trouvées")}</button>` : ""}${pris.size ? `<button class="lien" data-vi>${t("Tout enlever")}</button>` : ""}</div>
-${plein ? `<button class="go" data-te>${t("Jouer 100 combats")}</button>` : ""}`, { garde, annule: true });
+<button class="go" data-te ${plein ? "" : "disabled"}>${t("Jouer 100 combats")}</button>`, { garde, annule: true, plein: true });
   const r = el("dlg").querySelector(".ros");
   if (r) { filtrerRoster(); r.scrollTop = y; }
 }
