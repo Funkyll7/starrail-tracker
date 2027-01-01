@@ -215,7 +215,12 @@ export class BancAvenir {
     const paires = (min) => attaquants.map((a) => [a, Array.from({ length: this.nb }, (_, k) => [mieux(this.sans, k, a), mieux(this.surs(this.avec.get(X), min), k, a)]).filter((x) => x[0] && x[1])]);
     const flou = new Set(paires(1).flatMap(([, l]) => l.flat()).filter((e) => e.l.length < 3));
     for (const m of [1, 2]) await this.completer([...flou].filter((e) => 3 - e.l.length === m), m);
-    for (const [a, l] of paires(3)) { const x = l.sort((p, q) => retard(p) - retard(q))[0]; if (x && x[1].t < x[0].t) T.push([a, x]); }
+    for (const [a, l] of paires(3)) {
+      const x = l.sort((p, q) => retard(p) - retard(q))[0]; if (!x) continue;
+      // Son équipe avec X compte d'autres attaquants du compte : X n'apporte que ce qu'elle gagne sur la meilleure équipe d'un d'entre eux.
+      const s = x[1].membres.filter((y) => attaquants.includes(y)).map((y) => mieux(this.sans, x[0].k, y)).filter(Boolean).sort((p, q) => p.t - q.t)[0];
+      if (x[1].t < s.t) T.push([a, [s, x[1]]]);
+    }
     const r = await this.finale(T.flatMap((x) => x[1]), n);
     return T.map(([a], i) => { const d = r[2 * i].map((x, q) => x - r[2 * i + 1][q]), m = moyenne(d), et = Math.sqrt(d.reduce((s, y) => s + (y - m) ** 2, 0) / (n - 1) / n); return [a, m > 1.5 * et ? 1 - Math.exp(-m) : 0, T[i][1][1].membres.filter((y) => attaquants.includes(y))]; })
       .filter((x) => x[1] >= 0.03).sort((x, y) => y[1] - x[1]);

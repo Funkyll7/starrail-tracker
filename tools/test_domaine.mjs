@@ -813,6 +813,9 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     b.avec = new Map([["x", [e(0, "exbc", 2), e(1, "exbc", 1.1)]]]);
     b.finale = async (l) => l.map((y) => Array(8).fill(y.t));
     const [[a, v]] = await b.aide("x", ["e"]);
+    b.avec = new Map([["x", [e(1, "axbc", 0.9), e(1, "aexc", 0.9)]]]);
+    const r = await b.aide("x", ["a", "e"]), g = Math.round((1 - Math.exp(-0.1)) * 100);
+    ok("Pulls : un attaquant d'appoint ne fait pas gagner de points à l'équipe d'un meilleur", () => assert.deepEqual(r.map((y) => [y[0], Math.round(y[1] * 100)]), [["a", g], ["e", g]]));
     ok("Pulls : un attaquant ne compte que sur le nœud où il jouerait, pas là où il est loin des autres", () => assert.deepEqual([a, Math.round(v * 100)], ["e", 10], "nœud 1 (10 %), pas nœud 0 (63 %)"));
   }
   ok("Pulls : écart dans le bruit = même place ; aucun gain = dernier", () => {
