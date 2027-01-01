@@ -123,7 +123,7 @@ function bande() {
   const b = el("bnn"), avant = b.hidden;
   if (!tache && !cartes) { b.hidden = true; return; }
   const fond = tache && tache.places ? avancePlaces() : null; // les lettres sont prêtes : il ne reste que le classement
-  if (fond && !cartes) b.innerHTML = `<span>${t("Tes lettres sont prêtes")}<small>${t(`Le classement continue en arrière-plan : ${nb(fond.i)} sur ${nb(fond.n)}`)}</small></span><b>${t("Voir")}</b><i style="width:${fond.av}%"></i>`;
+  if (fond && !cartes) b.innerHTML = `<span>${t("Tes notes sont prêtes")}<small>${t(`Le classement continue en arrière-plan : ${nb(fond.i)} sur ${nb(fond.n)}`)}</small></span><b>${t("Voir")}</b><i style="width:${fond.av}%"></i>`;
   else if (tache && !fond) {
     const n = tache.ids.length, av = ((tache.i + tache.part) / n) * 100, reste = tache.duree ? Math.max(0, tache.duree * (1 - av / 100)) : 0;
     b.innerHTML = `<span>${t("Notes :")} ${pct(Math.min(99, Math.round(av)))}<small>${te(tache.nom)}${n > 1 ? `, ${nb(tache.i + 1)} / ${nb(n)}` : ""}${reste ? `, ${minutes(reste)}` : ""}</small></span><b>${t("Voir")}</b><i style="width:${av}%"></i>`;
@@ -213,7 +213,7 @@ export async function feuilleNotes(ctx) {
   const titre = `<h3>${t("Noter tous mes builds")}</h3>`, montre = (h, garde = false) => { ouvre(titre + h, { garde, apres: () => { vuLot = false; } }); vuLot = true; };
   if (tache && tache.places) {
     const f = avancePlaces();
-    montre(`<p><b>${t("Tes lettres sont prêtes.")}</b></p><p>${t(`Le classement continue en arrière-plan : ${nb(f.i)} sur ${nb(f.n)}`)}</p><div class="bar"><i data-barre="rang" style="width:${f.av}%"></i></div>
+    montre(`<p><b>${t("Tes notes sont prêtes.")}</b></p><p>${t(`Le classement continue en arrière-plan : ${nb(f.i)} sur ${nb(f.n)}`)}</p><div class="bar"><i data-barre="rang" style="width:${f.av}%"></i></div>
 <p class="q">${t("Le site joue encore des combats pour tes places au classement. Si le téléphone met la page en pause, il reprendra là où il en était.")}</p><button class="sec" data-nst>${t("Arrêter")}</button>`, el("dlg").open);
     return;
   }

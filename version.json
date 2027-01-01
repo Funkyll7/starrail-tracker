@@ -1,10 +1,17 @@
 {
-  "version": "1.254.1",
+  "version": "1.254.2",
   "date": "2027-01-01",
   "notes": [
-    "Notes en cartes : seules les notes à jour sont montrées. Après une mise à jour du site, une ancienne note pouvait encore sortir en carte. Et un personnage ajouté pendant le calcul du classement attend maintenant sa vraie lettre avant de s'ouvrir."
+    "Noter tous mes builds : une fois tes notes prêtes, le site dit clairement que seul le classement continue en arrière-plan, avec son propre avancement."
   ],
   "historique": [
+    {
+      "version": "1.254.2",
+      "date": "2027-01-01",
+      "notes": [
+        "Noter tous mes builds : une fois tes notes prêtes, le site dit clairement que seul le classement continue en arrière-plan, avec son propre avancement."
+      ]
+    },
     {
       "version": "1.254.1",
       "date": "2027-01-01",
