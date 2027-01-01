@@ -872,6 +872,7 @@ dialog.arr[open] { display:grid;grid-template-rows:auto minmax(0,1fr) auto;justi
 .n .tls>.plq { max-width:460px } #kfl { display:grid;gap:14px }
 .n .vis { position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--cie);color:#fff;font-weight:800 } .n .vis s { text-decoration:none } .n .vis img { position:absolute;inset:0;width:100%;height:100%;object-fit:cover }
  .n .gri u.ui { background:none;padding:0;right:2px;top:3px } .n .gri u .ins { height:34px }
+ .n .gri .nt { position:relative;display:block;height:0 } .n .gri .nt .ins { position:absolute;right:3px;bottom:3px;height:32px;filter:drop-shadow(0 1px 3px #000c) }
 .n .cli { display:flex;align-items:center;gap:12px } .n .cli .vis { width:52px;height:52px;font-size:20px;box-shadow:0 0 0 2px var(--or) } .n .cli p { margin:0;font-size:15px } .n .cli p b { font-size:18px } #dlg .cli .vis { width:72px;height:72px;font-size:28px } #dlg .cli p b { display:block;font-size:22px;color:var(--enc) } .n .cli .lien { min-height:36px;margin-right:10px }
 
 .n .pod { list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:6px;align-items:end } .n .pod li { display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;min-width:0;line-height:1.2 } .n .pod .m1 { order:2 } .n .pod .m2 { order:1 } .n .pod .m3 { order:3 }

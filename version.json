@@ -1,10 +1,17 @@
 {
-  "version": "1.256.1",
+  "version": "1.257.0",
   "date": "2027-01-01",
   "notes": [
-    "Choisir mes équipes : les personnages 4★ ont maintenant un fond violet, et plus le doré des 5★."
+    "La note du build s'affiche sur l'icône de chaque personnage, en bas à droite du portrait. Une note à refaire ne s'affiche pas."
   ],
   "historique": [
+    {
+      "version": "1.257.0",
+      "date": "2027-01-01",
+      "notes": [
+        "La note du build s'affiche sur l'icône de chaque personnage, en bas à droite du portrait. Une note à refaire ne s'affiche pas."
+      ]
+    },
     {
       "version": "1.256.1",
       "date": "2027-01-01",
