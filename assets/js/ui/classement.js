@@ -58,7 +58,8 @@ async function lire(cle) {
 
 /* ---------------------------------- écran ---------------------------------- */
 
-const onglets = () => `<div class="ong">${CATS.map((c) => `<button data-kc="${c}" aria-pressed="${V.cat === c}">${t(NOM_CAT[c])}</button>`).join("")}</div>`;
+/** Les quatre catégories et la règle de celle qui est choisie : en ligne sur téléphone, dans la colonne de gauche sur ordinateur. */
+const onglets = () => `<nav class="cat" aria-label="${t("Classement")}">${CATS.map((c) => `<button data-kc="${c}" aria-pressed="${V.cat === c}"><span>${t(NOM_CAT[c])}</span></button>`).join("")}</nav><p class="q">${t(REGLE[V.cat])}</p>`;
 const connecte = () => ctx.nuage.configure;
 /** Bandeau du haut : se connecter, participer, ou rien quand c'est déjà fait. */
 function participer() {
@@ -70,22 +71,21 @@ function participer() {
 }
 function case_(k) {
   const p = D.P[k], x = L && L.premiers && L.premiers[`${k} ${V.cat}`], C = classementLu(), moi = C && C.places && C.places[`${k} ${V.cat}`];
-  return `<button data-kp="${k}"><span class="im r${p.rarete}">${img(portrait(k), "", "", true)}</span><img class="el" src="${urlElement(ELEM_JEU[p.element])}" alt="">${moi ? `<u${moi.place < 4 ? ' class="ui"' : ""} aria-label="${t("Ta place")} ${nb(moi.place)}">${insigne(moi.place) || rangEn(moi.place)}</u>` : ""}<span class="no">${nom(k)}</span><small>${x ? `<span class="tet1">${visage(x.photo, x.pseudo)}<b>${esc(x.pseudo)}</b></span>` : L && L.premiers ? t("Place libre") : ""}</small></button>`;
+  return `<button data-kp="${k}"><span class="im r${p.rarete}">${img(portrait(k), "", "", true)}</span><img class="el" src="${urlElement(ELEM_JEU[p.element])}" alt="">${moi ? `<u${moi.place < 4 ? ' class="ui"' : ""} aria-label="${t("Ta place")} ${nb(moi.place)}">${insigne(moi.place) || rangEn(moi.place)}</u>` : ""}<span class="no"><b>${nom(k)}</b><small>${x ? `${visage(x.photo, x.pseudo)}<span>${esc(x.pseudo)}</span>` : L && L.premiers ? t("Place libre") : ""}</small></span></button>`;
 }
 function grilles() {
   const q = norm(V.q), l = Object.keys(D.P).filter((k) => !q || norm(`${t(nomPerso(D.P[k]))} ${D.P[k].nomEn}`).includes(q)), miens = new Set(ctx.compte.listePersos().map(kitDe));
   const recents = (a, b) => D.P[b].rarete - D.P[a].rarete || (Number(D.P[b].id) % 8000) - (Number(D.P[a].id) % 8000);
   return [["Tes personnages", l.filter((k) => miens.has(k))], [miens.size ? "Les autres personnages" : "Tous les personnages", l.filter((k) => !miens.has(k))]].filter(([, x]) => x.length)
-    .map(([n, x]) => `<section class="pub"><h3>${t(n)}</h3><div class="gri">${x.sort(recents).map(case_).join("")}</div></section>`).join("") || `<p class="vid0">${t("Rien ne correspond.")}</p>`;
+    .map(([n, x]) => `<h3>${t(n)}</h3><div class="gal g-places">${x.sort(recents).map(case_).join("")}</div>`).join("") || `<p class="vid0">${t("Rien ne correspond.")}</p>`;
 }
-/** Bandeau du haut : l'illustration du jeu à droite, le titre à gauche. */
-const entete = (id, titre, sous, retour) => `<header class="clh"><img class="art" src="${urlJeu(`image/character_portrait_hd/${id}.png`)}" alt="" decoding="async"><button class="ret ret2" ${retour} aria-label="${t("Retour")}">‹</button><div><h2>${titre}</h2><p>${sous}</p></div></header>`;
-const accueil = () => `<div class="inf tls pus cla3 clac">${entete("1506", t("Classement"), t("Choisis un personnage et vois qui a le meilleur build parmi les joueurs de Layrical."), 'data-na="base"')}
-${participer()}${onglets()}<p class="q">${t(REGLE[V.cat])}</p>
-<input class="plq" id="kfq" type="search" value="${esc(V.q)}" placeholder="${t("Chercher")}" aria-label="${t("Chercher")}"><div id="kfl">${grilles()}</div></div>`;
+/** Bandeau du haut : l'illustration du jeu derrière le titre. */
+const entete = (id, titre, sous, retour) => `<header class="bdo"><span class="fo" aria-hidden="true">${img(urlJeu(`image/character_portrait_hd/${id}.png`))}</span><button class="ret" ${retour} aria-label="${t("Retour")}">‹</button><div><h2>${titre}</h2>${sous ? `<p>${sous}</p>` : ""}</div></header>`;
+const accueil = () => `<div class="arc acp acl">${entete("1506", t("Classement"), t("Choisis un personnage et vois qui a le meilleur build parmi les joueurs de Layrical."), 'data-na="base"')}
+<aside>${participer()}${onglets()}<input class="plq" id="kfq" type="search" value="${esc(V.q)}" placeholder="${t("Chercher")}" aria-label="${t("Chercher")}"></aside><div id="kfl">${grilles()}</div></div>`;
 
 const chiffre = (k, v) => (ENTIER.has(k) ? nb(v) : pct(nb(v, 1)));
-const stats = (x) => `<span class="cls">${STATS.filter((k) => Number.isFinite(x[k])).map((k) => `<span>${t(NOMS[k])} <b>${chiffre(k, x[k])}</b></span>`).join("")}${Number.isFinite(x.utiles) ? `<span>${t("Améliorations utiles")} <b>${nb(x.utiles)}</b></span>` : ""}</span>`;
+const stats = (x) => `<span class="cls">${STATS.filter((k) => Number.isFinite(x[k])).map((k) => `<span>${t(NOMS[k])} <b>${chiffre(k, x[k])}</b></span>`).join("")}${Number.isFinite(x.utiles) ? `<span class="ut">${t("Améliorations utiles")} <b>${nb(x.utiles)}</b></span>` : ""}</span>`;
 /** Les eidolons et le cône réels, seulement là où ils comptent. */
 const vrai = (x) => (V.cat === "libre" ? ` <small>E${Number(x.eidolon)}${x.cone ? ` ${img(urlCone(x.cone))} S${Number(x.s)}` : ""}</small>` : "");
 const toi = (x) => (x.moi ? ` <em>${t("Toi")}</em>` : "");
@@ -114,10 +114,9 @@ function maPlace(k) {
 function fiche(k) {
   const p = D.P[k], l = L && L.listes[`${k} ${V.cat}`], suite = l ? l.slice(3) : [];
   const vide = !connecte() ? "" : L && L.erreur ? "" : !l ? `<p class="att">${t("Chargement…")}</p>` : `${podium(l)}${l.length ? "" : `<p class="vid0">${t("Personne n'est encore classé dans cette catégorie.")}</p>`}`;
-  return `<div class="inf tls pus cla3">${entete(p.id, nom(k), t(REGLE[V.cat]), "data-kh")}
-${onglets()}
-<div class="clg"><div>${vide}</div><div>${maPlace(k)}
-${suite.length ? `<ol class="cll" start="4">${suite.map(ligne).join("")}</ol>` : ""}</div></div>
+  return `<div class="arc acp acl aclp">${entete(p.id, nom(k), "", "data-kh")}
+<aside>${onglets()}</aside><div class="podi">${vide}</div><div class="mien">${maPlace(k)}</div>
+${suite.length ? `<ol class="cll" start="4">${suite.map(ligne).join("")}</ol>` : ""}
 <details class="tlx"><summary>${t("Comment c'est calculé")}</summary><ul class="tlm"><li>${t("Le personnage joue les mêmes combats pour tout le monde, avec les mêmes alliés, dans les 4 modes.")}</li>
 <li>${t("100 % : aussi vite que l'équipement conseillé par le guide, en E0 avec son cône S1. 120 % : 20 % plus vite. Un écart d'un point n'est pas sûr.")}</li>
 ${role({ id: k, voie: p.voie }) === "attaquant" ? "" : `<li>${t("Un soutien ou un soigneur est classé sur les DGT qu'il apporte à son équipe. S'il se joue de plusieurs façons, sa meilleure équipe est gardée.")}</li>`}

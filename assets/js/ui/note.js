@@ -32,10 +32,19 @@ export function brancherNotes(c) {
 }
 const notes = () => (compte && compte.data.notesBuild) || {};
 // Arrondi au point : rejouée sur d'autres graines, la mesure bouge d'environ 1 point (Castorice, Luciole).
-/** Ce qu'il faut pour chaque lettre ; la sienne ressort. */
-const echelle = ({ rang, role }) => `<ul class="ech">${seuilsDe(role).map((s, i) => `<li${RANGS[i] === rang ? ' aria-current="true"' : ""}>${insigne(RANGS[i], RANGS[i])}<b>${p100(s)}</b></li>`).join("")}</ul>`;
-const valeur = (k, v) => (["hp", "atk", "def", "spd"].includes(k) ? nb(v) : pct(nb(v, 1)));
 const p100 = (v) => pct(Math.round(v * 100));
+/** Les lettres de E à SSS, ce qu'il faut pour chacune, et un curseur là où se trouve cette note. */
+function echelle(x) {
+  const v = valeurDe(x), bas = [0.5, ...[...seuilsDe(x.role)].reverse()], i = RANGS.length - 1 - RANGS.indexOf(x.rang), haut = bas[i + 1] || bas[i] + 0.05;
+  const part = (i + Math.min(0.9, Math.max(0.1, (v - bas[i]) / (haut - bas[i])))) / bas.length;
+  return `<div class="ech"><b class="cur" style="left:${(part * 100).toFixed(1)}%">${p100(v)}</b><ol>${bas.map((s, k) => { const r = RANGS[RANGS.length - 1 - k]; return `<li${r === x.rang ? ' aria-current="true"' : ""}>${insigne(r, r)}<span>${k ? p100(s) : ""}</span></li>`; }).join("")}</ol></div>`;
+}
+/** Barres comparées au guide : [nom, ce qui s'affiche, part du guide (1 : autant que lui), précision]. Le trait marque le guide, au même endroit sur toutes. */
+function barres(l) {
+  const max = Math.max(1.25, ...l.map(([, , v]) => v || 0));
+  return `<div class="brs">${l.map(([n, a, v, plus = ""]) => `<div><span>${n}</span><b>${a}</b><i style="--v:${((Math.max(0, v || 0) / max) * 100).toFixed(1)}%;--u:${(100 / max).toFixed(1)}%"></i>${plus ? `<small>${plus}</small>` : ""}</div>`).join("")}</div>`;
+}
+const valeur = (k, v) => (["hp", "atk", "def", "spd"].includes(k) ? nb(v) : pct(nb(v, 1)));
 
 export const chargerBanc = async () => {
   let persos, cones, styles;
@@ -279,7 +288,7 @@ function blocClassement(ctx, p) {
   if (C.erreur) return `${titre}<p>${t("Le classement n'a pas pu être chargé.")}</p><button class="lien" data-cre>${t("Réessayer")}</button>`;
   if (!C.pseudo) return `${titre}<p>${t("Compare tes personnages à ceux des joueurs de Layrical qui participent.")}</p><button class="lien" data-cin>${t("Participer")}</button>`;
   const l = CATS.map((c) => [c, C.places[`${kitDe(p)} ${c}`]]).filter(([, x]) => x);
-  return `${titre}${l.length ? `<table class="tlt">${l.map(([c, x]) => `<tr><th scope="row">${t(NOM_CAT[c])}</th><td><b>${rangEn(x.place)}</b> ${t(`sur ${nb(x.total)}`)}</td></tr>`).join("")}</table>` : `<p>${!importe(p) ? t("Ses statistiques sont remplies à la main : il n'entre pas au classement.") : t("Calcule sa note pour connaître ses places.")}</p>`}<button class="lien" data-cli>${t("Voir le classement")}</button> <button class="lien" data-cin>${t("Mon inscription")}</button>`;
+  return `${titre}${l.length ? `<ul class="plc">${l.map(([c, x]) => `<li><span>${t(NOM_CAT[c])}</span>${insigne(x.place, rangEn(x.place)) || `<b>${rangEn(x.place)}</b>`}<small>${t(`sur ${nb(x.total)}`)}</small></li>`).join("")}</ul>` : `<p>${!importe(p) ? t("Ses statistiques sont remplies à la main : il n'entre pas au classement.") : t("Calcule sa note pour connaître ses places.")}</p>`}<button class="lien" data-cli>${t("Voir le classement")}</button> <button class="lien" data-cin>${t("Mon inscription")}</button>`;
 }
 export const NOM_CAT = { e0s0: "E0S0", e0s1: "E0S1", e2s1: "E2S1", libre: "Sans limite" };
 /** Recharge la feuille si elle montre encore ce personnage. */
@@ -338,18 +347,19 @@ export function feuilleNote(ctx, p, apres) {
   vu = p.id;
   const x = noteDe(p), obj = !!(x ? x.objectifs : objectifsDe(p, REF)), ici = tache && tache.id === p.id, refaire = aCalculer(ctx, p), epr = obj && !!STY[kitDe(p)];
   const suite = !!(x && x.styles && x.styles.length > 1), avec = (s) => s.equipe.filter((k) => k !== kitDe(p)).map((k) => esc(NOMS[k] || k)).join(", ");
-  const res = x ? `<div class="nob" data-rang="${x.rang}">${insigne(x.rang, `${t("Rang")} ${x.rang}`)}<p>${sens(x)}</p></div>
-${x.epreuve || suite ? `<h4>${t(suite ? "Selon son équipe" : "Son équipe")}</h4><table class="tlt">${x.styles.map((s, i) => `<tr${suite && i === x.style ? ' class="top"' : ""}><th scope="row">${s.nom ? `${t(s.nom)} : ` : ""}${avec(s)}</th><td><b>${p100(s.v)}</b></td></tr>`).join("")}</table>${suite ? `<p class="q">${t("Il peut se jouer de plusieurs façons. La meilleure note est gardée.")}</p>` : ""}` : ""}
-${obj && x.epreuve ? `<h4>${t("Objectifs du guide, pour t'aider")}</h4>` : ""}${obj ? `<table class="tlt">${x.objectifs.l.map(([k, v, vise]) => `<tr><th scope="row">${t(STATS[k])}</th><td><b>${v == null ? t("non lue") : valeur(k, v)}</b> ${t(`visé ${valeur(k, vise)}`)}</td></tr>`).join("")}</table>` : ""}${conseil((STY[kitDe(p)] || []).find((s) => `${s.equipe}` === `${((x.styles || [])[x.style] || {}).equipe}`))}
-<h4>${t("Sa note en combat")}</h4>
-<table class="tlt">${x.axes ? `<tr><th scope="row">${t("Appui : les DGT de l'équipe")}</th><td><b>${p100(x.axes[0])}</b></td></tr><tr><th scope="row">${t("Survie : la force d'ennemi tenue")}</th><td><b>${p100(x.axes[1])}</b></td></tr>` : ""}<tr><th scope="row">${t("Reliques, niveau et traces")}</th><td><b>${p100(x.reliques)}</b></td></tr><tr><th scope="row">${t("Avec ton cône et tes eidolons")}</th><td><b>${p100(x.force)}</b></td></tr><tr><th scope="row">${t("Améliorations utiles")}</th><td><b>${nb(x.utiles)}</b></td></tr></table>
+  const res = x ? `<p class="sen">${sens(x)}</p>
 <h4>${t(obj && !x.epreuve ? "La lettre selon les objectifs du guide" : "La lettre selon la note des reliques")}</h4>${echelle(x)}
-<p class="q">${t("100 % : l'équipement du guide. 50 % ou moins : le même personnage niveau 80, traces débloquées, mais sans aucune relique. Un écart de deux ou trois points n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.")}${x.vieux ? ` <b>${t("Ce build ou le simulateur a changé depuis : relance le calcul.")}</b>` : ""}</p>` : `<p>${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
+<h4>${t("Sa note en combat")}</h4>
+${barres([...(x.axes ? [[t("Appui : les DGT de l'équipe"), p100(x.axes[0]), x.axes[0]], [t("Survie : la force d'ennemi tenue"), p100(x.axes[1]), x.axes[1]]] : []), [t("Reliques, niveau et traces"), p100(x.reliques), x.reliques], [t("Avec ton cône et tes eidolons"), p100(x.force), x.force], ...(x.ref ? [[t("Améliorations utiles"), nb(x.utiles), x.utiles / x.ref, t(`Les sous-statistiques qui lui servent. L'équipement du guide en a ${nb(x.ref)}.`)]] : [])])}
+<p class="q rpr">${t("Le trait : l'équipement du guide, 100 %.")}</p>
+${x.epreuve || suite ? `<h4>${t(suite ? "Selon son équipe" : "Son équipe")}</h4><table class="tlt">${x.styles.map((s, i) => `<tr${suite && i === x.style ? ' class="top"' : ""}><th scope="row">${s.nom ? `${t(s.nom)} : ` : ""}${avec(s)}</th><td><b>${p100(s.v)}</b></td></tr>`).join("")}</table>${suite ? `<p class="q">${t("Il peut se jouer de plusieurs façons. La meilleure note est gardée.")}</p>` : ""}` : ""}
+${obj ? `<h4>${t("Objectifs du guide, pour t'aider")}</h4>${barres(x.objectifs.l.map(([k, v, vise]) => [t(STATS[k]), `${v == null ? t("non lue") : valeur(k, v)} <small>${t(`visé ${valeur(k, vise)}`)}</small>`, v / vise]))}` : ""}${conseil((STY[kitDe(p)] || []).find((s) => `${s.equipe}` === `${((x.styles || [])[x.style] || {}).equipe}`))}
+<p class="q">${t("50 % ou moins : le même personnage niveau 80, traces débloquées, mais sans aucune relique. Un écart de deux ou trois points n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.")}</p>${x.vieux ? `<p class="er">${t("Ce build ou le simulateur a changé depuis : relance le calcul.")}</p>` : ""}` : `<p class="sen">${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
   const action = ici ? `<p>${t("Calcul en cours. Tu peux continuer à utiliser le site.")}</p><div class="bar"><i data-barre style="width:${tache.part * 100}%"></i></div>`
     : tache && tache.ids.includes(p.id, tache.i + 1) ? `<p>${t("Dans la file : son tour arrive.")}</p>`
       : !aDesStats(p) ? `<p>${t("Ses statistiques n'ont pas encore été lues : importe ton compte, ou remplis-les à la main.")}</p>`
         : !refaire ? "" : `<button class="go" data-nog>${t(x ? "Recalculer la note" : "Calculer la note")}</button>`;
-  ouvre(`<h3>${t("Note du build")} ${te(p.nom)}</h3>${res}${action}${blocClassement(ctx, p)}<details class="tlx"><summary>${t("Comment c'est calculé")}</summary><ul class="tlm">
+  ouvre(`<div class="tfi nbt r${p.rarete || 5}">${img(urlJeu(`image/character_portrait_hd/${p.gameId}.png`))}<div><p>${t("Note du build")}</p><h3>${te(p.nom)}</h3>${x ? insigne(x.rang, `${t("Rang")} ${x.rang}`) : ""}</div></div>${res}${action}${blocClassement(ctx, p)}<details class="tlx"><summary>${t("Comment c'est calculé")}</summary><ul class="tlm">
 <li>${t("Équipement de référence : niveau 80, sans eidolon pour un 5★, avec le cône et les reliques du guide et 26 améliorations de sous-statistiques au plus.")}</li>
 <li>${t(epr && x && x.axes ? "Son équipe joue les mêmes combats avec l'équipement du guide, puis avec le tien. Sa note est la moyenne de deux parts. Appui : les DGT de toute l'équipe. Survie : jusqu'à quelle force d'ennemi l'équipe reste debout. Sans aucune relique, il aurait 50 % ou moins." : epr ? "Son équipe joue deux fois le même combat : une fois avec l'équipement du guide, une fois avec le tien. Le site compare les DGT de toute l'équipe : ses bonus et ses propres DGT. Sans aucune relique, il aurait 50 % ou moins." : "Son équipe est la meilleure de la tier list dans chacun des 4 modes. Ses alliés et les ennemis sont les mêmes pour tous les joueurs.")}</li>
 ${epr || STY[kitDe(p)] ? `<li>${t("Ses équipes viennent des guides HoYoLAB et des équipes vraiment jouées (Prydwen). Chacune a sa propre référence.")}</li>` : ""}
