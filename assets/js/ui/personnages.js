@@ -25,7 +25,7 @@ import { competencesNiveaux, NIVEAU_MAX_COMP } from "../domain/sim/eidolons.js";
 import { listeBuilds, copierBuild } from "../domain/sim/builds.js";
 import { importer } from "./liaison.js";
 import { insigne } from "./insigne.js";
-import { chargerBanc, notable, noteDe, feuilleNote, lancerNote, gesteClassement } from "./note.js";
+import { chargerBanc, notable, noteDe, carteEnAttente, feuilleNote, lancerNote, gesteClassement } from "./note.js";
 import { cadrage } from "./cadrages.js";
 import { persosBeta } from "../domain/beta.js";
 
@@ -98,8 +98,8 @@ const garde = (x) => (!V.voie || x.voie === V.voie) && (trouve(x, V.q) || (!V.co
 const vus = () => triePersos(persos().filter((p) => (!V.el || p.element === V.el) && garde(p)), V.tri);
 const vignette = (p) => img(urlPerso(p, "icon") || "", "", `im r${p.rarete === 4 ? 4 : 5}`, true);
 
-/** Lettre de la note du build, en bas à droite du portrait. Rien sans note, ni si le build a changé depuis. */
-const lettre = (p) => { const x = notable(p) ? noteDe(p) : null; return x && !x.vieux ? `<span class="nt">${insigne(x.rang, `${t("Note du build")} ${x.rang}`)}</span>` : ""; };
+/** Lettre de la note du build, en bas à droite du portrait. Rien sans note, ni si le build a changé depuis, ni avant l'ouverture de sa carte. */
+const lettre = (p) => { const x = notable(p) && !carteEnAttente(p) ? noteDe(p) : null; return x && !x.vieux ? `<span class="nt">${insigne(x.rang, `${t("Note du build")} ${x.rang}`)}</span>` : ""; };
 const grille = () => {
   const l = vus();
   return `<div class="gri">${l.map((p) => `<button data-pp="${esc(p.id)}" ${p.beta ? 'class="be"' : ""} ${A.pc && p.id === V.cur ? 'aria-current="true"' : ""}>${vignette(p)}${badgeBeta(p)}${p.element ? `<img class="el" src="${urlElement(p.element)}" alt="${te(ELEMENTS[p.element]?.nom)}">` : ""}${p.nonLu ? "" : `<u>E${p.eidolon || 0}</u>`}${lettre(p)}<span class="no">${te(p.nom)}</span></button>`).join("")}${!l.length && persos().length ? `<p class="vid0">${t("Aucun personnage ne correspond.")}</p>` : ""}${V.el || V.q || V.voie ? "" : `<button class="aj" data-aj><span class="im">+</span><span class="no">${t("Ajouter")}</span></button>`}</div>`;
@@ -144,7 +144,7 @@ const nomBuild = (p, b) => (!b || b.id === "reliques" ? "" : b.id === "guide" ? 
 const exDe = (p) => J.ex[idDe(p)] || (p.exJeu && p.exJeu.nom ? p.exJeu : null); // Ex plus récent que le site : nom et texte de l'import
 
 const oDetails = (p) => {
-  const s = statsDe(p), c = coneDe(p.cone), e = p.eidolon || 0, note = notable(p) ? noteDe(p) : null, sets = p.sets || [], choisi = p.buildChoisi && p.buildChoisi !== "reliques" ? listeBuilds(p).find((b) => b.id === p.buildChoisi) : null;
+  const s = statsDe(p), c = coneDe(p.cone), e = p.eidolon || 0, note = notable(p) && !carteEnAttente(p) ? noteDe(p) : null, sets = p.sets || [], choisi = p.buildChoisi && p.buildChoisi !== "reliques" ? listeBuilds(p).find((b) => b.id === p.buildChoisi) : null;
   const K = ["hp", "atk", "def", "spd", "cr", "cd", "dmg", "brk", "ehr", "res", "err", s.elation > 0 || p.voie === "Allégresse" ? "elation" : "heal"];
   return `<div class="vue0" data-gl><button class="niv" data-nv aria-label="${t("Changer le niveau")}">${t("Niv.")} <b>${p.niveau || 80}</b>${CRAYON}</button><span class="eto">${etoiles(p.rarete)}</span></div>
 <div class="bui"><button data-tb="1">${p.cone ? `${img(urlCone(p.cone.idJeu || p.cone.nom))}<span><small>${t("Cône")}, S${p.cone.s || 1}</small><em>${te(c ? c.nom : p.cone.nom)}</em></span>` : `<span><small>${t("Cône")}</small>${t("Aucun")}</span>`}</button><button data-tb="4" class="ei"><small>${t("Eidolons")}</small><span class="pip">${[1, 2, 3, 4, 5, 6].map((k) => `<i class="${k <= e ? "on" : ""}"></i>`).join("")}</span><b>${p.nonLu && p.eidolon == null ? "?" : e}/6${p.exEidolon === true ? " + Ex" : ""}</b></button><button data-tb="2" class="re">${sets.length ? sets.slice(0, 3).map((x) => `<span class="un">${img(urlSet(x.nom))}<span><em>${te((setDe(x.nom) || x).nom)}</em><small>${t(`${x.n} pièces`)}</small></span></span>`).join("") : t("Aucune relique")}</button></div>

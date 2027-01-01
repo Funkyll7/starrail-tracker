@@ -1,10 +1,17 @@
 {
-  "version": "1.257.0",
+  "version": "1.257.1",
   "date": "2027-01-01",
   "notes": [
-    "La note du build s'affiche sur l'icône de chaque personnage, en bas à droite du portrait. Une note à refaire ne s'affiche pas."
+    "La nouvelle lettre d'un personnage ne s'affiche sur son icône qu'une fois sa carte ouverte, pour garder la surprise."
   ],
   "historique": [
+    {
+      "version": "1.257.1",
+      "date": "2027-01-01",
+      "notes": [
+        "La nouvelle lettre d'un personnage ne s'affiche sur son icône qu'une fois sa carte ouverte, pour garder la surprise."
+      ]
+    },
     {
       "version": "1.257.0",
       "date": "2027-01-01",

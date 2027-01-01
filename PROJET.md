@@ -3297,6 +3297,9 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 ### 1.257.0 — la note sur l'icône des personnages (01/01/2027, choix de Funkyll)
 - Page Personnages, téléphone et ordinateur : la lettre de la note du build en bas à droite du portrait (`lettre` dans `personnages.js`, `.gri .nt`). Choisie parmi trois aperçus. Rien sans note, en bêta, ou si la note est à refaire.
 
+### 1.257.1 — la surprise des cartes est gardée (01/01/2027)
+- Tant que la carte d'un personnage attend d'être ouverte, sa nouvelle lettre n'apparaît ni sur son icône ni sur le bouton « Note du build » de sa fiche (`carteEnAttente` dans `note.js`, liste `srt.cachees` gardée sur l'appareil). Elle apparaît quand les cartes sont ouvertes ou passées, et tout de suite s'il n'y a pas de carte.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
