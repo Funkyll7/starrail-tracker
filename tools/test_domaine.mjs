@@ -1017,3 +1017,19 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     }
   });
 }
+{
+  const { PETITES, petite } = await import("../assets/js/ui/images.js");
+  ok("images : la version réduite couvre toujours la taille affichée, et chaque image a les siennes", () => {
+    const g = "assets/img/jeu/image/character_preview/1001.webp";
+    assert.equal(petite(g, 136), "assets/img/petites/136/jeu/image/character_preview/1001.webp");
+    assert.equal(petite(g, 137), "assets/img/petites/240/jeu/image/character_preview/1001.webp");
+    assert.equal(petite(g, 100, 300), "assets/img/petites/240/jeu/image/character_preview/1001.webp"); // recadrée en hauteur
+    for (const w of [241, 0]) assert.equal(petite(g, w), g);
+    assert.equal(petite("assets/img/accueil.webp", 10), "assets/img/accueil.webp");
+    const img = (d) => new URL(`../assets/img/${d}/`, import.meta.url);
+    for (const [d, [, ...l]] of Object.entries(PETITES)) {
+      const noms = readdirSync(img(d)).filter((f) => f.endsWith(".webp"));
+      for (const w of l) { const la = new Set(readdirSync(img(`petites/${w}/${d}`))); assert.deepEqual(noms.filter((f) => !la.has(f)), [], `${d} en ${w} px : lancer python3 tools/images_petites.py`); }
+    }
+  });
+}
