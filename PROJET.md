@@ -3308,6 +3308,10 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 - Sans date de fin (Rin, Gilgamesh, Saber, Archer) : section en bas de page, toujours comptés dans le classement.
 - Astra Yao : sa bannière finit le 31 janvier comme celle d'Ellen ; le cadeau de connexion dure jusqu'à la fin de la 5.0 (https://www.hoyolab.com/article/47911800).
 
+### 1.258.1 — page Pulls : zoom sur le visage (01/01/2027, demande de Funkyll)
+- `cadrages.js` : `visageDe(id)`, centre du visage dans chaque illustration, vérifié à l'œil pour les 105 images. Un nouveau personnage doit y être ajouté (`test_domaine.mjs` le demande).
+- Classe `.vg` (`menus.css`) : garde ce point en vue quelle que soit la forme de la boîte ; zoom au survol centré dessus.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
