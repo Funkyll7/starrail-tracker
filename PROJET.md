@@ -3291,9 +3291,12 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 - Repères communs : panneaux penchés (`--pen`), `.arc` / `.bdo` (en-tête illustré), `.gal` (cartes), `.cat` (onglets), `.tfi` (haut des fiches). Colonne de gauche de 256 px sur ordinateur.
 - Pulls : bannières en panneaux (`.bnr`), meilleur choix illustré, avancement du calcul avant la réponse tant qu'il n'est pas fini.
 
+### 1.256.1 — équipes à la main : 4★ en violet (01/01/2027)
+- Signalé par le joueur. Feuille « Choisir mes équipes » (`combats.js`, `rar`) : le fond suit la rareté, dans la liste et dans les places de l'équipe. L'écart datait d'avant la refonte 1.256.0.
+
 ### 1.257.0 — notes : une équipe qui tombe compte comme sur la page Pulls (01/01/2027)
-- Accord du joueur (01/01/2027). `mesuresDe` (`domain/note.js`) : `tempsEquipe` à la place de `tempsCombat`, sur tous les combats d'une même case.
-- Mesuré sur les mêmes combats, deux comptes, 53 attaquants : 7 lettres changent. Compte du joueur : Castorice S → A, Feixiao SSS → SS, Jade A → B, Archer B → A, Clara C → B. Second compte : Feixiao SSS → S, Dr Ratio C → B. Soutiens et soigneurs identiques : l'épreuve ne compte pas de durée.
+- Accord du joueur (01/01/2027). `mesuresDe` (`domain/note.js`) : `tempsEquipe` à la place de `tempsCombat`, sur tous les combats d'une même case. Un essai perdu compte comme un combat plein, 8 au plus.
+- Mesuré sur les mêmes combats, deux comptes, 53 attaquants : 5 lettres changent. Compte du joueur : Castorice S → A, Feixiao SSS → SS. Second compte : Feixiao SSS → S, Himeko D → C, Dr Ratio C → B. Soutiens et soigneurs identiques : l'épreuve ne compte pas de durée.
 - `banc.pareil` : anciens calculs encore valables pour les notes de l'épreuve (`temoin.mjs --epreuve-pareille`). Le site renvoie ces notes au classement sous le nouveau calcul, sans rejouer un combat (`lireClassement`).
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
