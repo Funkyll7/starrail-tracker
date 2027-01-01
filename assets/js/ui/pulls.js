@@ -6,7 +6,7 @@
 import { t, EN, LOCALE, empreinte, dictionnaire } from "../core/langue.js";
 import { charger, ELEM_JEU, nomPerso } from "./base.js";
 import { urlJeu, urlElement, idPerso } from "./images.js";
-import { A, el, esc, te, nb, pct, img, ouvre, peindre, dit, surClic, surRetour } from "./coque.js";
+import { A, el, bouge, esc, te, nb, pct, img, ouvre, peindre, dit, surClic, surRetour } from "./coque.js";
 import { styleVisage } from "./cadrages.js";
 import { persosPourCalcul } from "./scenario.js";
 import { equipesDuCompte, forcesMode } from "./simmode.js";
@@ -111,17 +111,18 @@ async function lancer(large) {
       Object.assign(T, p);
       if (T.part !== undefined) T.depuis ||= { part: T.part, a: Date.now() };
       if (p.fini) garder(p.parMode, false);
-      if (A.page !== "pulls") return;
+      if (A.page !== "pulls") return bandePulls();
       if (p.fini) rendre(true);
       else { const b = el("ec").querySelector(".bar i"), m = el("ec").querySelector("[data-avance]"); if (b) b.style.width = `${T.part * 100}%`; if (m) m.innerHTML = avance(); }
     });
-    if (Object.keys(parMode).length) garder(parMode, true);
+    if (Object.keys(parMode).length) { garder(parMode, true); pret = true; }
     else dit("Il te faut au moins 8 personnages équipés pour ce calcul.");
   } catch (e) {
     if (e.name !== "AbortError") dit(`Calcul impossible : ${e.message}`);
   }
   if (ecran) ecran.release();
   tache = null;
+  bandePulls();
   if (A.page === "pulls") rendre(true);
 }
 
@@ -135,6 +136,19 @@ function reste() {
   return t(min < 60 ? `Encore environ ${min} min.` : `Encore environ ${Math.floor(min / 60)} h ${min % 60} min.`);
 }
 const avance = () => `<b>${p100(tache.part)}</b> ${t(NOMS[tache.mode])} ${tache.saison || ""}${tache.id ? ` · ${nom(absentsKits()[tache.id])}` : ` · ${t("tes équipes actuelles")}`}<br><small>${reste()}</small>`;
+let pret = false; // calcul fini pendant que le joueur était sur une autre page
+/** Bande au-dessus du menu, sur toutes les autres pages : avancement du calcul, puis résultat prêt. Un clic ramène ici. */
+export function bandePulls(c = ctx) {
+  const b = el("bnp"), avant = b.hidden;
+  ctx = c;
+  if (A.page === "pulls") pret = false;
+  b.hidden = A.page === "pulls" || !(tache || pret);
+  if (b.hidden) return;
+  b.onclick = () => ctx.aller("pulls");
+  b.innerHTML = tache ? `<span>${t("Calcul des pulls :")} ${p100(tache.part)}<small>${reste()}</small></span><b>${t("Voir")}</b><i style="width:${tache.part * 100}%"></i>`
+    : `<span>${t("Calcul des pulls terminé")}<small>${t("Ton classement est prêt")}</small></span><b>${t("Voir")}</b>`;
+  if (avant) bouge(b, [{ translate: "0 100%", opacity: 0 }, { translate: "0 0", opacity: 1 }]);
+}
 let kitsVus = null;
 const absentsKits = () => (kitsVus ||= Object.fromEntries(Object.values(equiper({})).map((p) => [p.id, p.gameId])));
 

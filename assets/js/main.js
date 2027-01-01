@@ -14,7 +14,7 @@ import { rendreCombats, bande } from "./ui/combats.js";
 import { rendrePersonnages, ouvrirPerso } from "./ui/personnages.js";
 import { rendreInfos } from "./ui/infos.js";
 import { rendreTierlist } from "./ui/tierlist.js";
-import { rendrePulls } from "./ui/pulls.js";
+import { rendrePulls, bandePulls } from "./ui/pulls.js";
 import { rendreClassement } from "./ui/classement.js";
 import { rendreCompte, quitterCompte, connexion, photo } from "./ui/moncompte.js";
 import { brancherNotes, enCalcul, gesteNotes, reprendreNotes } from "./ui/note.js";
@@ -94,6 +94,7 @@ const ctx = {
     if (A.page !== "compte") quitterCompte();
     entete();
     menu();
+    bandePulls(ctx);
     if (A.page === "combats") return rendreCombats(ctx, mode, !neuf);
     else if (A.page === "personnages") rendrePersonnages(ctx, !neuf);
     else if (A.page === "compte") rendreCompte(ctx, !neuf);

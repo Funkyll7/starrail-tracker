@@ -52,13 +52,15 @@ html, body { height: 100%; overflow: hidden; }
 .n .go { width:100%;background:var(--or);color:var(--sor);font-weight:700;font-size:17px;border-radius:9px;min-height:52px }
 .n .sec { border:1px solid var(--bor);border-radius:9px;padding:0 12px }
 .n .lien { text-decoration:underline;text-underline-offset:3px }
-.lay #bnd, .lay #bnn { position:relative;display:flex;justify-content:space-between;align-items:center;text-align:left;background:var(--ban);padding:6px 14px;font-size:14px;font-weight:600;flex:none }
-.lay #bnd[hidden], .lay #bnn[hidden] { display:none }
-.lay #bnd small, .lay #bnn small { display:block;font-weight:400;font-size:13px;color:var(--dim) }
-.lay #bnd b, .lay #bnn b { color:var(--or);text-decoration:underline }
-.lay #bnd i, .lay #bnn i { position:absolute;left:0;bottom:0;height:3px;background:var(--or) }
-.lay.pc #bnd, .lay.pc #bnn { position:absolute;right:20px;bottom:20px;width:340px;border-radius:10px;z-index:1 }
-.lay.pc #bnd:not([hidden]) + #bnn { bottom:92px }
+.lay #bnd, .lay #bnn, .lay #bnp { position:relative;display:flex;justify-content:space-between;align-items:center;text-align:left;background:var(--ban);padding:6px 14px;font-size:14px;font-weight:600;flex:none }
+.lay #bnd[hidden], .lay #bnn[hidden], .lay #bnp[hidden] { display:none }
+.lay #bnd small, .lay #bnn small, .lay #bnp small { display:block;font-weight:400;font-size:13px;color:var(--dim) }
+.lay #bnd b, .lay #bnn b, .lay #bnp b { color:var(--or);text-decoration:underline }
+.lay #bnd i, .lay #bnn i, .lay #bnp i { position:absolute;left:0;bottom:0;height:3px;background:var(--or) }
+.lay.pc #bnd, .lay.pc #bnn, .lay.pc #bnp { position:absolute;right:20px;bottom:20px;width:340px;border-radius:10px;z-index:1 }
+.lay.pc #bnd:not([hidden]) + #bnn, .lay.pc :is(#bnd, #bnn):not([hidden]) ~ #bnp { bottom:92px }
+.lay.pc #bnd:not([hidden]) + #bnn:not([hidden]) + #bnp { bottom:164px }
+@media (min-width:1800px) { .lay.pc :is(#bnd, #bnn, #bnp) { zoom:1.35 } }
 .n .mds { display:grid;grid-template-columns:repeat(4,1fr);gap:4px }
 .n .mds button { font-size:13px;line-height:1.15;padding:6px 1px;border-radius:9px;min-height:68px }
 .n .mds img { width:30px;height:30px;margin:0 auto 3px }
@@ -281,7 +283,7 @@ html, body { height: 100%; overflow: hidden; }
 .n #uid { font-variant-numeric:slashed-zero tabular-nums }
 .n table, .n .rgs, .n .eq h3 span, .n .ver { font-variant-numeric:tabular-nums }
 .n .go, .n .sec, .n .opt button, .n .fer, .n .ong button, .n .et button, .lay .haut button { white-space:nowrap }
-.n .fai, .n .legn, .n .mds button, .lay .nav button, .n .per button, .n .sai, .n .car small, .n .eq h3 small, .n .en article>div, .n .obj h3 span, .n .pas span, .n .cle, .lay #bnd small, .lay #bnn small, .n .eq h3 .pro { font-weight:500 }
+.n .fai, .n .legn, .n .mds button, .lay .nav button, .n .per button, .n .sai, .n .car small, .n .eq h3 small, .n .en article>div, .n .obj h3 span, .n .pas span, .n .cle, .lay #bnd small, .lay #bnn small, .lay #bnp small, .n .eq h3 .pro { font-weight:500 }
 .n .mds [aria-pressed=true], .lay .nav [aria-current=true] { font-weight:700 }
 .n .en article>div, .n .obj, .n .eq, .n .rch, .n .ver { padding-left:12px;padding-right:12px }
 .n .ret { width:44px;margin-left:-16px }
@@ -786,7 +788,7 @@ body:has(#charge:not(.va)) .n .rou :is(.exp img,.now,.gue) { animation-play-stat
 .n .gri { align-items:stretch } .n .gri button,.n .ros button { align-self:stretch;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch } .n .gri .no { flex:1 }
 #dlg ::placeholder,.dlg ::placeholder { color:color-mix(in srgb,var(--enc) 66%,var(--pap));opacity:1 }
 @media (max-width:430px) { #dlg .voi button { font-size:13px;padding-inline:4px;gap:3px } }
-#bnd, #bnn { border:0;border-top:1px solid color-mix(in srgb,var(--or,#e0b983) 35%,transparent) }
+#bnd, #bnn, #bnp { border:0;border-top:1px solid color-mix(in srgb,var(--or,#e0b983) 35%,transparent) }
 .n .avi { background:var(--pan);border-left:3px solid var(--or);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px } .n .avi p+p { margin-top:6px } .n .cas1 { position:relative;display:grid;min-width:0 } .n .etis { position:absolute;top:0;right:0;display:grid;justify-items:end }
 .n .etis button { min-height:40px;min-width:44px;padding:4px 4px 0;display:flex;justify-content:flex-end;align-items:flex-start } .n .etis button+button { margin-top:-12px;padding-top:0 } .n .etis u { background:var(--or);color:var(--sor);text-decoration:none;font-size:13px;line-height:1.35;font-weight:700;border-radius:6px;padding:0 6px }
 #dlg a { color:var(--enc);text-decoration:underline }
