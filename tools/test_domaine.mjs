@@ -884,6 +884,11 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     assert.equal(rollsDuCompte({ a: p(1) }, () => ["cr"]), ROLLS_DEFAUT);
     assert.equal(rollsDuCompte({ a: p(2), b: p(3), c: p(4), d: p(4), e: p(5) }, () => ["cr"]), 24);
   });
+  const { visageDe } = await import("../assets/js/ui/cadrages.js");
+  ok("illustrations : le visage de chaque personnage est relevé (cadrages.js)", () => {
+    const source = readFileSync(new URL("../assets/js/ui/cadrages.js", import.meta.url), "utf8").split("const V = {")[1];
+    for (const x of Object.keys(JSON.parse(readFileSync(new URL("../data/reference/persos.json", import.meta.url))).persos)) assert.ok(source.includes(`${x}: [`) && visageDe(x).every((v) => v > 0 && v < 1), x);
+  });
   ok("Pulls : bannières lisibles, dates dans l'ordre, source citée", () => {
     const b = JSON.parse(readFileSync(new URL("../data/bannieres.json", import.meta.url)));
     for (const x of b.liste) { assert.match(x.source, /^https:/, x.id); if (x.fin) assert.ok(Date.parse(x.fin) > Date.parse(x.debut), x.id); else assert.equal(x.debut === null, x.type === "beta", x.id); }

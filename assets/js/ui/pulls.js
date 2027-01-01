@@ -7,6 +7,7 @@ import { t, EN, LOCALE, empreinte, dictionnaire } from "../core/langue.js";
 import { charger, ELEM_JEU, nomPerso } from "./base.js";
 import { urlJeu, urlElement, idPerso } from "./images.js";
 import { A, el, esc, te, nb, pct, img, ouvre, peindre, dit, surClic, surRetour } from "./coque.js";
+import { styleVisage } from "./cadrages.js";
 import { persosPourCalcul } from "./scenario.js";
 import { equipesDuCompte, forcesMode } from "./simmode.js";
 import { donneesCombat } from "./recherche.js";
@@ -138,6 +139,8 @@ let kitsVus = null;
 const absentsKits = () => (kitsVus ||= Object.fromEntries(Object.values(equiper({})).map((p) => [p.id, p.gameId])));
 
 const grand = (id) => urlJeu(`image/character_portrait_hd/${id}.png`);
+/** L'illustration cadrée sur le visage, quelle que soit la forme de la boîte. */
+const visee = (id) => `<span class="vg" style="${styleVisage(id)}">${image(id, grand)}</span>`;
 const image = (id, src) => (D.P[id] ? img(src(id)) : `<b class="ini">${esc(t(D.B.get(id).nom)[0])}</b>`);
 const parDispo = (...d) => [...D.B.keys()].filter((id) => d.includes(dispo(id)));
 /** Bannières limitées, la première à partir en tête ; le même jour : les retours, puis les personnages offerts, puis les nouveaux. */
@@ -145,7 +148,7 @@ const limitees = () => parDispo("ici", "annonce").map((id) => D.B.get(id)).filte
   .sort((a, b) => Date.parse(a.fin) - Date.parse(b.fin) || (b.type === "retour") - (a.type === "retour") || !!b.offert - !!a.offert).map((b) => b.id);
 const mot = (id, miens) => (dispo(id) === "beta" ? "Bientôt" : miens.has(id) ? "Tu l'as" : D.B.get(id).offert ? "Offerte" : dispo(id) === "annonce" ? "Annoncé" : "");
 /** Les bannières limitées puis les personnages à venir : des panneaux à la file, qu'on fait glisser sur téléphone. */
-const bannieres = (miens) => `<div class="bnr">${limitees().concat(parDispo("beta")).map((id) => { const m = mot(id, miens), b = dispo(id) === "beta"; return `<button data-pb="${id}"${b ? ' class="bie"' : ""}><span class="fo">${image(id, grand)}</span><span class="ti">${m ? `<em>${t(m)}</em>` : ""}<b>${nom(id)}</b><small>${b ? t("Version 5.0, bêta : tout peut changer") : dates(id)}</small></span></button>`; }).join("")}</div>`;
+const bannieres = (miens) => `<div class="bnr">${limitees().concat(parDispo("beta")).map((id) => { const m = mot(id, miens), b = dispo(id) === "beta"; return `<button data-pb="${id}"${b ? ' class="bie"' : ""}><span class="fo">${visee(id)}</span><span class="ti">${m ? `<em>${t(m)}</em>` : ""}<b>${nom(id)}</b><small>${b ? t("Version 5.0, bêta : tout peut changer") : dates(id)}</small></span></button>`; }).join("")}</div>`;
 function sansFin(miens) {
   const l = parDispo("ici").filter((id) => !D.B.get(id).fin);
   return l.length ? `<h3>${t("Bannières sans date de fin")}</h3><div class="gal">${l.map((id) => `<button data-pb="${id}"><span class="im r5">${image(id, portrait)}</span><img class="el" src="${urlElement(ELEM_JEU[(D.P[id] || D.B.get(id)).element])}" alt=""><span class="no"><b>${nom(id)}</b>${miens.has(id) ? `<small>${t("Tu l'as")}</small>` : ""}</span></button>`).join("")}</div>` : "";

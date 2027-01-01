@@ -1,10 +1,17 @@
 {
-  "version": "1.258.0",
+  "version": "1.258.1",
   "date": "2027-01-01",
   "notes": [
-    "Page Pulls : en haut, seulement les bannières limitées, la première à partir en tête, puis les personnages de la 5.0. Les bannières sans date de fin sont en bas de page."
+    "Page Pulls : au survol, les panneaux du haut zooment sur le visage du personnage."
   ],
   "historique": [
+    {
+      "version": "1.258.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Pulls : au survol, les panneaux du haut zooment sur le visage du personnage."
+      ]
+    },
     {
       "version": "1.258.0",
       "date": "2027-01-01",
