@@ -1,10 +1,17 @@
 {
-  "version": "1.260.0",
+  "version": "1.260.1",
   "date": "2027-01-01",
   "notes": [
-    "Combats : sur ordinateur, « Choisir mes équipes » s’ouvre sur toute la largeur, avec les ennemis, les équipes et la liste des personnages visibles ensemble."
+    "Classement et Infos du jeu : sur ordinateur, la flèche de retour est de nouveau là. Dans le Classement, le retour ramène au même endroit de la liste."
   ],
   "historique": [
+    {
+      "version": "1.260.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Classement et Infos du jeu : sur ordinateur, la flèche de retour est de nouveau là. Dans le Classement, le retour ramène au même endroit de la liste."
+      ]
+    },
     {
       "version": "1.260.0",
       "date": "2027-01-01",
