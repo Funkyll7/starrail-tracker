@@ -1,5 +1,5 @@
 {
-  "version": "1.258.0",
+  "version": "1.259.0",
   "date": "2027-01-01",
   "notes": [
     "Notes : une équipe qui tombe avant la fin coûte maintenant le temps de ses essais perdus. La page Pulls applique la même limite à ses équipes qui tombent.",
@@ -7,11 +7,25 @@
   ],
   "historique": [
     {
-      "version": "1.258.0",
+      "version": "1.259.0",
       "date": "2027-01-01",
       "notes": [
         "Notes : une équipe qui tombe avant la fin coûte maintenant le temps de ses essais perdus. La page Pulls applique la même limite à ses équipes qui tombent.",
         "Simulateur : le même combat donne toujours le même résultat, d'un calcul à l'autre et d'un appareil à l'autre. Les notes et la page Pulls sont à relancer une fois."
+      ]
+    },
+    {
+      "version": "1.258.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Pulls : au survol, les panneaux du haut zooment sur le visage du personnage."
+      ]
+    },
+    {
+      "version": "1.258.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Pulls : en haut, seulement les bannières limitées, la première à partir en tête, puis les personnages de la 5.0. Les bannières sans date de fin sont en bas de page."
       ]
     },
     {

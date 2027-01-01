@@ -3303,7 +3303,16 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 ### 1.257.2 — ouverture des cartes : de la moins bonne lettre à la meilleure (01/01/2027)
 - Signalé par le joueur (B, C, B, C). Le tri suivait le pourcentage seul. Depuis les paliers plus stricts des soutiens et des soigneurs (1.254.0), 84 % vaut C pour un soutien et B pour un attaquant. `ordreCartes` (`domain/note.js`) trie par lettre, puis par pourcentage. Le bouton « Passer au premier B » redevient juste aussi.
 
-### 1.258.0 — équipes qui tombent et combats toujours identiques (01/01/2027)
+### 1.258.0 — page Pulls : bannières limitées en haut (01/01/2027, demande de Funkyll)
+- Barre du haut (`limitees` dans `pulls.js`) : bannières avec une date de fin, triées par cette date ; le même jour, les retours, puis les personnages offerts, puis les nouveaux. Ensuite les personnages en bêta, « Bientôt ».
+- Sans date de fin (Rin, Gilgamesh, Saber, Archer) : section en bas de page, toujours comptés dans le classement.
+- Astra Yao : sa bannière finit le 31 janvier comme celle d'Ellen ; le cadeau de connexion dure jusqu'à la fin de la 5.0 (https://www.hoyolab.com/article/47911800).
+
+### 1.258.1 — page Pulls : zoom sur le visage (01/01/2027, demande de Funkyll)
+- `cadrages.js` : `visageDe(id)`, centre du visage dans chaque illustration, vérifié à l'œil pour les 105 images. Un nouveau personnage doit y être ajouté (`test_domaine.mjs` le demande).
+- Classe `.vg` (`menus.css`) : garde ce point en vue quelle que soit la forme de la boîte ; zoom au survol centré dessus.
+
+### 1.259.0 — équipes qui tombent et combats toujours identiques (01/01/2027)
 - Notes : `mesuresDe` (`domain/note.js`) utilise `tempsEquipe` à la place de `tempsCombat`, sur tous les combats d'une même case, comme la page Pulls (accord du joueur, 01/01/2027). Un essai perdu compte comme un combat plein, 8 au plus quel que soit le nombre de combats.
 - Moteur : l'ordre d'essai des bénédictions de l'Ombre ne dépend plus des combats déjà joués (`simulerMoitie`), et `avantGarde` mélange avec `sample`, pas avec `sort(() => rand() - 0.5)`, dont le résultat change avec le navigateur.
 - Mesuré sur deux comptes, règle et moteur ensemble, lettres qui changent. Compte du joueur (58 notes) : Castorice S → A, Feixiao SSS → SS, Gallagher S → A, Sunday B → A, Aventurine SS → SSS. Second compte (65 notes) : Feixiao SSS → S, Dr Ratio C → B, Ruan Mei A → S.
