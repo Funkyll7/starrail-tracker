@@ -842,6 +842,10 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     const l = classer({ chaos: { a: { g: 0.1, et: 0.03, aide: [] }, b: { g: 0.09, et: 0.03, aide: [["kafka", 0.1, ["kafka"]]] }, c: { g: 0, et: 0, aide: [] }, d: { g: 0, et: 0, aide: [["aha", 0.05, ["aha"]]] } } }, ["a", "b", "c", "d"]);
     assert.deepEqual(l.map((x) => [x.id, x.place]), [["b", 1], ["a", 2], ["d", 3], ["c", 4]]);
   });
+  ok("Pulls : à gain égal, qui aide son équipe passe devant qui fait les dégâts lui-même", () => {
+    const l = classer({ chaos: { a: { g: 0.3, et: 0, aide: [], part: 0.9 }, b: { g: 0.3, et: 0, aide: [], part: 0 } } }, ["a", "b"]);
+    assert.deepEqual(l.map((x) => [x.id, Math.round(x.note * 100)]), [["b", 30], ["a", 12]]);
+  });
   ok("Pulls : la note est la moyenne des saisons, le gain affiché celui des saisons en cours", () => {
     const x = (g) => ({ g, et: 0, aide: [] }), l = classer({ chaos: { a: x(0.2), b: x(0.1) }, "chaos-1": { a: x(0), b: x(0.12) }, "chaos-2": { a: x(0), b: x(0.11) } }, ["a", "b"]);
     assert.deepEqual(l.map((y) => [y.id, Math.round(y.note * 1000), y.g]), [["b", 110, 0.1], ["a", 67, 0.2]]);

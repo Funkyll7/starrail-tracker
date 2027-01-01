@@ -61,12 +61,12 @@ export class Banc {
   personne(id) { return personneDe(this.P[id]); }
   valide(m) { return new Set(m.map((x) => this.personne(x))).size === m.length; }
   /** `n` combats sur le nœud k → { t: [temps], l, choix }. `cible` : temps au-delà duquel le combat peut s'arrêter. */
-  jouer(m, k, { deb = 0, n = 1, choix = null, cible = Infinity } = {}) {
+  jouer(m, k, { deb = 0, n = 1, choix = null, cible = Infinity, part = null } = {}) {
     definirGlobaux(globauxDuCompte(Object.fromEntries(m.map((x) => [x, this.P[x]])))); // effets de compte (Cocon lunaire…) : seulement avec leur perso dans l'équipe
     this.combats += n;
-    const f = this.mode === "fiction", r = evaluerEquipe(this.args, { k, membres: m, deb, n, choix, coupe: !Number.isFinite(cible) || (f && !(this.lim && this.lim[k])) ? Infinity : f ? Math.min(POINTS_MAX, (this.lim[k] * POINTS_MAX) / cible) : cible });
+    const f = this.mode === "fiction", r = evaluerEquipe(this.args, { k, membres: m, deb, n, choix, part, coupe: !Number.isFinite(cible) || (f && !(this.lim && this.lim[k])) ? Infinity : f ? Math.min(POINTS_MAX, (this.lim[k] * POINTS_MAX) / cible) : cible });
     (this.lim ||= [])[k] = r.limite;
-    return { t: r.l.map((x) => tempsCombat(this.mode, x, r.limite)), l: r.l, choix: r.choix };
+    return { t: r.l.map((x) => tempsCombat(this.mode, x, r.limite)), l: r.l, choix: r.choix, part: r.part };
   }
   /** Première équipe : apprend la limite et la meilleure bénédiction de chaque nœud. */
   note(m, noeuds = this.noeuds.map((_, k) => k), o = {}) {

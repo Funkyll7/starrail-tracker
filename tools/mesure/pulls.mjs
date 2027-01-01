@@ -44,7 +44,7 @@ const res={};t0=Date.now(); await b.preparer(att); console.log(mode,"attaquants"
 for(const x of X){ const q=await b.trier(x,{refs:amorcesReference(pry.equipes,[...ids,x],prior).filter(m=>m.includes(x)).slice(0,16)}); res[x]={r:q}; }
 console.log(mode,"tri",b.combats,"combats",Date.now()-t0,"ms");
 t0=Date.now();const c0=b.combats;
-for(const x of X){ await b.approfondir(x); res[x].r2=b.rapide(x); const g=await b.gain(x); res[x].g=g; res[x].aide=await b.aide(x);}
+for(const x of X){ await b.approfondir(x); res[x].r2=b.rapide(x); const g=await b.gain(x); res[x].g=g; res[x].aide=await b.aide(x); res[x].part=await b.part(x);}
 console.log(mode,"fin",b.combats-c0,"combats",Date.now()-t0,"ms");
 writeFileSync(process.env.OUT||`/tmp/pulls-${mode}.json`,JSON.stringify(res));
 for(const [x,v] of Object.entries(res).sort((a,b)=>b[1].g.g-a[1].g.g)) console.log(mode,x.padEnd(16),(v.r*100).toFixed(1),(v.r2*100).toFixed(1),(v.g.g*100).toFixed(1),"±"+(v.g.et*100).toFixed(1),v.aide.length+" attaquants :",v.aide.slice(0,6).map(([a,z])=>a+" "+Math.round(z*100)).join(", "));

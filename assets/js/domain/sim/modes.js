@@ -908,7 +908,7 @@ function avecChoix(mode, niv, choix) {
  * `n` combats d'une équipe sur le nœud k, graines `deb`, `deb` + 1… (équipement actuel). `choix` : bénédiction imposée, sinon la meilleure est gardée.
  * Rend un combat par entrée, au format court attendu par exploration.js.
  */
-export function evaluerEquipe(args, { k, membres, deb = 0, n = 1, choix = null, coupe = Infinity, main = null }) {
+export function evaluerEquipe(args, { k, membres, deb = 0, n = 1, choix = null, coupe = Infinity, main = null, part = null }) {
   const p = (args.parties ||= moitiesDe(args.mode, args.saison, args.niv, args.difficulte))[k];
   const { team } = equipePourSim(membres, main === null ? args.personnages : reglerMain(args.personnages, membres, main));
   let r;
@@ -918,9 +918,16 @@ export function evaluerEquipe(args, { k, membres, deb = 0, n = 1, choix = null, 
   CIBLE_POINTS = points ? coupe : 0;
   if (points) poserAbandon(rythmePoints(coupe));
   else if (Number.isFinite(coupe)) poserAbandon([[0.35, 0.08], [0.55, 0.25], [0.75, 0.45]].map(([t, q]) => ({ t: t * coupe, p: q })));
+  if (part) globalThis.SOURCES = {};
   try { r = simulerMoitie(team, args.mode, avecChoix(args.mode, p.niv, choix), p.moitie, args.DATA, n, 7 + k * 101 + deb, args.mode === "ombre" && choix ? choix : undefined); } finally { poserCoupure(Infinity); poserAbandon(null); CIBLE_POINTS = 0; }
+  let sienne = null;
+  if (part) { // part des dégâts de l'équipe que `part` fait lui-même
+    const l = Object.entries(globalThis.SOURCES), tot = l.reduce((a, [, x]) => a + x.d, 0);
+    globalThis.SOURCES = null;
+    sienne = tot ? l.reduce((a, [c, x]) => a + (c.startsWith(`${part} |`) ? x.d : 0), 0) / tot : 0;
+  }
   return {
-    choix: r.buffOmbre || r.feverBuff || r.buffRoi || choix || null, limite: r.av.limite,
+    choix: r.buffOmbre || r.feverBuff || r.buffRoi || choix || null, limite: r.av.limite, ...(part ? { part: sienne } : {}),
     l: r.bruts.map((x) => ({ v: x.vaincu ? 1 : 0, p: x.points, c: x.cycles, ko: x.ko || 0, av: Math.round(x.av), pr: x.progres, dg: x.dgts, coupe: Number.isFinite(coupe) && !x.vaincu && (x.ko || 0) < membres.length && x.av < r.av.limite - 1 && !(points && x.points >= 40000) })),
   };
 }

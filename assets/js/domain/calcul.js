@@ -679,7 +679,7 @@ export async function chercherPulls({ modes, personnages, nouveaux, attaquants, 
       progres({ part: fait / total, mode: m.mode, saison: m.saison.id, id: X, parMode });
       await banc.trier(X, { refs: amorcesReference(equipesRef, [...miens, X], rang).filter((e) => e.includes(X)).slice(0, 16) });
       await banc.approfondir(X); // pour tous : à l'essai, Himeko • Nova passait de 0 après le tri à 10 % ensuite (Fantômes 3023)
-      parMode[m.cle][X] = { ...((await banc.gain(X)) || { g: 0, et: 0, noeuds: [] }), aide: await banc.aide(X) };
+      parMode[m.cle][X] = { ...((await banc.gain(X)) || { g: 0, et: 0, noeuds: [] }), aide: await banc.aide(X), part: await banc.part(X) };
       banc.avec.delete(X);
       fait += 1;
       progres({ parMode, fini: true }); // gardé tout de suite : un arrêt ne perd que le personnage en cours
