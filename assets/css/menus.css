@@ -474,11 +474,6 @@ html, body { height: 100%; overflow: hidden; }
 .n .ens button { background:color-mix(in srgb,var(--pan) 93%,transparent);border-radius:12px;border:2px solid #0000;display:flex;align-items:center;gap:7px;text-align:left;padding:4px 8px 4px 5px;font-size:13px;font-weight:600;line-height:1.15;min-height:50px }
 .n .ens img { width:36px;height:36px;flex:none }
 .n .ens b { color:var(--or);margin-left:auto;flex:none;font-size:15px }
-.n .sub { display:grid;gap:0;margin-top:4px }
-.n .sub div { display:grid;grid-template-columns:1fr auto 66px;gap:10px;align-items:center;min-height:29px;border-top:1px solid var(--fil) }
-.n .sub b { font-variant-numeric:tabular-nums }
-.n .sub i { display:flex;gap:4px;justify-content:flex-end }
-.n .sub i u { width:8px;height:8px;border-radius:50%;background:#7f9fc9 }
 .n .con { display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;flex:none }
 .n .con>img { height:clamp(140px,25cqh,220px);filter:drop-shadow(0 8px 16px #04081e) }
 .n .con h3 { font-size:20px;line-height:1.15;margin-bottom:6px }
@@ -1061,11 +1056,11 @@ dialog.arr[open] { display:grid;grid-template-rows:auto minmax(0,1fr) auto;justi
 /* Au centre par défaut ; `cote` : à droite, sans voile, la page reste utilisable. Les couleurs de la feuille claire (téléphone) sont reprises par ces variables. */
 .lay.pc #dlg { --pap:var(--bg);--enc:var(--ink);--fp:var(--pan);--ff:var(--fil);--fd:var(--dim);--fr:#ffaaa2;padding:0;color:var(--ink);background:var(--bg);scrollbar-width:thin;scrollbar-color:var(--lig) #0000 }
 .lay.pc #dlg.fen { inset:var(--ht) 0 0;margin:auto;width:min(600px*var(--z),94cqw);height:fit-content;max-height:calc(100% - var(--ht) - 32px);border:1px solid var(--lig);border-bottom:3px solid var(--or);border-radius:6px;box-shadow:0 30px 90px #000b } .lay.pc #dlg.large { width:min(1000px*var(--z),94cqw) } .lay.pc #dlg.fen:has(.vgs) { width:min(1240px*var(--z),94cqw) }
-.lay.pc #dlg.cote { inset:var(--ht) 0 0 auto;width:calc(clamp(360px,23cqw,620px) + 28px);height:auto;max-height:none;border-radius:0;border-left:1px solid var(--lig);box-shadow:-20px 0 60px #0008 }
+.lay.pc #dlg.cote { inset:var(--ht) 0 0 auto;width:calc(clamp(360px,23cqw,620px) + 2.4cqw + 16px);height:auto;max-height:none;border-radius:0;border-left:1px solid var(--lig);box-shadow:-20px 0 60px #0008 }
 .lay.pc #dlg:not(.plein)>* { zoom:var(--z);padding:24px 28px } .lay.pc #dlg:not(.plein)>.feuille+.n { padding-top:0 } .lay.pc #dlg.cote>.n { padding:20px 22px;min-height:100%;display:flow-root }
 .lay.pc #dlg :focus-visible { outline-color:var(--or) } .lay.pc #dlg .n h3 { font-size:26px;font-weight:800;letter-spacing:-.02em;margin-bottom:12px } .lay.pc #dlg .n h4 { font-size:18px } .lay.pc #dlg .n p { font-size:15.5px;line-height:1.5 } .lay.pc #dlg .lien { color:var(--ink) }
 .lay.pc #dlg .ong { background:var(--pan) } .lay.pc #dlg .ong .pil { background:var(--ink) } .lay.pc #dlg .ong [aria-pressed=true], .lay.pc #dlg .rap [aria-pressed=true] { color:var(--sor) } .lay.pc #dlg .rap [aria-pressed=true] { background:var(--or) }
-.lay.pc #dlg:not(.plein) .fer { position:sticky;bottom:16px;display:block;width:200px;margin:22px 0 0 auto;min-height:46px;border-radius:4px;background:var(--pan);color:var(--ink);border:1px solid var(--lig);box-shadow:none } .lay.pc #dlg:not(.plein) .fer:hover { border-color:var(--or) } .lay.pc #dlg.cote .fer { width:100% }
+.lay.pc #dlg:not(.plein) .fer { position:sticky;z-index:2;bottom:0;display:block;width:calc(100% + 56px);margin:22px -28px -24px;min-height:52px;border-radius:0;background:var(--bg);color:var(--ink);border:0;border-top:1px solid var(--lig);box-shadow:none } .lay.pc #dlg:not(.plein) .fer:hover { background:var(--pan) } .lay.pc #dlg.cote .fer { width:calc(100% + 44px);margin:22px -22px -20px }
 .lay.pc #dlg :is(.sw,.por,.cle) { color:var(--ink) } .lay.pc #dlg .sw[aria-checked=true] i { background:var(--or) } .lay.pc #dlg .n .go { width:100% }
 .lay.pc #dlg .rgl { display:grid;grid-template:"h o" auto "p o" 1fr/minmax(0,1fr) minmax(0,1fr);column-gap:40px;align-items:start;padding:16px 0;border-top:1px solid var(--fil) } .lay.pc #dlg .rgl h4 { grid-area:h;margin:0 } .lay.pc #dlg .rgl p { grid-area:p;margin:4px 0 0 } .lay.pc #dlg .rgl .ong { grid-area:o;align-self:center;margin:0 }
 .lay.pc #dlg .bnf { padding:14px 0;border-top:1px solid var(--fil) } .lay.pc #dlg .bnf b { font-size:18px;color:var(--or) } .lay.pc #dlg .bnf p { color:var(--ink);max-width:80ch } .lay.pc #dlg .bns { display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0 32px }
@@ -1101,3 +1096,21 @@ dialog.arr[open] { display:grid;grid-template-rows:auto minmax(0,1fr) auto;justi
 /* Étages : au-delà de 1 920 px, les cristaux, leur numéro et leurs étoiles grandissent avec l'écran. */
 .lay.pc .cr { --zc:clamp(1,100cqw/1280px - .5,1.9) } .lay.pc .cr img { height:calc(var(--h)*1.35*var(--zc)) } .lay.pc .cr button { font-size:calc(18px*var(--zc)) } .lay.pc .cr i { font-size:calc(14px*var(--zc)) } .lay.pc .cr .pla { font-size:calc(16px*var(--zc)) }
 .n [data-de]>h3 { margin-bottom:14px }
+
+/* Pulls, fiche d'un personnage : un combat par bloc, l'équipe d'aujourd'hui puis celle d'après. */
+#dlg .pmd h4 { display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 14px;margin-top:22px } #dlg .pmd h4 small { font-size:14.5px;font-weight:500;color:var(--fd) }
+#dlg .pcb { display:grid;gap:8px 28px;padding:12px 14px;margin-top:8px;border-left:3px solid var(--ff,#cfc8b9);background:var(--fp,#efeadf) } #dlg .pcb.la { border-color:var(--or) } #dlg .pcb>p { display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0 } #dlg .pcb>p>span { margin-left:auto } #dlg .pcb small { font-size:13.5px;color:var(--fd) } #dlg .pcb .tle { margin:4px 0 0 }
+#dlg .avp { font-variant-numeric:tabular-nums } #dlg .avp s { text-decoration:none;color:var(--fd) } #dlg .avp s::after { content:"›";margin:0 6px } #dlg .avp b { font-size:19px } #dlg .avp i { font-style:normal;font-weight:700;margin-left:4px } #dlg .avp .ok { color:#2f7d46 } .lay.pc #dlg .avp .ok { color:#8fd6a0 }
+#dlg .tle .moi img { box-shadow:0 0 0 3px var(--or) }
+.lay.pc #dlg .pcb { grid-template-columns:1fr 1fr } .lay.pc #dlg .pcb>p { grid-column:1/-1;font-size:16px }
+/* Détail d'une relique : la pièce, sa stat principale en grand, puis ses autres stats. */
+.n .rtt { display:flex;align-items:center;gap:12px } .n .rtt>img { width:64px;height:64px;flex:none;object-fit:contain } .n .rtt h3 { margin:0 }
+.n .ics { flex:none;width:24px;height:24px } .n .ics img { width:100%;height:100% }
+.n .det .rpr { display:flex;align-items:center;gap:8px;margin-top:8px;padding:7px 10px;color:var(--ink);font-size:16px;font-weight:600;background:linear-gradient(90deg,color-mix(in srgb,var(--or) 26%,#0000),#0000);border-left:3px solid var(--or) } .n .rpr .ics { width:28px;height:28px } .n .rpr b { margin-left:auto;font-size:22px;color:var(--or);font-variant-numeric:tabular-nums }
+.n .rsb { display:grid;margin-top:4px } .n .rsb li { display:flex;align-items:center;gap:8px;min-height:34px;padding:0 10px 0 13px;border-bottom:1px solid var(--fil);color:var(--dim) } .n .rsb li:last-child { border:0 } .n .rsb b { min-width:60px;text-align:right;font-variant-numeric:tabular-nums } .n .rsb .ics { opacity:.6 }
+.n .rsb .ut { color:var(--ink) } .n .rsb .ut .ics { opacity:1 } .n .rsb small { color:var(--or);font-weight:600;margin-left:4px } .n .rsb em { background:none;margin:0 0 0 auto;padding:0 6px;border:1px solid currentColor;border-radius:4px;color:inherit;font-size:13px;line-height:1.5 } .n .rsb span { flex:1 } .n .rsb em { margin-left:0 }
+.lay:not(.pc) .n .rtt>img { display:none } .lay:not(.pc) .n .det .rpr { margin-top:5px;padding-block:4px } .lay:not(.pc) .n .rsb li { min-height:29px }
+.lay #dlg .n p.nvl { font-size:64px;line-height:1.1 } #dlg .n .rap+p { margin-top:12px }
+.lay.pc #dlg .n .lst [aria-current=true] { background:var(--pan);box-shadow:inset 3px 0 var(--or) } .lay.pc #dlg .n .lst [aria-current=true] :is(b,span,i) { color:var(--ink) }
+#dlg [data-nlo]+[data-nca] { width:100%;margin-top:10px }
+.lay.pc .etp .vei>.tr+.ici { bottom:-12px } .lay.pc .etp .ici>* { color:var(--dim);border:1.5px solid var(--dim) }
