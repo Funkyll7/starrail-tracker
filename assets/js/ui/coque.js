@@ -303,7 +303,7 @@ export const ouvre = (h, o = {}) => {
   D.classList.toggle("large", !!o.large);
   D.classList.toggle("plein", !!o.plein);
   el("voi").hidden = false;
-  if (!D.open) D.show();
+  if (!D.open) { D.show(); D.focus({ preventScroll: true }); } // sans cela, le premier réglage prend le contour de sélection dès l'ouverture
   if (!o.garde || !deja) D.scrollTo({ top: 0, behavior: "instant" }); // l'ouverture vise le premier bouton, parfois tout en bas
   pilules(D);
   if (deja) [...D.firstChild.children].forEach((x) => x.matches(".fer,.ong") || bouge(x, [{ opacity: 0.2 }, { opacity: 1 }], { duration: 220 }));

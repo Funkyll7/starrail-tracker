@@ -3347,6 +3347,10 @@ Demande de Funkyll, d'après sa vidéo (01/01/2027) : affiches et cônes de la p
 - `PETITES` (`images.js`) : largeurs disponibles par dossier ; `tools/images_petites.py` crée les versions réduites (4 722 fichiers, 66 Mo, Lanczos) dans `assets/img/petites/`. `ajuster` choisit, avant le chargement, la plus petite qui couvre la taille affichée et la densité de l'écran ; jamais d'image agrandie.
 - Données chargées, mesurées avec le compte d'exemple : Classement 14,0 → 4,8 Mo, Personnages 13,3 → 2,3 Mo (1 920 px) ; « Choisir mes équipes » 34 → 17 Mo (2 560 px).
 
+### 1.263.1 — effet 4 pièces inactif, et contour à l'ouverture des feuilles (01/01/2027, demandes de Funkyll)
+- Onglet Reliques : tous les effets de l'ensemble, ceux qui ne sont pas actifs assombris et marqués « pas actif ». Ordinateur et téléphone.
+- `ouvre` donne la sélection à la feuille, plus au premier réglage ; le contour revient avec la touche Tab.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
