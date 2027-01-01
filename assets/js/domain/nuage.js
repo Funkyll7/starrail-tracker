@@ -192,26 +192,16 @@ export class NuageSync {
     if (error) throw error;
     return data;
   }
-  /** Le nom du compte Discord ou Google que les autres verront : la base le lit elle-même, la page ne l'envoie pas. null : aucun nom convenable. */
-  async nomClassement() {
-    const { data, error } = await (await sb()).rpc("classement_nom");
-    if (error) throw error;
-    return data;
-  }
-  /** La photo que les autres verront : identifiant du personnage choisi, ou adresse Discord ou Google. Lue par la base dans le compte enregistré, qui part donc d'abord. */
-  async photoClassement() {
+  /**
+   * Ma réponse (oui : null si jamais répondu) et les noms et photos que les autres verraient selon mes choix (supabase/classement-choix.sql) :
+   * { oui, nom_compte, photo_compte, google, nom, vrai_nom, photo, vraie_photo }. La base les lit dans le compte enregistré, qui part donc d'abord.
+   */
+  async apercuClassement() {
     await this.envoyer();
-    return this.appelClassement("photo");
+    return (await this.appelClassement("apercu"))[0];
   }
-  async inscrireClassement() {
-    const { error } = await (await sb()).rpc("classement_inscrire");
-    if (error) throw error;
-  }
-  /** Efface l'inscription ; la base efface ses notes avec elle. */
-  async quitterClassement() {
-    const { error } = await (await sb()).from("classement_joueurs").delete().eq("user_id", this.user.id);
-    if (error) throw error;
-  }
+  /** Oui : inscrit, avec le vrai nom ou la vraie photo du compte seulement si demandé. Non : la base efface l'inscription et toutes ses notes. */
+  choisirClassement(oui, nom = false, photo = false) { return this.appelClassement("choisir", { p_oui: oui, p_nom_compte: nom, p_photo_compte: photo }); }
   async appelClassement(nom, args) {
     const { data, error } = await (await sb()).rpc(`classement_${nom}`, args);
     if (error) throw error;

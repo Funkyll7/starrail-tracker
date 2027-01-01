@@ -17,7 +17,7 @@ import { rendreTierlist } from "./ui/tierlist.js";
 import { rendrePulls } from "./ui/pulls.js";
 import { rendreClassement } from "./ui/classement.js";
 import { rendreCompte, quitterCompte, connexion, photo } from "./ui/moncompte.js";
-import { enCalcul, gesteNotes, reprendreNotes } from "./ui/note.js";
+import { brancherNotes, enCalcul, gesteNotes, reprendreNotes } from "./ui/note.js";
 import { reprendreLien, releverVoie, voiesEnCours, motVoies } from "./ui/liaison.js";
 import { rendreOmbre } from "./ui/ombre.js";
 import { oublierRecherches, enCours as rechercheEnCours, rechercheFaite } from "./ui/recherche.js";
@@ -181,7 +181,7 @@ function taille() {
 }
 
 async function demarrer() {
-  await compte.charger(); // avant toute attente : un clic sur la langue enregistrerait sinon un compte vide
+  await compte.charger(); brancherNotes(compte); // avant toute attente : un clic sur la langue enregistrerait sinon un compte vide
   await langueChargee;
   if (!EN) document.title = "Layrical — simulateur d'équipes pour Honkai: Star Rail";
   taille();

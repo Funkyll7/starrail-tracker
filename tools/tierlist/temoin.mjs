@@ -15,14 +15,14 @@ import { globauxDuCompte } from "../../assets/js/domain/sim/profils.js";
 import { empreinte } from "../../assets/js/core/langue.js";
 
 /** À augmenter pour écarter les anciennes notes quand un changement utile échappe aux combats témoins. */
-const GENERATION = 1;
+const GENERATION = 3; // 3 : échelle commune, 50 % sans relique (1.254.0)
 export function temoin(banc) {
   const persos = D("reference/persos").persos, cones = Object.values(D("reference/cones").cones), parties = partiesDuBanc(banc, Object.fromEntries(MODES.map((m) => [m, D(`modes/${m}`)])));
   const res = [COMBATS, GENERATION];
   for (const [c, cone] of ["guide", "accessible"].entries()) {
     const P = compteReference({ cone });
     Object.keys(banc.equipes).sort().forEach((kit, i) => {
-      const x = preparerNote(P[kit], { banc, persos, cones, parties }), l = x.taches.filter((y) => y.v === 1), y = l[(i * 7 + c * 10) % l.length];
+      const x = preparerNote(P[kit], { banc, persos, cones, parties, styles: D("reference/styles").styles }), l = x.taches.filter((y) => y.m === 0), y = l[(i * 7 + c * 10) % l.length];
       definirGlobaux(globauxDuCompte(y.personnages));
       globalThis.SOURCES = {}; // DGT par source : un petit changement ne déplace pas toujours la fin du combat
       const r = evaluerEquipe({ ...y, DATA }, { ...y, n: 1 });

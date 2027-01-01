@@ -31,7 +31,7 @@ function mesurer(l, banc) {
   const G = compteReference();
   return l.map((kit) => {
     if (role(G[kit]) !== "attaquant") return 1;
-    const parts = preparerNote(G[kit], { banc, persos, cones, parties }).taches.filter((y) => y.v === 0).map((x) => {
+    const parts = preparerNote(G[kit], { banc, persos, cones, parties }).taches.filter((y) => y.m === 0).map((x) => {
       definirGlobaux(globauxDuCompte(x.personnages));
       globalThis.SOURCES = {};
       evaluerEquipe({ ...x, DATA }, { ...x, n: 2 });

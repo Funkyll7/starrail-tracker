@@ -65,8 +65,8 @@ function participer() {
   const C = classementLu();
   if (!connecte()) return `<p class="pun">${t("Connecte-toi pour voir le classement et y participer.")}</p><button class="go" data-clo>${t("Se connecter")}</button>`;
   if (L && L.erreur) return `<p class="pun">${t("Le classement n'a pas pu être chargé.")}</p><button class="sec" data-kr>${t("Réessayer")}</button>`;
-  return C && !C.pseudo ? `<p class="pun">${t("Tu ne participes pas encore. Ton nom et ta photo te seront montrés avant de t'inscrire.")}</p><button class="go" data-cin>${t("Participer")}</button>`
-    : C && !C.erreur ? `<div class="cli">${visage(C.photo, C.pseudo)}<p>${t("Tu participes sous le nom")} <b>${esc(C.pseudo)}</b><br>${t("Ta photo suit celle de ton compte, mise à jour chaque jour à 5 h (heure de Paris).")}<br><button class="lien" data-cqu>${t("Ne plus participer")}</button></p></div>` : "";
+  return C && !C.pseudo ? `<p class="pun">${t("Tu ne participes pas : rien n'est envoyé. Tu verras le nom et la photo montrés aux autres avant de dire oui.")}</p><button class="go" data-cin>${t("Participer")}</button>`
+    : C && !C.erreur ? `<div class="cli">${visage(C.photo, C.pseudo)}<p>${t("Tu participes sous le nom")} <b>${esc(C.pseudo)}</b><br>${t("Ta photo suit celle de ton compte, mise à jour chaque jour à 5 h (heure de Paris).")}<br><button class="lien" data-cin>${t("Mon inscription")}</button></p></div>` : "";
 }
 function case_(k) {
   const p = D.P[k], x = L && L.premiers && L.premiers[`${k} ${V.cat}`], C = classementLu(), moi = C && C.places && C.places[`${k} ${V.cat}`];
@@ -120,7 +120,7 @@ ${onglets()}
 ${suite.length ? `<ol class="cll" start="4">${suite.map(ligne).join("")}</ol>` : ""}</div></div>
 <details class="tlx"><summary>${t("Comment c'est calculé")}</summary><ul class="tlm"><li>${t("Le personnage joue les mêmes combats pour tout le monde, avec les mêmes alliés, dans les 4 modes.")}</li>
 <li>${t("100 % : aussi vite que l'équipement conseillé par le guide, en E0 avec son cône S1. 120 % : 20 % plus vite. Un écart d'un point n'est pas sûr.")}</li>
-${role({ id: k, voie: p.voie }) === "attaquant" ? "" : `<li>${t("Les statistiques d'un soutien ou d'un soigneur changent peu la durée d'un combat. E0S0, E0S1 et E2S1 le classent donc sur ses améliorations utiles : autant que le guide vaut 100 %. Sans limite le classe en combat.")}</li>`}
+${role({ id: k, voie: p.voie }) === "attaquant" ? "" : `<li>${t("Un soutien ou un soigneur est classé sur les DGT qu'il apporte à son équipe. S'il se joue de plusieurs façons, sa meilleure équipe est gardée.")}</li>`}
 <li>${t("Les statistiques montrées sont celles du build ramené à la catégorie.")}</li>
 <li>${t("La base du site vérifie les eidolons et le cône dans le compte enregistré du joueur. Les statistiques doivent venir de HoYoLAB ou de l'UID.")}</li></ul></details></div>`;
 }

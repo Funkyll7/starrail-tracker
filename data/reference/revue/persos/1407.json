@@ -240,7 +240,7 @@
       "jeu": "Quand un allié (sauf Aile du néant) est soigné, 100 % du soin devient Nouvelle pousse (ou PV d'Aile du néant s'il est là). Maximum par cible : 12 % du max de Nouvelle pousse, remis à zéro après chaque action d'un allié.",
       "sim": "heal() : 100 % de la valeur du soin, excédent compris, va à Nouvelle pousse (ou aux PV d'Aile du néant). Plafond de 12 % du maximum par allié, cumulé, remis à zéro après chaque capacité.",
       "statut": "exact",
-      "source": "Avatar_Castorice_00_Ability.json, PointB1_HealTaxesListen"
+      "source": "Avatar_Castorice_00_Ability.json, PointB1_HealTaxesListen ; excédent compté : guide Prydwen de Castorice (« overhealing is absolutely included in the conversion », prydwen.gg/star-rail/characters/castorice) et étiquette OverHeal de Castorice dans les fichiers de l'auto-combat"
     },
     {
       "cle": "a4",

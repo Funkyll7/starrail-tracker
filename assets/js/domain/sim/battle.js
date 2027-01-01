@@ -63,6 +63,8 @@ export function rng(seed) {
   };
 }
 
+/** Deux listes de nombres identiques (NaN compris). */
+const memes = (a, b) => { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i] && (a[i] === a[i] || b[i] === b[i])) return false; return true; };
 class U {
   constructor(k) {
     Object.assign(
@@ -3356,7 +3358,7 @@ export class Battle {
       const avant = this.empreinteUlts();
       this.passeUlts();
       if (this.feverAvantUlts()) continue;
-      if (this.empreinteUlts() === avant || (this.enc && this.enc.finie)) break;
+      if (memes(this.empreinteUlts(), avant) || (this.enc && this.enc.finie)) break;
       if (this.enc) this.enc.arrivees();
     }
   }
@@ -3374,7 +3376,9 @@ export class Battle {
 
   /** État des ressources d'ultime : inchangé après un passage = aucun ultime lancé. */
   empreinteUlts() {
-    return `${this.fin ? this.fin.e : 0}|${this.g.newbud || 0}|${this.nw ? 1 : 0}|` + this.allies.map((x) => `${x.energy},${x.stacks || 0},${x.flammes || 0},${x.score || 0},${x.souh || 0},${x.supDu || 0},${x.remi || 0},${x.mvp ? 1 : 0},${x.succession ? 1 : 0},${x.khaslana ? 1 : 0},${x.alive ? 1 : 0}`).join("|");
+    const l = [this.fin ? this.fin.e : 0, this.g.newbud || 0, this.nw ? 1 : 0];
+    for (const x of this.allies) l.push(x.energy, x.stacks || 0, x.flammes || 0, x.score || 0, x.souh || 0, x.supDu || 0, x.remi || 0, x.mvp ? 1 : 0, x.succession ? 1 : 0, x.khaslana ? 1 : 0, x.alive ? 1 : 0);
+    return l;
   }
 
   passeUlts() {
@@ -3388,7 +3392,7 @@ export class Battle {
     const debut = this.empreinteUlts();
     for (const x of ordre) {
       this.toursInseres(); // un tour déjà en file passe avant l'ultime suivant
-      if (this.empreinteUlts() !== debut) break; // jauges changées : ultsPrets repart de l'ultime le plus prioritaire
+      if (!memes(this.empreinteUlts(), debut)) break; // jauges changées : ultsPrets repart de l'ultime le plus prioritaire
       if (this.feverAttend()) break; // la Ferveur s'insère avant l'ultime suivant
       if (!x.alive || x.parti || x.mem || !KITS[x.name] || typeof KITS[x.name].ult !== "function") continue;
       if (this.enc && allieBloque(x)) continue;
@@ -15084,6 +15088,7 @@ class Rencontre {
     this.champ = [];
     this.file = [];
     this.morts = 0;
+    this.dgts = 0; // DGT de toute l'équipe, coups de trop compris (domain/epreuve.js)
     this.mortsVague = 0;
     this.points = 0;
     this.pointsVague = [];
@@ -17315,6 +17320,7 @@ function encCoup0(s, x) {
         // et leur robustesse devient de la Rupture extrême. Vidéo du 2026-12-27 : Luciole rompt au 4e coup, le 5e (40 %) inflige sa Rupture extrême.
         const suite = 1 - partAvantRupture(enc, x, rob0, retrait);
         if (suite > 0) { d *= 1 - suite; partBoss *= 1 - suite; }
+        enc.dgts += d + partBoss;
         if (globalThis.SOURCES) noterSource(x, d + partBoss, s, e, partBoss);
         enc.coupNormal = x.kind === "basic";
         cipherNote(s, e, d, x);
@@ -17327,6 +17333,7 @@ function encCoup0(s, x) {
       }
     }
   }
+  enc.dgts += d + partBoss;
   if (globalThis.SOURCES) noterSource(x, d + partBoss, s, e, partBoss);
   cipherNote(s, e, d, x);
   enc.coupNormal = x.kind === "basic";
@@ -21162,7 +21169,7 @@ function runRencontre(s, CAP, limiteAV) {
   const ko = s.allies.filter((a) => !a.alive).length;
   const nv = enc.vagues.length;
   const progres = enc.finie ? 1 : Math.min(1, (enc.iVague + 1 - enc.pvTotal() / enc.pvMaxTotal()) / Math.max(1, nv));
-  return { av: s.t, cycles: enc.cycle(Math.max(0.001, s.t)), vaincu: enc.finie, morts: enc.morts, ko, progres, points: enc.pointsVague.reduce((t, v) => t + (v || 0), 0) };
+  return { av: s.t, cycles: enc.cycle(Math.max(0.001, s.t)), vaincu: enc.finie, morts: enc.morts, ko, progres, dgts: enc.dgts, points: enc.pointsVague.reduce((t, v) => t + (v || 0), 0) };
 }
 
 // beta : trois personnages de la bêta 5.0 (kits-beta.js), avant l'habillage commun des kits.

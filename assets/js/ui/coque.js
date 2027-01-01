@@ -303,7 +303,7 @@ export const ouvre = (h, o = {}) => {
   D.classList.toggle("large", !!o.large);
   el("voi").hidden = false;
   if (!D.open) D.show();
-  if (!o.garde) D.scrollTop = 0;
+  if (!o.garde || !deja) D.scrollTo({ top: 0, behavior: "instant" }); // l'ouverture vise le premier bouton, parfois tout en bas
   pilules(D);
   if (deja) [...D.firstChild.children].forEach((x) => x.matches(".fer,.ong") || bouge(x, [{ opacity: 0.2 }, { opacity: 1 }], { duration: 220 }));
   else {

@@ -81,7 +81,9 @@ export const nbEtoiles = (e) => e.filter(Boolean).length;
 
 /** Construit les vagues d'une moitié avec les données d'ennemis. */
 export function vaguesDe(moitie, ENNEMIS) {
-  return (moitie.vagues || []).map((v) => v.map((cle) => ({ cle, d: ENNEMIS[cle] })).filter((x) => x.d));
+  const e = moitie.epreuve; // domain/epreuve.js : mêmes ennemis, mais ils ne tombent pas, frappent plus ou moins fort et craignent les éléments de l'équipe
+  const change = (d) => (e && d ? { ...d, pv: d.pv * e.pv, atq: d.atq * e.danger, faiblesses: e.faibles, res: Object.fromEntries(Object.entries(d.res || {}).filter(([k]) => !e.faibles.includes(k))) } : d);
+  return (moitie.vagues || []).map((v) => v.map((cle) => ({ cle, d: change(ENNEMIS[cle]) })).filter((x) => x.d));
 }
 
 const CYCLES_PAR_MODE = { chaos: 30, fiction: 4, ombre: 4, arbitrage: 6 };
@@ -919,7 +921,7 @@ export function evaluerEquipe(args, { k, membres, deb = 0, n = 1, choix = null, 
   try { r = simulerMoitie(team, args.mode, avecChoix(args.mode, p.niv, choix), p.moitie, args.DATA, n, 7 + k * 101 + deb, args.mode === "ombre" && choix ? choix : undefined); } finally { poserCoupure(Infinity); poserAbandon(null); CIBLE_POINTS = 0; }
   return {
     choix: r.buffOmbre || r.feverBuff || r.buffRoi || choix || null, limite: r.av.limite,
-    l: r.bruts.map((x) => ({ v: x.vaincu ? 1 : 0, p: x.points, c: x.cycles, ko: x.ko || 0, av: Math.round(x.av), pr: x.progres, coupe: Number.isFinite(coupe) && !x.vaincu && (x.ko || 0) < membres.length && x.av < r.av.limite - 1 && !(points && x.points >= 40000) })),
+    l: r.bruts.map((x) => ({ v: x.vaincu ? 1 : 0, p: x.points, c: x.cycles, ko: x.ko || 0, av: Math.round(x.av), pr: x.progres, dg: x.dgts, coupe: Number.isFinite(coupe) && !x.vaincu && (x.ko || 0) < membres.length && x.av < r.av.limite - 1 && !(points && x.points >= 40000) })),
   };
 }
 

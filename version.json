@@ -1,10 +1,31 @@
 {
-  "version": "1.253.1",
-  "date": "2026-12-31",
+  "version": "1.254.0",
+  "date": "2027-01-01",
   "notes": [
-    "Note d'un soutien : une corde d'effet de Rupture n'est plus comptée comme une recharge ratée quand le guide du jeu la conseille aussi, comme pour Ruan Mei. Une statistique jamais lue ne fait plus baisser la note, et la fiche le dit."
+    "Notes : les soutiens et les soigneurs sont maintenant testés en vrai combat, dans des équipes où ils servent, face à des ennemis dangereux. Ce sont les dégâts de toute l'équipe qui comptent, comparés à ceux du même personnage équipé comme le guide.",
+    "Notes : un personnage qui se joue de plusieurs façons est testé dans chacune, avec les bonnes statistiques pour cette équipe. La meilleure note est gardée, et sa fiche montre les autres.",
+    "Notes : chaque équipe a maintenant son propre guide, tiré des équipes officielles HoYoLAB. Ruan Mei jouée en Rupture est comparée à une Ruan Mei équipée pour la Rupture. La fiche montre l'équipement et les objectifs de ce guide.",
+    "Notes des soigneurs et des protecteurs : la moyenne de deux parts. L'appui, avec les dégâts de toute l'équipe, et la survie, avec la force d'ennemi que l'équipe peut tenir.",
+    "Notes des soutiens et des soigneurs : les lettres A à D demandent un peu plus de points, car même un équipement moyen leur donne déjà une bonne note. S, SS et SSS ne changent pas.",
+    "Noter tout le compte : les cartes s'ouvrent dès que les lettres sont prêtes. Les combats qui ne servent qu'au classement se jouent ensuite, en arrière-plan. Une partie des combats de référence arrive déjà jouée avec le site.",
+    "Classement : tu choisis de participer ou non, et tu vois avant ce que les autres verront. Rien n'est envoyé sans ton oui. Le nom et la photo de ton compte Google ne sont montrés que si tu les coches.",
+    "Connecté, tu retrouves tes notes sur tous tes appareils : seuls les personnages que tu as changés sont recalculés."
   ],
   "historique": [
+    {
+      "version": "1.254.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Notes : les soutiens et les soigneurs sont maintenant testés en vrai combat, dans des équipes où ils servent, face à des ennemis dangereux. Ce sont les dégâts de toute l'équipe qui comptent, comparés à ceux du même personnage équipé comme le guide.",
+        "Notes : un personnage qui se joue de plusieurs façons est testé dans chacune, avec les bonnes statistiques pour cette équipe. La meilleure note est gardée, et sa fiche montre les autres.",
+        "Notes : chaque équipe a maintenant son propre guide, tiré des équipes officielles HoYoLAB. Ruan Mei jouée en Rupture est comparée à une Ruan Mei équipée pour la Rupture. La fiche montre l'équipement et les objectifs de ce guide.",
+        "Notes des soigneurs et des protecteurs : la moyenne de deux parts. L'appui, avec les dégâts de toute l'équipe, et la survie, avec la force d'ennemi que l'équipe peut tenir.",
+        "Notes des soutiens et des soigneurs : les lettres A à D demandent un peu plus de points, car même un équipement moyen leur donne déjà une bonne note. S, SS et SSS ne changent pas.",
+        "Noter tout le compte : les cartes s'ouvrent dès que les lettres sont prêtes. Les combats qui ne servent qu'au classement se jouent ensuite, en arrière-plan. Une partie des combats de référence arrive déjà jouée avec le site.",
+        "Classement : tu choisis de participer ou non, et tu vois avant ce que les autres verront. Rien n'est envoyé sans ton oui. Le nom et la photo de ton compte Google ne sont montrés que si tu les coches.",
+        "Connecté, tu retrouves tes notes sur tous tes appareils : seuls les personnages que tu as changés sont recalculés."
+      ]
+    },
     {
       "version": "1.253.1",
       "date": "2026-12-31",
