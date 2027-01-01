@@ -3079,5 +3079,9 @@
  "Appui : les DGT de l'équipe": "Support: team DMG",
  "Survie : la force d'ennemi tenue": "Survival: enemy strength withstood",
  "Son équipe joue les mêmes combats avec l'équipement du guide, puis avec le tien. Sa note est la moyenne de deux parts. Appui : les DGT de toute l'équipe. Survie : jusqu'à quelle force d'ennemi l'équipe reste debout. Sans aucune relique, il aurait 50 % ou moins.": "Their team plays the same fights with the guide's gear, then with yours. The score is the average of two parts. Support: the whole team's DMG. Survival: how strong enemies can get before the team falls. Without any relic, they would get 50% or less.",
- "Son équipe joue deux fois le même combat : une fois avec l'équipement du guide, une fois avec le tien. Le site compare les DGT de toute l'équipe : ses bonus et ses propres DGT. Sans aucune relique, il aurait 50 % ou moins.": "Their team plays the same fight twice: once with the guide's gear, once with yours. The site compares the whole team's DMG: their buffs and their own DMG. Without any relic, they would get 50% or less."
+ "Son équipe joue deux fois le même combat : une fois avec l'équipement du guide, une fois avec le tien. Le site compare les DGT de toute l'équipe : ses bonus et ses propres DGT. Sans aucune relique, il aurait 50 % ou moins.": "Their team plays the same fight twice: once with the guide's gear, once with yours. The site compares the whole team's DMG: their buffs and their own DMG. Without any relic, they would get 50% or less.",
+ "Tes notes sont prêtes.": "Your grades are ready.",
+ "Le classement continue en arrière-plan : {0} sur {1}": "The leaderboard is still being computed in the background: {0} of {1}",
+ "Le classement continue en arrière-plan.": "The leaderboard is still being computed in the background.",
+ "Le site joue encore des combats pour tes places au classement. Si le téléphone met la page en pause, il reprendra là où il en était.": "The site is still running battles for your leaderboard places. If your phone pauses the page, it will pick up where it left off."
 }
