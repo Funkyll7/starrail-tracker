@@ -4,7 +4,8 @@
  *
  * Global   : dans chaque situation (un palier d'équipe × un combat), la part des autres du même rôle qu'il bat ; puis la moyenne, les 4 modes comptant autant.
  *            Être premier dans un seul cas ne suffit donc pas : il faut rester bien placé partout, équipe chère ou F2P.
- * Par mode : son temps moyen sur les trois paliers, en cycles, avec ses seuls DGT (et ceux de l'allié de son style). Un allié se juge au temps gagné ou perdu face à la meilleure équipe sans lui.
+ * Par mode : Chaos et Arbitrage en cycles, Fiction pure et Fantômes en points (POINTS), comme dans le jeu, en moyenne sur les trois paliers.
+ *   Attaquant : ses seuls DGT (et ceux de l'allié de son style) : temps ÷ part, ou points × part. Allié : temps ou points gagnés face à la meilleure équipe sans lui.
  * Seuils fixés d'avance, jamais ajustés pour ressembler à un autre site.
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
@@ -16,7 +17,9 @@ import { role } from "./roles.mjs";
 import { APP_VERSION } from "../../assets/js/config.js";
 
 export const RANGS = ["S", "A", "B", "C", "D", "E"];
-/** Global : part des autres battus. Attaquant dans un mode : vitesse face à celui du milieu. Allié : durée des combats avec lui ÷ avec l'allié du milieu. */
+/** Modes que le jeu compte en points. */
+export const POINTS = ["fiction", "ombre"];
+/** Global : part des autres battus. Attaquant dans un mode : vitesse (ou points) face à celui du milieu. Allié : durée des combats avec lui ÷ avec l'allié du milieu (ou l'inverse en points : 0,7 = 1 ÷ 0,7 fois ses points). */
 export const SEUILS = { global: [0.85, 0.7, 0.55, 0.4, 0.25], attaquant: [2, 1.5, 1.15, 0.85, 0.6], allie: [0.7, 0.85, 0.95, 1.08, 1.25] };
 const f = (v, k) => (k === "global" ? v : Math.log(v));
 export const rang = (v, k) => { const i = SEUILS[k].findIndex((s) => (k === "allie" ? v <= s : v >= s)); return RANGS[i < 0 ? 5 : i]; };
@@ -41,9 +44,16 @@ export function construire(dossier, date) {
   // Chaque allié profite des équipes trouvées par les autres : la meilleure équipe « sans lui » est la même pour tous.
   const vues = {};
   for (const u of lus) if (u.role !== "attaquant") for (const [g, l] of Object.entries(u.lignes)) for (const { sans: e } of Object.values(l)) (vues[`${u.mode} ${g} ${e.m[0]}`] ||= []).push(e);
-  const mieux = (e, u, g, banni) => vues[`${u.mode} ${g} ${e.m[0]}`].reduce((b, y) => (y.t < b.t && !y.m.includes(banni) ? y : b), e);
+  const bat = (m, y, b) => (POINTS.includes(m) ? y.p > b.p : y.t < b.t);
+  const mieux = (e, u, g, banni) => vues[`${u.mode} ${g} ${e.m[0]}`].reduce((b, y) => (bat(u.mode, y, b) && !y.m.includes(banni) ? y : b), e);
   for (const u of lus) for (const [g, l] of Object.entries(u.lignes)) if (u.role !== "attaquant") for (const z of Object.values(l)) z.sans = mieux(z.sans, u, g, u.x);
-  const U = lus.map((u) => (u.role === "attaquant" ? u : { ...u, brut: u.lignes, lignes: Object.fromEntries(Object.entries(u.lignes).filter(([, l]) => Object.keys(l).length).map(([g, l]) => {
+  // Points de chaque combat : ceux de l'équipe, et pour un attaquant la part faite par ses DGT. `n` : toujours « moins = mieux ».
+  const pts = (e, k) => moy(e.c[k].map((x) => x[1])), inv = (l) => l.map((x) => 1 / Math.max(1, x));
+  const U = lus.map((u) => (POINTS.includes(u.mode) ? { ...u, ...(u.role === "attaquant" ? {} : { brut: u.lignes }), lignes: Object.fromEntries(Object.entries(u.lignes).filter(([, l]) => Object.keys(l).length).map(([g, l]) => {
+    if (u.role === "attaquant") { const pn = l.c.map((_, k) => pts(l, k) * l.pn[k]); return [g, { ...l, n: inv(pn), pn, pe: l.c.map((_, k) => pts(l, k)) }]; }
+    const z = Object.values(l), de = (q) => z[0].avec.c.map((_, k) => moy(z.map((y) => pts(y[q], k)))), pe = de("avec"), sans = de("sans"), pn = pe.map((x, k) => x - sans[k]);
+    return [g, { n: z[0].avec.c.map((_, k) => geo(z.map((y) => Math.max(1, pts(y.sans, k)) / Math.max(1, pts(y.avec, k))))), pn, pe, sans }];
+  })) } : u.role === "attaquant" ? u : { ...u, brut: u.lignes, lignes: Object.fromEntries(Object.entries(u.lignes).filter(([, l]) => Object.keys(l).length).map(([g, l]) => {
     const z = Object.values(l), n = z[0].avec.n.map((_, k) => geo(z.map((y) => y.avec.n[k] / y.sans.n[k])));
     return [g, { n, t: geo(n), sans: geo(z.map((y) => y.sans.t)) }];
   })) }));
@@ -71,6 +81,12 @@ export function construire(dossier, date) {
 
     const parMode = Object.fromEntries(MODES.map((m) => {
       const rangs = combats[m].map((_, i) => i), l1 = (x) => groupes.map((g) => de[`${m} ${x}`][g]).filter(Boolean);
+      if (POINTS.includes(m)) { // un allié : ses points gagnés s'ajoutent à ceux d'une équipe ordinaire
+        const pm = (x, q, c = rangs) => moy(l1(x).flatMap((l) => c.map((i) => l[q][i]))), P0 = (c) => (R === "attaquant" ? 0 : moy(base.map((x) => pm(x, "sans", c)))), q0 = P0(rangs);
+        const val = (x, c, mc = med(base.map((y) => pm(y, "pn", c))), z = P0(c)) => { const v = Math.max(1, z + pm(x, "pn", c)) / Math.max(1, z + mc); return R === "attaquant" ? v : 1 / v; };
+        const milieu = med(base.map((x) => pm(x, "pn")));
+        return [m, { milieu, sans: q0, l: noms.map((x) => ({ x, t: pm(x, "pn"), pe: pm(x, "pe"), v: val(x, rangs, milieu, q0), e: secousse(rangs, (c) => Math.log(val(x, c))) })) }];
+      }
       const T0 = R === "attaquant" ? 1 : geo(base.flatMap((x) => l1(x).map((l) => l.sans))); // un combat ordinaire, pour lire le rapport en cycles
       const temps = (x, c = rangs) => T0 * geo(l1(x).flatMap((l) => c.map((i) => l.n[i])));
       const milieu = med(base.map((x) => temps(x)));
@@ -99,18 +115,18 @@ export function construire(dossier, date) {
     for (const m of MODES) {
       const M = parMode[m];
       ((modes[m] ||= { combats: combats[m] })[R]) = {
-        milieu: Math.round(M.milieu),
+        milieu: Math.round(M.milieu), ...(M.sans === undefined ? {} : { sans: Math.round(M.sans) }),
         liste: M.l.map((o) => {
           const u = L.find((z) => z.mode === m && cle(z) === o.x), d = connus(nu(o.x));
           // Attaquant : [palier, équipe…, part des DGT qui compte]. Allié : [palier, attaquant, équipe avec lui…, équipe sans lui…].
           const equipes = PAL.flatMap((g) => (R === "attaquant" ? (u.lignes[g] ? [[g, ...eq(u.lignes[g])]] : []) : Object.entries(u.brut[g] || {}).map(([a, z]) => [g, J(a), eq(z.avec), eq(z.sans)])));
           const sans = approche[m].some(Boolean) && !approche[m].every(Boolean);
           if (sans && R === "attaquant") { // rang différent sans les combats dont une règle de boss est approchée
-            const t = (x) => geo(groupes.map((g) => de[`${m} ${x}`][g]).filter(Boolean).flatMap((l) => l.n.filter((_, i) => !approche[m][i])));
+            const t = (x) => (POINTS.includes(m) ? (l) => 1 / moy(l) : geo)(groupes.map((g) => de[`${m} ${x}`][g]).filter(Boolean).flatMap((l) => (POINTS.includes(m) ? l.pn : l.n).filter((_, i) => !approche[m][i])));
             if (rang(med(base.map(t)) / t(o.x), k) !== rang(o.v, k)) d.push("boss");
           }
           if (serre(o.v, o.e, k)) d.push("limite");
-          return { id: J(nu(o.x)), ...(o.x.includes("@") ? { ex: true } : {}), rang: rang(ar(o.v, 4), k), v: ar(o.v, 4), t: Math.round(o.t), e: ar(o.e), equipes, cone: P[nu(o.x)].cone.idJeu, ...(d.length ? { d } : {}) };
+          return { id: J(nu(o.x)), ...(o.x.includes("@") ? { ex: true } : {}), rang: rang(ar(o.v, 4), k), v: ar(o.v, 4), t: Math.round(o.t), ...(o.pe === undefined ? {} : { pe: Math.round(o.pe) }), e: ar(o.e), equipes, cone: P[nu(o.x)].cone.idJeu, ...(d.length ? { d } : {}) };
         }).sort((x, y) => (k === "allie" ? x.v - y.v : y.v - x.v)),
       };
     }

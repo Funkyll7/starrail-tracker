@@ -782,7 +782,7 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
 });
 
 {
-  const { rang, SEUILS } = await import("./tierlist/publier.mjs");
+  const { rang, SEUILS, POINTS } = await import("./tierlist/publier.mjs");
   const { compteReference, ROLLS_REF } = await import("./tierlist/reference.mjs");
   const { roster } = await import("./tierlist/combats.mjs");
   const lireTl = (f) => JSON.parse(readFileSync(new URL(`../data/tierlist/${f}.json`, import.meta.url), "utf8")), I = lireTl("index"), P = Object.values(compteReference()), ids = new Set(P.map((p) => p.gameId));
@@ -799,6 +799,11 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
         for (const a of g.liste) assert.equal(a.rang, rang(a.v, "global"), `${id} ${r} ${a.id}`);
         assert.deepEqual(g.liste.map((a) => a.v), g.liste.map((a) => a.v).sort((a, b) => b - a));
         Object.values(T.modes).forEach((m, i) => {
+          // Fiction pure et Fantômes : en points, rangés comme ils sont affichés ; un attaquant n'a jamais plus de points que son équipe.
+          if (POINTS.includes(Object.keys(T.modes)[i])) {
+            assert.deepEqual(m[r].liste.map((a) => a.t), m[r].liste.map((a) => a.t).sort((a, b) => b - a), `${id} ${r}`);
+            for (const a of m[r].liste) assert.ok(a.pe >= (r === "attaquant" ? a.t : 0) && a.pe <= 40000, `${id} ${r} ${a.id}`);
+          }
           for (const a of m[r].liste) {
             assert.equal(a.rang, rang(a.v, k), `${id} ${r} ${a.id}`);
             assert.equal(a.rang, g.liste.find((x) => x.id === a.id && !x.ex === !a.ex).rangs[i]);
