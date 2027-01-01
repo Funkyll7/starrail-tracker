@@ -733,8 +733,8 @@ export async function chercherPulls({ modes, personnages, nouveaux, attaquants, 
       fait += COUT_BASE;
       return { banc, rang: miens.map((x) => ({ membres: [x], note: (m.forces || {})[x] ?? 0.4 })) };
     };
-    // Quatre saisons avancent ensemble ; dans une même saison, les personnages restent l'un après l'autre.
-    await Promise.all([1, 2, 3, 4].map(async () => {
+    // Toutes les saisons avancent ensemble, la première servie d'abord ; dans une même saison, les personnages restent l'un après l'autre.
+    await Promise.all(jouables.map(async () => {
       for (;;) {
         const i = plan.findIndex((x) => !enCours.has(x.m));
         if (i < 0) return;
