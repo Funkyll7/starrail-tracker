@@ -62,6 +62,14 @@ export function signature(p) {
   return empreinte(JSON.stringify(x, (_, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort((a, b) => (a[0] < b[0] ? -1 : 1))) : v)));
 }
 
+/** Le plus utile de deux résultats de la page Pulls : la méthode la plus récente, puis le plus complet pour les mêmes personnages et les mêmes saisons, sinon le dernier calculé. */
+export function meilleurPulls(a, b) {
+  if (!a || !b) return a || b;
+  if (a.methode !== b.methode) return a.methode > b.methode ? a : b;
+  if (a.sig === b.sig && a.cle === b.cle && a.n !== b.n) return a.n > b.n ? a : b;
+  return a.date >= b.date ? a : b;
+}
+
 /** Fusion entité par entité, la date `maj` la plus récente l'emporte. */
 export function fusionner(a, b) {
   if (!a) return structuredClone(b);
@@ -114,6 +122,7 @@ export function fusionner(a, b) {
     const sig = signature(p), juste = [x, y].filter((n) => n && n.sig === sig);
     (out.notesBuild ||= {})[id] = structuredClone(juste.length === 1 ? juste[0] : x && y ? plusRecent(x, y) : x || y);
   }
+  if (a.pulls || b.pulls) out.pulls = structuredClone(meilleurPulls(a.pulls, b.pulls));
   for (const coll of ["equipes", "runs"]) {
     const m = new Map();
     for (const e of [...(a[coll] || []), ...(b[coll] || [])]) {
@@ -307,6 +316,17 @@ export class Compte {
   /** Note d'un build calculée ici. Rien n'est redessiné ni envoyé à chaque note : l'envoi part à la fin de la file, ou quand la page est quittée. */
   enregistrerNote(id, note) {
     this.data.notesBuild = { ...this.data.notesBuild, [id]: { ...note, maj: maintenant() } };
+    this.enregistrerDiscret();
+  }
+
+  /** Résultat de la page Pulls (compressé, voir ui/pulls.js) : un autre appareil le lit sans refaire le calcul. */
+  enregistrerPulls(x) {
+    this.data.pulls = meilleurPulls(x, this.data.pulls);
+    this.enregistrerDiscret();
+  }
+
+  /** Enregistre sans redessiner ni envoyer : l'appelant demande l'envoi quand il a fini. */
+  enregistrerDiscret() {
     this.data.maj = maintenant();
     this.sale = true;
     ecrireSale(true);

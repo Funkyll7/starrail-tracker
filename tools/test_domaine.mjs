@@ -815,6 +815,32 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     assert.deepEqual(r.map((e) => e.membres.join("")), ["efgh", "abij"]);
     assert.equal(repartir([eq(0, "abcd", 1), eq(1, "defg", 1)], 2, id), null);
   });
+  {
+    const { garderCombats, partager } = await import("../assets/js/domain/calcul.js"), perso = (atk) => ({ id: "seele", nom: "Seele", kit: "seele", niveau: 80, eidolon: 0, stats: { hp: 3000, atk, def: 1000, spd: 130, cr: 60, cd: 150 } });
+    const connus = new Map(), joues = [], jouer = async (t) => t.map((x) => { joues.push(x.data.deb); return { l: [{ v: x.data.deb }] }; }), t = (deb, avec = null) => ({ type: "mode-eval", data: { k: 0, membres: ["seele"], deb, avec } });
+    const a = await garderCombats(jouer, connus, { seele: perso(3000) }).coeur([t(1), t(2), t(3, "x")]);
+    a[0].l.push("ajout de l'appelant");
+    const b = await garderCombats(jouer, connus, { seele: { ...perso(3000), maj: "2027-01-01" } }).coeur([t(2), t(4), t(1), t(3, "x")]);
+    await garderCombats(jouer, connus, { seele: perso(3100) }).coeur([t(1)]);
+    ok("Pulls : un combat déjà joué est relu dans le bon ordre, rejoué si l'équipement a changé ou si le personnage est à l'essai", () => {
+      assert.deepEqual(joues, [1, 2, 3, 4, 3, 1]);
+      assert.deepEqual(b.map((x) => x.l.map((y) => y.v)), [[2], [4], [1], [3]]);
+    });
+    const ordre = [], w = () => ({ postMessage(m) { if (m.type !== "mode-eval") return; ordre.push(m.data.nom); setTimeout(() => this.onmessage({ data: { type: "fin", res: m.data.nom } }), m.data.ms); } });
+    const pour = partager([w(), w()]), lot = (...l) => l.map(([nom, ms]) => ({ type: "mode-eval", data: { nom, ms } }));
+    const r = await Promise.all([pour(1)(lot(["b1", 1], ["b2", 1], ["b3", 1])), pour(0)(lot(["a1", 1], ["a2", 20])), pour(2)([])]);
+    ok("Pulls : les cœurs libres passent à une autre saison, la première de la liste d'abord, et chaque série garde son ordre", () => {
+      assert.deepEqual(r, [["b1", "b2", "b3"], ["a1", "a2"], []]);
+      assert.equal(ordre.indexOf("b3"), 4, "a1 et a2 passent devant b3");
+    });
+  }
+  ok("Pulls : entre deux appareils, le résultat le plus complet, ou le dernier si le compte a changé", () => {
+    const r = (x) => ({ methode: 4, sig: "s", cle: "c", n: 10, date: 1, ...x }), g = (a, b) => [fusionner({ ...VIDE(), pulls: a }, { ...VIDE(), pulls: b }), fusionner({ ...VIDE(), pulls: b }, { ...VIDE(), pulls: a })].map((x) => x.pulls);
+    for (const [a, b] of [[r({ n: 90 }), r({ date: 2 })], [r({ sig: "t", date: 2 }), r({ n: 90 })], [r({ methode: 5 }), r({ date: 2, n: 90 })], [r({}), undefined]]) assert.deepEqual(g(a, b), [a, a]);
+  });
+  ok("Moteur : aucun mélange par un tri au hasard (le résultat changerait d'un navigateur à l'autre)", () => {
+    for (const f of readdirSync(new URL("../assets/js/domain/sim/", import.meta.url))) assert.ok(!/^(?!\s*\/\/).*sort\(\(\) =>/m.test(readFileSync(new URL(`../assets/js/domain/sim/${f}`, import.meta.url), "utf8")), f);
+  });
   ok("Pulls : les équipes gardées pour un nœud en comptent de jouables à côté de l'autre", () => {
     const b = new BancAvenir({ mode: "chaos", nb: 2, vus: [eq(0, "abcd", 1), eq(0, "abce", 1.1), eq(0, "efgh", 2), eq(1, "abij", 0.5), eq(1, "klmn", 5)], jouer: null, personne: id });
     assert.deepEqual(b.choisir(b.sans, 0, 1).map((e) => e.membres.join("")), ["abcd", "efgh"]);

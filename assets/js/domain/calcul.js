@@ -8,6 +8,7 @@
 import { simulateEnsemble, combatDetaille, definirGlobaux } from "./sim/battle.js";
 import { equipePourSim, globauxDuCompte } from "./sim/profils.js";
 import { personneDe, tousDifferents } from "./groupes.js";
+import { empreinte } from "../core/langue.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
@@ -653,11 +654,46 @@ function apercuSansDoublon(vus, objectifs, cyclesMax) {
   };
 }
 
+/** Empreinte des fichiers du moteur (ceux du worker) et des données de combat : un combat gardé ne vaut que si rien n'a changé. */
+export async function empreinteMoteur(DATA) {
+  const lus = new Map();
+  const lire = async (u) => {
+    if (lus.has(u)) return;
+    lus.set(u, "");
+    const t = await (await fetch(u)).text();
+    lus.set(u, empreinte(t));
+    await Promise.all([...t.matchAll(/(?:from|import\() ?"(\.{1,2}\/[^"]+)"/g)].map(([, f]) => lire(new URL(f, u).href)));
+  };
+  await lire(new URL("./sim/worker.js", import.meta.url).href);
+  return empreinte([...lus].sort().join() + JSON.stringify(DATA));
+}
+
+/**
+ * Combats de la page Pulls déjà joués avec les mêmes équipements : ils sont relus au lieu d'être rejoués. `connus` : Map clé → résultat (texte), complétée ici.
+ * Seulement les équipes du compte : l'équipement supposé d'un personnage absent change dès que les reliques du compte changent.
+ */
+export function garderCombats(jouer, connus, personnages) {
+  const fiches = new Map(), compte = JSON.stringify(globauxDuCompte(personnages)), utiles = new Set();
+  const fiche = (id) => { if (!fiches.has(id)) fiches.set(id, empreinte(JSON.stringify(equipePourSim([id], personnages)))); return fiches.get(id); };
+  const cle = (d) => (d.avec ? null : empreinte(JSON.stringify([d, d.membres.map(fiche), compte])));
+  const coeur = async (taches) => {
+    const cles = taches.map((t) => cle(t.data)), su = (c) => c !== null && connus.has(c);
+    const r = await jouer(taches.filter((_, i) => !su(cles[i])));
+    let j = 0;
+    return cles.map((c) => {
+      if (c !== null) utiles.add(c);
+      if (su(c)) return JSON.parse(connus.get(c));
+      return r[j++];
+    }).map((x, i) => { if (cles[i] !== null && !connus.has(cles[i])) connus.set(cles[i], JSON.stringify(x)); return x; });
+  };
+  return { coeur, utiles };
+}
+
 /**
  * Page Pulls : chaque personnage que le joueur n'a pas, essayé dans son compte, mode par mode (avenir.js).
  * `modes` : [{ cle (cleSaison), mode, saison, niv, difficulte, forces }] ; `nouveaux` : { id: personnage équipé }.
  * `priorites` : ids joués en premier (personnages en bannière).
- * `memoire` : { lire(cle), garder(cle, valeur) }, équipes du compte gardées pour une reprise. `progres({ part, mode, saison, id, parMode })` : avancement (0 à 1) et personnages déjà faits. Rend { clé: { id: { g, et, noeuds, aide } } }.
+ * `memoire` : { lire(cle), garder(cle, valeur) }, combats des équipes du compte gardés d'un calcul à l'autre (garderCombats). `progres({ part, mode, saison, id, parMode })` : avancement (0 à 1) et personnages déjà faits. Rend { clé: { id: { g, et, noeuds, aide } } }.
  */
 export async function chercherPulls({ modes, personnages, nouveaux, attaquants, DATA, equipesRef, synergies, signal, deja = {}, priorites = [], memoire = null, parts = {} }, progres = () => {}) {
   const coeurs = (typeof navigator !== "undefined" && navigator.hardwareConcurrency) || 2, ids = Object.keys(nouveaux), parMode = { ...deja };
@@ -684,17 +720,15 @@ export async function chercherPulls({ modes, personnages, nouveaux, attaquants, 
       progres({ part: (fait + [...enCours.values()].reduce((t, y) => t + (typeof y === "number" ? y * COUT_BASE : 0), 0)) / total, mode: m.mode, saison: m.saison.id, id: typeof x === "number" ? null : x, parMode });
     };
     const preparer = async (m) => {
-      const garde = memoire && (await memoire.lire(m.cle)), avance = (x) => { enCours.set(m, x); avancer(); }, coeur = part(jouables.indexOf(m));
+      const avance = (x) => { enCours.set(m, x); avancer(); }, fichier = `${m.mode}${m.saison.id}-${m.niv.id}-${m.difficulte}`, connus = new Map((memoire && (await memoire.lire(fichier))) || []);
+      const { coeur, utiles } = garderCombats(part(jouables.indexOf(m)), connus, personnages);
       avance(0);
       const propre = { ...m, personnages, nouveaux, equipesRef: { compte: m.equipes || [], ...equipesRef }, DATA: donnees };
-      const vus = garde ? garde.vus : (await attendre(explorerMode(coeur, propre, m.parties, { essais: Math.max(900, ESSAIS_PAR_NOEUD[m.mode] * m.parties.length), fin: Infinity, surMieux: (_, part) => avance(part * 0.7) }))).vus;
+      const { vus } = await attendre(explorerMode(coeur, propre, m.parties, { essais: Math.max(900, ESSAIS_PAR_NOEUD[m.mode] * m.parties.length), fin: Infinity, surMieux: (_, p) => avance(p * 0.7) }));
       const jouer = (t) => attendre(coeur(t.map((x) => ({ type: "mode-eval", data: { ...x, avec: x.membres.find((y) => nouveaux[y]) || null } }))));
       const banc = new BancAvenir({ mode: m.mode, nb: m.parties.length, vus, jouer, personne: (id) => personneDe(persos[id]) });
-      if (garde) banc.attaquants = garde.attaquants;
-      else {
-        await banc.preparer(attaquants);
-        if (memoire) await memoire.garder(m.cle, { vus: banc.sans.map(({ k, membres, l, choix, limite }) => ({ k, membres, l, choix, limite })), attaquants: banc.attaquants });
-      }
+      await banc.preparer(attaquants);
+      if (memoire) await memoire.garder(fichier, [...connus].filter(([c]) => utiles.has(c)));
       enCours.set(m, 0);
       fait += COUT_BASE;
       return { banc, rang: miens.map((x) => ({ membres: [x], note: (m.forces || {})[x] ?? 0.4 })) };

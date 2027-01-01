@@ -67,7 +67,7 @@ self.addEventListener("message", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     (async () => {
-      for (const k of await caches.keys()) if (!k.startsWith(VERSION) && k !== CACHE_IMAGES) await caches.delete(k);
+      for (const k of await caches.keys()) if (!k.startsWith(VERSION) && k !== CACHE_IMAGES && k !== "pulls") await caches.delete(k);
       await self.clients.claim();
     })()
   );

@@ -11,15 +11,16 @@ import { styleVisage } from "./cadrages.js";
 import { persosPourCalcul } from "./scenario.js";
 import { equipesDuCompte, forcesMode } from "./simmode.js";
 import { donneesCombat } from "./recherche.js";
-import { chercherPulls } from "../domain/calcul.js";
+import { chercherPulls, empreinteMoteur } from "../domain/calcul.js";
 import { rollsDuCompte, classer, cleSaison, equiperAvenir, provisoire } from "../domain/avenir.js";
 import { guideDe } from "../domain/sim/builds.js";
 import { personneDe } from "../domain/groupes.js";
+import { signature as signaturePerso, meilleurPulls } from "../domain/compte.js";
 import { role } from "../domain/roles.js";
 
 const MODES = [["chaos", "Mémoire du Chaos"], ["fiction", "Pure fiction"], ["ombre", "Fantômes de l'apocalypse"], ["arbitrage", "Arbitre de l'instable"]];
 const NOMS = Object.fromEntries(MODES), ETAGE = { chaos: 12, fiction: 4, ombre: 4 };
-const CLE = "srt.pulls", METHODE = 3, SAISONS = 4; // METHODE : à augmenter quand le calcul change, pour ne pas mêler deux méthodes ; SAISONS : la saison en cours et les trois d'avant
+const CLE = "srt.pulls", METHODE = 4, SAISONS = 4; // METHODE : à augmenter quand le calcul change, pour ne pas mêler deux méthodes ; SAISONS : la saison en cours et les trois d'avant
 let ctx = null, D = null, R = null, tache = null;
 const V = { f: "tous", plus: false };
 
@@ -76,20 +77,36 @@ const cleModes = () => combats().map((c) => c.saison.id).join();
 /** Résultats encore bons : mêmes personnages, mêmes saisons. Un calcul arrêté reprend où il en était, et les autres personnages s'y ajoutent. */
 const aJour = () => !!R && R.methode === METHODE && R.cle === cleModes() && R.sig === signature();
 const aReprendre = () => aJour() && !R.fini;
-const signature = () => empreinte(JSON.stringify(ctx.compte.data.personnages));
-function relire() { if (R) return; try { const x = JSON.parse(localStorage.getItem(CLE) || "null"); if (x && x.parMode) R = x; } catch { /* rien de gardé */ } }
+/** Les personnages tels que le calcul les joue, sans leur date : la même sur tous les appareils, et après un import qui n'a rien changé. */
+const signature = () => { const p = persosPourCalcul(ctx.compte); return empreinte(Object.keys(p).sort().map((id) => id + signaturePerso(p[id])).join()); };
+const passer = (octets, flux) => new Response(new Blob([octets]).stream().pipeThrough(flux));
+const compresser = async (x) => { let s = ""; for (const o of new Uint8Array(await passer(JSON.stringify(x), new CompressionStream("gzip")).arrayBuffer())) s += String.fromCharCode(o); return btoa(s); };
+const decompresser = (s) => passer(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), new DecompressionStream("gzip")).json();
+/** Le résultat de ce navigateur, ou celui d'un autre appareil du même compte Layrical s'il est meilleur. */
+async function relire() {
+  if (!R) try { const x = JSON.parse(localStorage.getItem(CLE) || "null"); if (x && x.parMode) R = x; } catch { /* rien de gardé */ }
+  const c = ctx.compte.data.pulls;
+  if (tache || !c || c === R || (R && c.date === R.date) || meilleurPulls(R, c) !== c) return;
+  try { R = { ...c, z: undefined, ...(await decompresser(c.z)) }; } catch { /* illisible : on garde celui d'ici */ }
+}
+/** Met le résultat dans le compte : 590 Ko pour tous les personnages, 40 Ko une fois compressés. */
+async function partager() {
+  if (!R || R.methode !== METHODE) return;
+  const { parMode, kits, rolls, ...tete } = R;
+  try { ctx.compte.enregistrerPulls({ ...tete, z: await compresser({ parMode, kits, rolls }) }); ctx.nuage.planifier(); } catch { /* vieux navigateur : le résultat reste ici */ }
+}
 
 /* ---------------------------------- calcul ---------------------------------- */
 
-/** Équipes du compte de chaque saison, gardées dans le cache du navigateur : une reprise ne les rejoue pas. Une mise à jour du site vide ce cache. */
-const memoire = (sig) => {
-  const url = (cle) => `pulls/${METHODE}/${sig}/${cle}`, ouvrir = () => caches.open("pulls");
+/** Combats des équipes du compte, gardés dans le cache du navigateur : un nouveau calcul ne rejoue que ce qui a changé. `moteur` : empreinteMoteur ; un autre moteur vide ce cache. */
+async function memoire(moteur) {
+  const url = (cle) => `pulls/${moteur}/${cle}`;
+  try { const c = await caches.open("pulls"); for (const r of await c.keys()) if (!r.url.includes(`/pulls/${moteur}/`)) await c.delete(r); } catch { /* sans cache : tout sera rejoué */ }
   return {
-    lire: async (cle) => { try { const r = await (await ouvrir()).match(url(cle)); return r ? await r.json() : null; } catch { return null; } },
-    garder: async (cle, v) => { try { await (await ouvrir()).put(url(cle), new Response(JSON.stringify(v))); } catch { /* sans cache : elles seront rejouées */ } },
-    vider: () => globalThis.caches && caches.delete("pulls").catch(() => {}),
+    lire: async (cle) => { try { const r = await (await caches.open("pulls")).match(url(cle)); return r ? await r.json() : null; } catch { return null; } },
+    garder: async (cle, v) => { try { await (await caches.open("pulls")).put(url(cle), new Response(JSON.stringify(v))); } catch { /* sans cache : ils seront rejoués */ } },
   };
-};
+}
 
 /** En bannière ou annoncé, et à tirer : un personnage offert viendra de toute façon. */
 const aTirer = (id) => ["ici", "annonce"].includes(dispo(id)) && !(D.B.get(id) || {}).offert;
@@ -98,16 +115,17 @@ const aTirer = (id) => ["ici", "annonce"].includes(dispo(id)) && !(D.B.get(id) |
 async function lancer(large) {
   const { miens, rolls, nouveaux: tous } = absents(), nouveaux = large ? tous : Object.fromEntries(Object.entries(tous).filter(([, p]) => aTirer(p.gameId))), sig = signature(), stop = new AbortController(), T = (tache = { part: 0, mode: "chaos", id: null, stop });
   const kits = Object.fromEntries(Object.values(nouveaux).map((p) => [p.id, p.gameId]));
-  const garder = (parMode, fini) => { R = { methode: METHODE, large, sig, cle, date: Date.now(), rolls, kits, parMode, fini }; try { localStorage.setItem(CLE, JSON.stringify(R)); } catch { /* place insuffisante : gardé pour cette visite */ } };
-  const cle = cleModes(), deja = aJour() ? R.parMode : {};
-  const mem = memoire(empreinte(`${sig}|${cle}`)), ecran = await (navigator.wakeLock ? navigator.wakeLock.request("screen").catch(() => null) : null); // téléphone : l'écran éteint arrête le calcul
-  if (!Object.keys(deja).length) await mem.vider();
+  const garder = (parMode, fini) => { R = { methode: METHODE, large, sig, cle, saisons, date: Date.now(), rolls, kits, parMode, fini, n: Object.values(parMode).reduce((t, x) => t + Object.keys(x).length, 0) }; try { localStorage.setItem(CLE, JSON.stringify(R)); } catch { /* place insuffisante : gardé pour cette visite */ } };
+  const cle = cleModes(), saisons = Object.fromEntries(combats().map((c) => [c.cle, `${c.mode}${c.saison.id}`]));
+  // Saison déjà calculée avec les mêmes personnages : gardée, même si une nouvelle l'a fait reculer d'une place.
+  const deja = R && R.methode === METHODE && R.sig === sig ? Object.fromEntries(Object.entries(saisons).flatMap(([c, s]) => { const avant = Object.keys(R.saisons || {}).find((x) => R.saisons[x] === s); return avant && R.parMode[avant] ? [[c, R.parMode[avant]]] : []; })) : {};
+  const ecran = await (navigator.wakeLock ? navigator.wakeLock.request("screen").catch(() => null) : null); // téléphone : l'écran éteint arrête le calcul
   rendre(true);
   try {
     const [DATA, prydwen, synergies, parts] = await Promise.all([donneesCombat(ctx.compte), charger("data/reference/prydwen.json").catch(() => null), charger("data/modes/synergies.json").catch(() => null), charger("data/reference/parts.json").catch(() => ({}))]);
     const attaquants = Object.entries(miens).filter(([id, p]) => { const j = D.P[idPerso(p) || p.gameId]; return j && role({ id: p.kit || id, voie: j.voie }) === "attaquant"; }).map(([id]) => id);
     const modes = combats().map((c) => ({ ...c, forces: forcesMode(c.mode, prydwen), equipes: equipesDuCompte(ctx.compte, c.mode, c.saison.id) }));
-    const parMode = await chercherPulls({ modes, personnages: miens, nouveaux, attaquants, DATA, synergies, equipesRef: (prydwen && prydwen.equipes) || {}, signal: stop.signal, deja, priorites: Object.keys(nouveaux).filter((x) => aTirer(kits[x])), memoire: mem, parts }, (p) => {
+    const parMode = await chercherPulls({ modes, personnages: miens, nouveaux, attaquants, DATA, synergies, equipesRef: (prydwen && prydwen.equipes) || {}, signal: stop.signal, deja, priorites: Object.keys(nouveaux).filter((x) => aTirer(kits[x])), memoire: await memoire(await empreinteMoteur([DATA, D.modes])), parts }, (p) => {
       Object.assign(T, p);
       if (T.part !== undefined) T.depuis ||= { part: T.part, a: Date.now() };
       if (p.fini) garder(p.parMode, false);
@@ -122,6 +140,7 @@ async function lancer(large) {
   }
   if (ecran) ecran.release();
   tache = null;
+  await partager(); // même arrêté en route : l'autre appareil reprend la suite
   if (A.page === "pulls") rendre(true);
 }
 
@@ -210,7 +229,7 @@ function rendre(doux) {
 
 export async function rendrePulls(c, doux = false) {
   ctx = c;
-  relire();
+  await relire();
   if (!D) {
     peindre({ html: `<p class="att">${t("Chargement…")}</p>` });
     try { await charge(); } catch { return peindre({ html: `<div class="vde"><p>${t("Les données n'ont pas pu être chargées.")}</p><button class="go" data-pr>${t("Réessayer")}</button></div>` }); }
