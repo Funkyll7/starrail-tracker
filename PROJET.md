@@ -3294,7 +3294,10 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 ### 1.256.1 — équipes à la main : 4★ en violet (01/01/2027)
 - Signalé par le joueur. Feuille « Choisir mes équipes » (`combats.js`, `rar`) : le fond suit la rareté, dans la liste et dans les places de l'équipe. L'écart datait d'avant la refonte 1.256.0.
 
-### 1.257.0 — notes : une équipe qui tombe compte comme sur la page Pulls (01/01/2027)
+### 1.257.0 — la note sur l'icône des personnages (01/01/2027, choix de Funkyll)
+- Page Personnages, téléphone et ordinateur : la lettre de la note du build en bas à droite du portrait (`lettre` dans `personnages.js`, `.gri .nt`). Choisie parmi trois aperçus. Rien sans note, en bêta, ou si la note est à refaire.
+
+### 1.258.0 — notes : une équipe qui tombe compte comme sur la page Pulls (01/01/2027)
 - Accord du joueur (01/01/2027). `mesuresDe` (`domain/note.js`) : `tempsEquipe` à la place de `tempsCombat`, sur tous les combats d'une même case. Un essai perdu compte comme un combat plein, 8 au plus.
 - Mesuré sur les mêmes combats, deux comptes, 53 attaquants : 5 lettres changent. Compte du joueur : Castorice S → A, Feixiao SSS → SS. Second compte : Feixiao SSS → S, Himeko D → C, Dr Ratio C → B. Soutiens et soigneurs identiques : l'épreuve ne compte pas de durée.
 - `banc.pareil` : anciens calculs encore valables pour les notes de l'épreuve (`temoin.mjs --epreuve-pareille`). Le site renvoie ces notes au classement sous le nouveau calcul, sans rejouer un combat (`lireClassement`).

@@ -1,15 +1,22 @@
 {
-  "version": "1.257.0",
+  "version": "1.258.0",
   "date": "2027-01-01",
   "notes": [
     "Notes des attaquants : une équipe qui tombe avant la fin coûte maintenant le temps de ses essais perdus, comme sur la page Pulls. Les notes des soutiens et des soigneurs ne changent pas. Relance « Noter tous mes builds » : seuls tes attaquants sont rejoués."
   ],
   "historique": [
     {
-      "version": "1.257.0",
+      "version": "1.258.0",
       "date": "2027-01-01",
       "notes": [
         "Notes des attaquants : une équipe qui tombe avant la fin coûte maintenant le temps de ses essais perdus, comme sur la page Pulls. Les notes des soutiens et des soigneurs ne changent pas. Relance « Noter tous mes builds » : seuls tes attaquants sont rejoués."
+      ]
+    },
+    {
+      "version": "1.257.0",
+      "date": "2027-01-01",
+      "notes": [
+        "La note du build s'affiche sur l'icône de chaque personnage, en bas à droite du portrait. Une note à refaire ne s'affiche pas."
       ]
     },
     {
