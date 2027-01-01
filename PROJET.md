@@ -3291,6 +3291,9 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 - Repères communs : panneaux penchés (`--pen`), `.arc` / `.bdo` (en-tête illustré), `.gal` (cartes), `.cat` (onglets), `.tfi` (haut des fiches). Colonne de gauche de 256 px sur ordinateur.
 - Pulls : bannières en panneaux (`.bnr`), meilleur choix illustré, avancement du calcul avant la réponse tant qu'il n'est pas fini.
 
+### 1.256.1 — équipes à la main : 4★ en violet (01/01/2027)
+- Signalé par le joueur. Feuille « Choisir mes équipes » (`combats.js`, `rar`) : le fond suit la rareté, dans la liste et dans les places de l'équipe. L'écart datait d'avant la refonte 1.256.0.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

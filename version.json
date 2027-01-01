@@ -1,11 +1,17 @@
 {
-  "version": "1.256.0",
+  "version": "1.256.1",
   "date": "2027-01-01",
   "notes": [
-    "Infos du jeu, Pulls et Classement : nouvelle présentation, avec les grandes illustrations du jeu, sur téléphone et sur ordinateur.",
-    "Note du build : une échelle de E à SSS montre où tu te situes, et des barres te comparent au guide."
+    "Choisir mes équipes : les personnages 4★ ont maintenant un fond violet, et plus le doré des 5★."
   ],
   "historique": [
+    {
+      "version": "1.256.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Choisir mes équipes : les personnages 4★ ont maintenant un fond violet, et plus le doré des 5★."
+      ]
+    },
     {
       "version": "1.256.0",
       "date": "2027-01-01",
