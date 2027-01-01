@@ -19784,7 +19784,7 @@ function rockeurRelache(s, e) {
 }
 /** Avant-garde (Claymore_00, 401301004) : 2 invocations au plus sont absorbées (+[2] au multiplicateur chacune, puis tuées) ; DGT et vulnérabilité [1] partagés entre les cibles, [3] tours. */
 function avantGarde(s, e, c) {
-  const l = s.enc.champ.filter((x) => x.alive && x.invocateur === e).sort(() => s.rand() - 0.5).slice(0, 2);
+  const l = s.sample(s.enc.champ.filter((x) => x.alive && x.invocateur === e), 2);
   const cibles = s.allies.filter((a) => a.alive && !a.parti), n = Math.max(1, cibles.length);
   attaqueEnnemie(s, e, { ...c, mult: undefined, effets: [], params: [c.params[0] + c.params[2] * l.length] });
   for (const a of cibles) if (a.alive) effetSurAllie(s, e, a, { op: "stat", prop: "AllDamageTypeTakenRatio", mod: "MModifier_Monster_W4_Claymore_00_Skill04_DamageTakenUp", v: c.params[1] / n, tours: c.params[3] });
@@ -19813,7 +19813,9 @@ function hyperHype(s, e, c) {
   e.fanfare = false;
   for (const x of s.enc.champ.filter((y) => y.alive && y !== e && !y.intouchable && !!y.terrain === !!e.terrain)) explosionFrappe(s.enc, e, x, { part, elem: "imag", robV: rob, p: [] });
   let n = 0;
-  for (const x of s.enc.champ.filter((y) => y.alive && y !== e && !y.intouchable && !!y.terrain === !!e.terrain && !estBoss(y)).sort(() => s.rand() - 0.5)) {
+  // `sample` et jamais sort(() => rand() - 0.5) : le nombre de comparaisons de sort dépend du navigateur, et tout le reste du combat avec lui.
+  const cibles = s.enc.champ.filter((y) => y.alive && y !== e && !y.intouchable && !!y.terrain === !!e.terrain && !estBoss(y));
+  for (const x of s.sample(cibles, cibles.length)) {
     if (n >= nMax) break;
     if (s.rand() < chance * (1 - (x.resEff || 0))) { n += 1; x.gel = 1; x.gelDgt = null; x.extase = e; } // Extase (Skill05_Status) : DisableAction 1 tour, sans avance au réveil
   }
