@@ -1,13 +1,19 @@
 {
-  "version": "1.255.0",
+  "version": "1.256.0",
   "date": "2027-01-01",
   "notes": [
-    "Page Pulls : le meilleur personnage pour ton compte est calculé sur 16 saisons, en comptant chaque équipe qu'il améliore. Aucun bonus de rôle, et les soigneurs ne sont plus sous-estimés.",
-    "Page Pulls : une équipe qui tombe est comptée avec ses essais perdus. Le premier classement arrive vite, puis il s'affine ; tu peux arrêter et reprendre. Relance ton calcul, la méthode a changé.",
-    "Le menu du haut garde toutes ses pages visibles sur les écrans étroits.",
-    "Simulateur : un combat contre Hoolay ne s'arrête plus par erreur quand la cible de sa condamnation tombe."
+    "Infos du jeu, Pulls et Classement : nouvelle présentation, avec les grandes illustrations du jeu, sur téléphone et sur ordinateur.",
+    "Note du build : une échelle de E à SSS montre où tu te situes, et des barres te comparent au guide."
   ],
   "historique": [
+    {
+      "version": "1.256.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Infos du jeu, Pulls et Classement : nouvelle présentation, avec les grandes illustrations du jeu, sur téléphone et sur ordinateur.",
+        "Note du build : une échelle de E à SSS montre où tu te situes, et des barres te comparent au guide."
+      ]
+    },
     {
       "version": "1.255.0",
       "date": "2027-01-01",

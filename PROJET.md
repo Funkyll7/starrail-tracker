@@ -3286,6 +3286,11 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 - Places : coupure au plus grand écart de points. Durée, téléphone simulé (2 cœurs de serveur) : 1 min 23 s, puis 26 min pour les bannières.
 - Menu du haut lisible de 1 000 à 1 920 px (`menus.css`). Hoolay : `hlCondamne` plantait si la cible marquée tombait pendant la frappe (`ennemis-propres.js`).
 
+### 1.256.0 — refonte visuelle d'Infos du jeu, Pulls, Classement et Note du build (01/01/2027, accord de Funkyll)
+- Aucun calcul changé : seulement `infos.js`, `classement.js`, `note.js`, `pulls.js`, `ui.json` et `menus.css` (section finale).
+- Repères communs : panneaux penchés (`--pen`), `.arc` / `.bdo` (en-tête illustré), `.gal` (cartes), `.cat` (onglets), `.tfi` (haut des fiches). Colonne de gauche de 256 px sur ordinateur.
+- Pulls : bannières en panneaux (`.bnr`), meilleur choix illustré, avancement du calcul avant la réponse tant qu'il n'est pas fini.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
