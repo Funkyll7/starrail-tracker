@@ -178,6 +178,9 @@ const large = matchMedia("(min-width: 900px)");
 function taille() {
   A.pc = large.matches;
   el("lay").classList.toggle("pc", A.pc);
+  // Page Personnages : le contenu des colonnes grandit avec elles. 1 sur un écran de 1 920 px ; jamais assez petit pour gêner la lecture, ni trop grand pour la hauteur.
+  const l = innerWidth / 1920;
+  el("lay").style.setProperty("--z", l < 1 ? Math.max(0.88, l) : Math.min(l, Math.max(1, innerHeight / 800)));
 }
 
 async function demarrer() {
@@ -211,6 +214,7 @@ async function demarrer() {
     if (raison === "distant") { suivreLangueDuCompte(); ctx.rafraichir(); }
   });
   const premiere = ctx.rafraichir(true);
+  addEventListener("resize", taille);
   large.addEventListener("change", () => { taille(); ferme(); ctx.rafraichir(true); });
   Promise.resolve(premiere).catch(() => {}).then(pagePrete).then(() => imagesDAvance(compte)).then(enArrierePlan).catch(() => {});
 
