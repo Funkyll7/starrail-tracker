@@ -1,6 +1,6 @@
 /** Contenu de la bêta : prêté sans entrer dans les listes ni changer le jeu actuel, et jouable jusqu'au bout. */
 import { readFileSync } from "node:fs";
-import { avecPretes, estBeta, persosBeta } from "../assets/js/domain/beta.js";
+import { avecPretes, betaEnTete, estBeta, persosBeta } from "../assets/js/domain/beta.js";
 import { simulerMoitie, moitiesDe, finirMode, journaliser } from "../assets/js/domain/sim/modes.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 import { compteReference } from "./tierlist/reference.mjs";
@@ -46,4 +46,6 @@ verif(nian === true, "le combat de la Bête Nian se termine");
 const saison = plus("ombre")[0], niv = (saison.etages || saison.niveaux).find((n) => n.etage === 4);
 const fin = finirMode({ mode: "ombre", saison, niv, difficulte: "normal", personnages: P, reels: P, inventaire: [], DATA, nFinal: 2 }, { equipes: [{ membres: EQ }, { membres: EQ2.map((x) => (x === "beta8011" ? "fugue" : x === "ruanmei" ? "lingsha" : x)) }] }, []);
 verif(fin.equipes.length === 2, "équipes choisies à la main : résultat complet avec un cône de la bêta");
+const o = (id, r, beta) => ({ id, r, jeu: { beta } });
+verif(betaEnTete([o("a", 5), o("b", 5, true), o("c", 4), o("d", 4, true), o("e", 4)]).map((x) => x.id).join("") === "badce", "Infos du jeu : bêta en tête de sa rareté, le reste dans le même ordre");
 if (ko) process.exit(1);
