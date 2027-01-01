@@ -3300,6 +3300,9 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 ### 1.257.1 — la surprise des cartes est gardée (01/01/2027)
 - Tant que la carte d'un personnage attend d'être ouverte, sa nouvelle lettre n'apparaît ni sur son icône ni sur le bouton « Note du build » de sa fiche (`carteEnAttente` dans `note.js`, liste `srt.cachees` gardée sur l'appareil). Elle apparaît quand les cartes sont ouvertes ou passées, et tout de suite s'il n'y a pas de carte.
 
+### 1.257.2 — ouverture des cartes : de la moins bonne lettre à la meilleure (01/01/2027)
+- Signalé par le joueur (B, C, B, C). Le tri suivait le pourcentage seul. Depuis les paliers plus stricts des soutiens et des soigneurs (1.254.0), 84 % vaut C pour un soutien et B pour un attaquant. `ordreCartes` (`domain/note.js`) trie par lettre, puis par pourcentage. Le bouton « Passer au premier B » redevient juste aussi.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

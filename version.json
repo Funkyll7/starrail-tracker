@@ -1,10 +1,17 @@
 {
-  "version": "1.257.1",
+  "version": "1.257.2",
   "date": "2027-01-01",
   "notes": [
-    "La nouvelle lettre d'un personnage ne s'affiche sur son icône qu'une fois sa carte ouverte, pour garder la surprise."
+    "Ouverture des cartes : elles vont maintenant toujours de la moins bonne lettre à la meilleure, même quand attaquants, soutiens et soigneurs sont mélangés."
   ],
   "historique": [
+    {
+      "version": "1.257.2",
+      "date": "2027-01-01",
+      "notes": [
+        "Ouverture des cartes : elles vont maintenant toujours de la moins bonne lettre à la meilleure, même quand attaquants, soutiens et soigneurs sont mélangés."
+      ]
+    },
     {
       "version": "1.257.1",
       "date": "2027-01-01",

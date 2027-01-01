@@ -13,7 +13,7 @@ import { reveler } from "./revelation.js";
 import { urlJeu } from "./images.js";
 import { donneesCombat } from "./recherche.js";
 import { jouerNote } from "../domain/calcul.js";
-import { preparerNote, finirNote, partiesDuBanc, kitDe, lignesClassement, categories, objectifsDe, valeurDe, CATS, RANGS, seuilsDe, rangDe } from "../domain/note.js";
+import { preparerNote, finirNote, partiesDuBanc, kitDe, lignesClassement, categories, objectifsDe, valeurDe, CATS, RANGS, seuilsDe, rangDe, ordreCartes } from "../domain/note.js";
 import { aDesStats, kitPour, NOM_KIT } from "../domain/sim/profils.js";
 import { trouverCone, coneParId } from "../domain/sim/catalogue-cones.js";
 import { signature } from "../domain/compte.js";
@@ -149,7 +149,7 @@ function bande() {
 function ouvrirCartes(ctx, ids) {
   cartes = null; range(CARTES, null); bande(); devoiler();
   const l = ids.map((id) => ctx.compte.personnages[id]).filter(Boolean).map((p) => ({ p, x: noteDe(p) })).filter((y) => y.x && !y.x.vieux && RANGS.includes(y.x.rang));
-  l.sort((a, b) => valeurDe(a.x) - valeurDe(b.x));
+  l.sort((a, b) => ordreCartes(a.x, b.x));
   return l.length ? reveler(l.map(({ p, x }) => ({ p, rang: x.rang, valeur: p100(valeurDe(x)) }))).then(() => { redessine(ctx)(); return proposer(ctx); }) : feuilleNotes(ctx);
 }
 
