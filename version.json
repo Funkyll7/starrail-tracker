@@ -2,14 +2,23 @@
   "version": "1.258.0",
   "date": "2027-01-01",
   "notes": [
-    "Notes des attaquants : une équipe qui tombe avant la fin coûte maintenant le temps de ses essais perdus, comme sur la page Pulls. Les notes des soutiens et des soigneurs ne changent pas. Relance « Noter tous mes builds » : seuls tes attaquants sont rejoués."
+    "Notes : une équipe qui tombe avant la fin coûte maintenant le temps de ses essais perdus. La page Pulls applique la même limite à ses équipes qui tombent.",
+    "Simulateur : le même combat donne toujours le même résultat, d'un calcul à l'autre et d'un appareil à l'autre. Les notes et la page Pulls sont à relancer une fois."
   ],
   "historique": [
     {
       "version": "1.258.0",
       "date": "2027-01-01",
       "notes": [
-        "Notes des attaquants : une équipe qui tombe avant la fin coûte maintenant le temps de ses essais perdus, comme sur la page Pulls. Les notes des soutiens et des soigneurs ne changent pas. Relance « Noter tous mes builds » : seuls tes attaquants sont rejoués."
+        "Notes : une équipe qui tombe avant la fin coûte maintenant le temps de ses essais perdus. La page Pulls applique la même limite à ses équipes qui tombent.",
+        "Simulateur : le même combat donne toujours le même résultat, d'un calcul à l'autre et d'un appareil à l'autre. Les notes et la page Pulls sont à relancer une fois."
+      ]
+    },
+    {
+      "version": "1.257.2",
+      "date": "2027-01-01",
+      "notes": [
+        "Ouverture des cartes : elles vont maintenant toujours de la moins bonne lettre à la meilleure, même quand attaquants, soutiens et soigneurs sont mélangés."
       ]
     },
     {

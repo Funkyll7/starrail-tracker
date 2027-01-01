@@ -2,7 +2,6 @@
  * temoin.mjs — empreinte du calcul de la note : deux notes ne se comparent que si elles ont la même (`calcul` dans data/reference/banc-note.json).
  *   node tools/tierlist/temoin.mjs   après un changement du moteur : remet `calcul` à jour (moins d'une minute). Les notes déjà classées sont alors à refaire.
  * Chaque personnage du banc joue un combat avec le cône du guide et un avec un cône accessible, sur des combats répartis entre les quatre modes.
- *   --epreuve-pareille : le changement ne touche que les durées de combat. Les notes des soutiens et des soigneurs (epreuve.js) restent valables (`pareil`).
  * shortcut: une règle qui ne joue dans aucun de ces combats (cône ou ensemble rare) passe inaperçue. Changer alors GENERATION à la main.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -36,6 +35,5 @@ export function temoin(banc) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const url = new URL("../../data/reference/banc-note.json", import.meta.url), banc = JSON.parse(readFileSync(url)), calcul = temoin(banc);
   console.log(banc.calcul === calcul ? "inchangé" : "nouveau calcul", calcul);
-  const pareil = banc.calcul === calcul ? banc.pareil || [] : process.argv.includes("--epreuve-pareille") ? [...(banc.pareil || []), banc.calcul] : [];
-  writeFileSync(url, JSON.stringify({ ...banc, calcul, pareil }) + "\n");
+  writeFileSync(url, JSON.stringify({ ...banc, calcul }) + "\n");
 }

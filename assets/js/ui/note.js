@@ -13,7 +13,7 @@ import { reveler } from "./revelation.js";
 import { urlJeu } from "./images.js";
 import { donneesCombat } from "./recherche.js";
 import { jouerNote } from "../domain/calcul.js";
-import { preparerNote, finirNote, partiesDuBanc, kitDe, lignesClassement, categories, objectifsDe, valeurDe, CATS, RANGS, seuilsDe, rangDe } from "../domain/note.js";
+import { preparerNote, finirNote, partiesDuBanc, kitDe, lignesClassement, categories, objectifsDe, valeurDe, CATS, RANGS, seuilsDe, rangDe, ordreCartes } from "../domain/note.js";
 import { aDesStats, kitPour, NOM_KIT } from "../domain/sim/profils.js";
 import { trouverCone, coneParId } from "../domain/sim/catalogue-cones.js";
 import { signature } from "../domain/compte.js";
@@ -54,14 +54,12 @@ export const chargerBanc = async () => {
   return banc;
 };
 export const notable = (p) => !p.beta && !!banc && !!banc.equipes[kitDe(p)];
-/** Calcul toujours valable : le même, ou un ancien qui ne change rien aux personnages jugés par l'épreuve (banc.pareil). */
-const valable = (x) => x.banc === banc.calcul || (!!x.epreuve && (banc.pareil || []).includes(x.banc));
 /** Note gardée, lettre selon les règles actuelles : { rang, force, reliques, objectifs, utiles, ref, role, vieux } ou null. `vieux` : le build ou le calcul (banc.calcul) a changé depuis. */
 export function noteDe(p) {
   const gardee = notes()[p.id];
   if (!gardee) return null;
   const x = { ...gardee, objectifs: objectifsDe(p, REF, gardee.style) }; // sans combat : toujours selon les règles actuelles
-  return { ...x, rang: rangDe(x), vieux: x.sig !== signature(p) || !valable(x) };
+  return { ...x, rang: rangDe(x), vieux: x.sig !== signature(p) || x.banc !== banc.calcul };
 }
 
 /** Catégories du classement ouvertes à ce personnage (null) ou fermées (la raison). */
@@ -151,7 +149,7 @@ function bande() {
 function ouvrirCartes(ctx, ids) {
   cartes = null; range(CARTES, null); bande(); devoiler();
   const l = ids.map((id) => ctx.compte.personnages[id]).filter(Boolean).map((p) => ({ p, x: noteDe(p) })).filter((y) => y.x && !y.x.vieux && RANGS.includes(y.x.rang));
-  l.sort((a, b) => valeurDe(a.x) - valeurDe(b.x));
+  l.sort((a, b) => ordreCartes(a.x, b.x));
   return l.length ? reveler(l.map(({ p, x }) => ({ p, rang: x.rang, valeur: p100(valeurDe(x)) }))).then(() => { redessine(ctx)(); return proposer(ctx); }) : feuilleNotes(ctx);
 }
 
@@ -278,16 +276,7 @@ function sens(x) {
 let C = null;
 export const classementLu = () => C;
 export const lireClassement = async (ctx) => {
-  const user = ctx.nuage.user.id, lirePlaces = () => ctx.nuage.placesClassement(banc.calcul);
-  let [moi, places] = await Promise.all([ctx.nuage.inscritClassement(), lirePlaces()]);
-  // Notes d'un ancien calcul toujours valables : renvoyées sous le nouveau, sans rejouer un combat.
-  const reprises = moi ? aNoter(ctx).filter((p) => { const x = noteDe(p); return x && !x.vieux && x.banc !== banc.calcul && lignesClassement(p, x).length; }) : [];
-  if (reprises.length) {
-    await ctx.nuage.envoyerNotes(reprises.flatMap((p) => lignesClassement(p, noteDe(p))), banc.calcul);
-    for (const p of reprises) ctx.compte.enregistrerNote(p.id, { ...notes()[p.id], banc: banc.calcul });
-    ctx.nuage.planifier();
-    places = await lirePlaces();
-  }
+  const user = ctx.nuage.user.id, [moi, places] = await Promise.all([ctx.nuage.inscritClassement(), ctx.nuage.placesClassement(banc.calcul)]);
   C = { user, pseudo: moi && moi.pseudo, photo: moi && moi.photo, places };
 };
 /** Envoie les notes à jour de ces personnages, puis relit les places. */

@@ -3300,11 +3300,14 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 ### 1.257.1 — la surprise des cartes est gardée (01/01/2027)
 - Tant que la carte d'un personnage attend d'être ouverte, sa nouvelle lettre n'apparaît ni sur son icône ni sur le bouton « Note du build » de sa fiche (`carteEnAttente` dans `note.js`, liste `srt.cachees` gardée sur l'appareil). Elle apparaît quand les cartes sont ouvertes ou passées, et tout de suite s'il n'y a pas de carte.
 
-### 1.258.0 — notes : une équipe qui tombe compte comme sur la page Pulls (01/01/2027)
-- Accord du joueur (01/01/2027). `mesuresDe` (`domain/note.js`) : `tempsEquipe` à la place de `tempsCombat`, sur tous les combats d'une même case. Un essai perdu compte comme un combat plein, 8 au plus.
-- Mesuré sur les mêmes combats, deux comptes, 53 attaquants : 5 lettres changent. Compte du joueur : Castorice S → A, Feixiao SSS → SS. Second compte : Feixiao SSS → S, Himeko D → C, Dr Ratio C → B. Soutiens et soigneurs identiques : l'épreuve ne compte pas de durée.
-- Page Pulls : même règle (`tempsEquipe`, `domain/avenir.js`), 8 essais perdus au plus quel que soit le nombre de combats. `METHODE` passe à 4 : les anciens résultats sont à recalculer.
-- `banc.pareil` : anciens calculs encore valables pour les notes de l'épreuve (`temoin.mjs --epreuve-pareille`). Le site renvoie ces notes au classement sous le nouveau calcul, sans rejouer un combat (`lireClassement`).
+### 1.257.2 — ouverture des cartes : de la moins bonne lettre à la meilleure (01/01/2027)
+- Signalé par le joueur (B, C, B, C). Le tri suivait le pourcentage seul. Depuis les paliers plus stricts des soutiens et des soigneurs (1.254.0), 84 % vaut C pour un soutien et B pour un attaquant. `ordreCartes` (`domain/note.js`) trie par lettre, puis par pourcentage. Le bouton « Passer au premier B » redevient juste aussi.
+
+### 1.258.0 — équipes qui tombent et combats toujours identiques (01/01/2027)
+- Notes : `mesuresDe` (`domain/note.js`) utilise `tempsEquipe` à la place de `tempsCombat`, sur tous les combats d'une même case, comme la page Pulls (accord du joueur, 01/01/2027). Un essai perdu compte comme un combat plein, 8 au plus quel que soit le nombre de combats.
+- Moteur : l'ordre d'essai des bénédictions de l'Ombre ne dépend plus des combats déjà joués (`simulerMoitie`), et `avantGarde` mélange avec `sample`, pas avec `sort(() => rand() - 0.5)`, dont le résultat change avec le navigateur.
+- Mesuré sur deux comptes, règle et moteur ensemble, lettres qui changent. Compte du joueur (58 notes) : Castorice S → A, Feixiao SSS → SS, Gallagher S → A, Sunday B → A, Aventurine SS → SSS. Second compte (65 notes) : Feixiao SSS → S, Dr Ratio C → B, Ruan Mei A → S.
+- Toutes les références de la note sont rejouées (`temps-note.mjs --tout`). Nouveau `calcul` : toutes les notes sont à refaire. Page Pulls : `METHODE` passe à 4.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
