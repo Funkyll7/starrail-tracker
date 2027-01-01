@@ -3386,6 +3386,13 @@ Sons validés par Funkyll le 2027-01-01 sur une page d'écoute. 31 vrais enregis
 - Onglet Cône : S1 à S5 sont des boutons. Simple aperçu du texte de l'effet (`V.sup`, rien n'est enregistré) : doré = possédé, cadre blanc = regardé ; un autre personnage remet la sienne.
 - « Tes autres cônes » : grille à la ligne au lieu d'une bande qui défilait et coupait la dernière case.
 
+### Pulls : jusqu'à la version connue, la tier list remplace les saisons passées (à publier, 01/01/2027, demande de Funkyll)
+- Seulement la saison en cours de chaque mode et celles déjà connues (`combat(mode, apres)`, clé « mode+1 »), bêta comprise (`donneesCombat(compte, true)`). La version vient de `suite` dans `data/bannieres.json` (à changer à chaque version) ; la page dit, avant le calcul, pendant et dans les fiches, jusqu'où il va et quel mode n'a pas encore sa saison.
+- `classer` : note = saisons simulées + tier list comptée comme trois saisons par mode. La tier list répartit autrement les points mesurés, sans en ajouter ; celle de la saison en cours ne sert que si le personnage n'en a pas d'autre ; personnage absent (bêta) : la moyenne.
+- Vérifié sur 16 comptes tirés au sort (`tools/mesure/pulls-tier.mjs`), accord avec les 24 à 48 semaines suivantes : 0,63, contre 0,58 pour quatre saisons rejouées (+0,04 ± 0,05 : pas de différence prouvée) et 0,48 pour la saison en cours seule (−0,11 ± 0,05).
+- Plus rapide : saisons calculées ensemble (`partager`), combats gardés d'un calcul à l'autre (`garderCombats`, cache « pulls »), résultat gardé dans le compte et lu sur un autre appareil (`meilleurPulls`), bande d'avancement sur toutes les pages (`bandePulls`).
+- Limites : les DGT des ennemis de la bêta sont estimés ; aucune saison 5.0 connue pour l'Arbitrage.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

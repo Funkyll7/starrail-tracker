@@ -303,7 +303,7 @@ export function valeurPassee({ versions = [], rangs = {} } = {}, gameId) {
  * La tier list compte comme les trois saisons passées qu'elle remplace. Sur 16 comptes passés (tools/mesure/pulls-tier.mjs), accord avec l'année suivante : 0,63 avec la saison
  * en cours, la suivante et la tier list, contre 0,58 pour quatre saisons rejouées (écart non prouvé) et 0,48 pour la saison en cours seule. Sous RIEN, un personnage n'y rapporte rien à un compte.
  */
-const PASSEES = 3, RIEN = 0.35;
+const PASSEES = 3, RIEN = 0.35, FLOU = 0.03; // FLOU : écart moyen d'un personnage entre deux tier lists de suite
 /**
  * Ce qu'un personnage apporte sur une saison : temps gagné par le compte (0 si l'incertitude des combats l'emporte), plus le gain de chaque équipe distincte améliorée.
  * Aider une équipe, c'est la renforcer, pas faire ses dégâts à sa place : ce gain compte pour la part des dégâts faite par les autres (1 − `part`). Aucun rôle n'est regardé.
@@ -333,8 +333,8 @@ export function classer(parMode, ids, priorites = ids, valeurs = {}) {
   for (const x of l) { x.passe = echelle * force(x); x.note = (n * x.mesure + p * x.passe) / (n + p); }
   l.sort((a, b) => b.note - a.note || b.g - a.g);
   const flou = (a, b) => {
-    const e = cles.map((m) => a.saisons[m] - b.saisons[m]), m = moyenne(e), n = e.length;
-    return 1.5 * Math.max(Math.hypot(a.et, b.et), n > 2 ? Math.sqrt(e.reduce((s, x) => s + (x - m) ** 2, 0) / (n - 1) / n) : 0);
+    const e = cles.map((m) => a.saisons[m] - b.saisons[m]), m = moyenne(e); // l'incertitude vient des combats, qui ne font qu'une part de la note
+    return (p * echelle * FLOU + 1.5 * n * Math.max(Math.hypot(a.et, b.et), n > 2 ? Math.sqrt(e.reduce((s, x) => s + (x - m) ** 2, 0) / (n - 1) / n) : 0)) / (n + p);
   };
   // Une place s'arrête au premier trop loin du meilleur de la place ; la coupure se fait au plus grand écart de points, sinon deux personnages à 11 points avaient des places différentes.
   for (let i = 0, j; i < l.length; i = j) {
