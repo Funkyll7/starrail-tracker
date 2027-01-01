@@ -3338,6 +3338,15 @@ Choix de Funkyll (01/01/2027) : l'affiche officielle entière entre les deux col
 ### 1.261.1 — Combats : portraits des équipes visibles en entier (01/01/2027, bug signalé par Funkyll)
 - Sur ordinateur, hauteur fixe (72 ou 124 px) remplacée par un format 3/2 plafonné à 13 ou 24 % de l'écran, cadré à 17 % du haut : visage en vue pour les 105 portraits, vérifié de 1 366 à 2 560 px.
 
+### 1.262.0 : effet de carte au passage de la souris (PC)
+
+Demande de Funkyll, d'après sa vidéo (01/01/2027) : affiches et cônes de la page Personnages (onglets Cône et Détails, listes, fenêtres) s'inclinent vers la souris avec un reflet arc-en-ciel, en version légère (son choix) : `ui/carte.js`. Dans les cases, la couleur de rareté est passée derrière l'image : seul le cône bouge. Souris seulement, coupé si le système demande moins d'animations.
+
+### 1.263.0 — images à la bonne taille (01/01/2027, demande de Funkyll)
+- Cause : le navigateur réduit mal une image plus de deux fois trop grande (portrait de 564 px affiché à 156 : contours en escalier).
+- `PETITES` (`images.js`) : largeurs disponibles par dossier ; `tools/images_petites.py` crée les versions réduites (4 722 fichiers, 66 Mo, Lanczos) dans `assets/img/petites/`. `ajuster` choisit, avant le chargement, la plus petite qui couvre la taille affichée et la densité de l'écran ; jamais d'image agrandie.
+- Données chargées, mesurées avec le compte d'exemple : Classement 14,0 → 4,8 Mo, Personnages 13,3 → 2,3 Mo (1 920 px) ; « Choisir mes équipes » 34 → 17 Mo (2 560 px).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
