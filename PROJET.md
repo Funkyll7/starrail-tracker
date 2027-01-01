@@ -3351,6 +3351,9 @@ Demande de Funkyll, d'après sa vidéo (01/01/2027) : affiches et cônes de la p
 - Onglet Reliques : tous les effets de l'ensemble, ceux qui ne sont pas actifs assombris et marqués « pas actif ». Ordinateur et téléphone.
 - `ouvre` donne la sélection à la feuille, plus au premier réglage ; le contour revient avec la touche Tab.
 
+### 1.263.2 — fond absent après une mise à jour (01/01/2027, bug signalé par Funkyll)
+- Quand la page était redessinée avant la réponse du réseau (compte ou notes qui arrivent), le remplacement de l'affiche manquante n'était plus posé. `secoursFond` est appelé à chaque dessin. Reproduit puis vérifié avec un réseau lent : Pionnier (Destruction) et Robin ; test dans `test_persos.mjs`.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
