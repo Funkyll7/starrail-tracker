@@ -187,21 +187,40 @@ const tete = (b = "", suffixe = "") => `<div class="tit"><button class="ret" dat
 const adversaire = (p) => { const e = teteDe(p.moitie); return { e, f: (p.moitie.faiblesses && p.moitie.faiblesses.length ? p.moitie.faiblesses : p.niv.faiblesses) || (e ? e.faiblesses : []) }; };
 const faiblesses = (f) => `<div class="fai" aria-label="${t("Faiblesses")}">${f.map((c) => `<span>${img(urlJeu(`icon/element/${ELEM[c][0]}.png`))}${te(ELEM[c][1])}</span>`).join("")}</div>`;
 
+const carteEnnemi = (p, sur) => { const { e, f } = adversaire(p); return `<article>${img(imgEnnemi(e))}<div><b>${te(e ? e.nom : "?")}</b>${sur}${t(`niveau ${p.moitie.niveau || p.niv.niveau || S.n.niveau || "?"}`)}${faiblesses(f)}</div></article>`; };
 function etage() {
+  const l = parties();
+  return `<div class="en ${l.length > 2 ? "tr" : l.length < 2 ? "un" : ""}" style="--n:${l.length}">${l.map((p, i) => carteEnnemi(p, l.length > 1 ? `${t(`Équipe ${i + 1}`)}, ` : "")).join("")}</div>
+${aGagner()}
+<div class="opt">${OPTIONS.map((x) => `<button data-f="${x[0]}">${t(x[1])}</button>`).join("")}</div>`;
+}
+const OPTIONS = [["bon", "Bonus de l'étage"], ["reg", "Réglages"], ["com", "Choisir mes équipes"], ["don", "Détail des ennemis"]];
+/** Une équipe : son titre et ses places. Sur ordinateur, l'ennemi est en face. */
+const rangee = (k, titre, sous, droite, places) => {
+  const p = parties()[k], e = p && teteDe(p.moitie), seul = parties().length < 2;
+  const h3 = `<h3><div>${titre || (seul ? t("Ton équipe") : t(`Équipe ${k + 1}`))}${A.pc ? "" : ` ${t("contre")} ${te(e ? e.nom : "?")}`}${sous}</div>${droite}</h3><div class="per">${places}</div>`;
+  return A.pc && p ? `<section class="eq lig">${carteEnnemi(p, "")}<div>${h3}</div></section>` : `<section class="eq">${h3}</section>`;
+};
+/** Étages sur ordinateur : une ligne par équipe, et une colonne avec le résultat, les conseils et les gestes. */
+function etagePc() {
+  const l = parties(), places = `<span class="pvi">+</span>`.repeat(4), sc = lireScenario().stats || "reliques";
+  const lignes = V.e === "rech" ? recherche() : V.e === "res" ? equipes() : l.map((_, k) => rangee(k, "", "", "", places)).join("");
+  const b = (S.n.particularites || [])[0] || (S.n.buff && S.n.buff.texte ? S.n.buff : S.saison.buff), val = {
+    bon: b && b.nom ? te(b.nom) : "", reg: `${t(V.prof === "rapide" ? "Rapide" : "Approfondie")}, ${t({ mieux: "Guide si meilleur", choisis: "Mes builds", guides: "Guide" }[sc] || "Le mien")}`,
+    don: nb(l.reduce((n, p) => n + p.moitie.vagues.flat().length, 0)) };
+  const haut = V.e === "rech" ? avancement() + annulerB() : V.e === "res" ? verdict() + principal() + conseil() : `<p class="q">${vide() ? t("Importe tes personnages pour lancer une recherche.") : t("Layrical cherche tes meilleures équipes pour cet étage.")}</p>${principal()}`;
+  return `<div class="etp" style="--n:${l.length}"><div>${lignes}</div><aside>${haut}${vide() ? "" : `<button class="sec" data-f="com">${t("Choisir mes équipes")}</button>`}${aGagner()}<div class="opl">${OPTIONS.filter((x) => x[0] !== "com").map((x) => `<button data-f="${x[0]}"><b>${t(x[1])}</b><span>${val[x[0]] || ""}</span></button>`).join("")}</div></aside></div>`;
+}
+/** Objectifs de l'étage, avec ceux déjà obtenus en jeu. */
+function aGagner() {
   const l = parties(), max = l[0].niv.cycles || 0, j = S.n.cavaliers ? null : etoilesJeu(V.m, S.saison, S.n);
-  const cart = l.map((p, i) => {
-    const { e, f } = adversaire(p);
-    return `<article>${img(imgEnnemi(e))}<div><b>${te(e ? e.nom : "?")}</b>${l.length > 1 ? `${t(`Équipe ${i + 1}`)}, ` : ""}${t(`niveau ${p.moitie.niveau || p.niv.niveau || S.n.niveau || "?"}`)}${faiblesses(f)}</div></article>`;
-  }).join("");
   const obj = objectifs(l), acquis = j ? Math.min(3, V.d === "stellaire" && V.m !== "arbitrage" ? (j.stellaire ? j.stellaire.etoiles : j.tierce ? j.etoiles : 0) || 0 : j.etoiles || 0) : 0;
   // HoYoLAB donne le nombre d'étoiles, pas lesquelles : coche seulement quand elles sont toutes là.
   const fait = (o) => (o.special ? !!(j && j.extra > 0) : acquis >= 3);
   const lignes = S.n.cavaliers ? [...new Set(obj.map((o) => phrase({ ...o, texte: o.texte.split(" : ").slice(1).join(" : ") }, max)))].map((x) => `<li>${esc(x)}</li>`).join("")
     : obj.map((o) => `<li class="${o.special ? "st" : ""} ${fait(o) ? "oks" : ""}">${esc(phrase(o, max))}</li>`).join("");
   const note = S.n.cavaliers ? t("pour chaque Cavalier") : obj.some(fait) ? t("✓ déjà obtenue") : j && acquis ? t(`${acquis} sur 3 en jeu`) : "";
-  return `<div class="en ${l.length > 2 ? "tr" : l.length < 2 ? "un" : ""}" style="--n:${l.length}">${cart}</div>
-<div class="obj"><h3>${t("Étoiles à gagner")}${vide() ? "" : `<button data-f="cor" aria-label="${t("Noter mes étoiles")}">${note || t("Noter mes étoiles")}</button>`}</h3><ul>${lignes}</ul></div>
-<div class="opt">${[["bon", "Bonus de l'étage"], ["reg", "Réglages"], ["com", "Choisir mes équipes"], ["don", "Détail des ennemis"]].map((x) => `<button data-f="${x[0]}">${t(x[1])}</button>`).join("")}</div>`;
+  return `<div class="obj"><h3>${t("Étoiles à gagner")}${vide() ? "" : `<button data-f="cor" aria-label="${t("Noter mes étoiles")}">${note || t("Noter mes étoiles")}</button>`}</h3><ul>${lignes}</ul></div>`;
 }
 
 /** Résultat affiché : la recherche de cette visite, sinon rien. */
@@ -216,22 +235,24 @@ const deuxFacons = (id) => { const x = trouve() && trouve().essais; return !!(x 
 const choixMain = (id, fic = "") => `<div class="ong"><button data-mn="0" data-mi="${esc(id)}" data-mf="${fic}" aria-pressed="${!enMain(id)}">${t("En auto")}</button><button data-mn="1" data-mi="${esc(id)}" data-mf="${fic}" aria-pressed="${enMain(id)}">${t("À la main")}</button></div>`;
 
 function equipes() {
-  const l = parties(), R = record(), r = trouve(), g = gardee(), seul = l.length < 2, x = essais();
+  const R = record(), r = trouve(), g = gardee(), x = essais();
   const voirRecord = R && V.vr;
   const eq = voirRecord ? R.eq : r ? r.equipes : g ? g.equipes.map((membres) => ({ membres })) : [];
   return eq.map((q, k) => {
-    const e = l[k] ? teteDe(l[k].moitie) : null, b = voirRecord ? q.bonus : q.bonus && q.bonus.nom;
-    const v = voirRecord ? (Number.isFinite(q.valeur) ? total(q.valeur) : "") : x && x.noeuds[k] ? (!points() && x.noeuds[k].victoire < 0.5 ? t("perdu") : total(x.noeuds[k].med))
-      : q.resultat ? (points() ? total(q.resultat.points.med) : q.resultat.victoire < 0.5 ? t("perdu") : total(q.resultat.cycles.med)) : "";
-    return `<section class="eq"><h3><div>${seul ? t("Ton équipe") : t(`Équipe ${k + 1}`)} ${t("contre")} ${te(e ? e.nom : "?")}${b ? `<small>${t(voirRecord ? "Bénédiction :" : "Bénédiction à choisir :")} ${te(b)}</small>` : ""}</div>${v ? `<span>${v}</span>` : ""}</h3><div class="per">${(voirRecord ? q.ids : q.membres).map((id) => {
+    const b = voirRecord ? q.bonus : q.bonus && q.bonus.nom;
+    const v = voirRecord ? (Number.isFinite(q.valeur) ? total(q.valeur) : "") : x && x.noeuds[k] ? typique(x.noeuds[k].victoire, x.noeuds[k].med)
+      : q.resultat ? typique(q.resultat.victoire, (points() ? q.resultat.points : q.resultat.cycles).med) : "";
+    return rangee(k, "", b ? `<small>${t(voirRecord ? "Bénédiction :" : "Bénédiction à choisir :")} ${te(b)}</small>` : "", v ? `<span>${v}</span>` : "", (voirRecord ? q.ids : q.membres).map((id) => {
       const m = membre(id, voirRecord);
       const g = !voirRecord && r && (prevu(id) || (moinsBien(id) && { id: "guide" }));
       const deux = !voirRecord && deuxFacons(id), eti = (quoi, c, nom) => `<button data-eti="${quoi}" data-ei="${k},${esc(id)}" aria-label="${esc(m.nom)}, ${t(nom)}"><u class="${c}">${t(nom)}</u></button>`;
       const b = g || deux ? `<div class="etis">${g ? eti("build", "", g.id === "guide" ? "Guide" : "Build") : ""}${deux ? eti("main", enMain(id) ? "mai" : "aut", enMain(id) ? "À la main" : "Auto") : ""}</div>` : "";
       return `<div class="cas1${g ? " cg" : ""}${deux ? (enMain(id) ? " cm" : " ca") : ""}"><button data-p="${k},${esc(id)}">${img(m.src)}${esc(m.nom)}</button>${b}</div>`;
-    }).join("")}</div></section>`;
+    }).join(""));
   }).join("");
 }
+/** Résultat habituel d'une équipe ; quand elle perd souvent, la part de défaites évite de croire que le meilleur résultat est faux. */
+const typique = (v, med) => (points() || v >= 0.5 ? total(med) : v > 0 ? t(`perdu ${chance(1 - v)} du temps`) : t("perdu"));
 
 /** Résultat d'un mode compté en cycles : un « i » explique ce qu'est un cycle. */
 const verdict = () => bilan().replace(/<(?:button|div) class="ver(?: tr)?"[\s\S]*$/, (h) => (points() ? h : `<div class="vei">${h}<button class="ici" data-f="cyc" aria-label="${t("Qu'est-ce qu'un cycle ?")}"><i>i</i></button></div>`));
@@ -276,14 +297,30 @@ function aChanger() {
 }
 const coneNeuf = (q, id) => { const p = membre(id).p, h = q.equipements && q.equipements[id] && q.equipements[id].hypo; return h && h.cone && p && nomCone(h.cone) !== nomCone(p.cone && { nom: p.cone.nom }) ? h.cone : null; };
 const prevu = (id) => { const r = trouve(), b = r && r.prevus && r.prevus[id], e = b && b.id === "guide" && essaiGuide(id); return b && !(e && !e.mieux) ? b : null; };
-/** Résultat obtenu avec des builds que le joueur n'a pas encore : le dire, et comparer à l'équipement actuel. */
-function aViser() {
-  const r = trouve(), l = r && r.prevus ? Object.keys(r.prevus) : [], a = r && r.actuel;
-  if (!l.length || (record() && V.vr)) return "";
-  const noms = l.map((id) => membre(id).nom).join(", "), seul = r.equipes.length < 2;
-  const dit1 = (z) => (!points() && z.victoire < 0.5 ? t("perdu") : total(z.med));
-  // Équipe par équipe : ce que le build apporte vraiment.
-  const lig = a ? r.equipes.map((q, k) => {
+/** Passage d'un résultat à un autre ; en part de combats gagnés quand la durée habituelle ne change pas. `a`, `b` : { v: part de victoires, m: médiane }. */
+function passage(a, b) {
+  const dit1 = (x) => (!points() && x.v < 0.5 ? t("perdu") : total(x.m)), pc = (x) => pct(Math.round(x.v * 100));
+  return dit1(a) === dit1(b) ? [pc(a), t(`${pc(b)} de victoires`)] : [dit1(a), dit1(b)];
+}
+/** Après une simulation : ce que le joueur peut changer, le gain de chaque changement, du plus grand au plus petit. */
+function conseil() {
+  const r = trouve();
+  if (record() && V.vr) return `<p class="legn">${t("Choisis un portrait pour voir son équipement.")}</p>`;
+  if (!r) return "";
+  const visés = Object.keys(r.prevus || {}).filter((id) => prevu(id)), seul = r.equipes.length < 2;
+  const l = r.equipes.flatMap((q, k) => q.membres.map((id) => ({ k, id, cone: coneNeuf(q, id), guide: moinsBien(id), vise: visés.includes(id), e: essaiGuide(id) }))).filter((x) => x.cone || x.guide || x.vise);
+  if (!l.length) return `<p class="legn">${t("Rien à changer : aucun guide ne fait mieux que ton équipement dans ces équipes.")}</p>`;
+  const gain = ({ e, guide }) => (e && guide ? (e.apres.v - e.avant.v) * 100 + (points() ? e.apres.m / e.avant.m - 1 : e.avant.m - e.apres.m) : -1);
+  l.sort((a, b) => gain(b) - gain(a));
+  return `<section class="cns"><h3>${t(l.length > 1 ? `${l.length} personnages à améliorer` : "1 personnage à améliorer")}</h3>${visés.length ? `<p>${t("Le résultat affiché compte déjà ces builds, que tu n'as pas encore.")}</p>` : ""}${l.map((x) => {
+    const g = x.e && x.guide && passage(x.e.avant, x.e.apres);
+    return `<button data-p="${x.k},${esc(x.id)}">${img(membre(x.id).src)}<span><b>${esc(membre(x.id).nom)}</b>${seul ? "" : `<small>${t(`Équipe ${x.k + 1}`)}</small>`}</span><em>${g ? `<s>${g[0]}</s> <strong>${g[1]}</strong>` : x.cone ? `<small>${t("Cône à équiper :")} ${esc(nomCone(x.cone))}</small>` : `<small>${t("Voir quoi viser")}</small>`}</em></button>`;
+  }).join("")}${actuel()}${l.length > 1 ? `<button class="sec chgs" data-f="chg">${t("Voir tous les changements")}</button>` : ""}</section>`;
+}
+/** Équipe par équipe : ce que les builds visés apportent par rapport à l'équipement actuel. */
+function actuel() {
+  const r = trouve(), a = r.actuel, seul = r.equipes.length < 2, dit1 = (z) => typique(z.victoire, z.med);
+  const lig = a && r.prevus ? r.equipes.map((q, k) => {
     if (!q.membres.some((id) => r.prevus[id])) return "";
     const u = combi(r.essais).noeuds[k], v = combi(a).noeuds[k], x = dit1(u), y = dit1(v), nom = seul ? t("Ton équipe") : t(`Équipe ${k + 1}`);
     if (x === y && x === t("perdu")) return `<p><b>${nom}</b> ${t("Même avec ce build, le combat est perdu.")}</p>`;
@@ -291,7 +328,7 @@ function aViser() {
     if (x === y) return `<p><b>${nom}</b> ${t("Rien à changer ici : même résultat avec ton équipement actuel.")}</p>`;
     return `<p><b>${nom}</b> ${x} ${t("avec ce build,")} ${y} ${t("avec ton équipement actuel.")}</p>`;
   }).join("") : "";
-  return `<div class="avi"><p><b>${t("Avec un build que tu n'as pas encore :")}</b> ${esc(noms)}. ${t("Touche le portrait pour voir quoi viser.")}</p>${lig}</div>`;
+  return lig && `<details class="plus"><summary>${t("Équipe par équipe")}</summary>${lig}</details>`;
 }
 /** Total à atteindre pour toutes les étoiles (null si l'objectif se compte par équipe). */
 function seuil() {
@@ -300,22 +337,18 @@ function seuil() {
   const v = o.map((x) => (x.type === "restants" ? max - x.valeur : x.type === "auPlus" ? x.valeur : x.type === "points" ? x.valeur : null)).filter((x) => x != null);
   return v.length ? (points() ? Math.max(...v) : Math.min(...v)) : null;
 }
-function legende() {
-  const r = trouve();
-  if (record() && V.vr) return `<p class="legn">${t("Choisis un portrait pour voir son équipement.")}</p>`;
-  if (!r) return "";
-  const l = aChanger(), c = l.filter((x) => x.cone);
-  if (!l.length) return `<p class="legn">${t("Rien à changer : aucun guide ne fait mieux que ton équipement dans ces équipes.")}</p>`;
-  return `${c.length ? `<p class="legn">${t("Résultat obtenu avec ce changement de cône :")} ${c.map((x) => `${esc(membre(x.id).nom)}, ${esc(nomCone(x.cone))}`).join(" ; ")}.</p>` : ""}<button class="sec chgs" data-f="chg">${l.length > 1 ? t(`Voir les changements conseillés (${l.length})`) : t("Voir le changement conseillé (1)")}</button>`;
-}
-const res = () => verdict() + aViser() + equipes() + legende();
+const res = () => verdict() + conseil() + equipes();
 
 function recherche() {
-  const T = enCours(), a = T && T.apercu, l = parties();
-  return `<div class="rch"><b>${T && T.choisies ? t("100 combats avec tes équipes") : t("Recherche de tes meilleures équipes")}</b><div class="bar"><i style="width:${T ? T.av : 0}%"></i></div><p>${T && T.choisies ? t("Quelques secondes. Tu peux continuer à naviguer.") : V.prof === "approfondie" ? t("Environ 15 minutes. Tu peux continuer à naviguer.") : t("1 à 2 minutes. Tu peux continuer à naviguer.")}</p></div>${l.map((p, k) => {
-    const e = teteDe(p.moitie), q = a && a.equipes.find((x) => x.k === k && x.membres);
-    return `<section class="eq"><h3>${l.length > 1 ? `${t(`Équipe ${k + 1}`)} ` : ""}${t("contre")} ${te(e ? e.nom : "?")}${q ? `<span class="pro">${t("provisoire")}</span>` : ""}</h3><div class="per">${q ? q.membres.map((id) => { const m = membre(id); return `<button>${img(m.src)}${esc(m.nom)}</button>`; }).join("") : "<span></span>".repeat(4)}</div></section>`;
-  }).join("")}`;
+  const T = enCours(), a = T && T.apercu;
+  return parties().map((_, k) => {
+    const q = a && a.equipes.find((x) => x.k === k && x.membres);
+    return rangee(k, "", "", q ? `<span class="pro">${t("provisoire")}</span>` : "", q ? q.membres.map((id) => { const m = membre(id); return `<button>${img(m.src)}${esc(m.nom)}</button>`; }).join("") : "<span></span>".repeat(4));
+  }).join("");
+}
+function avancement() {
+  const T = enCours();
+  return `<div class="rch"><b>${T && T.choisies ? t("100 combats avec tes équipes") : t("Recherche de tes meilleures équipes")}</b><div class="bar"><i style="width:${T ? T.av : 0}%"></i></div><p>${T && T.choisies ? t("Quelques secondes. Tu peux continuer à naviguer.") : V.prof === "approfondie" ? t("Environ 15 minutes. Tu peux continuer à naviguer.") : t("1 à 2 minutes. Tu peux continuer à naviguer.")}</p></div>`;
 }
 const annulerB = () => `<button class="sec" style="width:100%;min-height:52px" data-an>${t("Annuler")}</button>`;
 
@@ -350,11 +383,9 @@ function vue(doux = false) {
   if (A.pc && V.e === "etage" && trouve()) { V.e = "res"; V.vr = 0; }
   if (V.e === "home") ({ html, pied } = accueil());
   else if (V.e === "avant") { html = scene(); if (vide()) pied = `<button class="go" data-im>${t("Importer mes personnages")}</button>`; }
-  else if (A.pc) {
-    const droite = V.e === "rech" ? recherche() + annulerB() : V.e === "res" ? res() + principal() : `<div class="inv"><p>${vide() ? t("Importe tes personnages pour lancer une recherche.") : t("Tes équipes apparaîtront ici.")}</p>${principal()}</div>`;
-    html = `${tete(interrupteur())}<div class="duo ${parties().length > 2 ? "ste" : ""}"><div>${etage()}</div><div>${droite}</div></div>`;
-  } else if (V.e === "etage") { html = tete(interrupteur()) + etage(); pied = principal(); }
-  else if (V.e === "rech") { html = tete("", t(" : tes équipes")) + recherche(); pied = annulerB(); }
+  else if (A.pc) html = tete(interrupteur()) + etagePc();
+  else if (V.e === "etage") { html = tete(interrupteur()) + etage(); pied = principal(); }
+  else if (V.e === "rech") { html = tete("", t(" : tes équipes")) + avancement() + recherche(); pied = annulerB(); }
   else { html = tete("", t(" : tes équipes")) + res(); pied = principal(); }
   peindre({ html, pied, doux });
   const serre = parties3() && V.e !== "etage" && V.e !== "home";
@@ -393,11 +424,11 @@ function entre(doux) {
     }
     return;
   }
-  if (V.e === "etage") { if (v[0] === "etage" && v[2] !== V.d && v[8] === String(V.n)) { morph(avant0); if (V.d === "stellaire") eclat(el("ec"), genre()); } else if (v[0] !== "etage") suite(".en,.obj,.opt", MONTE, 50); return; }
+  if (V.e === "etage") { if (v[0] === "etage" && v[2] !== V.d && v[8] === String(V.n)) { morph(avant0); if (V.d === "stellaire") eclat(el("ec"), genre()); } else if (v[0] !== "etage") suite(A.pc ? ".lig,.etp>aside>*" : ".en,.obj,.opt", MONTE, 50); return; }
   if (v[0] !== "res" || v[3] !== String(V.vr) || v[4] !== String(V.main)) {
     bouge(el("ec").querySelector(".ver strong"), SAUTE, { duration: 460 });
     bouge(el("ec").querySelector(".ver"), [{ opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1 }]);
-    suite(".eq,.legn", MONTE, 80, { d: 80 });
+    suite(".eq,.legn,.cns", MONTE, 80, { d: 80 });
     suite(".chg img", [{ boxShadow: "0 0 0 0 #e0b98300" }, { boxShadow: "0 0 0 9px #e0b98366", offset: 0.5 }, { boxShadow: "0 0 0 3px #e0b983" }], 120, { d: 620, duration: 520 });
   }
 }
@@ -739,7 +770,7 @@ function zoomer(b, id) {
   setTimeout(() => {
     if (V.e !== "avant" || A.page !== "combats") return;
     zoom = 1; ouvrirEtage(id); vue(); zoom = 0;
-    anim("arr"); suite(".en article", MONTE, 80, { d: 60 }); suite(".obj,.opt button", MONTE, 45, { d: 160 });
+    anim("arr"); suite(".en article,.lig", MONTE, 80, { d: 60 }); suite(".obj,.opt button,.etp>aside>*", MONTE, 45, { d: 160 });
   }, RM.matches ? 0 : 440);
 }
 /** Nouveau joueur : à quoi ressemble un résultat. */
