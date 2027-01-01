@@ -3331,6 +3331,10 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 - La refonte cachait toutes les flèches `.bdo .ret` sur ordinateur ; seules celles qui mènent à l'accueil (`data-na`) restent cachées. Visible à nouveau sur un personnage du Classement et dans les rubriques des Infos du jeu.
 - Classement : `rendre` garde la position de la liste (`V.y`) ; flèche et bouton Retour du navigateur y reviennent (vérifié à 1 920, 2 560 et sur téléphone).
 
+### 1.261.0 : affiches officielles sur la page Personnages (PC)
+
+Choix de Funkyll (01/01/2027) : l'affiche officielle entière entre les deux colonnes, nom en anglais, devant sa copie floutée ; elle remplace les fonds redessinés de la 1.248.0. 98 images `assets/img/affiches/`, ni retouchées ni redimensionnées, téléchargées par `tools/affiches.py` (adresses dans `affiches.json` : HoYoLAB, Miyoushe, wiki Fandom). Pas d'affiche en anglais pour 1001, 1004, 1101, 1104, 1106, 1108 (chinois). Aucune affiche pour Natasha et les Pionniers Destruction, Préservation et Harmonie : illustration du jeu. Les anciens fonds restent dans `assets/img/fonds/`, sans être affichés. Téléphone inchangé.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
