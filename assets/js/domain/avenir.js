@@ -23,15 +23,14 @@ export function tempsCombat(mode, x, limite) {
 }
 const moyenne = (l) => l.reduce((a, b) => a + b, 0) / l.length;
 /**
- * Temps d'une équipe, combat par combat. Une équipe qui tombe recommence jusqu'à réussir : à son temps complet (au même rythme) s'ajoutent les essais perdus,
- * autant que ses combats le prédisent. Jamais réussi : 2 essais perdus par combat joué. Au plus 8 fois la limite. À rythme égal, tomber n'est donc jamais mieux que survivre.
+ * Temps d'une équipe, combat par combat. Une équipe qui tombe recommence jusqu'à réussir : son temps complet (au même rythme) est multiplié par les essais
+ * que ses combats prédisent (jamais réussi : 2 essais perdus par combat joué, 8 au plus). Un essai perdu compte comme un combat plein : compté au temps écoulé avant
+ * la chute, une équipe qui ne gagne jamais serait d'autant plus pénalisée qu'elle survit longtemps. À rythme égal, tomber n'est jamais mieux que survivre.
  */
 export function tempsEquipe(mode, l, limite) {
-  const tombe = (x) => mode !== "fiction" && !x.v && !x.coupe && x.av < limite - 1, chutes = l.filter(tombe);
-  const plein = l.map((x) => (tombe(x) ? Math.min(8 * limite, x.av / Math.max(0.03, Math.min(0.99, x.pr))) : tempsCombat(mode, x, limite)));
-  if (!chutes.length) return plein;
-  const perdu = (chutes.length / (l.length - chutes.length + 0.5)) * moyenne(chutes.map((x) => x.av)), geo = Math.exp(moyenne(plein.map(Math.log)));
-  return plein.map((t) => Math.min(8 * limite, t * (1 + perdu / geo)));
+  const tombe = (x) => mode !== "fiction" && !x.v && !x.coupe && x.av < limite - 1, chutes = l.filter(tombe).length;
+  const essais = 1 + chutes / (l.length - chutes + Math.max(0.5, l.length / 8)); // entre 1 et 9, quel que soit le nombre de combats joués
+  return l.map((x) => essais * (tombe(x) ? Math.min(8 * limite, x.av / Math.max(0.03, Math.min(0.99, x.pr))) : tempsCombat(mode, x, limite)));
 }
 /** Note d'une équipe : logarithme du temps, moyen sur ses combats (moins = mieux). */
 const noter = (mode, e) => moyenne(tempsEquipe(mode, e.l, e.limite).map(Math.log));

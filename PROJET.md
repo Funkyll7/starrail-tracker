@@ -3319,6 +3319,11 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 ### 1.259.1 — page Personnages : fiche alignée, bêta en tête (01/01/2027, demande de Funkyll)
 - Onglets, cadres, statistiques et boutons ont les mêmes bords. Les lignes de statistiques se resserrent (35 à 21 px) quand la fenêtre est basse : les boutons du bas ne sont plus coupés.
 - `triePersos` : la bêta en tête pour tous les tris ; à l'ouverture, la fiche montrée reste un personnage du compte.
+### 1.259.0 — équipes qui tombent et combats toujours identiques (01/01/2027)
+- Notes : `mesuresDe` (`domain/note.js`) utilise `tempsEquipe` à la place de `tempsCombat`, sur tous les combats d'une même case, comme la page Pulls (accord du joueur, 01/01/2027). Un essai perdu compte comme un combat plein, 8 au plus quel que soit le nombre de combats.
+- Moteur : l'ordre d'essai des bénédictions de l'Ombre ne dépend plus des combats déjà joués (`simulerMoitie`), et `avantGarde` mélange avec `sample`, pas avec `sort(() => rand() - 0.5)`, dont le résultat change avec le navigateur.
+- Mesuré sur deux comptes, règle et moteur ensemble, lettres qui changent. Compte du joueur (58 notes) : Castorice S → A, Feixiao SSS → SS, Gallagher S → A, Sunday B → A, Aventurine SS → SSS. Second compte (65 notes) : Feixiao SSS → S, Dr Ratio C → B, Ruan Mei A → S.
+- Toutes les références de la note sont rejouées (`temps-note.mjs --tout`). Nouveau `calcul` : toutes les notes sont à refaire. Page Pulls : `METHODE` passe à 4.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
