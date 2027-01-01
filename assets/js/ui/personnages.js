@@ -212,11 +212,14 @@ function rendre(doux = false) {
   if (A.pc && !V.cones && !p) V.cur = (vus().find((x) => !x.beta) || vus()[0] || persos()[0] || {}).id || null;
   const q = perso(), fic = !A.pc && V.e === "fiche" && q, Q = el("ec"), y = Q.querySelector(".pl")?.scrollTop;
   peindre({ html: fic ? pageFiche(q) : A.pc ? pagePC(q) : page(), fic: !!fic || A.pc, rail: fic ? rail() : "", doux });
+  secoursFond(Q.querySelector(".dec .fond"));
   if (doux && y != null && Q.querySelector(".pl")) Q.querySelector(".pl").scrollTop = y;
   Q.querySelectorAll(".ong").length && import("./coque.js").then((m) => m.pilules(Q));
   pileF();
   entree();
 }
+/** Pas d'affiche pour ce personnage : l'illustration du jeu la remplace. À poser à chaque dessin de la page, même si elle est redessinée avant la réponse du réseau (compte ou notes qui arrivent). */
+export const secoursFond = (a) => { if (a) a.onerror = () => { sansFond.add(a.dataset.i); a.parentNode.innerHTML = art(perso()); }; };
 /** Animations d'entrée, selon ce qui a changé depuis le dernier affichage. */
 function entree() {
   fondu();
@@ -228,7 +231,6 @@ function entree() {
   const a = Q.querySelector(".art"), d = V.sens || 1, per = o[1] !== String(V.cur) || o[0] !== V.e;
   V.sens = 0;
   if (!a) return;
-  if (a.dataset.i) a.onerror = () => { sansFond.add(a.dataset.i); a.parentNode.innerHTML = art(perso()); };
   if (per) { bouge(a, [{ opacity: 0, translate: `${d * 70}px 0` }, { opacity: V.tab && !A.pc ? 0.13 : 1, translate: "0 0" }], { duration: 460 }); bouge(Q.querySelector("h2"), [{ opacity: 0, translate: `${d * 24}px 0` }, { opacity: 1, translate: "0 0" }]); }
   else if (!A.pc && (Number(o[2]) === 0) !== (V.tab === 0)) bouge(a, [{ opacity: V.tab ? 1 : 0.13, scale: V.tab ? 1 : 1.12 }, { opacity: V.tab ? 0.13 : 1, scale: V.tab ? 1.12 : 1 }], { duration: 420 });
   if (V.tab === 0) { suite(".bui>button", SAUTE, 60, { duration: 400, d: per ? 120 : 0 }); bouge(Q.querySelector(".sts"), MONTE, { delay: per ? 240 : 120 }); bouge(Q.querySelector(".fpc .opt"), MONTE, { delay: per ? 300 : 180 }); }
