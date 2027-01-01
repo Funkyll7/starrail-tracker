@@ -1,10 +1,17 @@
 {
-  "version": "1.260.1",
+  "version": "1.261.0",
   "date": "2027-01-01",
   "notes": [
-    "Classement et Infos du jeu : sur ordinateur, la flèche de retour est de nouveau là. Dans le Classement, le retour ramène au même endroit de la liste."
+    "Page Personnages sur ordinateur : l'affiche officielle de chaque personnage remplace les fonds redessinés"
   ],
   "historique": [
+    {
+      "version": "1.261.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Personnages sur ordinateur : l'affiche officielle de chaque personnage remplace les fonds redessinés"
+      ]
+    },
     {
       "version": "1.260.1",
       "date": "2027-01-01",
