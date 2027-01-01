@@ -1071,3 +1071,5 @@ dialog.arr[open] { display:grid;grid-template-rows:auto minmax(0,1fr) auto;justi
 #dlg .n .tlg b { font-size:42px;font-weight:800;color:var(--enc);line-height:1 } #dlg .sai td { text-align:center;padding:9px 4px;min-width:44px;font-variant-numeric:tabular-nums;background:color-mix(in srgb,#d09a4c var(--i,0%),#0000) } #dlg .sai tr:first-child td { font-weight:400;font-size:14px } #dlg .sai :is(th,td):first-child { padding-right:10px;text-align:left } #dlg .sai td+td { border-left:2px solid var(--pap) }
 /* Feuille ouverte à la souris ou au doigt : pas de contour ; il revient au clavier. */
 #dlg, #dlg input:focus:not(:focus-visible) { outline:none } .n .det .ina { opacity:.62 }
+/* Étages : au-delà de 1 920 px, les cristaux, leur numéro et leurs étoiles grandissent avec l'écran. */
+.lay.pc .cr { --zc:clamp(1,100cqw/1280px - .5,1.9) } .lay.pc .cr img { height:calc(var(--h)*1.35*var(--zc)) } .lay.pc .cr button { font-size:calc(18px*var(--zc)) } .lay.pc .cr i { font-size:calc(14px*var(--zc)) } .lay.pc .cr .pla { font-size:calc(16px*var(--zc)) }

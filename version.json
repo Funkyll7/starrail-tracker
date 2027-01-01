@@ -1,10 +1,17 @@
 {
-  "version": "1.263.2",
+  "version": "1.263.3",
   "date": "2027-01-01",
   "notes": [
-    "Personnages : le fond d'un personnage sans affiche s'affiche tout de suite, sans recharger la page."
+    "Combats : sur les grands écrans, les étages sont plus grands, avec leur numéro et leurs étoiles."
   ],
   "historique": [
+    {
+      "version": "1.263.3",
+      "date": "2027-01-01",
+      "notes": [
+        "Combats : sur les grands écrans, les étages sont plus grands, avec leur numéro et leurs étoiles."
+      ]
+    },
     {
       "version": "1.263.2",
       "date": "2027-01-01",
