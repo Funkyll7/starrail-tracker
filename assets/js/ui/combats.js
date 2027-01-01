@@ -421,9 +421,9 @@ surProgres((T, genre) => {
     V.e = "res"; V.vr = 0; V.main = 0;
     vue();
   } else if (genre === "apercu") {
-    const deja = [...el("ec").querySelectorAll(".eq")].map((x) => [...x.querySelectorAll("img")].map((i) => i.src).join());
+    const deja = [...el("ec").querySelectorAll(".eq")].map((x) => [...x.querySelectorAll("img")].map((i) => i.dataset.g || i.getAttribute("src")).join());
     vue(true);
-    el("ec").querySelectorAll(".eq").forEach((q, k) => { if ([...q.querySelectorAll("img")].map((i) => i.src).join() !== deja[k]) suite(".per button[data-p], .per>button", SAUTE, 50, { duration: 380 }, q); });
+    el("ec").querySelectorAll(".eq").forEach((q, k) => { if ([...q.querySelectorAll("img")].map((i) => i.dataset.g || i.getAttribute("src")).join() !== deja[k]) suite(".per button[data-p], .per>button", SAUTE, 50, { duration: 380 }, q); });
   } else { const i = el("ec").querySelector(".bar i"); if (i) i.style.width = `${T.av}%`; }
 });
 function lancer(choisies = null) {

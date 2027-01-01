@@ -1,10 +1,17 @@
 {
-  "version": "1.262.0",
+  "version": "1.263.0",
   "date": "2027-01-01",
   "notes": [
-    "Page Personnages sur ordinateur : les affiches et les cônes de lumière s'inclinent sous la souris avec un léger reflet arc-en-ciel"
+    "Images : chaque vignette du site (personnages, cônes, reliques, ennemis, icônes) est affichée à partir d'une version à la bonne taille. Contours plus nets, et jusqu'à cinq fois moins de données à charger."
   ],
   "historique": [
+    {
+      "version": "1.263.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Images : chaque vignette du site (personnages, cônes, reliques, ennemis, icônes) est affichée à partir d'une version à la bonne taille. Contours plus nets, et jusqu'à cinq fois moins de données à charger."
+      ]
+    },
     {
       "version": "1.262.0",
       "date": "2027-01-01",

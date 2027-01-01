@@ -34,7 +34,7 @@ export const par = (s) =>
     .filter((x) => x.trim())
     .map((x) => `<p>${esc(x)}</p>`)
     .join("");
-export const img = (src, alt = "", classe = "", tard = false) => `<img${classe ? ` class="${classe}"` : ""} src="${esc(src)}" alt="${esc(alt)}"${tard ? ' loading="lazy"' : ""} decoding="async">`;
+export const img = (src, alt = "", classe = "", tard = false) => `<img${classe ? ` class="${classe}"` : ""} loading="lazy" data-a="${tard ? "t" : ""}" src="${esc(src)}" alt="${esc(alt)}" decoding="async">`;
 
 const CS = getComputedStyle(document.documentElement);
 export const REB = CS.getPropertyValue("--rebond") || "ease-out";

@@ -48,26 +48,75 @@ export function idPerso(p) {
   return null;
 }
 
+/**
+ * Versions réduites : largeur ÷ hauteur de l'image, puis largeurs disponibles dans assets/img/petites/<largeur>/ (tools/images_petites.py lit ce tableau et les crée).
+ * Le navigateur réduit mal une image plus de deux fois trop grande (contours en escalier) : on lui donne celle qui est juste au-dessus de la taille affichée.
+ */
+export const PETITES = {
+  "ennemis": [1, 48, 80, 136, 240],
+  "icones": [1, 32, 64],
+  "jeu/icon/character": [1, 32, 56, 104, 168],
+  "jeu/icon/element": [1, 24, 48, 80],
+  "jeu/icon/path": [1, 40, 64],
+  "jeu/icon/property": [1, 32, 64],
+  "jeu/icon/relic": [1, 48, 80, 136],
+  "jeu/icon/skill": [1, 48],
+  "jeu/image/character_portrait_hd": [1, 720],
+  "jeu/image/character_preview": [0.73, 136, 240],
+  "jeu/image/light_cone_portrait": [0.72, 256],
+  "jeu/image/light_cone_preview": [0.85, 64, 136, 240]
+};
+/** La version la plus petite qui couvre `large` pixels d'écran, sinon l'image entière. */
+export function petite(src, large, haut = 0) {
+  const m = /^assets\/img\/(.+)\/([^/]+\.webp)$/.exec(src || ""), l = m && PETITES[m[1]];
+  if (!l || !large) return src;
+  const w = l.slice(1).find((x) => x >= Math.max(large, haut * l[0]));
+  return w ? `assets/img/petites/${w}/${m[1]}/${m[2]}` : src;
+}
+/** Choisit la taille des images posées par img() (`data-a`), dès leur arrivée dans la page et avant leur chargement. Une image agrandie ensuite reprend une version plus grande, jamais l'inverse. */
+function ajuster(images) {
+  const l = images.map((x) => [x, x.offsetWidth, x.offsetHeight, (x.currentCSSZoom || 1) * devicePixelRatio]);
+  for (const [x, w, h, z] of l) {
+    const g = x.dataset.g || x.getAttribute("src"), s = petite(g, w * z, h * z);
+    if (s !== x.getAttribute("src") && !(x.dataset.g && w * z <= (+x.dataset.w || 0))) {
+      x.dataset.g = g;
+      x.dataset.w = s === g ? 1e9 : w * z;
+      x.src = s;
+    }
+    if (x.dataset.a !== "t") x.loading = "eager"; // après le choix : sinon l'image entière part aussi
+  }
+}
+if (typeof MutationObserver !== "undefined") {
+  new MutationObserver((l) => {
+    const n = l.flatMap((m) => [...m.addedNodes]).filter((x) => x.nodeType === 1 && x.isConnected);
+    const i = [...new Set(n.flatMap((x) => (x.matches("img[data-a]") ? [x] : [...x.querySelectorAll("img[data-a]")])))].filter((x) => !x.dataset.g);
+    if (i.length) ajuster(i);
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  let attente = 0;
+  addEventListener("resize", () => { clearTimeout(attente); attente = setTimeout(() => ajuster([...document.querySelectorAll("img[data-g]")]), 200); });
+}
+
 /** Dossiers copiés en local (tools/images_locales.py : WebP réduits à la taille d'affichage). */
 const LOCAL = /^(icon\/(character|avatar|light_cone|relic|element|path|skill|property)\/|image\/(character_preview|light_cone_preview|light_cone_portrait|character_portrait(_hd)?)\/)/;
 const BASE_LOCALE = "assets/img/jeu/";
 /** URL d'une image : la copie locale WebP si elle existe, sinon StarRailRes (repli au chargement, voir img()). */
 const url = (chemin) => (T && chemin ? (LOCAL.test(chemin) ? BASE_LOCALE + chemin.replace(/\.png$/, ".webp") : T.base + chemin) : null);
-const distante = (src) => (T && src && src.startsWith(BASE_LOCALE) ? T.base + src.slice(BASE_LOCALE.length).replace("_hd/", "/").replace(/\.webp$/, ".png") : null);
+const distante = (x) => { const s = x.getAttribute("src"), g = x.dataset.g; return g && g !== s ? g : copieDistante(s); };
+const copieDistante = (src) => (T && src && src.startsWith(BASE_LOCALE) ? T.base + src.slice(BASE_LOCALE.length).replace("_hd/", "/").replace(/\.webp$/, ".png") : null);
 /** URL d'une image StarRailRes à partir de son chemin (icon/skill/…, image/…). */
 export const urlJeu = url;
 /** URL de l'icône de voie (clé du jeu « Warlock » ou nom du site). */
 export const urlVoie = (voie) => (T ? url(T.voies[VOIE_JEU[norm(voie)] || voie] || T.voies[norm(voie)]) : null);
 
 /**
- * <img> : copie locale chargée tout de suite (pas de loading="lazy" : il faisait apparaître les images
- * en retard pendant le défilement) ; si elle manque, l'image de StarRailRes ; sinon l'image s'efface.
+ * <img> : copie locale chargée tout de suite, à la bonne taille (`loading="lazy"` ne sert qu'à laisser à ajuster() le temps de
+ * la choisir : gardé, il faisait apparaître les images en retard pendant le défilement) ; si elle manque, l'image de StarRailRes ; sinon l'image s'efface.
  */
 function img(src, cls, alt = "") {
   if (!src) return null;
-  return h("img", { class: cls, src, alt, decoding: "async", referrerpolicy: "no-referrer", onerror: (e) => {
+  return h("img", { class: cls, loading: "lazy", "data-a": "", src, alt, decoding: "async", referrerpolicy: "no-referrer", onerror: (e) => {
     const el = e.currentTarget;
-    const d = distante(el.getAttribute("src"));
+    const d = distante(el);
     if (d) el.src = d; else el.remove();
   } });
 }
@@ -81,7 +130,7 @@ export async function imagesDAvance(compte) {
   if (!T || (cx && (cx.saveData || /(^|-)2g|3g/.test(cx.effectiveType || "")))) return [];
   const l = Object.values((compte && compte.personnages) || {});
   const decors = await fetch("data/decors.json").then((r) => r.text()).then((x) => [...x.matchAll(/"([^"]+\.webp)"/g)].map((m) => (m[1].startsWith("assets/") ? m[1] : `assets/img/decors/${m[1]}`)), () => []);
-  return [...l.map((p) => urlPerso(p, "icon")), ...l.map((p) => urlPerso(p, "preview")), ...l.map((p) => p.cone && urlCone(p.cone.idJeu || p.cone.nom)), ...decors].filter(Boolean);
+  return [...l.map((p) => petite(urlPerso(p, "icon"), 50 * devicePixelRatio)), ...l.map((p) => petite(urlPerso(p, "preview"), 130 * devicePixelRatio)), ...l.map((p) => p.cone && petite(urlCone(p.cone.idJeu || p.cone.nom), 110 * devicePixelRatio)), ...decors].filter(Boolean);
 }
 export const urlPerso = (p, type = "icon") => {
   const id = idPerso(p);
@@ -137,7 +186,7 @@ export const urlSet = (nomOuId) => { const id = idSet(nomOuId); return (id && ur
 if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("error", (e) => {
   const x = e.target;
   if (!x || x.tagName !== "IMG" || !x.closest(".n")) return;
-  const d = distante(x.getAttribute("src"));
+  const d = distante(x);
   x.removeAttribute("srcset");
   if (d) x.src = d; else x.style.visibility = "hidden";
 }, true);

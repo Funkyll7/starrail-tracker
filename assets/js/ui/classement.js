@@ -71,7 +71,7 @@ function participer() {
 }
 function case_(k) {
   const p = D.P[k], x = L && L.premiers && L.premiers[`${k} ${V.cat}`], C = classementLu(), moi = C && C.places && C.places[`${k} ${V.cat}`];
-  return `<button data-kp="${k}"><span class="im r${p.rarete}">${img(portrait(k), "", "", true)}</span><img class="el" src="${urlElement(ELEM_JEU[p.element])}" alt="">${moi ? `<u${moi.place < 4 ? ' class="ui"' : ""} aria-label="${t("Ta place")} ${nb(moi.place)}">${insigne(moi.place) || rangEn(moi.place)}</u>` : ""}<span class="no"><b>${nom(k)}</b><small>${x ? `${visage(x.photo, x.pseudo)}<span>${esc(x.pseudo)}</span>` : L && L.premiers ? t("Place libre") : ""}</small></span></button>`;
+  return `<button data-kp="${k}"><span class="im r${p.rarete}">${img(portrait(k), "", "", true)}</span><img class="el" loading="lazy" data-a src="${urlElement(ELEM_JEU[p.element])}" alt="">${moi ? `<u${moi.place < 4 ? ' class="ui"' : ""} aria-label="${t("Ta place")} ${nb(moi.place)}">${insigne(moi.place) || rangEn(moi.place)}</u>` : ""}<span class="no"><b>${nom(k)}</b><small>${x ? `${visage(x.photo, x.pseudo)}<span>${esc(x.pseudo)}</span>` : L && L.premiers ? t("Place libre") : ""}</small></span></button>`;
 }
 function grilles() {
   const q = norm(V.q), l = Object.keys(D.P).filter((k) => !q || norm(`${t(nomPerso(D.P[k]))} ${D.P[k].nomEn}`).includes(q)), miens = new Set(ctx.compte.listePersos().map(kitDe));
