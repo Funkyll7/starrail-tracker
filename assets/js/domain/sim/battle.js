@@ -3358,7 +3358,7 @@ export class Battle {
       const avant = this.empreinteUlts();
       this.passeUlts();
       if (this.feverAvantUlts()) continue;
-      if (memes(this.empreinteUlts(), avant) || (this.enc && this.enc.finie)) break;
+      if (this.ultsInchanges(avant) || (this.enc && this.enc.finie)) break;
       if (this.enc) this.enc.arrivees();
     }
   }
@@ -3381,6 +3381,15 @@ export class Battle {
     return l;
   }
 
+  /** L'empreinte `l` est-elle encore valable ? Même liste que empreinteUlts, comparée sur place (chemin chaud). */
+  ultsInchanges(l) {
+    let i = 0;
+    const d = (v) => { const a = l[i++]; return a !== v && (a === a || v === v); };
+    if (d(this.fin ? this.fin.e : 0) || d(this.g.newbud || 0) || d(this.nw ? 1 : 0)) return false;
+    for (const x of this.allies) if (d(x.energy) || d(x.stacks || 0) || d(x.flammes || 0) || d(x.score || 0) || d(x.souh || 0) || d(x.supDu || 0) || d(x.remi || 0) || d(x.mvp ? 1 : 0) || d(x.succession ? 1 : 0) || d(x.khaslana ? 1 : 0) || d(x.alive ? 1 : 0)) return false;
+    return i === l.length;
+  }
+
   passeUlts() {
     for (const x of this.allies) if (x.suiviRetenu && !allieBloque(x)) { // OnModifierRemove : le suivi retenu part dès que le contrôle est levé
       x.suiviRetenu = false;
@@ -3388,11 +3397,13 @@ export class Battle {
     }
     if (this.enc) for (const e of this.enc.champ || []) if (e.barriereArmee) this.enc.poserBarriere(e); // insérée avant tout ultime
     this.enUlts = true;
-    const ordre = this.enc ? this.allies.map((x, i) => [x, i]).sort((p, q) => (PRIO_ULT[q[0].name] || 1) - (PRIO_ULT[p[0].name] || 1) || p[1] - q[1]).map((p) => p[0]) : this.allies;
+    // Ordre gardé d'un passage à l'autre : le tri (stable) ne dépend que des noms et des places.
+    if (this.enc && !(this.ordreUlt && memes(this.ordreUlt.de, this.allies))) this.ordreUlt = { de: this.allies.slice(), l: this.allies.slice().sort((p, q) => (PRIO_ULT[q.name] || 1) - (PRIO_ULT[p.name] || 1)) };
+    const ordre = this.enc ? this.ordreUlt.l : this.allies;
     const debut = this.empreinteUlts();
     for (const x of ordre) {
       this.toursInseres(); // un tour déjà en file passe avant l'ultime suivant
-      if (!memes(this.empreinteUlts(), debut)) break; // jauges changées : ultsPrets repart de l'ultime le plus prioritaire
+      if (!this.ultsInchanges(debut)) break; // jauges changées : ultsPrets repart de l'ultime le plus prioritaire
       if (this.feverAttend()) break; // la Ferveur s'insère avant l'ultime suivant
       if (!x.alive || x.parti || x.mem || !KITS[x.name] || typeof KITS[x.name].ult !== "function") continue;
       if (this.enc && allieBloque(x)) continue;
@@ -15354,7 +15365,9 @@ class Rencontre {
 
   vivants() {
     const sous = this.idole ? idoleTerrain(this) : null; // Battle Boost : chacun n'atteint que les ennemis de son terrain
-    return this.champ.filter((e) => e.alive && !e.intouchable && !e.frais && (sous === null || !!e.terrain === sous));
+    const l = [];
+    for (const e of this.champ) if (e.alive && !e.intouchable && !e.frais && (sous === null || !!e.terrain === sous)) l.push(e);
+    return l;
   }
 
   /** La capacité en cours est finie : les ennemis arrivés pendant qu'elle se jouait deviennent des cibles (voir remplir). */
@@ -18914,7 +18927,10 @@ const ACTIONS_JEU = {
   Monster_W5_Ripper_00_AI: { retire: ["Skill05"], rend: ["Skill06"], rupture: true },
   Monster_XP_Elite01_02_AI: { retire: ["Skill04"], rend: ["Skill05"] },
 };
-const regleActions = (e) => ACTIONS_JEU[String(e.d.ia || "").replace(".json", "")] || ACTIONS_JEU[String(e.d.ia || "").replace(/(_AI).*$/, "$1")] || null;
+const regleIA = (e) => ACTIONS_JEU[String(e.d.ia || "").replace(".json", "")] || ACTIONS_JEU[String(e.d.ia || "").replace(/(_AI).*$/, "$1")] || null;
+const REGLES_IA = new Map();
+/** Gardée par fichier d'IA : lue plusieurs fois par tour d'ennemi. */
+const regleActions = (e) => { const k = e.d.ia || ""; let r = REGLES_IA.get(k); if (r === undefined) REGLES_IA.set(k, (r = regleIA(e))); return r; };
 function unDePlus(s, e) {
   if (globalThis.UNE_ACTION) return false;
   if (e.oe) return !e.oe.un; // OneMorePerTurn, retiré pendant les charges
