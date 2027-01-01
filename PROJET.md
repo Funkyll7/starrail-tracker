@@ -3312,6 +3312,10 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 - `cadrages.js` : `visageDe(id)`, centre du visage dans chaque illustration, vérifié à l'œil pour les 105 images. Un nouveau personnage doit y être ajouté (`test_domaine.mjs` le demande).
 - Classe `.vg` (`menus.css`) : garde ce point en vue quelle que soit la forme de la boîte ; zoom au survol centré dessus.
 
+### 1.259.0 — Pulls et Personnages sur très grand écran (01/01/2027, accord de Funkyll)
+- Pulls : grande bannière cadrée sur le visage (`.vg`, `visageDe`), vérifiée avec les 105 illustrations ; vignettes découpées par `clip-path` (le `skew` les rendait floues).
+- Personnages : colonnes de 17,5 % et 19,4 % de l'écran (`--pg`, `--pd`), 296 et 328 px au minimum. Leur contenu suit `--z` (`taille`, `main.js`) : 1 à 1 920 px, 0,88 au minimum, limité par la hauteur de la fenêtre.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

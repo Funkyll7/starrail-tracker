@@ -1,10 +1,19 @@
 {
-  "version": "1.258.1",
+  "version": "1.259.0",
   "date": "2027-01-01",
   "notes": [
-    "Page Pulls : au survol, les panneaux du haut zooment sur le visage du personnage."
+    "Page Pulls : le visage du personnage est toujours visible sur la grande bannière, et les vignettes de la liste sont plus grandes et nettes.",
+    "Page Personnages : sur grand écran, les colonnes gardent la même part de l'écran et leur contenu grandit avec elles."
   ],
   "historique": [
+    {
+      "version": "1.259.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Pulls : le visage du personnage est toujours visible sur la grande bannière, et les vignettes de la liste sont plus grandes et nettes.",
+        "Page Personnages : sur grand écran, les colonnes gardent la même part de l'écran et leur contenu grandit avec elles."
+      ]
+    },
     {
       "version": "1.258.1",
       "date": "2027-01-01",
