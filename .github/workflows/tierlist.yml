@@ -25,13 +25,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: |
-          cp -r . ../avant
-          git show 99a340e:assets/js/domain/avenir.js > ../avant/assets/js/domain/avenir.js
-          for d in 1 2; do
-            DECAL=${d}00000 node tools/mesure/pulls-regle.mjs res/n$d ${{ matrix.part }}/18 chaos,ombre &
-            DECAL=${d}00000 node ../avant/tools/mesure/pulls-regle.mjs res/v$d ${{ matrix.part }}/18 chaos,ombre &
+          cp -r . ../v && cp -r . ../n
+          git show 99a340e:assets/js/domain/avenir.js > ../v/assets/js/domain/avenir.js
+          git show 5429ea8:assets/js/domain/avenir.js > ../n/assets/js/domain/avenir.js
+          cp -r . ../m
+          for s in m0 n1 v1 m1 n2 v2 m2; do
+            for q in 0 1 2 3; do DECAL=${s:1}00000 node ../${s:0:1}/tools/mesure/pulls-regle.mjs res/$s $((${{ matrix.part }} * 4 + q))/72 chaos,ombre & done
+            wait
           done
-          wait
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "p-${{ matrix.part }}", path: res, retention-days: 7 }
