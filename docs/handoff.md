@@ -39,6 +39,7 @@ Chercher avec Exa (et l'API Gemini s'il donne un accès), prouver, puis remplace
 
 ## 2. État
 - En ligne : 1.268.0, `main` = `ca4ef504`. Facteur 1 partout dans `calage.json`.
+- Carte graphify de cette version : `docs/carte-graphify.zip` (à ouvrir hors ligne : `graph.html`). Elle ne se met pas à jour ; dans le dépôt, `bash tools/carte.sh` donne toujours la carte du code actuel.
 - Plusieurs conversations publient en même temps : `git fetch` avant chaque travail et avant chaque publication, vérifier le numéro de version.
 - Les six suites de tests passent sur la 1.268.0 (relancées le 2027-01-01). Lancer les `tools/test_*.mjs` en parallèle : bien plus rapide que `npm test`.
 - Les branches `project-thread-ihox75` et `sj037b` semblent dépassées : leurs commits de même titre sont dans `main`.
