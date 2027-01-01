@@ -13,6 +13,13 @@
       ]
     },
     {
+      "version": "1.261.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Combats : sur ordinateur, les portraits des équipes trouvées montrent le visage en entier."
+      ]
+    },
+    {
       "version": "1.261.0",
       "date": "2027-01-01",
       "notes": [

@@ -3335,6 +3335,9 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 
 Choix de Funkyll (01/01/2027) : l'affiche officielle entière entre les deux colonnes, nom en anglais, devant sa copie floutée ; elle remplace les fonds redessinés de la 1.248.0. 98 images `assets/img/affiches/`, ni retouchées ni redimensionnées, téléchargées par `tools/affiches.py` (adresses dans `affiches.json` : HoYoLAB, Miyoushe, wiki Fandom). Pas d'affiche en anglais pour 1001, 1004, 1101, 1104, 1106, 1108 (chinois). Aucune affiche pour Natasha et les Pionniers Destruction, Préservation et Harmonie : illustration du jeu. Les anciens fonds restent dans `assets/img/fonds/`, sans être affichés. Téléphone inchangé.
 
+### 1.261.1 — Combats : portraits des équipes visibles en entier (01/01/2027, bug signalé par Funkyll)
+- Sur ordinateur, hauteur fixe (72 ou 124 px) remplacée par un format 3/2 plafonné à 13 ou 24 % de l'écran, cadré à 17 % du haut : visage en vue pour les 105 portraits, vérifié de 1 366 à 2 560 px.
+
 ### 1.262.0 : effet de carte au passage de la souris (PC)
 
 Demande de Funkyll, d'après sa vidéo (01/01/2027) : affiches et cônes de la page Personnages (onglets Cône et Détails, listes, fenêtres) s'inclinent vers la souris avec un reflet arc-en-ciel, en version légère (son choix) : `ui/carte.js`. Dans les cases, la couleur de rareté est passée derrière l'image : seul le cône bouge. Souris seulement, coupé si le système demande moins d'animations.
