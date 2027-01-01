@@ -28,6 +28,7 @@ import { insigne } from "./insigne.js";
 import { chargerBanc, notable, noteDe, carteEnAttente, feuilleNote, lancerNote, gesteClassement } from "./note.js";
 import { cadrage } from "./cadrages.js";
 import "./carte.js";
+import { guideDe } from "../domain/sim/builds.js";
 import { persosBeta } from "../domain/beta.js";
 
 let ctx = null, J = null;
@@ -155,13 +156,23 @@ const oCone = (p) => {
   const q = p.cone, c = coneDe(q), autres = mesCones().filter((x) => x.voie === p.voie && !(q && x.gid === (q.idJeu || idCone(q.nom)))).sort((a, b) => b.r - a.r || b.s - a.s), b = c && c.base80;
   return `${q ? `<div class="con">${img(urlCone(q.idJeu || q.nom, "portrait"))}<div><h3>${te(c ? c.nom : q.nom)}</h3><p>${etoiles(c ? Number(c.rarete) : 0)}<br>${t(`Niveau ${q.niveau || 80}`)}</p><div class="sup5" role="img" aria-label="${t(`Superposition ${q.s || 1} sur 5`)}">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= (q.s || 1) ? "on" : ""}">S${k}</i>`).join("")}</div>${b ? `<p>${t("PV")} ${nb(Math.round(b.hp))}, ${t("ATQ")} ${nb(Math.round(b.atk))}, ${t("DÉF")} ${nb(Math.round(b.def))}</p>` : ""}</div></div>${c ? `<div class="det"><small class="k">${t(`Effet, superposition ${q.s || 1}`)}</small><h3>${te(c.passif)}</h3>${par((c.textes || [])[(q.s || 1) - 1] || (c.textes || [])[0])}</div>` : ""}` : `<div class="det"><p>${t("Aucun cône porté lors de l'import.")}</p></div>`}${autres.length ? `<div class="aut"><p>${t("Tes autres cônes, essayés par la recherche")}</p><div>${autres.map((x) => `<button class="r${x.r}" data-ci="${esc(x.id)}" aria-label="${te(x.nom)}, S${x.s}"><span>${img(urlCone(x.gid))}</span><u>S${x.s}</u><em>${te(x.nom)}</em></button>`).join("")}</div></div>` : ""}`;
 };
+const ICO_STAT = { hp: "MaxHP", atk: "Attack", def: "Defence", spd: "Speed", cr: "CriticalChance", cd: "CriticalDamage", ehr: "StatusProbability", res: "StatusResistance", brk: "BreakUp", elation: "Joy", dmg_phys: "PhysicalAddedRatio", dmg_physical: "PhysicalAddedRatio", dmg_fire: "FireAddedRatio", dmg_ice: "IceAddedRatio", dmg_light: "ThunderAddedRatio", dmg_lightning: "ThunderAddedRatio", dmg_wind: "WindAddedRatio", dmg_quantum: "QuantumAddedRatio", dmg_imag: "ImaginaryAddedRatio", dmg_imaginary: "ImaginaryAddedRatio" };
+const icoStat = (k) => { const n = ICO_STAT[String(k).replace("_pct", "")]; return `<i class="ics" aria-hidden="true">${n ? img(urlJeu(`icon/property/Icon${n}.png`)) : ""}</i>`; };
+const imgRelique = (x) => img(x.idSet || idSet(x.set) ? urlJeu(`icon/relic/${idSet(x.set)}_${x.slot > 4 ? x.slot - 5 : x.slot - 1}.png`) || urlSet(x.set) : "");
+/** Détail d'une pièce, comme dans le jeu : stat principale en haut, puis les autres. `n` compte la valeur de départ : n − 1 améliorations (ATQ 4,3 % = un seul tirage, au plus 4,32 %). */
+function uneRelique(p, r) {
+  const gd = guideDe(p) || {}, bonnes = new Set(gd.subs || (gd.jeu || {}).subs || []), subs = r.subs || [], utile = (x) => bonnes.has(x.k);
+  return `<div class="rtt">${imgRelique(r)}<div><small class="k">${t(EMPL[r.slot - 1])} +${r.niveau ?? 0}</small><h3>${te((setDe(r.set) || { nom: r.set }).nom)}</h3></div></div>
+<p class="rpr">${icoStat(r.main.k)}<span>${statNom(r.main.k)}</span><b>${val(r.main.k, r.main.v, true)}</b></p>
+${subs.length ? `<ul class="rsb">${subs.map((x) => `<li${utile(x) ? ' class="ut"' : ""}>${icoStat(x.k)}<span>${statNom(x.k)}${utile(x) ? ` <small>${t("utile")}</small>` : ""}</span>${x.n > 1 ? `<em role="img" aria-label="${t(`${x.n - 1} améliorations`)}">+${x.n - 1}</em>` : ""}<b>${val(x.k, x.v, true)}</b></li>`).join("")}</ul><p class="q">${t("Le nombre encadré : combien de fois la stat a été améliorée.")}${subs.some(utile) ? ` ${t("En clair : les stats utiles à ce personnage, d'après son guide.")}` : ""}</p>` : `<p class="q">${t("Statistiques secondaires pas encore lues : réimporte avec HoYoLAB.")}</p>`}`;
+}
 const oReliques = (p) => {
   const R = reliques(p), sets = (p.sets || []).map((x) => ({ ...x, jeu: setDe(x.nom) || { nom: x.nom, textes: [] } }));
   if (!R.length && !sets.length) return `<div class="det"><p>${t("Aucune relique importée. Lie HoYoLAB, ou mets ce personnage dans ta vitrine en jeu.")}</p></div>`;
   const i = Math.min(V.rel, R.length + sets.length - 1), r = R[i], s = sets[i - R.length], textes = s && (s.jeu.textes || []);
-  return `${R.length ? `<div class="res">${R.map((x, k) => `<button data-rl="${k}" aria-pressed="${k === i}"><span class="im">${img(x.idSet || idSet(x.set) ? urlJeu(`icon/relic/${idSet(x.set)}_${x.slot > 4 ? x.slot - 5 : x.slot - 1}.png`) || urlSet(x.set) : "")}</span><span>${t(EMPL[x.slot - 1])} +${x.niveau ?? 0}</span><b>${val(x.main.k, x.main.v, true)}</b>${statNom(x.main.k)}</button>`).join("")}</div>` : ""}
+  return `${R.length ? `<div class="res">${R.map((x, k) => `<button data-rl="${k}" aria-pressed="${k === i}"><span class="im">${imgRelique(x)}</span><span>${t(EMPL[x.slot - 1])} +${x.niveau ?? 0}</span><b>${val(x.main.k, x.main.v, true)}</b>${statNom(x.main.k)}</button>`).join("")}</div>` : ""}
 <div class="ens">${sets.map((x, k) => `<button data-rl="${R.length + k}" aria-pressed="${R.length + k === i}">${img(urlSet(x.nom))}${te(x.jeu.nom)}<b>${x.n}</b></button>`).join("")}</div>
-<div class="det">${r ? `<small class="k">${t(EMPL[r.slot - 1])} +${r.niveau ?? 0}</small><h3>${te((setDe(r.set) || { nom: r.set }).nom)}</h3>${(r.subs || []).length ? `<div class="sub">${r.subs.map((x) => `<div><span>${statNom(x.k)}</span><b>${val(x.k, x.v, true)}</b><i role="img" aria-label="${t(`${x.n || 1} tirages`)}">${"<u></u>".repeat(Math.min(x.n || 1, 6))}</i></div>`).join("")}</div><p class="q">${t("Un point : une amélioration reçue.")}</p>` : `<p class="q">${t("Statistiques secondaires pas encore lues : réimporte avec HoYoLAB.")}</p>`}` : `<small class="k">${t("Effet de l'ensemble")}</small><h3>${te(s.jeu.nom)}</h3>${textes.map((x, k) => `<p${s.n < 2 + 2 * k ? ' class="ina"' : ""}><b>${t(`${2 + 2 * k} pièces`)}${s.n < 2 + 2 * k ? ` ${t("(pas actif)")}` : ""}</b><br>${te(x)}</p>`).join("")}`}</div>`;
+<div class="det">${r ? `${uneRelique(p, r)}` : `<small class="k">${t("Effet de l'ensemble")}</small><h3>${te(s.jeu.nom)}</h3>${textes.map((x, k) => `<p${s.n < 2 + 2 * k ? ' class="ina"' : ""}><b>${t(`${2 + 2 * k} pièces`)}${s.n < 2 + 2 * k ? ` ${t("(pas actif)")}` : ""}</b><br>${te(x)}</p>`).join("")}`}</div>`;
 };
 
 /** Forme officielle de l'arbre : celle d'Aha lui est propre, les autres suivent leur Voie. */
@@ -314,7 +325,7 @@ const sauverCones = (f) => { const l = ctx.compte.inventaireCones(trouverCone).m
 
 function feuilleNiveau(garde0) {
   const p = perso(), v = p.niveau || 80, { min, max } = elevationsPossibles(v), e = Number.isFinite(p.elevation) ? p.elevation : elevationPour(v);
-  ouvre(`<h3>${t("Niveau")} ${te(p.nom)}</h3><p class="nvl" id="nvl">${v}</p><input type="range" id="nvr" min="1" max="80" value="${v}" aria-label="${t("Niveau")}"><div class="rap">${[20, 40, 50, 60, 70, 80].map((k) => `<button data-nq="${k}" aria-pressed="${k === v}">${k}</button>`).join("")}</div>${max > min ? `<button class="sw" role="switch" aria-checked="${e === max}" data-el>${t("Élévation faite")}<i></i></button>` : ""}<p>${t("Les statistiques sont recalculées pour les simulations. Un nouvel import remet ton vrai niveau.")}</p>`, { garde: garde0 });
+  ouvre(`<h3>${t("Niveau")} ${te(p.nom)}</h3><p class="nvl" id="nvl">${v}</p><input type="range" id="nvr" min="1" max="80" value="${v}" style="--p:${(v - 1) / 79}" aria-label="${t("Niveau")}"><div class="rap">${[20, 40, 50, 60, 70, 80].map((k) => `<button data-nq="${k}" aria-pressed="${k === v}">${k}</button>`).join("")}</div>${max > min ? `<button class="sw" role="switch" aria-checked="${e === max}" data-el>${t("Élévation faite")}<i></i></button>` : ""}<p>${t("Les statistiques sont recalculées pour les simulations. Un nouvel import remet ton vrai niveau.")}</p>`, { garde: garde0 });
 }
 function poserNiveau(n) {
   if (n === (perso().niveau || 80)) return;
@@ -427,6 +438,6 @@ surClic((b, d) => {
 document.addEventListener("input", (e) => {
   if (e.target.id === "plq") { V.q = e.target.value; el("plg").innerHTML = V.cones ? grilleCones() : grille(); }
   else if (e.target.id === "ajq") { V.qa = e.target.value; ajouter(V.aj, true); }
-  else if (e.target.id === "nvr") { el("nvl").textContent = e.target.value; document.querySelectorAll("[data-nq]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.nq === e.target.value)); }
+  else if (e.target.id === "nvr") { el("nvl").textContent = e.target.value; e.target.style.setProperty("--p", (e.target.value - 1) / 79); document.querySelectorAll("[data-nq]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.nq === e.target.value)); }
 });
 document.addEventListener("change", (e) => { if (e.target.id === "nvr") { poserNiveau(Number(e.target.value)); feuilleNiveau(true); } });
