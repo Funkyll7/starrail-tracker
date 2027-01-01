@@ -875,6 +875,11 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     assert.equal(rollsDuCompte({ a: p(1) }, () => ["cr"]), ROLLS_DEFAUT);
     assert.equal(rollsDuCompte({ a: p(2), b: p(3), c: p(4), d: p(4), e: p(5) }, () => ["cr"]), 24);
   });
+  const { visageDe } = await import("../assets/js/ui/cadrages.js");
+  ok("illustrations : le visage de chaque personnage est relevé (cadrages.js)", () => {
+    const source = readFileSync(new URL("../assets/js/ui/cadrages.js", import.meta.url), "utf8").split("const V = {")[1];
+    for (const x of Object.keys(JSON.parse(readFileSync(new URL("../data/reference/persos.json", import.meta.url))).persos)) assert.ok(source.includes(`${x}: [`) && visageDe(x).every((v) => v > 0 && v < 1), x);
+  });
   ok("Pulls : bannières lisibles, dates dans l'ordre, source citée", () => {
     const b = JSON.parse(readFileSync(new URL("../data/bannieres.json", import.meta.url)));
     for (const x of b.liste) { assert.match(x.source, /^https:/, x.id); if (x.fin) assert.ok(Date.parse(x.fin) > Date.parse(x.debut), x.id); else assert.equal(x.debut === null, x.type === "beta", x.id); }
@@ -883,7 +888,7 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
 
 /* --- Note du build : banc, améliorations utiles, calcul --- */
 {
-  const { preparerNote, finirNote, partiesDuBanc, lignesClassement, categories, rangDe, objectifs, objectifsDe, SEUILS, STATS, COMBATS } = await import("../assets/js/domain/note.js");
+  const { preparerNote, finirNote, partiesDuBanc, lignesClassement, categories, rangDe, ordreCartes, objectifs, objectifsDe, SEUILS, STATS, COMBATS } = await import("../assets/js/domain/note.js");
   const { compteReference } = await import("./tierlist/reference.mjs");
   const lireD = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), "utf8"));
   const banc = lireD("reference/banc-note"), persos = lireD("reference/persos").persos, cones = Object.values(lireD("reference/cones").cones), parties = partiesDuBanc(banc, Object.fromEntries(Object.keys(banc.saisons).map((m) => [m, lireD(`modes/${m}`)])));
@@ -938,6 +943,11 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     assert.deepEqual([1.049, 1.02, 0.986, 0.926, 0.6, 0.59].map((reliques) => rangDe({ reliques })), ["SSS", "SS", "S", "A", "D", "E"]);
     for (const role of ["soutien", "survie"]) assert.deepEqual([1.05, 1.02, 0.99, 0.94, 0.93, 0.85, 0.84, 0.74, 0.73, 0.62, 0.61].map((reliques) => rangDe({ role, reliques })), ["SSS", "SS", "S", "A", "B", "B", "C", "C", "D", "D", "E"]);
     assert.equal(rangDe({ role: "attaquant", reliques: 0.93 }), "A");
+    const paquet = [["attaquant", 0.81], ["soutien", 0.84], ["attaquant", 0.86], ["survie", 0.78], ["soutien", 0.93], ["attaquant", 0.9], ["attaquant", 0]].map(([role, reliques]) => ({ role, reliques, rang: rangDe({ role, reliques }) })).sort(ordreCartes);
+    assert.deepEqual(paquet.map((x) => `${x.rang}${Math.round(x.reliques * 100)}`), ["E0", "C78", "C84", "B81", "B86", "B93", "A90"]); // rôles mélangés : jamais B, C, B, C
+    // capture du joueur : Cygne noir (A) entre Sunday et Cérydra (B), Clara (B) entre Bronya et Pérégrine (C)
+    const capture = [["Pérégrine", "soutien", 0.84], ["Clara", "attaquant", 0.84], ["Bronya", "soutien", 0.84], ["Cérydra", "soutien", 0.92], ["Cygne noir", "attaquant", 0.925], ["Sunday", "soutien", 0.93]].map(([nom, role, reliques]) => ({ nom, role, reliques, rang: rangDe({ role, reliques }) })).sort(ordreCartes);
+    assert.deepEqual(capture.map((x) => `${x.nom} ${x.rang}`), ["Pérégrine C", "Bronya C", "Clara B", "Cérydra B", "Sunday B", "Cygne noir A"]);
   });
   ok("note : styles sourcés, une référence par style, la meilleure note gardée", () => {
     for (const [x, l] of Object.entries(styles)) for (const s of l) {

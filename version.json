@@ -1,10 +1,31 @@
 {
-  "version": "1.257.1",
+  "version": "1.258.1",
   "date": "2027-01-01",
   "notes": [
-    "La nouvelle lettre d'un personnage ne s'affiche sur son icône qu'une fois sa carte ouverte, pour garder la surprise."
+    "Page Pulls : au survol, les panneaux du haut zooment sur le visage du personnage."
   ],
   "historique": [
+    {
+      "version": "1.258.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Pulls : au survol, les panneaux du haut zooment sur le visage du personnage."
+      ]
+    },
+    {
+      "version": "1.258.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Pulls : en haut, seulement les bannières limitées, la première à partir en tête, puis les personnages de la 5.0. Les bannières sans date de fin sont en bas de page."
+      ]
+    },
+    {
+      "version": "1.257.2",
+      "date": "2027-01-01",
+      "notes": [
+        "Ouverture des cartes : elles vont maintenant toujours de la moins bonne lettre à la meilleure, même quand attaquants, soutiens et soigneurs sont mélangés."
+      ]
+    },
     {
       "version": "1.257.1",
       "date": "2027-01-01",

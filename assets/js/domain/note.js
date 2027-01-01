@@ -41,6 +41,8 @@ export const seuilsDe = (r) => (["soutien", "survie"].includes(r) ? SEUILS_AIDE 
 export const valeurDe = ({ reliques, epreuve, objectifs: o }) => (o && !epreuve ? o.v : reliques);
 /** Lettre d'une note. Arrondi au point, comme à l'écran : la mesure ne dit pas mieux. */
 export const rangDe = (x) => RANGS[seuilsDe(x.role).findIndex((s) => Math.round(valeurDe(x) * 100) / 100 >= s)] || "E";
+/** De la pire lettre à la meilleure, puis selon la note : les paliers changent avec le rôle, la note seule mélange les lettres. */
+export const ordreCartes = (a, b) => RANGS.indexOf(b.rang) - RANGS.indexOf(a.rang) || valeurDe(a) - valeurDe(b);
 
 export const kitDe = (p) => p.kit || kitPour(p);
 /** Saisons du banc → parties à jouer, par mode. `modes` : { chaos, fiction, ombre, arbitrage } (data/modes/*.json). */
