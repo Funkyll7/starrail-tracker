@@ -124,12 +124,12 @@ function bande() {
   b.hidden = false;
   if (avant) bouge(b, [{ translate: "0 100%", opacity: 0 }, { translate: "0 0", opacity: 1 }]);
 }
-/** Cartes de ces personnages, de la pire note à la meilleure. */
+/** Cartes de ces personnages, de la pire note à la meilleure. Jamais une note à refaire : build changé, ou calcul d'une ancienne version. */
 function ouvrirCartes(ctx, ids) {
   cartes = null; range(CARTES, null); bande();
-  const l = ids.map((id) => ctx.compte.personnages[id]).filter(Boolean).map((p) => ({ p, x: noteDe(p) })).filter((y) => y.x && RANGS.includes(y.x.rang));
+  const l = ids.map((id) => ctx.compte.personnages[id]).filter(Boolean).map((p) => ({ p, x: noteDe(p) })).filter((y) => y.x && !y.x.vieux && RANGS.includes(y.x.rang));
   l.sort((a, b) => valeurDe(a.x) - valeurDe(b.x));
-  return l.length ? reveler(l.map(({ p, x }) => ({ p, rang: x.rang, valeur: p100(valeurDe(x)) }))).then(() => proposer(ctx)) : null;
+  return l.length ? reveler(l.map(({ p, x }) => ({ p, rang: x.rang, valeur: p100(valeurDe(x)) }))).then(() => proposer(ctx)) : feuilleNotes(ctx);
 }
 
 const redessine = (ctx) => () => { if (A.page === "personnages" || A.page === "classement") ctx.rafraichir(); };
@@ -151,14 +151,16 @@ async function noter(ctx, ids, { lot = false, duree = 0, apres = redessine(ctx),
   // Une note déjà sous les yeux du joueur n'a pas besoin de carte.
   const montrerCartes = () => {
     if (!faits.length || T.arret.signal.aborted || (faits.length === 1 && ((vu === faits[0] && el("dlg").open) || discret()))) return;
-    cartes = T.lot ? aNoter(ctx).filter((p) => !sansNote(p)).map((p) => p.id) : faits;
+    cartes = T.lot && !T.vues ? aNoter(ctx).filter((p) => !sansNote(p)).map((p) => p.id) : [...new Set([...(cartes || []), ...faits])];
+    T.vues = true; faits.length = 0;
     range(CARTES, cartes); bande();
   };
   const dessine = () => { if (!document.activeElement?.matches("input, textarea, select")) for (const f of T.apres) f(); }; // jamais pendant une saisie
   for (; T.i < T.ids.length && !T.arret.signal.aborted; T.i++) {
     const places = T.ids[T.i][0] === "+", p = ctx.compte.personnages[T.ids[T.i].slice(places ? 1 : 0)];
     if (!p || p.supprime || !notable(p) || !aDesStats(p) || (places ? sansNote(p) || !sansPlaces(ctx, p) : T.lot && !sansNote(p))) continue;
-    if (places && !T.places) { T.places = true; montrerCartes(); } // les lettres sont prêtes : le classement se remplit derrière
+    if (!places) T.places = false; // un personnage ajouté pendant le classement : ses cartes attendent sa lettre
+    else if (!T.places) { T.places = true; montrerCartes(); } // les lettres sont prêtes : le classement se remplit derrière
     Object.assign(T, { id: p.id, nom: p.nom, part: 0 });
     garderFile();
     bande(); dessine();
@@ -193,6 +195,8 @@ export async function reprendreNotes(ctx) {
   cartes = lis(CARTES);
   if (!f && !cartes) return;
   await chargerBanc();
+  cartes = (cartes || []).filter((id) => { const p = ctx.compte.personnages[id]; return p && notable(p) && !sansNote(p); }); // le site a pu changer de calcul depuis
+  if (!cartes.length) { cartes = null; range(CARTES, null); }
   bande();
   if (f && Array.isArray(f.ids) && f.ids.length && !(navigator.locks && (await navigator.locks.query()).held.some((x) => x.name === FILE))) { if (ctx.nuage.configure && ctx.nuage.user) await lireClassement(ctx).catch(() => {}); noter(ctx, f.ids, { lot: f.lot, duree: f.duree || 0 }); }
 }
