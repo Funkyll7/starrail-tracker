@@ -300,8 +300,8 @@ export function valeurPassee({ versions = [], rangs = {} } = {}, gameId) {
   return l.length ? moyenne(l.length > 1 && r[versions[0].id] ? l.slice(1) : l) : null;
 }
 /**
- * La tier list compte comme les trois saisons passées qu'elle remplace. Sur 16 comptes passés (tools/mesure/pulls-tier.mjs), accord avec l'année suivante : 0,50 comme avec une
- * ancienne saison rejouée en plus, contre 0,41 pour la saison en cours seule ; 0,53 avec deux saisons simulées. Sous RIEN, un personnage n'y rapporte rien à un compte.
+ * La tier list compte comme les trois saisons passées qu'elle remplace. Sur 16 comptes passés (tools/mesure/pulls-tier.mjs), accord avec l'année suivante : 0,63 avec la saison
+ * en cours, la suivante et la tier list, contre 0,58 pour quatre saisons rejouées (écart non prouvé) et 0,48 pour la saison en cours seule. Sous RIEN, un personnage n'y rapporte rien à un compte.
  */
 const PASSEES = 3, RIEN = 0.35;
 /**
