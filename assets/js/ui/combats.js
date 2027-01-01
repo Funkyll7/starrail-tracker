@@ -5,7 +5,7 @@
  */
 import { t, EN, dictionnaire } from "../core/langue.js";
 import { charger } from "./base.js";
-import { urlJeu, urlMonstre, urlPerso, idPerso, ordreJeu } from "./images.js";
+import { urlJeu, urlMonstre, urlPerso, urlCone, urlSet, idSet, idPerso, ordreJeu } from "./images.js";
 import { A, el, esc, te, nb, pct, par, img, badgeBeta, limiteBeta, bouge, suite, MONTE, SAUTE, RM, pilules, pose, morph, anim, ouvre, ferme, dit, peindre, surClic, surRetour } from "./coque.js";
 import { animer, eclat } from "./effets.js";
 import { chercher, annuler, enCours, ranger, resultat, surProgres, oublierRecherches } from "./recherche.js";
@@ -388,6 +388,7 @@ function vue(doux = false) {
   else if (V.e === "rech") { html = tete("", t(" : tes équipes")) + avancement() + recherche(); pied = annulerB(); }
   else { html = tete("", t(" : tes équipes")) + res(); pied = principal(); }
   peindre({ html, pied, doux });
+  memoriser();
   const serre = parties3() && V.e !== "etage" && V.e !== "home";
   el("ec").style.setProperty("--ph2", serre ? "5.8cqh" : "9cqh");
   el("ec").style.setProperty("--ph", serre && !A.pc ? "6.3cqh" : "10.2cqh");
@@ -473,13 +474,14 @@ function fiche(k, id) {
   let corps;
   const df = !enJeu && deuxFacons(id) ? mainOuAuto(k, id) : "", b = prevu(id);
   const autre = !enJeu && b && b.id !== "guide";
-  if (autre) return ouvre(cible(p, b, x, df));
+  if (autre) return ouvre(cible(p, b, x, df), { cote: true });
   const porte = p.cone ? `${nomCone({ nom: p.cone.nom })} (S${p.cone.s || 1})` : t("Sans cône");
   const l = enJeu ? "" : changements(id, q);
   const u = !enJeu && moinsBien(id), G = guideDe(p);
-  const etat = enJeu || !r ? "" : u ? `<p>${gainGuide(id)} ${t(b ? "Le combat est simulé avec les statistiques du guide." : "Le combat est simulé avec ce que tu portes aujourd'hui.")}</p>`
+  const e = u && essaiGuide(id), g = e && passage(e.avant, e.apres);
+  const etat = enJeu || !r ? "" : u ? `<div class="gai"><div><small>${t("Avec ton équipement")}</small><b>${g[0]}</b></div><div><small>${t("Avec le guide")}</small><b>${g[1]}</b></div></div><p>${t(b ? "Le combat est simulé avec les statistiques du guide." : "Le combat est simulé avec ce que tu portes aujourd'hui.")}</p>`
     : essaiGuide(id) ? `<p>${t("Essayé avec le build du guide : il ne fait pas mieux dans cette équipe. Garde tes reliques.")}</p>` : G ? `<p>${t("Ton équipement vaut celui du guide, ou presque. Garde tes reliques.")}</p>` : `<p>${t("Pas de guide pour ce personnage.")}</p>`;
-  ouvre(`<h3>${te(p.nom)}</h3>${df}${etat}${l ? `<h4>${t("À changer")}</h4>${l}` : ""}<h4>${t("Ce qu'il porte")}</h4><ul><li>${esc(porte)}</li></ul>${listeSets(p.sets)}${u ? `<details class="plus"><summary>${t("Comparer au guide")}</summary>${cible(p, { id: "guide", ...u }, null, "", true)}</details>` : ""}<button class="lien" data-pf="${esc(p.id)}">${t("Ouvrir la fiche complète")}</button>`);
+  ouvre(`<header class="fgh r${p.rarete === 4 ? 4 : 5}">${img(m.src)}<div><h3>${te(p.nom)}</h3><p>${parties().length > 1 ? t(`Équipe ${k + 1}`) : t("Ton équipe")}</p></div></header>${df}${etat}${l}<h4>${t("Ce qu'il porte")}</h4><div class="por4">${[[p.cone && urlCone(p.cone.idJeu || p.cone.nom), esc(porte), ""], ...(p.sets || []).map((x) => [urlSet(x.nom), te(String(x.nom).replace(/^2p /, "Un ensemble ")), x.n === 1 ? t("1 pièce") : t(`${x.n} pièces`)])].map((x) => `<div>${x[0] ? img(x[0]) : "<i></i>"}<span>${x[1]}${x[2] ? `<small>${x[2]}</small>` : ""}</span></div>`).join("")}</div>${u ? `<details class="plus"><summary>${t("Comparer au guide")}</summary>${cible(p, { id: "guide", ...u }, null, "", true)}</details>` : ""}<button class="lien" data-pf="${esc(p.id)}">${t("Ouvrir la fiche complète")}</button>`, { cote: true });
 }
 /** Ce que le guide fait gagner à l'équipe, en combat simulé. */
 function gainGuide(id) {
@@ -491,28 +493,31 @@ const EMPLACEMENTS = { corps: 3, pieds: 4, sphere: 5, corde: 6 };
 const nomStat = (k) => (k.endsWith("_pct") ? `${t(VISE[k.slice(0, -4)])} %` : k.startsWith("dmg") ? t("Bonus DGT") : t(VISE[k] || k));
 /** Ce qu'il faut changer par rapport à ce que le personnage porte : cône possédé, ensembles, statistiques principales, puis statistiques qui manquent. */
 function changements(id, q) {
-  const p = membre(id).p, u = moinsBien(id), cone = q && coneNeuf(q, id), l = [];
-  const de = (quoi, a, b) => l.push(`<li><b>${quoi}</b><span>${a ? `<s>${a}</s> → ` : ""}<strong>${b}</strong></span></li>`);
-  if (cone) de(t("Cône"), esc(p.cone ? nomCone({ nom: p.cone.nom }) : t("Aucun")), esc(`${nomCone(cone)} (S${cone.s})`));
+  const p = membre(id).p, u = moinsBien(id), cone = q && coneNeuf(q, id), l = [], st = [];
+  const de = (quoi, a, b, image) => l.push(`<li>${image ? img(image) : "<i></i>"}<div><small>${quoi}</small><strong>${b}</strong>${a ? `<s>${a}</s>` : ""}</div></li>`);
+  if (cone) de(t("Cône"), esc(p.cone ? nomCone({ nom: p.cone.nom }) : t("Aucun")), esc(`${nomCone(cone)} (S${cone.s})`), urlCone(cone.idJeu || nomCone(cone)));
+  else if (u && !p.cone && u.cone) de(t("Cône du guide"), t("Aucun"), esc(`${nomCone(u.cone)} (S${u.cone.s || 1})`), urlCone(u.cone.idJeu || u.cone.nom)); // le calcul du guide compte ce cône
   if (u) {
-    const g = u.guide, mes = p.sets || [], nb4 = (x) => `${te(x.nom)} (${x.n})`;
+    const g = u.guide, mes = p.sets || [], nb4 = (x) => te(x.nom);
     const manque = (g.sets || []).filter((x) => !mes.some((y) => y.nom === x.nom && y.n >= x.n)), trop = mes.filter((x) => !(g.sets || []).some((y) => y.nom === x.nom));
-    for (const x of manque) { const i = trop.findIndex((y) => y.n === x.n), a = i >= 0 ? trop.splice(i, 1)[0] : null; de(t(x.n === 4 ? "Reliques" : "Ornements"), a ? nb4(a) : "", nb4(x)); }
+    for (const x of manque) { const i = trop.findIndex((y) => y.n === x.n), a = i >= 0 ? trop.splice(i, 1)[0] : null; de(`${t(x.n === 4 ? "Reliques" : "Ornements")}, ${t(`${x.n} pièces`)}`, a ? nb4(a) : "", nb4(x), urlSet(x.nom)); }
     for (const [k, slot] of Object.entries(EMPLACEMENTS)) {
       const v = g.mains && g.mains[k], piece = (p.reliques || []).find((y) => y.slot === slot), m = piece && piece.main && piece.main.k;
       if (!v || !m) continue;
       const ok = String(v).split("/").some((y) => y === m || (y.startsWith("dmg") && m.startsWith("dmg")));
-      if (!ok) de(t(PIECES[k]), nomStat(m), String(v).split("/").map(nomStat).join(" / "));
+      if (!ok) de(`${t(PIECES[k])}, ${t("statistique principale")}`, nomStat(m), String(v).split("/").map(nomStat).join(" / "), imgPiece(u.guide, p, slot));
     }
-    for (const e of ecartsGuide(p, u, Object.keys(VISE))) de(t(VISE[e.k]), valStat(e.k, e.moi), e.max ? t(`${nb(e.vise)} ou moins`) : valStat(e.k, e.vise));
+    for (const e of ecartsGuide(p, u, Object.keys(VISE))) st.push(`<div><small>${t(VISE[e.k])}</small><s>${valStat(e.k, e.moi)}</s><strong>${e.max ? t(`${nb(e.vise)} ou moins`) : valStat(e.k, e.vise)}</strong></div>`);
   }
-  return l.length ? `<ul class="chl">${l.join("")}</ul>` : "";
+  return `${l.length ? `<h4>${t("À changer")}</h4><ul class="chl">${l.join("")}</ul>` : ""}${st.length ? `<h4>${t("Statistiques à atteindre")}</h4><div class="stv">${st.join("")}</div>` : ""}`;
 }
+/** Image de la pièce (corps, pieds, sphère, corde) dans l'ensemble visé. */
+const imgPiece = (g, p, slot) => { const s = (g.sets || []).find((x) => (slot > 4 ? x.n === 2 && g.sets.some((y) => y.n === 4) : x.n === 4)), i = s && idSet(s.nom); return i ? urlJeu(`icon/relic/${i}_${slot > 4 ? slot - 5 : slot - 1}.png`) : ""; };
 const valStat = (k, v) => (["hp", "atk", "def", "spd"].includes(k) ? nb(Math.round(v)) : pct(nb(Math.round((v + (k === "err" ? 100 : 0)) * 10) / 10, 1)));
 /** Tous les changements conseillés pour les équipes trouvées. */
 function tousChangements() {
   const r = trouve();
-  ouvre(`<h3>${t("Changements conseillés")}</h3><p>${t("Par rapport à ce que portent tes personnages. Les cônes sont déjà dans ton compte ; les reliques sont à trouver ou à échanger.")}</p>${aChanger().map((x) => `<h4 class="chn">${img(membre(x.id).src)}${esc(membre(x.id).nom)}</h4>${x.guide ? `<p>${gainGuide(x.id)}</p>` : ""}${changements(x.id, r.equipes[x.k]) || `<p>${t("Mêmes pièces que le guide : améliore leurs statistiques secondaires.")}</p>`}`).join("")}`);
+  ouvre(`<h3>${t("Changements conseillés")}</h3><p>${t("Par rapport à ce que portent tes personnages. Les cônes sont déjà dans ton compte ; les reliques sont à trouver ou à échanger.")}</p>${aChanger().map((x) => `<section class="tch"><header class="fgh r${membre(x.id).p.rarete === 4 ? 4 : 5}">${img(membre(x.id).src)}<div><h3>${esc(membre(x.id).nom)}</h3><p>${x.guide ? gainGuide(x.id) : t(`Équipe ${x.k + 1}`)}</p></div></header>${changements(x.id, r.equipes[x.k]) || `<p>${t("Mêmes pièces que le guide : améliore leurs statistiques secondaires.")}</p>`}</section>`).join("")}`, { large: true });
 }
 
 /** Ce que veut dire l'étiquette d'un portrait. */
@@ -606,7 +611,7 @@ async function bonus() {
   const choix = V.m === "arbitrage" ? (n.boss && n.difficile && n.difficile.buffsAuChoix) || [] : s.buffsAuChoix || [];
   const listes = Array.isArray(choix[0]) ? choix.slice(0, parties().length) : choix.length ? [choix] : [];
   const bloc = (x) => `<div class="bnf">${x.nom ? `<b>${te(x.nom)}</b>` : ""}${par(x.texte)}</div>`;
-  ouvre(`<h3>${t("Bonus de l'étage")}</h3>${b.map(bloc).join("")}${listes.map((l, i) => `<h4>${t("Bénédictions au choix")}${listes.length > 1 ? `, ${t(`équipe ${i + 1}`)}` : ""}</h4><div class="bns">${l.map(bloc).join("")}</div>`).join("")}${(s.buffsSecondaires || []).length ? `<h4>${t("Effets secondaires")}</h4><div class="bns">${s.buffsSecondaires.map(bloc).join("")}</div>` : ""}${!b.length && !listes.length ? `<p>${t("Cet étage n'a pas de bonus.")}</p>` : ""}${listes.length ? `<p>${t("La recherche choisit la meilleure pour chaque équipe.")}</p>` : ""}`, { fen: true });
+  ouvre(`<h3>${t("Bonus de l'étage")}</h3>${b.map(bloc).join("")}${listes.map((l, i) => `<h4>${t("Bénédictions au choix")}${listes.length > 1 ? `, ${t(`équipe ${i + 1}`)}` : ""}</h4><div class="bns">${l.map(bloc).join("")}</div>`).join("")}${(s.buffsSecondaires || []).length ? `<h4>${t("Effets secondaires")}</h4><div class="bns">${s.buffsSecondaires.map(bloc).join("")}</div>` : ""}${!b.length && !listes.length ? `<p>${t("Cet étage n'a pas de bonus.")}</p>` : ""}${listes.length ? `<p>${t("La recherche choisit la meilleure pour chaque équipe.")}</p>` : ""}`, { large: true });
 }
 function reglages(garde) {
   const aha = niveauAideAha(ctx.compte), src = lireScenario().stats || "reliques";
@@ -614,7 +619,7 @@ function reglages(garde) {
   ouvre(`<h3>${t("Réglages de la recherche")}</h3><div class="rgl"><h4>${t("Durée")}</h4><div class="ong">${o("rg", "rapide", "Rapide (1 à 2 min)", V.prof === "rapide")}${o("rg", "approfondie", "Approfondie (15 min)", V.prof === "approfondie")}</div><p>${V.prof === "rapide" ? t("Suffit presque toujours. Robin et Phaénon sont aussi essayés à la main.") : t("Quatre fois plus de combats, et tous tes équipements essayés un par un.")}</p></div>
 <div class="rgl"><h4>${t("Équipement des personnages")}</h4><div class="ong">${o("eq", "reliques", "Le mien", src === "reliques")}${o("eq", "mieux", "Guide si meilleur", src === "mieux")}${src === "choisis" || ctx.compte.listePersos().some((p) => p.buildChoisi && p.buildChoisi !== "reliques") ? o("eq", "choisis", "Mes builds", src === "choisis") : ""}</div><p>${t(src === "mieux" ? "Les personnages mal équipés, et les Voies du Pionnier jamais importées, sont joués avec le build de leur guide. Le résultat te dit quoi viser." : src === "choisis" ? "Chaque personnage est joué avec le build choisi sur sa fiche." : src === "guides" ? "Tous les personnages sont joués avec le build de leur guide." : "Tes personnages sont joués avec leurs reliques, et le meilleur cône de ton compte. Une Voie du Pionnier jamais importée n'est pas essayée : choisis « Guide si meilleur ».")}</p></div>
 <div class="rgl"><h4>${t("Aide d'Aha")}</h4><div class="ong">${[0, 1, 2, 3].map((x) => o("ah", x, x ? `Niv. ${x}` : "Aucune", aha === x)).join("")}</div><p>${t("Bonus de l'événement « Puissance des vœux », dans les étages touchés par la Voracité. Niveau 3 une fois l'événement terminé.")}</p></div>
-<button class="lien" data-f="sce">${t("Essayer d'autres eidolons ou statistiques")}</button>`, { garde, fen: true });
+<button class="lien" data-f="sce">${t("Essayer d'autres eidolons ou statistiques")}</button>`, { garde, large: true });
 }
 const scenario = () => { const b = blocScenario(ctx, () => { oublierRecherches(); scenario(); }); if ("open" in b) b.open = true; ouvre(b, { garde: true, apres: () => vue(true) }); };
 
@@ -630,16 +635,22 @@ function ennemis() {
     return `<details class="enr"${A.pc ? " open" : ""}><summary>${img(urlMonstre(e.icone) || "")}<span><b>${te(e.nom)}${n > 1 ? ` ×${n}` : ""}</b>${t(`${nb(e.pv)} PV`)}<span class="fai">${e.faiblesses.map((c) => img(urlJeu(`icon/element/${ELEM[c][0]}.png`), t(ELEM[c][1]))).join("")}</span></span></summary><div><div class="sts">${[["Niveau", e.niveau], ["ATQ", nb(Math.round(e.atq))], ["DÉF", nb(Math.round(e.def))], ["VIT", nb(e.vit)], ["Robustesse", nb(e.robustesse)], ["RÉS effets", pct(Math.round((e.resEffets || 0) * 100))]].filter((x) => x[1] !== "0").map((x) => `<div><span>${t(x[0])}</span><b>${x[1]}</b></div>`).join("")}</div>${res0(e) ? `<p class="rsi">${t("Résistances")} ${res0(e)}</p>` : ""}</div></details>`;
   };
   const compte = (v) => { const m = new Map(); for (const k of v) m.set(k, (m.get(k) || 0) + 1); return [...m]; };
-  ouvre(`<h3>${t("Détail des ennemis")}</h3>${limiteBeta(S.saison, "saison", "etage")}<div class="vgs">${l.map((p, i) => `<div>${l.length > 1 ? `<h4>${t(`Équipe ${i + 1}`)}</h4>` : ""}${p.moitie.vagues.map((v, j) => `${p.moitie.vagues.length > 1 ? `<h5>${t(`Vague ${j + 1}`)}</h5>` : ""}${compte(v).map(([k, n]) => carte(k, n)).join("")}`).join("")}</div>`).join("")}</div>`, { fen: true });
+  ouvre(`<h3>${t("Détail des ennemis")}</h3>${limiteBeta(S.saison, "saison", "etage")}<div class="vgs">${l.map((p, i) => `<div>${l.length > 1 ? `<h4>${t(`Équipe ${i + 1}`)}</h4>` : ""}${p.moitie.vagues.map((v, j) => `${p.moitie.vagues.length > 1 ? `<h5>${t(`Vague ${j + 1}`)}</h5>` : ""}${compte(v).map(([k, n]) => carte(k, n)).join("")}`).join("")}</div>`).join("")}</div>`, { large: true });
 }
 
 /* Choisir mes équipes : on touche une place, puis un personnage. */
-const composition = () => { const c = cleNiveau(V.m, S.saison.id, S.n.id, V.d !== "normal"), n = parties().length; const x = ((V.compo ||= {})[c] ||= Array.from({ length: n }, () => [null, null, null, null])); return x; };
+function composition() {
+  const c = cleNiveau(V.m, S.saison.id, S.n.id, V.d !== "normal"), n = parties().length, x = ((V.compo ||= {})[c] ||= Array.from({ length: n }, () => [null, null, null, null]));
+  // Équipes gardées d'une visite précédente : un personnage qui n'est plus dans le compte laisse sa place vide.
+  for (const e of x) for (const j in e) if (e[j] && !ctx.compte.personnages[e[j]] && !persosBeta().some((p) => p.id === e[j])) e[j] = null;
+  return x;
+}
 function composer(garde) {
   const c = composition(), l = parties(), pris = new Set(c.flat().filter(Boolean)), R = record();
   const gens = new Set([...pris].map((id) => personneDe(ctx.compte.personnages[id] || { id }))); // une seule Voie du Pionnier, une seule March 7th
   if (!V.place) { for (let k = 0; k < c.length && !V.place; k++) { const j = c[k].indexOf(null); if (j >= 0) V.place = [k, j]; } }
   const plein = c.every((e) => e.every(Boolean));
+  memoriser();
   const y = el("dlg").querySelector(".ros") ? el("dlg").querySelector(".ros").scrollTop : 0;
   const persos = [...persosBeta(), ...ctx.compte.listePersos().filter((p) => niveauSim(p)).sort(ordreJeu)];
   ouvre(`<h3>${t("Choisir mes équipes")}</h3><div class="cpo${plein ? " fini" : ""}">${c.map((e, k) => { const x = adversaire(l[k]); return `<div><b>${l.length > 1 ? t(`Équipe ${k + 1}`) : t("Ton équipe")}</b><div class="adv">${img(imgEnnemi(x.e))}<span>${te(x.e ? x.e.nom : "?")}</span>${faiblesses(x.f)}</div>${e.map((id, j) => { const m = id && membre(id); return `<button data-pl="${k},${j}" aria-pressed="${!!V.place && V.place[0] === k && V.place[1] === j}" aria-label="${m ? `${t("Retirer")} ${esc(m.nom)}` : t("Place libre")}">${m ? `${img(m.src, "", rar(m))}<span>${esc(m.nom)}</span>` : "+"}</button>`; }).join("")}</div>`; }).join("")}</div>
@@ -668,7 +679,7 @@ const F = { cyc: expliqueCycle, chg: tousChangements, sta: () => stats(), cal: c
 const situer = () => { ctx.dernierMode = V.m; ctx.situer(V.e === "home" ? "accueil" : `mode-${V.m}`); };
 function allerMode(m) {
   if (!D) { ctx.aller(`mode-${m}`); return; } // accueil affiché avant la fin des lectures
-  V.m = m; V.d = "normal"; V.e = "avant";
+  V.m = m; V.d = "normal"; V.e = "avant"; V.n = (V.etages || {})[m] || null;
   if (m !== "chaos") V.mem = 0;
   placer();
   situer();
@@ -684,7 +695,7 @@ function placer() {
 const ouvrirEtage = (id) => {
   const l = etagesDe(V.m, S.saison), n = l.find((x) => String(x.id) === String(id));
   S.n = V.m === "arbitrage" && !n.boss ? cavaliersDe(S.saison) : n;
-  V.n = S.n.id; V.d = "normal"; V.vr = 1; V.main = 0;
+  V.n = S.n.id; V.d = (V.sup || []).includes(`${V.m} ${V.n}`) && superieure(V.m, S.saison, S.n) ? "stellaire" : "normal"; V.vr = 1; V.main = 0;
   V.e = "etage";
 };
 
@@ -725,8 +736,8 @@ surClic((b, d) => {
   } else if (d.vr) { V.vr = +d.vr; V.main = 0; vue(true); }
   else if ("ar" in d) retour();
   else if (d.z) zoomer(b, d.z);
-  else if (d.rg) { V.prof = d.rg; reglages(true); }
-  else if (d.eq) { poserStats(d.eq); oublierRecherches(); reglages(true); }
+  else if (d.rg) { V.prof = d.rg; if (A.pc) vue(true); else memoriser(); reglages(true); }
+  else if (d.eq) { poserStats(d.eq); oublierRecherches(); if (A.pc) vue(true); reglages(true); }
   else if (d.ah) { ctx.compte.enregistrerJoueur({ aideAha: +d.ah }); oublierRecherches(); reglages(true); }
   else if (d.sa) { V.saisons[V.m] = +d.sa; V.n = null; placer(); ferme(); vue(); }
   else if ("su" in d) { ferme(); ctx.aller("mode-ombre", { sous: "runs" }); }
@@ -745,6 +756,7 @@ surClic((b, d) => {
 document.addEventListener("change", (ev) => {
   if (ev.target.id !== "st") return;
   V.d = ev.target.checked ? "stellaire" : "normal"; V.e = "etage"; V.vr = 1;
+  V.sup = [...(V.sup || []).filter((x) => x !== `${V.m} ${V.n}`), ...(V.d === "stellaire" ? [`${V.m} ${V.n}`] : [])].slice(-12);
   vue();
   const k = el("st");
   k.checked = V.d === "normal"; k.offsetWidth; k.checked = V.d !== "normal";
@@ -788,6 +800,7 @@ async function donnees() {
 /** Affiche l'accueil (`mode` vide) ou l'écran d'un mode. */
 export async function rendreCombats(c, mode, doux = false) {
   ctx = c;
+  reprendreChoix();
   if (!D) {
     // L'accueil d'un nouveau joueur ne montre aucune donnée du jeu : affiché tout de suite, le reste se lit derrière.
     if (!mode && vide()) { V.e = "home"; vue(doux); donnees().then(placer, () => {}); return; }
@@ -797,13 +810,33 @@ export async function rendreCombats(c, mode, doux = false) {
     if (mode) reprendrePlace(mode);
   }
   if (!mode) V.e = "home";
-  else if (V.m !== mode || V.e === "home") { V.m = mode; V.e = "avant"; V.d = "normal"; }
+  else if (V.m !== mode || V.e === "home") { V.m = mode; V.e = "avant"; V.d = "normal"; V.n = (V.etages || {})[mode] || null; }
   placer();
   if (V.e === "res" && !trouve()) V.e = "etage";
   vue(doux);
 }
 /* Page rechargée : on retrouve l'étage et l'écran où l'on était (même onglet du navigateur). */
 const PLACE = "srt.place";
+/* Choix gardés d'une visite à l'autre : durée de recherche, dernier mode et dernier étage de chacun, difficulté supérieure, équipes choisies à la main. Un choix devenu impossible est ignoré à l'usage. */
+const CHOIX = "srt.combats";
+let choixLus = false;
+function memoriser() {
+  if (!choixLus) return;
+  if (V.n && V.e !== "home") (V.etages ||= {})[V.m] = V.n;
+  const compo = Object.fromEntries(Object.entries(V.compo || {}).filter(([, e]) => e.some((x) => x.some(Boolean))).slice(-12));
+  try { localStorage.setItem(CHOIX, JSON.stringify({ m: V.m, prof: V.prof, etages: V.etages, sup: V.sup, compo })); } catch { /* rien */ }
+}
+function reprendreChoix() {
+  if (choixLus) return;
+  choixLus = true;
+  try {
+    const x = JSON.parse(localStorage.getItem(CHOIX) || "null") || {};
+    if (NOMS[x.m]) V.m = x.m;
+    if (x.prof === "approfondie") V.prof = x.prof;
+    V.etages = x.etages || {}; V.sup = x.sup || []; V.compo = x.compo || {};
+    V.n = V.etages[V.m] || null;
+  } catch { /* rien */ }
+}
 window.addEventListener("pagehide", () => { try { const { m, n, d, e, mem, saisons } = V; sessionStorage.setItem(PLACE, JSON.stringify({ m, n, d, e, mem, saisons })); } catch { /* rien */ } });
 function reprendrePlace(mode) {
   try {

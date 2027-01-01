@@ -312,7 +312,7 @@ const sauverCones = (f) => { const l = ctx.compte.inventaireCones(trouverCone).m
 
 function feuilleNiveau(garde0) {
   const p = perso(), v = p.niveau || 80, { min, max } = elevationsPossibles(v), e = Number.isFinite(p.elevation) ? p.elevation : elevationPour(v);
-  ouvre(`<h3>${t("Niveau")} ${te(p.nom)}</h3><p class="nvl" id="nvl">${v}</p><input type="range" id="nvr" min="1" max="80" value="${v}" aria-label="${t("Niveau")}"><div class="rap">${[20, 40, 50, 60, 70, 80].map((k) => `<button data-nq="${k}" aria-pressed="${k === v}">${k}</button>`).join("")}</div>${max > min ? `<button class="sw" role="switch" aria-checked="${e === max}" data-el>${t("Élévation faite")}<i></i></button>` : ""}<p>${t("Les statistiques sont recalculées pour les simulations. Un nouvel import remet ton vrai niveau.")}</p>`, { garde: garde0 });
+  ouvre(`<h3>${t("Niveau")} ${te(p.nom)}</h3><p class="nvl" id="nvl">${v}</p><input type="range" id="nvr" min="1" max="80" value="${v}" style="--p:${(v - 1) / 79}" aria-label="${t("Niveau")}"><div class="rap">${[20, 40, 50, 60, 70, 80].map((k) => `<button data-nq="${k}" aria-pressed="${k === v}">${k}</button>`).join("")}</div>${max > min ? `<button class="sw" role="switch" aria-checked="${e === max}" data-el>${t("Élévation faite")}<i></i></button>` : ""}<p>${t("Les statistiques sont recalculées pour les simulations. Un nouvel import remet ton vrai niveau.")}</p>`, { garde: garde0 });
 }
 function poserNiveau(n) {
   if (n === (perso().niveau || 80)) return;
@@ -425,6 +425,6 @@ surClic((b, d) => {
 document.addEventListener("input", (e) => {
   if (e.target.id === "plq") { V.q = e.target.value; el("plg").innerHTML = V.cones ? grilleCones() : grille(); }
   else if (e.target.id === "ajq") { V.qa = e.target.value; ajouter(V.aj, true); }
-  else if (e.target.id === "nvr") { el("nvl").textContent = e.target.value; document.querySelectorAll("[data-nq]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.nq === e.target.value)); }
+  else if (e.target.id === "nvr") { el("nvl").textContent = e.target.value; e.target.style.setProperty("--p", (e.target.value - 1) / 79); document.querySelectorAll("[data-nq]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.nq === e.target.value)); }
 });
 document.addEventListener("change", (e) => { if (e.target.id === "nvr") { poserNiveau(Number(e.target.value)); feuilleNiveau(true); } });
