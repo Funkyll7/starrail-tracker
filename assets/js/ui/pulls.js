@@ -104,10 +104,10 @@ async function lancer(large) {
   if (!Object.keys(deja).length) await mem.vider();
   rendre(true);
   try {
-    const [DATA, prydwen, synergies] = await Promise.all([donneesCombat(ctx.compte), charger("data/reference/prydwen.json").catch(() => null), charger("data/modes/synergies.json").catch(() => null)]);
+    const [DATA, prydwen, synergies, parts] = await Promise.all([donneesCombat(ctx.compte), charger("data/reference/prydwen.json").catch(() => null), charger("data/modes/synergies.json").catch(() => null), charger("data/reference/parts.json").catch(() => ({}))]);
     const attaquants = Object.entries(miens).filter(([id, p]) => { const j = D.P[idPerso(p) || p.gameId]; return j && role({ id: p.kit || id, voie: j.voie }) === "attaquant"; }).map(([id]) => id);
     const modes = combats().map((c) => ({ ...c, forces: forcesMode(c.mode, prydwen), equipes: equipesDuCompte(ctx.compte, c.mode, c.saison.id) }));
-    const parMode = await chercherPulls({ modes, personnages: miens, nouveaux, attaquants, DATA, synergies, equipesRef: (prydwen && prydwen.equipes) || {}, signal: stop.signal, deja, priorites: Object.keys(nouveaux).filter((x) => aTirer(kits[x])), memoire: mem }, (p) => {
+    const parMode = await chercherPulls({ modes, personnages: miens, nouveaux, attaquants, DATA, synergies, equipesRef: (prydwen && prydwen.equipes) || {}, signal: stop.signal, deja, priorites: Object.keys(nouveaux).filter((x) => aTirer(kits[x])), memoire: mem, parts }, (p) => {
       Object.assign(T, p);
       if (T.part !== undefined) T.depuis ||= { part: T.part, a: Date.now() };
       if (p.fini) garder(p.parMode, false);
@@ -234,9 +234,9 @@ function methode() {
 <li><b>${t("Puis avec un personnage de plus.")}</b> ${t("Il prend chaque place de tes bonnes équipes, passe dans l'équipe de chacun de tes 12 meilleurs attaquants et joue aussi dans ses équipes les plus connues. Les autres places sont ensuite réglées autour de lui.")}</li>
 <li><b>${t("Tes équipes sont refaites en entier.")}</b> ${t("Personne ne joue deux fois. Si le nouveau libère un bon soutien pour une autre équipe, cela compte aussi.")}</li>
 <li><b>${t("Des combats neufs départagent.")}</b> ${t("Les deux versions de ton compte jouent les mêmes combats, en auto-combat. Le temps gagné par ton compte donne les premiers points : 1 % de temps en moins, 1 point.")}</li>
-<li><b>${t("Chaque équipe améliorée compte.")}</b> ${t("Le même calcul est fait pour chacun de tes 12 meilleurs attaquants, équipe par équipe. Un personnage utile à trois équipes différentes marque donc des points trois fois. Un attaquant ne compte que dans le combat où il jouerait vraiment. Deux attaquants de la même équipe ne comptent qu'une fois.")}</li>
-<li><b>${t("Quatre saisons par mode, pas une.")}</b> ${t("Un personnage fort seulement contre les ennemis du moment perd des points. Sur des comptes tirés au sort et rejoués pendant un an de saisons passées, ce classement annonce mieux l'utilité de l'année suivante que le gain du jour seul. L'essai reste petit : 8 comptes, tous les personnages en E0.")}</li>
-<li><b>${t("Aucun bonus de rôle.")}</b> ${t("Attaquants, soutiens et soigneurs suivent la même règle. Un soutien à 0 n'est pas mauvais : à E0, il ne fait pas mieux que ceux que tu as déjà. Dans nos essais, les soutiens restent quand même un peu sous-estimés sur le long terme.")}</li>
+<li><b>${t("Chaque équipe améliorée compte.")}</b> ${t("Le même calcul est fait pour chacun de tes 12 meilleurs attaquants, équipe par équipe. Un personnage utile à trois équipes différentes marque donc des points trois fois. Un attaquant ne compte que dans le combat où il jouerait vraiment. Deux attaquants de la même équipe ne comptent qu'une fois. Ce gain compte pour la part des dégâts que fait le reste de l'équipe : aider, c'est renforcer les autres, pas frapper à leur place.")}</li>
+<li><b>${t("Quatre saisons par mode, pas une.")}</b> ${t("Un personnage fort seulement contre les ennemis du moment perd des points. Ce classement a été vérifié sur 16 comptes tirés au sort, rejoués pendant un an de saisons passées : il annonce une partie de l'utilité de l'année suivante, pas toute. L'essai reste petit, avec tous les personnages en E0.")}</li>
+<li><b>${t("Aucun bonus de rôle.")}</b> ${t("Attaquants, soutiens et soigneurs suivent la même règle. Un soutien à 0 n'est pas mauvais : à E0, il ne fait pas mieux que ceux que tu as déjà. Dans nos essais sur un an, l'écart moyen entre les rôles reste sous un point.")}</li>
 <li><b>${t("Un équipement comme le tien.")}</b> ${t(`Niveau 80, E0 pour un 5★ et E6 pour un 4★, un cône facile à avoir, et des reliques de la qualité des tiennes.${R ? ` Ici : ${R.rolls} améliorations utiles.` : ""}`)}</li>
 <li><b>${t("Ce que le calcul ne dit pas.")}</b> ${t("Un seul personnage est ajouté à la fois, sans son cône signature. Les personnages qui sortiront plus tard ne sont pas connus : c'est une prévision, pas une certitude.")}</li></ul>`, { large: true });
 }

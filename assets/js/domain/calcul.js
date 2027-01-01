@@ -633,7 +633,7 @@ function apercuSansDoublon(vus, objectifs, cyclesMax) {
  * `priorites` : ids joués en premier (personnages en bannière).
  * `memoire` : { lire(cle), garder(cle, valeur) }, équipes du compte gardées pour une reprise. `progres({ part, mode, saison, id, parMode })` : avancement (0 à 1) et personnages déjà faits. Rend { clé: { id: { g, et, noeuds, aide } } }.
  */
-export async function chercherPulls({ modes, personnages, nouveaux, attaquants, DATA, equipesRef, synergies, signal, deja = {}, priorites = [], memoire = null }, progres = () => {}) {
+export async function chercherPulls({ modes, personnages, nouveaux, attaquants, DATA, equipesRef, synergies, signal, deja = {}, priorites = [], memoire = null, parts = {} }, progres = () => {}) {
   const coeurs = (typeof navigator !== "undefined" && navigator.hardwareConcurrency) || 2, ids = Object.keys(nouveaux), parMode = { ...deja };
   const pool = Array.from({ length: Math.max(1, Math.min(12, coeurs)) }, ouvrier), persos = { ...personnages, ...nouveaux }, donnees = { ...DATA, synergies };
   let arreter;
@@ -679,7 +679,7 @@ export async function chercherPulls({ modes, personnages, nouveaux, attaquants, 
       progres({ part: fait / total, mode: m.mode, saison: m.saison.id, id: X, parMode });
       await banc.trier(X, { refs: amorcesReference(equipesRef, [...miens, X], rang).filter((e) => e.includes(X)).slice(0, 16) });
       await banc.approfondir(X); // pour tous : à l'essai, Himeko • Nova passait de 0 après le tri à 10 % ensuite (Fantômes 3023)
-      parMode[m.cle][X] = { ...((await banc.gain(X)) || { g: 0, et: 0, noeuds: [] }), aide: await banc.aide(X), part: await banc.part(X) };
+      parMode[m.cle][X] = { ...((await banc.gain(X)) || { g: 0, et: 0, noeuds: [] }), aide: await banc.aide(X), part: parts[X] ?? (await banc.part(X)) };
       banc.avec.delete(X);
       fait += 1;
       progres({ parMode, fini: true }); // gardé tout de suite : un arrêt ne perd que le personnage en cours

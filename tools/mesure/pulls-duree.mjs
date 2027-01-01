@@ -63,7 +63,9 @@ export async function mesurer(mode, saison, compte, essais) {
     await b.trier(x, { refs: amorcesReference(pry.equipes, [...ids, x], prior).filter((m) => m.includes(x)).slice(0, 16) });
     await b.approfondir(x);
     const g = await b.gain(x);
-    res[x] = { role: roleDe(x), g: g ? g.g : 0, et: g ? g.et : 0, t: g && g.noeuds.map((q) => [Math.round(q.tAvant), Math.round(q.tApres), q.apres.join("/")]), aide: await b.aide(x), part: await b.part(x) };
+    res[x] = { role: roleDe(x), g: g ? g.g : 0, et: g ? g.et : 0, t: g && g.noeuds.map((q) => [Math.round(q.tAvant), Math.round(q.tApres), q.apres.join("/"), q.avant.join("/")]),
+      bruts: g && g.noeuds.map((q, k) => [q.avant, q.apres].map((m) => b.neufs.get(b.cle(k, m)).map((y) => [y.v, Math.round(y.av), Number(y.pr.toFixed(2)), y.p]))), limites: b.limites, // combats joués, pour d'autres règles sans tout rejouer
+      aide: await b.aide(x), part: await b.part(x) };
     b.avec.delete(x);
   }
   return res;

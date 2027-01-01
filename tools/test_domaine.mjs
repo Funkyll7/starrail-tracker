@@ -808,7 +808,7 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
 
 /* --- Page Pulls : répartition, classement, équipement d'un personnage absent --- */
 {
-  const { repartir, classer, rollsDuCompte, ROLLS_DEFAUT, BancAvenir, equipesAidees, tempsCombat } = await import("../assets/js/domain/avenir.js");
+  const { repartir, classer, rollsDuCompte, ROLLS_DEFAUT, BancAvenir, equipesAidees, tempsCombat, tempsEquipe } = await import("../assets/js/domain/avenir.js");
   const eq = (k, m, t) => ({ k, membres: m.split(""), t, l: Array(4).fill({ v: 1, av: Math.exp(t) }), limite: 450 }), id = (x) => x;
   ok("Pulls : la répartition n'emploie personne deux fois", () => {
     const r = repartir([eq(0, "abcd", 1), eq(0, "efgh", 2), eq(1, "abij", 1), eq(1, "klmn", 5)], 2, id);
@@ -843,8 +843,8 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     assert.deepEqual(l.map((x) => [x.id, x.place]), [["b", 1], ["a", 2], ["d", 3], ["c", 4]]);
   });
   ok("Pulls : à gain égal, qui aide son équipe passe devant qui fait les dégâts lui-même", () => {
-    const l = classer({ chaos: { a: { g: 0.3, et: 0, aide: [], part: 0.9 }, b: { g: 0.3, et: 0, aide: [], part: 0 } } }, ["a", "b"]);
-    assert.deepEqual(l.map((x) => [x.id, Math.round(x.note * 100)]), [["b", 30], ["a", 12]]);
+    const l = classer({ chaos: { a: { g: 0.3, et: 0, aide: [["kafka", 0.5, ["kafka"]]], part: 0.9 }, b: { g: 0.3, et: 0, aide: [["kafka", 0.5, ["kafka"]]], part: 0 } } }, ["a", "b"]);
+    assert.deepEqual(l.map((x) => [x.id, Math.round(x.note * 100)]), [["b", 80], ["a", 35]]);
   });
   ok("Pulls : la note est la moyenne des saisons, le gain affiché celui des saisons en cours", () => {
     const x = (g) => ({ g, et: 0, aide: [] }), l = classer({ chaos: { a: x(0.2), b: x(0.1) }, "chaos-1": { a: x(0), b: x(0.12) }, "chaos-2": { a: x(0), b: x(0.11) } }, ["a", "b"]);
@@ -855,6 +855,14 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
   ok("Pulls : une équipe tombée recommence, elle ne dure pas jusqu'à la limite", () => {
     assert.equal(tempsCombat("chaos", { v: 0, av: 500, pr: 0.5 }, 3000), 1500);
     assert.equal(tempsCombat("chaos", { v: 0, av: 3000, pr: 0.5 }, 3000), 6000);
+  });
+  ok("Pulls : à rythme égal, une équipe qui tombe n'est jamais notée mieux qu'une équipe qui survit", () => {
+    const L = 3000, v = { v: 1, av: 1000, pr: 1 }, geo = (l) => Math.exp(tempsEquipe("chaos", l, L).reduce((s, t) => s + Math.log(t), 0) / l.length);
+    const tombe = (pr) => ({ v: 0, av: 1000 * pr, pr }), notes = [0, 1, 2, 3, 4].map((n) => geo([v, v, v, v].map((x, i) => (i < n ? tombe(0.5) : x))));
+    assert.equal(Math.round(notes[0]), 1000);
+    notes.slice(1).forEach((x, i) => assert.ok(x > notes[i], "plus elle tombe, plus elle est lente"));
+    for (const pr of [0.05, 0.3, 0.6, 0.95]) assert.ok(geo([tombe(pr), v, v, v]) > 1000 && geo([tombe(pr), tombe(pr)]) > 1000);
+    assert.ok(geo([{ v: 0, av: 2900, pr: 0.1 }, { v: 0, av: 2900, pr: 0.1 }]) <= 8 * L);
   });
   ok("Pulls : qualité des reliques = médiane du compte", () => {
     const p = (n) => ({ reliques: Array.from({ length: 6 }, () => ({ subs: [{ k: "cr", n }, { k: "def", n: 9 }] })) });

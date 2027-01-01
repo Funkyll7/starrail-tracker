@@ -22,8 +22,19 @@ export function tempsCombat(mode, x, limite) {
   return x.v ? x.av : Math.min(8 * limite, fin / pr);
 }
 const moyenne = (l) => l.reduce((a, b) => a + b, 0) / l.length;
+/**
+ * Temps d'une équipe, combat par combat. Une équipe qui tombe recommence jusqu'à réussir : à son temps complet (au même rythme) s'ajoutent les essais perdus,
+ * autant que ses combats le prédisent. Jamais réussi : 2 essais perdus par combat joué. Au plus 8 fois la limite. À rythme égal, tomber n'est donc jamais mieux que survivre.
+ */
+export function tempsEquipe(mode, l, limite) {
+  const tombe = (x) => mode !== "fiction" && !x.v && !x.coupe && x.av < limite - 1, chutes = l.filter(tombe);
+  const plein = l.map((x) => (tombe(x) ? Math.min(8 * limite, x.av / Math.max(0.03, Math.min(0.99, x.pr))) : tempsCombat(mode, x, limite)));
+  if (!chutes.length) return plein;
+  const perdu = (chutes.length / (l.length - chutes.length + 0.5)) * moyenne(chutes.map((x) => x.av)), geo = Math.exp(moyenne(plein.map(Math.log)));
+  return plein.map((t) => Math.min(8 * limite, t * (1 + perdu / geo)));
+}
 /** Note d'une équipe : logarithme du temps, moyen sur ses combats (moins = mieux). */
-const noter = (mode, e) => moyenne(e.l.map((x) => Math.log(tempsCombat(mode, x, e.limite))));
+const noter = (mode, e) => moyenne(tempsEquipe(mode, e.l, e.limite).map(Math.log));
 /** Écart (logarithme du temps) au-delà duquel une équipe n'est plus réglée. */
 const LOIN = Math.log(1.6);
 const cleDe = (k, m) => `${k}|${m.slice().sort().join()}`;
@@ -93,6 +104,7 @@ export class BancAvenir {
     return [...new Set([...tri(t, n), ...tri(t.filter((e) => !e.membres.some((x) => pris.has(this.personne(x)))), n)])];
   }
 
+  cle(k, m) { return cleDe(k, m); }
   valide(m) { return new Set(m.map(this.personne)).size === 4; }
 
   /** Ajoute et joue une fois les équipes nouvelles de X. */
@@ -127,6 +139,12 @@ export class BancAvenir {
     const flou = new Set();
     for (let k = 0; k < this.nb; k++) for (const a of this.attaquants) for (const e of this.sans.filter((x) => x.k === k && x.membres.includes(a)).sort((x, y) => x.t - y.t).slice(0, 3)) if (e.l.length < 4) flou.add(e);
     for (const m of [1, 2, 3]) await this.completer([...flou].filter((e) => 4 - e.l.length === m), m);
+    // La meilleure équipe de chaque attaquant sert de référence à `aide` : 8 combats au moins, sinon une équipe qui tombe souvent passait devant par chance et tout nouveau semblait l'aider.
+    for (let i = 0; i < 20; i++) {
+      const court = new Set(this.tetes.flatMap((_, k) => this.attaquants.map((a) => this.sans.filter((e) => e.k === k && e.membres.includes(a)).sort((x, y) => x.t - y.t)[0])).filter((e) => e && e.l.length < 8));
+      if (!court.size) break;
+      for (const m of new Set([...court].map((e) => 8 - e.l.length))) await this.completer([...court].filter((e) => 8 - e.l.length === m), m);
+    }
     this.tetes = this.tetes.map((_, k) => this.sans.filter((e) => e.k === k).sort((a, b) => a.t - b.t));
   }
 
@@ -188,12 +206,13 @@ export class BancAvenir {
   /** Équipes `eqs` sur des combats neufs, les mêmes pour toutes : [temps logarithmique du combat i, tous nœuds confondus]. */
   async finale(eqs, n, deb = 5000) {
     this.neufs ||= new Map();
-    const cle = (e) => cleDe(e.k, e.membres), PAS = 4, t = []; // par petits paquets : tous les cœurs travaillent
+    const cle = (e) => this.cle(e.k, e.membres), PAS = 4, t = []; // par petits paquets : tous les cœurs travaillent
     for (const e of new Map(eqs.map((x) => [cle(x), x])).values()) for (let i = (this.neufs.get(cle(e)) || []).length; i < n; i += PAS) t.push({ e, i });
     const r = await this.jouer(t.map(({ e, i }) => ({ k: e.k, membres: e.membres, deb: deb + i, n: PAS, choix: e.choix, coupe: Infinity })));
     this.combats += t.length * PAS;
-    t.forEach(({ e }, i) => this.neufs.set(cle(e), [...(this.neufs.get(cle(e)) || []), ...r[i].l.map((x) => Math.log(tempsCombat(this.mode, x, r[i].limite)))]));
-    return eqs.map((e) => this.neufs.get(cle(e)).slice(0, n));
+    t.forEach(({ e }, i) => this.neufs.set(cle(e), [...(this.neufs.get(cle(e)) || []), ...r[i].l]));
+    const limites = this.limites ||= []; t.forEach(({ e }, i) => { limites[e.k] = r[i].limite; });
+    return eqs.map((e) => tempsEquipe(this.mode, this.neufs.get(cle(e)).slice(0, n), limites[e.k]).map(Math.log));
   }
 
   /** Part des dégâts de son équipe que X fait lui-même, dans sa meilleure équipe de chaque nœud. */
@@ -275,17 +294,16 @@ export function equipesAidees(aide) {
 /** Clé d'un calcul : le mode pour la saison en cours, « mode-1 » pour celle d'avant, etc. */
 export const cleSaison = (mode, avant) => (avant ? `${mode}-${avant}` : mode);
 /**
- * Usure : sur 8 comptes tirés au sort et rejoués pendant un an, qui fait lui-même les dégâts perd vite son utilité, qui aide son équipe la garde.
- * Les points baissent donc selon la part des dégâts de l'équipe que le personnage fait lui-même. Aucun rôle n'est regardé (tools/mesure/pulls-duree.mjs).
+ * Ce qu'un personnage apporte sur une saison : temps gagné par le compte (0 si l'incertitude des combats l'emporte), plus le gain de chaque équipe distincte améliorée.
+ * Aider une équipe, c'est la renforcer, pas faire ses dégâts à sa place : ce gain compte pour la part des dégâts faite par les autres (1 − `part`). Aucun rôle n'est regardé.
+ * Sur 8 comptes de contrôle, l'écart entre les rôles baisse d'un tiers et l'accord avec l'année suivante monte (tools/mesure/pulls-duree.mjs).
  */
-const USURE = 2 / 3;
-/** Ce qu'un personnage apporte sur une saison : temps gagné par le compte (0 si l'incertitude des combats l'emporte), plus le gain de chaque équipe distincte améliorée, moins l'usure. */
-const apport = (d) => (1 - USURE * (d.part || 0)) * ((d.g < Math.max(0.005, 1.5 * d.et) ? 0 : d.g) + equipesAidees(d.aide).reduce((s, [v]) => s + v, 0));
+const apport = (d) => (d.g < Math.max(0.005, 1.5 * d.et) ? 0 : d.g) + (1 - (d.part || 0)) * equipesAidees(d.aide).reduce((s, [v]) => s + v, 0);
 
 /**
  * Bilan pour chaque personnage : [{ id, note, g, modes: { mode: gain }, saisons: { clé: apport }, aide, aidees: [[part, attaquants]…], place }], le meilleur d'abord.
  * `note` : apport moyen sur toutes les saisons calculées ; c'est elle qui classe, sans regarder le rôle. Sur des comptes passés rejoués pendant un an
- * (tools/mesure/pulls-duree.mjs), elle prévoit mieux l'utilité de l'année suivante que le gain du jour seul. `g`, `modes`, `aide` et `aidees` : saisons en cours seulement.
+ * (tools/mesure/pulls-duree.mjs), son accord avec l’utilité de l’année suivante est de 0,48, contre 0,41 pour le gain du jour seul (écart non prouvé sur 16 comptes). `g`, `modes`, `aide` et `aidees` : saisons en cours seulement.
  * Calcul en cours : les saisons finies pour tous les `priorites`, et les personnages joués à chacune.
  * Même place : d'une saison à l'autre, l'écart avec le premier de la place change trop pour les départager.
  */
