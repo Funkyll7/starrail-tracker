@@ -846,6 +846,12 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     const l = classer({ chaos: { a: { g: 0.3, et: 0, aide: [["kafka", 0.5, ["kafka"]]], part: 0.9 }, b: { g: 0.3, et: 0, aide: [["kafka", 0.5, ["kafka"]]], part: 0 } } }, ["a", "b"]);
     assert.deepEqual(l.map((x) => [x.id, Math.round(x.note * 100)]), [["b", 80], ["a", 35]]);
   });
+  ok("Pulls : à points presque égaux, même place", () => {
+    const x = (...g) => g, S = { perle: x(0.5, 0.0, 0.4, 0.02), robin: x(0.0, 0.3, 0.02, 0.12), avw: x(0.11, 0.1, 0.11, 0.108), nul: x(0, 0, 0, 0) }, p = {};
+    for (const i of [0, 1, 2, 3]) p[i ? `chaos-${i}` : "chaos"] = Object.fromEntries(Object.entries(S).map(([k, g]) => [k, { g: g[i], et: 0, aide: [] }]));
+    const l = Object.fromEntries(classer(p, Object.keys(S)).map((y) => [y.id, y.place]));
+    assert.ok(l.perle === 1 && l.robin === l.avw && l.nul === 4, JSON.stringify(l));
+  });
   ok("Pulls : la note est la moyenne des saisons, le gain affiché celui des saisons en cours", () => {
     const x = (g) => ({ g, et: 0, aide: [] }), l = classer({ chaos: { a: x(0.2), b: x(0.1) }, "chaos-1": { a: x(0), b: x(0.12) }, "chaos-2": { a: x(0), b: x(0.11) } }, ["a", "b"]);
     assert.deepEqual(l.map((y) => [y.id, Math.round(y.note * 1000), y.g]), [["b", 110, 0.1], ["a", 67, 0.2]]);

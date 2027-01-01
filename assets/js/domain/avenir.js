@@ -305,7 +305,7 @@ const apport = (d) => (d.g < Math.max(0.005, 1.5 * d.et) ? 0 : d.g) + (1 - (d.pa
  * `note` : apport moyen sur toutes les saisons calculées ; c'est elle qui classe, sans regarder le rôle. Sur des comptes passés rejoués pendant un an
  * (tools/mesure/pulls-duree.mjs), son accord avec l’utilité de l’année suivante est de 0,48, contre 0,41 pour le gain du jour seul (écart non prouvé sur 16 comptes). `g`, `modes`, `aide` et `aidees` : saisons en cours seulement.
  * Calcul en cours : les saisons finies pour tous les `priorites`, et les personnages joués à chacune.
- * Même place : d'une saison à l'autre, l'écart avec le premier de la place change trop pour les départager.
+ * Même place : d'une saison à l'autre, l'écart avec le premier de la place change trop pour les départager. Coupure au plus grand écart de points.
  */
 export function classer(parMode, ids, priorites = ids) {
   const cles = Object.keys(parMode).filter((m) => priorites.every((x) => parMode[m][x]));
@@ -320,7 +320,11 @@ export function classer(parMode, ids, priorites = ids) {
     const e = cles.map((m) => a.saisons[m] - b.saisons[m]), m = moyenne(e), n = e.length;
     return 1.5 * Math.max(Math.hypot(a.et, b.et), n > 2 ? Math.sqrt(e.reduce((s, x) => s + (x - m) ** 2, 0) / (n - 1) / n) : 0);
   };
-  let tete = null;
-  l.forEach((x, i) => { if (!tete || (tete.note > 0) !== (x.note > 0) || tete.note - x.note > flou(tete, x)) { tete = x; x.place = i + 1; } else x.place = tete.place; });
+  // Une place s'arrête au premier trop loin du meilleur de la place ; la coupure se fait au plus grand écart de points, sinon deux personnages à 11 points avaient des places différentes.
+  for (let i = 0, j; i < l.length; i = j) {
+    for (j = i + 1; j < l.length && (l[j].note > 0) === (l[i].note > 0) && l[i].note - l[j].note <= flou(l[i], l[j]);) j++;
+    if (j < l.length && l[j].note > 0) { const trou = (k) => l[k - 1].note - l[k].note; for (let k = j - 1, m = j; k > i; k--) if (trou(k) > trou(m)) j = m = k; }
+    for (let k = i; k < j; k++) l[k].place = i + 1;
+  }
   return l;
 }

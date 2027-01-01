@@ -163,7 +163,7 @@ function classement() {
   const tous = faits(), tenu = (x) => { const d = dispo(R.kits[x.id]); return V.f === "tous" || (V.f === "ici" ? d === "ici" : d === "annonce"); };
   const l = tous.filter(tenu), utiles = l.filter((x) => x.note), nuls = l.filter((x) => !x.note), choix = tous.find((x) => x.note && aTirer(R.kits[x.id]));
   const finies = R.fini || tirables().every((x) => Object.values(R.parMode).every((m) => m[x])); // toutes les bannières jouées : la réponse est là
-  const exAequo = choix ? classer(R.parMode, tirables()).filter((x) => x.id !== choix.id && x.place === 1 && x.note) : []; // places entre bannières : égal au choix, pas au premier de tous
+  const exAequo = choix ? tous.filter((x) => x !== choix && x.place === choix.place && aTirer(R.kits[x.id])) : [];
   const tete = choix ? (() => { const id = R.kits[choix.id]; return `<button class="puh" data-pp="${choix.id}">${img(portrait(id))}<span><small>${t(finies ? "Le meilleur choix, parmi les bannières en cours et annoncées" : "Le meilleur pour l'instant : le calcul n'est pas fini")}</small><b>${nom(id)}</b>${pourquoi(choix)}.${exAequo.length ? ` ${t("Presque à égalité :")} ${exAequo.map((x) => nom(R.kits[x.id])).join(", ")}.` : ""}<small>${dates(id)}</small></span></button>`; })()
     : !finies ? "" : `<p class="pun">${t("Aucun personnage en bannière ou annoncé n'améliore tes meilleures équipes. Garde tes sauts !")}</p>`;
   const vieux = R.sig !== signature(), ancien = R.methode !== METHODE;
