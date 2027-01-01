@@ -1,6 +1,11 @@
 {
  "maj": "2026-12-30",
  "source": "Annonces officielles de HoYoverse. Heures du serveur Europe.",
+ "suite": {
+  "version": "5.0",
+  "debut": "2027-02-01 04:00:00",
+  "source": "Date prévue, pas encore annoncée : https://allthings.how/honkai-star-rail-5-0-release-date/"
+ },
  "liste": [
   {
    "id": "1514",

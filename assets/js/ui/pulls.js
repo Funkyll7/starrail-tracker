@@ -12,7 +12,7 @@ import { persosPourCalcul } from "./scenario.js";
 import { equipesDuCompte, forcesMode } from "./simmode.js";
 import { donneesCombat } from "./recherche.js";
 import { chercherPulls, empreinteMoteur } from "../domain/calcul.js";
-import { rollsDuCompte, classer, cleSaison, equiperAvenir, provisoire } from "../domain/avenir.js";
+import { rollsDuCompte, classer, cleSaison, valeurPassee, equiperAvenir, provisoire } from "../domain/avenir.js";
 import { guideDe } from "../domain/sim/builds.js";
 import { personneDe } from "../domain/groupes.js";
 import { signature as signaturePerso, meilleurPulls } from "../domain/compte.js";
@@ -20,7 +20,7 @@ import { role } from "../domain/roles.js";
 
 const MODES = [["chaos", "Mémoire du Chaos"], ["fiction", "Pure fiction"], ["ombre", "Fantômes de l'apocalypse"], ["arbitrage", "Arbitre de l'instable"]];
 const NOMS = Object.fromEntries(MODES), ETAGE = { chaos: 12, fiction: 4, ombre: 4 };
-const CLE = "srt.pulls", METHODE = 4, SAISONS = 4; // METHODE : à augmenter quand le calcul change, pour ne pas mêler deux méthodes ; SAISONS : la saison en cours et les trois d'avant
+const CLE = "srt.pulls", METHODE = 4; // à augmenter quand le calcul change, pour ne pas mêler deux méthodes
 let ctx = null, D = null, R = null, tache = null;
 const V = { f: "tous", plus: false };
 
@@ -51,20 +51,26 @@ function dates(id) {
 }
 
 async function charge() {
-  const [p, c, b, ...m] = await Promise.all([charger("data/reference/persos.json"), charger("data/reference/cones.json"), charger("data/bannieres.json"), ...MODES.map(([k]) => charger(`data/modes/${k}.json`)), dictionnaire("textes")]);
-  D = { P: p.persos, C: Object.values(c.cones), B: new Map(b.liste.map((x) => [x.id, x])), permanents: new Set(b.permanents), maj: b.maj, modes: Object.fromEntries(MODES.map(([k], i) => [k, m[i]])) };
+  const [p, c, b, tier, ...m] = await Promise.all([charger("data/reference/persos.json"), charger("data/reference/cones.json"), charger("data/bannieres.json"), charger("data/tierlist/index.json").catch(() => undefined), ...MODES.map(([k]) => charger(`data/modes/${k}.json`)), dictionnaire("textes")]);
+  D = { P: p.persos, C: Object.values(c.cones), B: new Map(b.liste.map((x) => [x.id, x])), permanents: new Set(b.permanents), maj: b.maj, suite: b.suite, tier, modes: Object.fromEntries(MODES.map(([k], i) => [k, m[i]])) };
 }
-/** Saison en cours d'un mode, ou la `avant`-ième d'avant, à son étage le plus dur en difficulté normale. */
-function combat(mode, avant = 0) {
+/** Saison en cours d'un mode, ou la `apres`-ième à venir, à son étage le plus dur en difficulté normale. */
+function combat(mode, apres = 0) {
   const l = D.modes[mode].slice().sort((a, b) => a.id - b.id), now = new Date(), arbitre = mode === "arbitrage";
-  const i = arbitre ? l.length - 1 : l.findLastIndex((x) => x.dates && serveur(x.dates.debut) <= now), s = l[i - avant];
+  const i = arbitre ? l.length - 1 : l.findLastIndex((x) => x.dates && serveur(x.dates.debut) <= now), s = l[i + apres];
   if (!s) return null;
   const niv = arbitre ? { ...s.niveaux[0], cavaliers: s.niveaux.filter((n) => !n.boss) } : s.etages.find((x) => x.etage === ETAGE[mode]);
-  return niv && { cle: cleSaison(mode, avant), mode, saison: s, niv, difficulte: "normal" };
+  return niv && { cle: cleSaison(mode, apres), mode, saison: s, niv, difficulte: "normal" };
 }
 const equiper = (options) => equiperAvenir(D.P, D.C, options);
-/** Les saisons en cours des quatre modes d'abord : la première réponse arrive vite, les saisons d'avant l'affinent. */
-const combats = () => Array.from({ length: SAISONS }, (_, avant) => MODES.map(([k]) => combat(k, avant))).flat().filter(Boolean);
+/** Saison en cours de chaque mode d'abord (première réponse rapide), puis celles déjà connues. Les saisons passées ne sont pas rejouées (demande de Funkyll) : la tier list les remplace. */
+const combats = () => Array.from({ length: 4 }, (_, apres) => MODES.map(([k]) => combat(k, apres))).flat().filter(Boolean);
+/** Ce que le calcul simule, et ce qu'il ne peut pas encore simuler. La version vient de data/bannieres.json. */
+function portee() {
+  const { version, debut } = D.suite, l = combats(), dans = (k) => l.filter((c) => c.mode === k && c.saison.dates && serveur(c.saison.dates.fin) > serveur(debut)), liste = (x) => x.map(([, n]) => t(n)).join(", ");
+  const sans = MODES.filter(([k]) => !dans(k).length), beta = MODES.filter(([k]) => dans(k).some((c) => c.saison.beta));
+  return `<p class="q pjq"><b>${t(`Simulé seulement jusqu'à la version ${version} du jeu.`)}</b> ${t("Le calcul joue la saison en cours de chaque mode et celles déjà connues. La tier list remplace les saisons passées.")}${sans.length ? ` ${t(`Pas encore de saison ${version} connue :`)} ${liste(sans)}.` : ""}${beta.length ? ` ${t("Saison tirée de la bêta, qui peut changer :")} ${liste(beta)}.` : ""}</p>`;
+}
 /** Personnages du jeu que le joueur n'a pas (ni une autre forme gratuite de l'un des siens), équipés comme les siens. */
 function absents() {
   const miens = persosPourCalcul(ctx.compte), ids = new Set(Object.values(miens).map((p) => String(idPerso(p) || p.gameId))), personnes = new Set([...ids].map((gameId) => personneDe({ id: gameId, gameId })));
@@ -73,7 +79,8 @@ function absents() {
   const l = Object.values(equiper({ rolls })).filter((p) => Number(p.gameId) < 8000 && !ids.has(p.gameId) && !personnes.has(personneDe(p))).sort((a, b) => rang(a) - rang(b));
   return { miens, ids, rolls, nouveaux: Object.fromEntries(l.map((p) => [p.id, p])) };
 }
-const cleModes = () => combats().map((c) => c.saison.id).join();
+const idSaison = (c) => `${c.mode}${c.saison.id}${c.saison.beta ? "b" : ""}`; // la vraie saison remplacera celle de la bêta
+const cleModes = () => combats().map(idSaison).join();
 /** Résultats encore bons : mêmes personnages, mêmes saisons. Un calcul arrêté reprend où il en était, et les autres personnages s'y ajoutent. */
 const aJour = () => !!R && R.methode === METHODE && R.cle === cleModes() && R.sig === signature();
 const aReprendre = () => aJour() && !R.fini;
@@ -116,13 +123,13 @@ async function lancer(large) {
   const { miens, rolls, nouveaux: tous } = absents(), nouveaux = large ? tous : Object.fromEntries(Object.entries(tous).filter(([, p]) => aTirer(p.gameId))), sig = signature(), stop = new AbortController(), T = (tache = { part: 0, mode: "chaos", id: null, stop });
   const kits = Object.fromEntries(Object.values(nouveaux).map((p) => [p.id, p.gameId]));
   const garder = (parMode, fini) => { R = { methode: METHODE, large, sig, cle, saisons, date: Date.now(), rolls, kits, parMode, fini, n: Object.values(parMode).reduce((t, x) => t + Object.keys(x).length, 0) }; try { localStorage.setItem(CLE, JSON.stringify(R)); } catch { /* place insuffisante : gardé pour cette visite */ } };
-  const cle = cleModes(), saisons = Object.fromEntries(combats().map((c) => [c.cle, `${c.mode}${c.saison.id}`]));
-  // Saison déjà calculée avec les mêmes personnages : gardée, même si une nouvelle l'a fait reculer d'une place.
+  const cle = cleModes(), saisons = Object.fromEntries(combats().map((c) => [c.cle, idSaison(c)]));
+  // Saison déjà calculée avec les mêmes personnages : gardée, même si elle a changé de place.
   const deja = R && R.methode === METHODE && R.sig === sig ? Object.fromEntries(Object.entries(saisons).flatMap(([c, s]) => { const avant = Object.keys(R.saisons || {}).find((x) => R.saisons[x] === s); return avant && R.parMode[avant] ? [[c, R.parMode[avant]]] : []; })) : {};
   const ecran = await (navigator.wakeLock ? navigator.wakeLock.request("screen").catch(() => null) : null); // téléphone : l'écran éteint arrête le calcul
   rendre(true);
   try {
-    const [DATA, prydwen, synergies, parts] = await Promise.all([donneesCombat(ctx.compte), charger("data/reference/prydwen.json").catch(() => null), charger("data/modes/synergies.json").catch(() => null), charger("data/reference/parts.json").catch(() => ({}))]);
+    const [DATA, prydwen, synergies, parts] = await Promise.all([donneesCombat(ctx.compte, true), charger("data/reference/prydwen.json").catch(() => null), charger("data/modes/synergies.json").catch(() => null), charger("data/reference/parts.json").catch(() => ({}))]);
     const attaquants = Object.entries(miens).filter(([id, p]) => { const j = D.P[idPerso(p) || p.gameId]; return j && role({ id: p.kit || id, voie: j.voie }) === "attaquant"; }).map(([id]) => id);
     const modes = combats().map((c) => ({ ...c, forces: forcesMode(c.mode, prydwen), equipes: equipesDuCompte(ctx.compte, c.mode, c.saison.id) }));
     const parMode = await chercherPulls({ modes, personnages: miens, nouveaux, attaquants, DATA, synergies, equipesRef: (prydwen && prydwen.equipes) || {}, signal: stop.signal, deja, priorites: Object.keys(nouveaux).filter((x) => aTirer(kits[x])), memoire: await memoire(await empreinteMoteur([DATA, D.modes])), parts }, (p) => {
@@ -194,12 +201,12 @@ const points = (x) => nb(Math.round(x.note * 100));
 /** Pourquoi : les équipes où il entre, puis celles qu'il améliore. */
 function pourquoi(x) {
   const att = x.aidees.flatMap(([, eq]) => eq).slice(0, 3).map((id) => te((ctx.compte.personnages[id] || {}).nom || id)), n = equipes(x);
-  return `${!x.g ? t(x.note ? "Pas de gain net dans les saisons en cours, mais utile dans celles d'avant" : "Pas de gain net dans tes meilleures équipes") : `${t(n > 1 ? `Dans ${n} de tes meilleures équipes` : "Dans une de tes meilleures équipes")}, ${t(`combats ${p100(x.g)} plus courts aujourd'hui`)}`}${x.aidees.length ? `. ${aidees(x)}${att.length ? ` (${att.join(", ")})` : ""}` : ""}`;
+  return `${!x.g ? t(x.mesure ? "Pas de gain net dans les saisons en cours, mais utile dans une saison à venir" : x.note ? "Pas de gain net dans tes meilleures équipes : ses points viennent de la tier list" : "Pas de gain net dans tes meilleures équipes") : `${t(n > 1 ? `Dans ${n} de tes meilleures équipes` : "Dans une de tes meilleures équipes")}, ${t(`combats ${p100(x.g)} plus courts aujourd'hui`)}`}${x.aidees.length ? `. ${aidees(x)}${att.length ? ` (${att.join(", ")})` : ""}` : ""}`;
 }
 const ligne = (x, _, l) => { const id = R.kits[x.id]; return `<button data-pp="${x.id}"><b class="pla">${!x.note ? "–" : `${l.some((y) => y !== x && y.place === x.place) ? "=" : ""}${x.place}`}</b><span class="vn r${D.P[id].rarete}">${img(portrait(id), "", "", true)}</span><span><b>${nom(id)} ${puce(id)}</b><small>${pourquoi(x)}</small></span><strong>${points(x)}<small>${t("points")}${provisoire(x.id) ? `<br>${t("provisoire")}` : ""}</small></strong></button>`; };
 
 const tirables = () => Object.keys(R.kits).filter((x) => aTirer(R.kits[x]));
-const faits = () => { const p = tirables(); return classer(R.parMode, Object.keys(R.kits), p.length ? p : undefined).filter((x) => D.P[R.kits[x.id]]); };
+const faits = () => { const p = tirables(); return classer(R.parMode, Object.keys(R.kits), p.length ? p : undefined, Object.fromEntries(Object.entries(R.kits).map(([k, id]) => [k, valeurPassee(D.tier, id)]))).filter((x) => D.P[R.kits[x.id]]); };
 /** Le classement en deux morceaux : les filtres (colonne de gauche sur ordinateur), puis le meilleur choix et la liste. */
 function classement() {
   const tous = faits(), tenu = (x) => { const d = dispo(R.kits[x.id]); return V.f === "tous" || (V.f === "ici" ? d === "ici" : d === "annonce"); };
@@ -212,7 +219,7 @@ function classement() {
   const n = tous.length ? Object.keys(tous[0].saisons).length : 0, N = Object.keys(R.parMode).length;
   const etat = R.fini ? "" : `<p class="q"><b>${t(finies ? "Pas encore fini." : "Classement provisoire.")}</b> ${t(finies ? `${tous.length} personnages sur ${Object.keys(R.kits).length}.` : n > 1 ? `${n} saisons calculées sur ${N} : l'ordre peut encore changer.` : `Une saison calculée sur ${N} : l'ordre peut encore changer.`)}</p>`;
   return [`<div class="flt"><nav class="cat c3" aria-label="${t("Filtrer")}">${[["tous", "Tous"], ["ici", "En bannière"], ["annonce", "Annoncés"]].map(([k, n]) => `<button data-pf="${k}" aria-pressed="${V.f === k}"><span>${t(n)}</span></button>`).join("")}</nav>
-<p class="q">${t("Les points comptent le temps gagné par ton compte et par chaque équipe améliorée, en moyenne sur les saisons en cours et les trois d'avant. Un = devant le numéro : à égalité, l'écart est trop petit pour les départager.")}</p>
+<p class="q">${t("Les points comptent le temps gagné par ton compte et par chaque équipe améliorée, dans la saison en cours et celles à venir, puis la valeur du personnage dans la tier list. Un = devant le numéro : à égalité, l'écart est trop petit pour les départager.")}</p>
 <p class="q">${t(`Calcul du ${new Date(R.date).toLocaleDateString(LOCALE)}.`)} ${ancien ? `<b>${t("La méthode a changé depuis : relance le calcul.")}</b> ` : vieux ? `<b>${t("Tes personnages ont changé depuis : relance le calcul.")}</b> ` : ""}<button class="lien" data-pm>${t("Comment c'est calculé")}</button></p></div>`, `<div class="tt">${tete}${etat}</div>
 <div class="lst2"><div class="pul">${utiles.map(ligne).join("") || `<p class="vid0">${t("Aucun ici n'améliore tes meilleures équipes.")}</p>`}</div>
 ${nuls.length ? `<details class="tlx"${V.plus ? " open" : ""}><summary>${t(`${nuls.length} personnages n'améliorent pas tes meilleures équipes, ou trop peu pour le dire`)}</summary><div class="pul">${nuls.map(ligne).join("")}</div></details>` : ""}</div>`];
@@ -228,7 +235,7 @@ function page() {
   return `<div class="arc apu"><header><button class="ret" data-na="base" aria-label="${t("Retour")}">‹</button><h2>${t("Pulls et personnages à venir")}</h2></header>
 ${bannieres(miens)}
 <h3 class="put">${t("Qui améliore le plus ton compte ?")}</h3>
-<div class="plg${tache || !fait || aReprendre() ? " act1" : ""}${fait ? "" : " neuf"}"><div><div class="act">${fait ? "" : `<p class="tli">${t("Le site rejoue tes combats sans puis avec chaque personnage que tu n'as pas, dans les 4 modes, sur les saisons en cours et les trois d'avant. Il compte aussi combien de tes équipes chacun améliorerait.")} ${vide ? "" : t("Les personnages en bannière d'abord, les autres si tu le demandes. Tu peux l'arrêter et le reprendre.")}</p>`}${action}</div>
+<div class="plg${tache || !fait || aReprendre() ? " act1" : ""}${fait ? "" : " neuf"}"><div><div class="act">${fait ? "" : `<p class="tli">${t("Le site rejoue tes combats sans puis avec chaque personnage que tu n'as pas, dans les 4 modes. Il compte aussi combien de tes équipes chacun améliorerait.")} ${vide ? "" : t("Les personnages en bannière d'abord, les autres si tu le demandes. Tu peux l'arrêter et le reprendre.")}</p>`}${vide ? "" : portee()}${action}</div>
 ${filtres}</div><div>${liste}</div></div>
 ${sansFin(miens)}
 <p class="q">${t(`Bannières vérifiées le ${new Date(D.maj).toLocaleDateString(LOCALE)}, heures du serveur Europe.`)}</p></div>`;
@@ -274,11 +281,12 @@ function modeJoue(x, m, y) {
   return `<section class="pmd"><h4>${t(NOMS[m])}<small>${t("Tout le mode")} : ${avantApres(m, y.noeuds) || ecart(y.g)}</small></h4>${l.map((q) => { const la = q.apres.includes(x.id); return `<div class="pcb${la ? " la" : ""}"><p><b>${t(`Combat ${q.k + 1}`)}</b> ${la ? `${nom(R.kits[x.id])} ${t("joue ici")}` : t("équipes réorganisées")}<span>${avantApres(m, [q]) || ecart(1 - q.tApres / q.tAvant)}</span></p><div><small>${t("Aujourd'hui")}</small><div class="tle">${q.avant.map((i) => membre(i)).join("")}</div></div><div><small>${t("Après")}</small><div class="tle">${q.apres.map((i) => membre(i, i === x.id)).join("")}</div></div></div>`; }).join("")}</section>`;
 }
 function fiche(x) {
-  const id = R.kits[x.id], g = Object.entries(x.modes), ref = equiper({ rolls: R.rolls })[x.id];
+  const id = R.kits[x.id], g = Object.entries(x.modes), cols = 1 + Math.max(...Object.keys(x.saisons).map((k) => Number(k.split("+")[1] || 0))), ref = equiper({ rolls: R.rolls })[x.id];
   const aide = x.aide.slice(0, 6), joue = g.filter(([, y]) => y.g >= 0.005).map(([m, y]) => modeJoue(x, m, y)).join("");
   ouvre(`${haut(id)}
-<p class="tlg"><b>${points(x)}</b> ${t("points, en moyenne sur les saisons calculées")}</p>
-${provisoire(x.id) ? `<p class="q"><b>${t("Gain provisoire.")}</b> ${t("Ses compétences viennent de la bêta et peuvent encore changer. Une partie de ses règles est encore approchée.")}</p>` : ""}<h4>${t("Points à chaque saison")}</h4><table class="tlt sai"><tr><th></th><td>${t("En cours")}</td>${[1, 2, 3].map((n) => `<td>−${n}</td>`).join("")}</tr>${MODES.map(([m, n]) => `<tr><th>${t(n)}</th>${Array.from({ length: SAISONS }, (_, i) => x.saisons[cleSaison(m, i)]).map((v) => caseSaison(v, Math.max(...Object.values(x.saisons)))).join("")}</tr>`).join("")}</table>
+<p class="tlg"><b>${points(x)}</b> ${t("points")}</p>
+${provisoire(x.id) ? `<p class="q"><b>${t("Gain provisoire.")}</b> ${t("Ses compétences viennent de la bêta et peuvent encore changer. Une partie de ses règles est encore approchée.")}</p>` : ""}<h4>${t("Points à chaque saison")}</h4><table class="tlt sai"><tr><th></th>${Array.from({ length: cols }, (_, i) => `<td>${t(["En cours", "Suivante"][i] || `Dans ${i} saisons`)}</td>`).join("")}</tr>${MODES.map(([m, n]) => `<tr><th>${t(n)}</th>${Array.from({ length: cols }, (_, i) => caseSaison(x.saisons[cleSaison(m, i)], Math.max(...Object.values(x.saisons), x.passe))).join("")}</tr>`).join("")}<tr><th>${t("Saisons passées, d'après la tier list")}</th>${caseSaison(x.passe, Math.max(...Object.values(x.saisons), x.passe)).replace("<td", `<td colspan="${cols}"`)}</tr></table>
+${portee()}
 <p class="q">${x.g ? t(`Aujourd'hui, tes combats seraient ${p100(x.g)} plus courts en moyenne.`) : t("Pas de gain net dans les saisons en cours.")}</p>
 ${aide.length ? `<h4>${t("Tes attaquants aidés")}</h4><p class="q">${aidees(x)}. ${t("Leur meilleure équipe avec ce personnage, comparée à leur meilleure équipe actuelle, dans le mode où il les aide le plus. Il ne peut jouer que dans une équipe à la fois.")}</p><div class="tlb">${aide.map(([a, v]) => `<div><small>${te((ctx.compte.personnages[a] || {}).nom || a)}</small><i style="--v:${Math.round(v * 100)}%"></i><b>+${p100(v)}</b></div>`).join("")}</div>` : ""}
 ${joue ? `<h4>${t("Ses combats, saisons en cours")}</h4>${g.some(([, y]) => y.noeuds.some((q) => !q.rAvant)) ? `<p class="q">${t("Ce calcul n'a gardé que l'écart de vitesse. Les cycles et les points s'afficheront au prochain calcul.")}</p>` : ""}${joue}` : ""}
@@ -298,7 +306,9 @@ function methode() {
 <li><b>${t("Tes équipes sont refaites en entier.")}</b> ${t("Personne ne joue deux fois. Si le nouveau libère un bon soutien pour une autre équipe, cela compte aussi.")}</li>
 <li><b>${t("Des combats neufs départagent.")}</b> ${t("Les deux versions de ton compte jouent les mêmes combats, en auto-combat. Le temps gagné par ton compte donne les premiers points : 1 % de temps en moins, 1 point.")}</li>
 <li><b>${t("Chaque équipe améliorée compte.")}</b> ${t("Le même calcul est fait pour chacun de tes 12 meilleurs attaquants, équipe par équipe. Un personnage utile à trois équipes différentes marque donc des points trois fois. Un attaquant ne compte que dans le combat où il jouerait vraiment. Deux attaquants de la même équipe ne comptent qu'une fois. Ce gain compte pour la part des dégâts que fait le reste de l'équipe : aider, c'est renforcer les autres, pas frapper à leur place.")}</li>
-<li><b>${t("Quatre saisons par mode, pas une.")}</b> ${t("Un personnage fort seulement contre les ennemis du moment perd des points. Ce classement a été vérifié sur 16 comptes tirés au sort, rejoués pendant un an de saisons passées : il annonce une partie de l'utilité de l'année suivante, pas toute. L'essai reste petit, avec tous les personnages en E0.")}</li>
+<li><b>${t(`Jusqu'à la version ${D.suite.version}, pas plus loin.`)}</b> ${t("Le calcul joue la saison en cours de chaque mode et celles déjà connues, pas les anciennes.")}</li>
+<li><b>${t("La tier list remplace les saisons passées.")}</b> ${t("Un personnage fort seulement contre les ennemis du moment perd des points. Sa valeur dans les tier lists précédentes compte comme trois saisons par mode. Elle répartit autrement les points de ton compte, sans en ajouter. Un personnage absent de la tier list reçoit la moyenne.")}</li>
+<li><b>${t("Une prévision vérifiée.")}</b> ${t("Sur 16 comptes tirés au sort, rejoués pendant un an, la tier list prévoit l'année suivante aussi bien qu'une ancienne saison rejouée en plus. Il annonce une partie de l'utilité, pas toute. L'essai reste petit, avec tous les personnages en E0.")}</li>
 <li><b>${t("Aucun bonus de rôle.")}</b> ${t("Attaquants, soutiens et soigneurs suivent la même règle. Un soutien à 0 n'est pas mauvais : à E0, il ne fait pas mieux que ceux que tu as déjà. Dans nos essais sur un an, l'écart moyen entre les rôles reste sous un point.")}</li>
 <li><b>${t("Un équipement comme le tien.")}</b> ${t(`Niveau 80, E0 pour un 5★ et E6 pour un 4★, un cône facile à avoir, et des reliques de la qualité des tiennes.${R ? ` Ici : ${R.rolls} améliorations utiles.` : ""}`)}</li>
 <li><b>${t("Ce que le calcul ne dit pas.")}</b> ${t("Un seul personnage est ajouté à la fois, sans son cône signature. Les personnages qui sortiront plus tard ne sont pas connus : c'est une prévision, pas une certitude.")}</li></ul>`, { large: true });

@@ -817,7 +817,7 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
 
 /* --- Page Pulls : répartition, classement, équipement d'un personnage absent --- */
 {
-  const { repartir, classer, rollsDuCompte, ROLLS_DEFAUT, BancAvenir, equipesAidees, tempsCombat, tempsEquipe, resultat } = await import("../assets/js/domain/avenir.js");
+  const { repartir, classer, cleSaison, valeurPassee, rollsDuCompte, ROLLS_DEFAUT, BancAvenir, equipesAidees, tempsCombat, tempsEquipe, resultat } = await import("../assets/js/domain/avenir.js");
   const eq = (k, m, t) => ({ k, membres: m.split(""), t, l: Array(4).fill({ v: 1, av: Math.exp(t) }), limite: 450 }), id = (x) => x;
   ok("Pulls : la répartition n'emploie personne deux fois", () => {
     const r = repartir([eq(0, "abcd", 1), eq(0, "efgh", 2), eq(1, "abij", 1), eq(1, "klmn", 5)], 2, id);
@@ -887,15 +887,22 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
   });
   ok("Pulls : à points presque égaux, même place", () => {
     const x = (...g) => g, S = { perle: x(0.5, 0.0, 0.4, 0.02), robin: x(0.0, 0.3, 0.02, 0.12), avw: x(0.11, 0.1, 0.11, 0.108), nul: x(0, 0, 0, 0) }, p = {};
-    for (const i of [0, 1, 2, 3]) p[i ? `chaos-${i}` : "chaos"] = Object.fromEntries(Object.entries(S).map(([k, g]) => [k, { g: g[i], et: 0, aide: [] }]));
+    for (const i of [0, 1, 2, 3]) p[cleSaison("chaos", i)] = Object.fromEntries(Object.entries(S).map(([k, g]) => [k, { g: g[i], et: 0, aide: [] }]));
     const l = Object.fromEntries(classer(p, Object.keys(S)).map((y) => [y.id, y.place]));
     assert.ok(l.perle === 1 && l.robin === l.avw && l.nul === 4, JSON.stringify(l));
   });
   ok("Pulls : la note est la moyenne des saisons, le gain affiché celui des saisons en cours", () => {
-    const x = (g) => ({ g, et: 0, aide: [] }), l = classer({ chaos: { a: x(0.2), b: x(0.1) }, "chaos-1": { a: x(0), b: x(0.12) }, "chaos-2": { a: x(0), b: x(0.11) } }, ["a", "b"]);
+    const x = (g) => ({ g, et: 0, aide: [] }), l = classer({ chaos: { a: x(0.2), b: x(0.1) }, "chaos+1": { a: x(0), b: x(0.12) }, "chaos+2": { a: x(0), b: x(0.11) } }, ["a", "b"]);
     assert.deepEqual(l.map((y) => [y.id, Math.round(y.note * 1000), y.g]), [["b", 110, 0.1], ["a", 67, 0.2]]);
     assert.deepEqual(l.map((y) => y.place), [1, 1], "a change trop d'une saison à l'autre");
     assert.deepEqual(Object.keys(l[0].modes), ["chaos"]);
+  });
+  ok("Pulls : la tier list remplace trois saisons passées par mode, sans ajouter de points", () => {
+    const x = (g) => ({ g, et: 0, aide: [] }), p = { chaos: { a: x(0.2), b: x(0), beta: x(0.1) }, "chaos+1": { a: x(0.2), b: x(0), beta: x(0.1) } }, r = (l) => Object.fromEntries(l.map((y) => [y.id, Math.round(y.note * 1000) / 1000]));
+    assert.deepEqual(r(classer(p, ["a", "b", "beta"], undefined, { a: 0.35, b: 0.85, beta: null })), { a: 0.08, b: 0.12, beta: 0.1 }, "2 saisons jouées + 3 : a = 2/5 × 0,2 ; un inconnu garde sa moyenne");
+    assert.deepEqual(r(classer({ chaos: { a: x(0), b: x(0) } }, ["a", "b"], undefined, { a: 0.9, b: 0.5 })), { a: 0, b: 0 }, "personne n'aide ce compte : la tier list ne crée pas de points");
+    const I = { versions: [{ id: "v3" }, { id: "v2" }, { id: "v1" }], rangs: { a: { v3: ["S", 0.9], v2: ["A", 0.6], v1: ["A", 0.8] }, neuf: { v3: ["S", 0.9] } } };
+    assert.deepEqual([valeurPassee(I, "a"), valeurPassee(I, "neuf"), valeurPassee(I, "beta"), valeurPassee(undefined, "a")], [0.7, 0.9, null, null], "la tier list de la saison en cours ne compte que seule");
   });
   ok("Pulls : une équipe tombée recommence, elle ne dure pas jusqu'à la limite", () => {
     assert.equal(tempsCombat("chaos", { v: 0, av: 500, pr: 0.5 }, 3000), 1500);
@@ -927,6 +934,7 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
   ok("Pulls : bannières lisibles, dates dans l'ordre, source citée", () => {
     const b = JSON.parse(readFileSync(new URL("../data/bannieres.json", import.meta.url)));
     for (const x of b.liste) { assert.match(x.source, /^https:/, x.id); if (x.fin) assert.ok(Date.parse(x.fin) > Date.parse(x.debut), x.id); else assert.equal(x.debut === null, x.type === "beta", x.id); }
+    assert.match(b.suite.version, /^\d+\.\d+$/); assert.ok(Date.parse(b.suite.debut) > 0);
   });
 }
 

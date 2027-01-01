@@ -1,0 +1,26 @@
+# Temporaire (branche) : page Pulls, saisons de plus pour les 16 comptes tirés au sort (aucun compte de joueur). À retirer avant de publier.
+name: Mesurer Pulls
+on:
+  push:
+    branches: [claude/project-thread-5wcwr3]
+    paths: [.github/workflows/pulls-mesure.yml]
+permissions:
+  contents: read
+jobs:
+  pulls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          for q in 1 2 3 4; do OUT=res GRAINES=1,2,3,4 V=-1,-3,1,6 PART=$((${{ matrix.part }} * 4 + q))/72 node tools/mesure/pulls-duree.mjs & done
+          wait
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "p-${{ matrix.part }}", path: res, retention-days: 7 }
