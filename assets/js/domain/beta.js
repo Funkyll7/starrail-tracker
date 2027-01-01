@@ -33,3 +33,6 @@ function fusion(d, plus) {
 }
 /** À poser après la lecture d'un fichier du site : y ajoute ce que la bêta apporte. */
 export const avecBeta = (chemin) => async (d) => { const plus = (CHEMINS.has(chemin) || /revue\/ennemis\//.test(chemin)) && (await donneesBeta())[chemin]; return plus ? (d ? fusion(d, plus) : plus) : d; };
+
+/** Infos du jeu : la bêta passe en tête de son groupe de rareté ; le reste garde son ordre. */
+export const betaEnTete = (l) => l.sort((a, b) => (b.r || 0) - (a.r || 0) || !!b.jeu.beta - !!a.jeu.beta);

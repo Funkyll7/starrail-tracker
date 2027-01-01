@@ -25,8 +25,11 @@ import { competencesNiveaux, NIVEAU_MAX_COMP } from "../domain/sim/eidolons.js";
 import { listeBuilds, copierBuild } from "../domain/sim/builds.js";
 import { importer } from "./liaison.js";
 import { insigne } from "./insigne.js";
-import { chargerBanc, notable, noteDe, carteEnAttente, feuilleNote, lancerNote, gesteClassement } from "./note.js";
+import { ordreCartes } from "../domain/note.js";
+import { chargerBanc, notable, noteDe, noteVisible, carteEnAttente, feuilleNote, lancerNote, gesteClassement } from "./note.js";
 import { cadrage } from "./cadrages.js";
+import "./carte.js";
+import { guideDe } from "../domain/sim/builds.js";
 import { persosBeta } from "../domain/beta.js";
 
 let ctx = null, J = null;
@@ -88,21 +91,23 @@ const TRI = {
   nom: ["Nom", (a, b) => t(a.nom).localeCompare(t(b.nom))],
   rar: ["Rareté", (a, b) => (b.rarete || b.r || 0) - (a.rarete || a.r || 0)],
   jeu: ["Jeu", ordreJeu], // le tri « Niveau » du jeu
+  note: ["Note", (a, b) => { const x = noteVisible(a), y = noteVisible(b); return x && y ? ordreCartes(y, x) : !!y - !!x; }], // lettre, puis pourcentage ; sans note à la fin
   eid: ["Eidolons", (a, b) => (b.eidolon || 0) - (a.eidolon || 0)],
   sup: ["Superposition", (a, b) => b.s - a.s],
 };
 const trie = (l, k) => l.sort((a, b) => TRI[k][1](a, b) || TRI.nom[1](a, b));
-const triePersos = (l, k) => l.sort((a, b) => TRI[k][1](a, b) || ordreJeu(a, b));
+/** La bêta toujours en tête, quel que soit le tri. */
+const triePersos = (l, k) => l.sort((a, b) => !!b.beta - !!a.beta || TRI[k][1](a, b) || ordreJeu(a, b));
 const trouve = (x, q) => !q || norm(t(x.nom)).includes(norm(q)) || norm(x.nom).includes(norm(q));
 const garde = (x) => (!V.voie || x.voie === V.voie) && (trouve(x, V.q) || (!V.cones && repondA(x, V.q)));
 const vus = () => triePersos(persos().filter((p) => (!V.el || p.element === V.el) && garde(p)), V.tri);
 const vignette = (p) => img(urlPerso(p, "icon") || "", "", `im r${p.rarete === 4 ? 4 : 5}`, true);
 
 /** Lettre de la note du build, en bas à droite du portrait. Rien sans note, ni si le build a changé depuis, ni avant l'ouverture de sa carte. */
-const lettre = (p) => { const x = notable(p) && !carteEnAttente(p) ? noteDe(p) : null; return x && !x.vieux ? `<span class="nt">${insigne(x.rang, `${t("Note du build")} ${x.rang}`)}</span>` : ""; };
+const lettre = (p) => { const x = noteVisible(p); return x ? `<span class="nt">${insigne(x.rang, `${t("Note du build")} ${x.rang}`)}</span>` : ""; };
 const grille = () => {
   const l = vus();
-  return `<div class="gri">${l.map((p) => `<button data-pp="${esc(p.id)}" ${p.beta ? 'class="be"' : ""} ${A.pc && p.id === V.cur ? 'aria-current="true"' : ""}>${vignette(p)}${badgeBeta(p)}${p.element ? `<img class="el" src="${urlElement(p.element)}" alt="${te(ELEMENTS[p.element]?.nom)}">` : ""}${p.nonLu ? "" : `<u>E${p.eidolon || 0}</u>`}${lettre(p)}<span class="no">${te(p.nom)}</span></button>`).join("")}${!l.length && persos().length ? `<p class="vid0">${t("Aucun personnage ne correspond.")}</p>` : ""}${V.el || V.q || V.voie ? "" : `<button class="aj" data-aj><span class="im">+</span><span class="no">${t("Ajouter")}</span></button>`}</div>`;
+  return `<div class="gri">${l.map((p) => `<button data-pp="${esc(p.id)}" ${p.beta ? 'class="be"' : ""} ${A.pc && p.id === V.cur ? 'aria-current="true"' : ""}>${vignette(p)}${badgeBeta(p)}${p.element ? `<img class="el" loading="lazy" data-a src="${urlElement(p.element)}" alt="${te(ELEMENTS[p.element]?.nom)}">` : ""}${p.nonLu ? "" : `<u>E${p.eidolon || 0}</u>`}${lettre(p)}<span class="no">${te(p.nom)}</span></button>`).join("")}${!l.length && persos().length ? `<p class="vid0">${t("Aucun personnage ne correspond.")}</p>` : ""}${V.el || V.q || V.voie ? "" : `<button class="aj" data-aj><span class="im">+</span><span class="no">${t("Ajouter")}</span></button>`}</div>`;
 };
 const grilleCones = () => {
   const l = trie(mesCones().filter(garde), V.triC);
@@ -112,8 +117,8 @@ const champ = () => { const x = V.cones ? t("Nom du cône") : t("Nom du personna
 const voieB = (v, attr, on) => `<button data-${attr}="${esc(v)}" aria-pressed="${on}"><i style="--i:url(${new URL(urlVoie(v) || "", document.baseURI)})"></i>${te(v)}</button>`;
 const filtreActif = () => (V.voie ? `<button class="past" data-ef aria-label="${t("Retirer le filtre")} ${te(V.voie)}"><i style="--i:url(${new URL(urlVoie(V.voie) || "", document.baseURI)})"></i>${te(V.voie)}<b>✕</b></button>` : "");
 const vide = () => `<div class="vde"><h2>${t("Tes personnages")}</h2><p>${t("Importe ton compte de jeu, ou ajoute-les un par un.")}</p><button class="go" data-ip>${t("Importer mes personnages")}</button></div>`;
-const liste = () => `<div class="plt"><div class="ong"><button data-vc="0" aria-pressed="${!V.cones}">${t("Personnages")}</button><button data-vc="1" aria-pressed="${V.cones}">${t("Cônes")}</button></div><button data-ch aria-pressed="${V.ch}" aria-label="${t("Chercher")}">${LOUPE}</button><button data-fi class="${V.voie ? "act" : ""}" aria-label="${t("Filtrer et trier")}">${FILTRE}</button></div>${V.cones || ctx.compte.listePersos().length ? "" : vide()}${champ()}${V.cones ? "" : `<div class="els" role="group" aria-label="${t("Élément")}">${Object.keys(ELEMENTS).map((k) => `<button data-fe="${k}" aria-pressed="${V.el === k}" aria-label="${te(ELEMENTS[k].nom)}"><img src="${urlElement(k)}" alt=""></button>`).join("")}</div>`}${filtreActif()}${!V.cones && ctx.compte.listePersos().length ? `<button class="sec nto" data-nto>${t("Noter tous mes builds")}</button>` : ""}<div id="plg">${V.cones ? grilleCones() : grille()}</div>${V.cones ? `<p class="legn">${t("La recherche essaie tous ces cônes.")}</p>` : ""}`;
-const filtres = (doux) => ouvre(`<h3>${t("Filtrer et trier")}</h3><p>${t("Voie")}</p><div class="voi">${VOIES.map((v) => voieB(v, "fv", V.voie === v)).join("")}</div><p>${t("Trier par")}</p><div class="rap" style="margin-top:0;grid-template-columns:repeat(${V.cones ? 3 : 4},1fr)">${(V.cones ? ["rar", "sup", "nom"] : ["jeu", "nom", "rar", "eid"]).map((k) => `<button data-tr="${k}" aria-pressed="${(V.cones ? V.triC : V.tri) === k}">${t(TRI[k][0])}</button>`).join("")}</div>`, { garde: doux });
+const liste = () => `<div class="plt"><div class="ong"><button data-vc="0" aria-pressed="${!V.cones}">${t("Personnages")}</button><button data-vc="1" aria-pressed="${V.cones}">${t("Cônes")}</button></div><button data-ch aria-pressed="${V.ch}" aria-label="${t("Chercher")}">${LOUPE}</button><button data-fi class="${V.voie ? "act" : ""}" aria-label="${t("Filtrer et trier")}">${FILTRE}</button></div>${V.cones || ctx.compte.listePersos().length ? "" : vide()}${champ()}${V.cones ? "" : `<div class="els" role="group" aria-label="${t("Élément")}">${Object.keys(ELEMENTS).map((k) => `<button data-fe="${k}" aria-pressed="${V.el === k}" aria-label="${te(ELEMENTS[k].nom)}"><img loading="lazy" data-a src="${urlElement(k)}" alt=""></button>`).join("")}</div>`}${filtreActif()}${!V.cones && ctx.compte.listePersos().length ? `<button class="sec nto" data-nto>${t("Noter tous mes builds")}</button>` : ""}<div id="plg">${V.cones ? grilleCones() : grille()}</div>${V.cones ? `<p class="legn">${t("La recherche essaie tous ces cônes.")}</p>` : ""}`;
+const filtres = (doux) => ouvre(`<h3>${t("Filtrer et trier")}</h3><p>${t("Voie")}</p><div class="voi">${VOIES.map((v) => voieB(v, "fv", V.voie === v)).join("")}</div><p>${t("Trier par")}</p><div class="rap" style="margin-top:0;grid-template-columns:repeat(${V.cones ? 3 : 5},auto)">${(V.cones ? ["rar", "sup", "nom"] : ["jeu", "note", "nom", "rar", "eid"]).map((k) => `<button data-tr="${k}" aria-pressed="${(V.cones ? V.triC : V.tri) === k}">${t(TRI[k][0])}</button>`).join("")}</div>`, { garde: doux });
 
 /** Ajouter : personnages du jeu absents du compte, ou cônes pas encore cochés. */
 function ajouter(quoi, doux) {
@@ -134,11 +139,9 @@ function ajouter(quoi, doux) {
 
 const sous = (p) => `<small>${p.element ? img(urlElement(p.element)) : ""}${p.voie ? img(urlVoie(p.voie) || "") : ""}${[ELEMENTS[p.element]?.nom, p.voie].filter(Boolean).map(te).join(", ")}</small>`;
 const art = (p) => { const i = idDe(p), c = cadrage(i), u = urlJeu(`image/character_portrait/${i}.png`) || ""; return `<img class="art" src="${u}" srcset="${u} 860w, ${urlJeu(`image/character_portrait_hd/${i}.png`)} 1440w" sizes="${A.pc ? "max(720px, 92vh)" : "530px"}" alt="" style="--fx:${c[0]};--fy:${c[1]};--fp:${c[2] ?? c[0]}">`; };
-/** Fond PC (assets/img/fonds, tools/fonds_persos/) : affiche officielle sans texte, personnage au centre. Sans fond (personnage plus récent que le site) : l'illustration. */
+/** Fond PC (assets/img/affiches) : affiche officielle entière, devant sa copie floutée. Sans affiche : l'illustration du jeu. */
 const sansFond = new Set();
-/** Décalage horizontal du fond (50 = centré) quand l'arme ou le compagnon tombe derrière un panneau. */
-const DECALE = { 1006: 15, 1207: 15, 1209: 15, 1210: 10, 1220: 90, 1224: 95, 1312: 5, 1402: 10, 1403: 35, 1414: 25, 1509: 15 };
-const fond = (p) => (sansFond.has(idDe(p)) ? art(p) : `<img class="art fond" data-i="${idDe(p)}" src="assets/img/fonds/${idDe(p)}.webp" alt="" style="object-position:${DECALE[idDe(p)] ?? 50}% 50%">`);
+const fond = (p) => { const i = idDe(p), u = `assets/img/affiches/${i}.webp`; return sansFond.has(i) ? art(p) : `<img class="flou" src="${u}" alt=""><img class="art fond" data-i="${i}" src="${u}" alt="">`; };
 const rail = () => `<div class="fpg n" role="group">${TABS.map((x, i) => `<button data-tb="${i}" aria-current="${V.tab === i}"><span class="mi" style="--i:url(${new URL(`assets/img/icones/tab-${x[1]}.webp`, document.baseURI)})"></span>${t(x[0])}</button>`).join("")}</div>`;
 const nomBuild = (p, b) => (!b || b.id === "reliques" ? "" : b.id === "guide" ? "Guide" : b.nom);
 const exDe = (p) => J.ex[idDe(p)] || (p.exJeu && p.exJeu.nom ? p.exJeu : null); // Ex plus récent que le site : nom et texte de l'import
@@ -155,13 +158,23 @@ const oCone = (p) => {
   const q = p.cone, c = coneDe(q), autres = mesCones().filter((x) => x.voie === p.voie && !(q && x.gid === (q.idJeu || idCone(q.nom)))).sort((a, b) => b.r - a.r || b.s - a.s), b = c && c.base80;
   return `${q ? `<div class="con">${img(urlCone(q.idJeu || q.nom, "portrait"))}<div><h3>${te(c ? c.nom : q.nom)}</h3><p>${etoiles(c ? Number(c.rarete) : 0)}<br>${t(`Niveau ${q.niveau || 80}`)}</p><div class="sup5" role="img" aria-label="${t(`Superposition ${q.s || 1} sur 5`)}">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= (q.s || 1) ? "on" : ""}">S${k}</i>`).join("")}</div>${b ? `<p>${t("PV")} ${nb(Math.round(b.hp))}, ${t("ATQ")} ${nb(Math.round(b.atk))}, ${t("DÉF")} ${nb(Math.round(b.def))}</p>` : ""}</div></div>${c ? `<div class="det"><small class="k">${t(`Effet, superposition ${q.s || 1}`)}</small><h3>${te(c.passif)}</h3>${par((c.textes || [])[(q.s || 1) - 1] || (c.textes || [])[0])}</div>` : ""}` : `<div class="det"><p>${t("Aucun cône porté lors de l'import.")}</p></div>`}${autres.length ? `<div class="aut"><p>${t("Tes autres cônes, essayés par la recherche")}</p><div>${autres.map((x) => `<button class="r${x.r}" data-ci="${esc(x.id)}" aria-label="${te(x.nom)}, S${x.s}"><span>${img(urlCone(x.gid))}</span><u>S${x.s}</u><em>${te(x.nom)}</em></button>`).join("")}</div></div>` : ""}`;
 };
+const ICO_STAT = { hp: "MaxHP", atk: "Attack", def: "Defence", spd: "Speed", cr: "CriticalChance", cd: "CriticalDamage", ehr: "StatusProbability", res: "StatusResistance", brk: "BreakUp", elation: "Joy", dmg_phys: "PhysicalAddedRatio", dmg_physical: "PhysicalAddedRatio", dmg_fire: "FireAddedRatio", dmg_ice: "IceAddedRatio", dmg_light: "ThunderAddedRatio", dmg_lightning: "ThunderAddedRatio", dmg_wind: "WindAddedRatio", dmg_quantum: "QuantumAddedRatio", dmg_imag: "ImaginaryAddedRatio", dmg_imaginary: "ImaginaryAddedRatio" };
+const icoStat = (k) => { const n = ICO_STAT[String(k).replace("_pct", "")]; return `<i class="ics" aria-hidden="true">${n ? img(urlJeu(`icon/property/Icon${n}.png`)) : ""}</i>`; };
+const imgRelique = (x) => img(x.idSet || idSet(x.set) ? urlJeu(`icon/relic/${idSet(x.set)}_${x.slot > 4 ? x.slot - 5 : x.slot - 1}.png`) || urlSet(x.set) : "");
+/** Détail d'une pièce, comme dans le jeu : stat principale en haut, puis les autres. `n` compte la valeur de départ : n − 1 améliorations (ATQ 4,3 % = un seul tirage, au plus 4,32 %). */
+function uneRelique(p, r) {
+  const gd = guideDe(p) || {}, bonnes = new Set(gd.subs || (gd.jeu || {}).subs || []), subs = r.subs || [], utile = (x) => bonnes.has(x.k);
+  return `<div class="rtt">${imgRelique(r)}<div><small class="k">${t(EMPL[r.slot - 1])} +${r.niveau ?? 0}</small><h3>${te((setDe(r.set) || { nom: r.set }).nom)}</h3></div></div>
+<p class="rpr">${icoStat(r.main.k)}<span>${statNom(r.main.k)}</span><b>${val(r.main.k, r.main.v, true)}</b></p>
+${subs.length ? `<ul class="rsb">${subs.map((x) => `<li${utile(x) ? ' class="ut"' : ""}>${icoStat(x.k)}<span>${statNom(x.k)}${utile(x) ? ` <small>${t("utile")}</small>` : ""}</span>${x.n > 1 ? `<em role="img" aria-label="${t(`${x.n - 1} améliorations`)}">+${x.n - 1}</em>` : ""}<b>${val(x.k, x.v, true)}</b></li>`).join("")}</ul><p class="q">${t("Le nombre encadré : combien de fois la stat a été améliorée.")}${subs.some(utile) ? ` ${t("En clair : les stats utiles à ce personnage, d'après son guide.")}` : ""}</p>` : `<p class="q">${t("Statistiques secondaires pas encore lues : réimporte avec HoYoLAB.")}</p>`}`;
+}
 const oReliques = (p) => {
   const R = reliques(p), sets = (p.sets || []).map((x) => ({ ...x, jeu: setDe(x.nom) || { nom: x.nom, textes: [] } }));
   if (!R.length && !sets.length) return `<div class="det"><p>${t("Aucune relique importée. Lie HoYoLAB, ou mets ce personnage dans ta vitrine en jeu.")}</p></div>`;
-  const i = Math.min(V.rel, R.length + sets.length - 1), r = R[i], s = sets[i - R.length], textes = s && (s.jeu.textes || []).slice(0, s.n >= 4 ? 2 : 1);
-  return `${R.length ? `<div class="res">${R.map((x, k) => `<button data-rl="${k}" aria-pressed="${k === i}"><span class="im">${img(x.idSet || idSet(x.set) ? urlJeu(`icon/relic/${idSet(x.set)}_${x.slot > 4 ? x.slot - 5 : x.slot - 1}.png`) || urlSet(x.set) : "")}</span><span>${t(EMPL[x.slot - 1])} +${x.niveau ?? 0}</span><b>${val(x.main.k, x.main.v, true)}</b>${statNom(x.main.k)}</button>`).join("")}</div>` : ""}
+  const i = Math.min(V.rel, R.length + sets.length - 1), r = R[i], s = sets[i - R.length], textes = s && (s.jeu.textes || []);
+  return `${R.length ? `<div class="res">${R.map((x, k) => `<button data-rl="${k}" aria-pressed="${k === i}"><span class="im">${imgRelique(x)}</span><span>${t(EMPL[x.slot - 1])} +${x.niveau ?? 0}</span><b>${val(x.main.k, x.main.v, true)}</b>${statNom(x.main.k)}</button>`).join("")}</div>` : ""}
 <div class="ens">${sets.map((x, k) => `<button data-rl="${R.length + k}" aria-pressed="${R.length + k === i}">${img(urlSet(x.nom))}${te(x.jeu.nom)}<b>${x.n}</b></button>`).join("")}</div>
-<div class="det">${r ? `<small class="k">${t(EMPL[r.slot - 1])} +${r.niveau ?? 0}</small><h3>${te((setDe(r.set) || { nom: r.set }).nom)}</h3>${(r.subs || []).length ? `<div class="sub">${r.subs.map((x) => `<div><span>${statNom(x.k)}</span><b>${val(x.k, x.v, true)}</b><i role="img" aria-label="${t(`${x.n || 1} tirages`)}">${"<u></u>".repeat(Math.min(x.n || 1, 6))}</i></div>`).join("")}</div><p class="q">${t("Un point : une amélioration reçue.")}</p>` : `<p class="q">${t("Statistiques secondaires pas encore lues : réimporte avec HoYoLAB.")}</p>`}` : `<small class="k">${t("Effet de l'ensemble")}</small><h3>${te(s.jeu.nom)}</h3>${textes.map((x, k) => `<p><b>${t(`${2 + 2 * k} pièces`)}</b><br>${te(x)}</p>`).join("")}`}</div>`;
+<div class="det">${r ? `${uneRelique(p, r)}` : `<small class="k">${t("Effet de l'ensemble")}</small><h3>${te(s.jeu.nom)}</h3>${textes.map((x, k) => `<p${s.n < 2 + 2 * k ? ' class="ina"' : ""}><b>${t(`${2 + 2 * k} pièces`)}${s.n < 2 + 2 * k ? ` ${t("(pas actif)")}` : ""}</b><br>${te(x)}</p>`).join("")}`}</div>`;
 };
 
 /** Forme officielle de l'arbre : celle d'Aha lui est propre, les autres suivent leur Voie. */
@@ -209,14 +222,17 @@ function rendre(doux = false) {
   if (A.page !== "personnages") return;
   const p = perso();
   if (!p) { V.cur = null; V.e = "liste"; }
-  if (A.pc && !V.cones && !p) V.cur = (vus()[0] || persos()[0] || {}).id || null;
+  if (A.pc && !V.cones && !p) V.cur = (vus().find((x) => !x.beta) || vus()[0] || persos()[0] || {}).id || null;
   const q = perso(), fic = !A.pc && V.e === "fiche" && q, Q = el("ec"), y = Q.querySelector(".pl")?.scrollTop;
   peindre({ html: fic ? pageFiche(q) : A.pc ? pagePC(q) : page(), fic: !!fic || A.pc, rail: fic ? rail() : "", doux });
+  secoursFond(Q.querySelector(".dec .fond"));
   if (doux && y != null && Q.querySelector(".pl")) Q.querySelector(".pl").scrollTop = y;
   Q.querySelectorAll(".ong").length && import("./coque.js").then((m) => m.pilules(Q));
   pileF();
   entree();
 }
+/** Pas d'affiche pour ce personnage : l'illustration du jeu la remplace. À poser à chaque dessin de la page, même si elle est redessinée avant la réponse du réseau (compte ou notes qui arrivent). */
+export const secoursFond = (a) => { if (a) a.onerror = () => { sansFond.add(a.dataset.i); a.parentNode.innerHTML = art(perso()); }; };
 /** Animations d'entrée, selon ce qui a changé depuis le dernier affichage. */
 function entree() {
   fondu();
@@ -228,7 +244,6 @@ function entree() {
   const a = Q.querySelector(".art"), d = V.sens || 1, per = o[1] !== String(V.cur) || o[0] !== V.e;
   V.sens = 0;
   if (!a) return;
-  if (a.dataset.i) a.onerror = () => { sansFond.add(a.dataset.i); a.outerHTML = art(perso()); };
   if (per) { bouge(a, [{ opacity: 0, translate: `${d * 70}px 0` }, { opacity: V.tab && !A.pc ? 0.13 : 1, translate: "0 0" }], { duration: 460 }); bouge(Q.querySelector("h2"), [{ opacity: 0, translate: `${d * 24}px 0` }, { opacity: 1, translate: "0 0" }]); }
   else if (!A.pc && (Number(o[2]) === 0) !== (V.tab === 0)) bouge(a, [{ opacity: V.tab ? 1 : 0.13, scale: V.tab ? 1 : 1.12 }, { opacity: V.tab ? 0.13 : 1, scale: V.tab ? 1.12 : 1 }], { duration: 420 });
   if (V.tab === 0) { suite(".bui>button", SAUTE, 60, { duration: 400, d: per ? 120 : 0 }); bouge(Q.querySelector(".sts"), MONTE, { delay: per ? 240 : 120 }); bouge(Q.querySelector(".fpc .opt"), MONTE, { delay: per ? 300 : 180 }); }
@@ -312,7 +327,7 @@ const sauverCones = (f) => { const l = ctx.compte.inventaireCones(trouverCone).m
 
 function feuilleNiveau(garde0) {
   const p = perso(), v = p.niveau || 80, { min, max } = elevationsPossibles(v), e = Number.isFinite(p.elevation) ? p.elevation : elevationPour(v);
-  ouvre(`<h3>${t("Niveau")} ${te(p.nom)}</h3><p class="nvl" id="nvl">${v}</p><input type="range" id="nvr" min="1" max="80" value="${v}" aria-label="${t("Niveau")}"><div class="rap">${[20, 40, 50, 60, 70, 80].map((k) => `<button data-nq="${k}" aria-pressed="${k === v}">${k}</button>`).join("")}</div>${max > min ? `<button class="sw" role="switch" aria-checked="${e === max}" data-el>${t("Élévation faite")}<i></i></button>` : ""}<p>${t("Les statistiques sont recalculées pour les simulations. Un nouvel import remet ton vrai niveau.")}</p>`, { garde: garde0 });
+  ouvre(`<h3>${t("Niveau")} ${te(p.nom)}</h3><p class="nvl" id="nvl">${v}</p><input type="range" id="nvr" min="1" max="80" value="${v}" style="--p:${(v - 1) / 79}" aria-label="${t("Niveau")}"><div class="rap">${[20, 40, 50, 60, 70, 80].map((k) => `<button data-nq="${k}" aria-pressed="${k === v}">${k}</button>`).join("")}</div>${max > min ? `<button class="sw" role="switch" aria-checked="${e === max}" data-el>${t("Élévation faite")}<i></i></button>` : ""}<p>${t("Les statistiques sont recalculées pour les simulations. Un nouvel import remet ton vrai niveau.")}</p>`, { garde: garde0 });
 }
 function poserNiveau(n) {
   if (n === (perso().niveau || 80)) return;
@@ -425,6 +440,6 @@ surClic((b, d) => {
 document.addEventListener("input", (e) => {
   if (e.target.id === "plq") { V.q = e.target.value; el("plg").innerHTML = V.cones ? grilleCones() : grille(); }
   else if (e.target.id === "ajq") { V.qa = e.target.value; ajouter(V.aj, true); }
-  else if (e.target.id === "nvr") { el("nvl").textContent = e.target.value; document.querySelectorAll("[data-nq]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.nq === e.target.value)); }
+  else if (e.target.id === "nvr") { el("nvl").textContent = e.target.value; e.target.style.setProperty("--p", (e.target.value - 1) / 79); document.querySelectorAll("[data-nq]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.nq === e.target.value)); }
 });
 document.addEventListener("change", (e) => { if (e.target.id === "nvr") { poserNiveau(Number(e.target.value)); feuilleNiveau(true); } });

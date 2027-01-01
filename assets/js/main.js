@@ -178,6 +178,11 @@ const large = matchMedia("(min-width: 900px)");
 function taille() {
   A.pc = large.matches;
   el("lay").classList.toggle("pc", A.pc);
+  // Page Personnages. Chaque colonne a sa part de l'écran, plus la place que l'illustration (aussi large que haute) laisse libre : 60 % à gauche, 40 % à droite.
+  const l = innerWidth, h = innerHeight, g = Math.max(0.175 * l, 296), d = Math.max(0.194 * l, 328), libre = Math.max(0, l - g - d - Math.max(h - 64, 0.45 * l)), G = Math.min(g + 0.6 * libre, 0.3 * l), R = Math.max(d, Math.min(d + 0.4 * libre, 0.24 * l));
+  // Le contenu suit la largeur (1 sur 1 920 px), sans devenir trop petit pour être lu ni trop grand pour la hauteur.
+  const z = Math.max(0.88, Math.min(l / 1920, Math.max(1, h / 800))), x = { "--pg": `${G}px`, "--pd": `${R}px`, "--z": z, "--zd": Math.max(z, Math.min(z * Math.sqrt(R / d), h / 800)) };
+  for (const k in x) el("lay").style.setProperty(k, x[k]);
 }
 
 async function demarrer() {
@@ -211,6 +216,7 @@ async function demarrer() {
     if (raison === "distant") { suivreLangueDuCompte(); ctx.rafraichir(); }
   });
   const premiere = ctx.rafraichir(true);
+  addEventListener("resize", taille);
   large.addEventListener("change", () => { taille(); ferme(); ctx.rafraichir(true); });
   Promise.resolve(premiere).catch(() => {}).then(pagePrete).then(() => imagesDAvance(compte)).then(enArrierePlan).catch(() => {});
 

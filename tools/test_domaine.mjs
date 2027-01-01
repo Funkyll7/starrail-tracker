@@ -817,7 +817,7 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
 
 /* --- Page Pulls : répartition, classement, équipement d'un personnage absent --- */
 {
-  const { repartir, classer, rollsDuCompte, ROLLS_DEFAUT, BancAvenir, equipesAidees, tempsCombat, tempsEquipe } = await import("../assets/js/domain/avenir.js");
+  const { repartir, classer, rollsDuCompte, ROLLS_DEFAUT, BancAvenir, equipesAidees, tempsCombat, tempsEquipe, resultat } = await import("../assets/js/domain/avenir.js");
   const eq = (k, m, t) => ({ k, membres: m.split(""), t, l: Array(4).fill({ v: 1, av: Math.exp(t) }), limite: 450 }), id = (x) => x;
   ok("Pulls : la répartition n'emploie personne deux fois", () => {
     const r = repartir([eq(0, "abcd", 1), eq(0, "efgh", 2), eq(1, "abij", 1), eq(1, "klmn", 5)], 2, id);
@@ -839,6 +839,10 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     ok("Pulls : un attaquant d'appoint ne fait pas gagner de points à l'équipe d'un meilleur", () => assert.deepEqual(r.map((y) => [y[0], Math.round(y[1] * 100)]), [["a", g], ["e", g]]));
     ok("Pulls : un attaquant ne compte que sur le nœud où il jouerait, pas là où il est loin des autres", () => assert.deepEqual([a, Math.round(v * 100)], ["e", 10], "nœud 1 (10 %), pas nœud 0 (63 %)"));
   }
+  ok("Pulls : chaque combat garde ses cycles ou ses points", () => {
+    const l = [{ c: 3, p: 100, v: 1 }, { c: 6, p: 300, v: 0 }];
+    assert.deepEqual([resultat("chaos", l), resultat("arbitrage", l).r, resultat("fiction", l).r, resultat("ombre", l).r], [{ r: 4.5, v: 0.5 }, 4.5, 200, 200]);
+  });
   ok("Pulls : écart dans le bruit = même place ; aucun gain = dernier", () => {
     const l = classer({ chaos: { a: { g: 0.1, et: 0.03, aide: [] }, b: { g: 0.09, et: 0.03, aide: [] }, c: { g: 0.02, et: 0.03, aide: [] } } }, ["c", "b", "a"]);
     assert.deepEqual(l.map((x) => [x.id, x.place]), [["a", 1], ["b", 1], ["c", 3]]);
@@ -1023,6 +1027,22 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
       const g = P[k].gameId, m = sql.match(new RegExp(`\\('${k}', '\\{([0-9,]+)\\}', (?:'(\\d+)'|null)`));
       assert.ok(m && m[1].split(",").includes(g) && (m[2] || undefined) === sig[g], `${k} : lancer node tools/signatures.mjs, puis rejouer l'insertion dans la base`);
       assert.ok(P[k].rarete === 4 || Number(g) > 8000 || sig[g], `${k} : cône signature`);
+    }
+  });
+}
+{
+  const { PETITES, petite } = await import("../assets/js/ui/images.js");
+  ok("images : la version réduite couvre toujours la taille affichée, et chaque image a les siennes", () => {
+    const g = "assets/img/jeu/image/character_preview/1001.webp";
+    assert.equal(petite(g, 136), "assets/img/petites/136/jeu/image/character_preview/1001.webp");
+    assert.equal(petite(g, 137), "assets/img/petites/240/jeu/image/character_preview/1001.webp");
+    assert.equal(petite(g, 100, 300), "assets/img/petites/240/jeu/image/character_preview/1001.webp"); // recadrée en hauteur
+    for (const w of [241, 0]) assert.equal(petite(g, w), g);
+    assert.equal(petite("assets/img/accueil.webp", 10), "assets/img/accueil.webp");
+    const img = (d) => new URL(`../assets/img/${d}/`, import.meta.url);
+    for (const [d, [, ...l]] of Object.entries(PETITES)) {
+      const noms = readdirSync(img(d)).filter((f) => f.endsWith(".webp"));
+      for (const w of l) { const la = new Set(readdirSync(img(`petites/${w}/${d}`))); assert.deepEqual(noms.filter((f) => !la.has(f)), [], `${d} en ${w} px : lancer python3 tools/images_petites.py`); }
     }
   });
 }

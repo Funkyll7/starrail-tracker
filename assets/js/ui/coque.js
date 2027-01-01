@@ -35,7 +35,7 @@ export const par = (s) =>
     .filter((x) => x.trim())
     .map((x) => `<p>${esc(x)}</p>`)
     .join("");
-export const img = (src, alt = "", classe = "", tard = false) => `<img${classe ? ` class="${classe}"` : ""} src="${esc(src)}" alt="${esc(alt)}"${tard ? ' loading="lazy"' : ""} decoding="async">`;
+export const img = (src, alt = "", classe = "", tard = false) => `<img${classe ? ` class="${classe}"` : ""} loading="lazy" data-a="${tard ? "t" : ""}" src="${esc(src)}" alt="${esc(alt)}" decoding="async">`;
 
 const CS = getComputedStyle(document.documentElement);
 export const REB = CS.getPropertyValue("--rebond") || "ease-out";
@@ -267,7 +267,7 @@ export const fondu = () => {
 
 /* ---------------------------------- feuille ---------------------------------- */
 let fg = 0;
-const glisse = () => (A.pc ? "100% 0" : "0 100%");
+const glisse = () => (A.pc && !el("dlg").matches(".fen") ? "100% 0" : "0 100%");
 let surFerme = null;
 export const ferme = () => {
   const D = el("dlg");
@@ -288,7 +288,7 @@ export const ferme = () => {
   el("voi").style.pointerEvents = "none";
   x ? (x.onfinish = fin) : fin();
 };
-/** Ouvre la feuille. `h` : HTML d'un écran, ou élément DOM (pages h()). `o` : annule (libellé du bouton du bas), apres (à la fermeture). */
+/** Ouvre la feuille. `h` : HTML d'un écran, ou élément DOM (pages h()). `o` : large, plein (tout l'écran sur ordinateur), cote (sur ordinateur, panneau à droite qui laisse la page utilisable ; les autres feuilles y sont des fenêtres sombres au centre), annule (libellé du bouton du bas), apres (à la fermeture). */
 export const ouvre = (h, o = {}) => {
   const D = el("dlg"),
     deja = D.open && el("voi").style.pointerEvents !== "none";
@@ -303,8 +303,11 @@ export const ouvre = (h, o = {}) => {
     remplir(D.firstChild, h);
   }
   D.classList.toggle("large", !!o.large);
-  el("voi").hidden = false;
-  if (!D.open) D.show();
+  D.classList.toggle("plein", !!o.plein);
+  D.classList.toggle("cote", A.pc && !!o.cote);
+  D.classList.toggle("fen", A.pc && !o.plein && !o.cote);
+  el("voi").hidden = A.pc && !!o.cote;
+  if (!D.open) { D.show(); D.focus({ preventScroll: true }); } // sans cela, le premier réglage prend le contour de sélection dès l'ouverture
   if (!o.garde || !deja) D.scrollTo({ top: 0, behavior: "instant" }); // l'ouverture vise le premier bouton, parfois tout en bas
   pilules(D);
   if (!deja) son("ouvre");

@@ -3,7 +3,7 @@
  * La note reste dans ce navigateur, avec l'empreinte du build noté : un build changé depuis le dit.
  * Classement : seulement pour qui s'inscrit (nuage.js, supabase/classement.sql). Une note part alors dès qu'elle est calculée. La page est dans classement.js.
  */
-import { t, empreinte } from "../core/langue.js";
+import { t, empreinte, EN } from "../core/langue.js";
 import { charger } from "./base.js";
 import { A, ouvre, ferme, esc, te, nb, pct, dit, el, img, bouge } from "./coque.js";
 import { connexion } from "./moncompte.js";
@@ -265,6 +265,9 @@ export function gesteNotes(ctx, d) {
 }
 
 
+/** Note à montrer : à jour, et sa carte déjà ouverte. Sinon null. */
+export const noteVisible = (p) => { const x = notable(p) && !carteEnAttente(p) ? noteDe(p) : null; return x && !x.vieux ? x : null; };
+
 /** Ce que la note dit, en une phrase. */
 function sens(x) {
   if (x.objectifs && !x.epreuve) return x.rang[0] === "S" ? t("Ses statistiques atteignent tous les objectifs du guide.") : t(`Ses statistiques atteignent ${p100(x.objectifs.v)} des objectifs du guide.`);
@@ -286,7 +289,7 @@ export async function envoyer(ctx, persos) {
 }
 /** Photo d'un joueur : personnage choisi, photo Discord ou Google, sinon son initiale (dessous, au cas où l'image ne se charge pas). */
 export const visage = (photo, nom) => `<span class="vis"><s>${esc([...String(nom || "?")][0].toUpperCase())}</s>${photo ? img(/^\d+$/.test(photo) ? urlJeu(`icon/character/${photo}.png`) : photo).replace("<img", '<img referrerpolicy="no-referrer"') : ""}</span>`;
-export const rangEn = (n) => t(n === 1 ? "1er" : `${nb(n)}e`);
+export const rangEn = (n) => EN ? `${nb(n)}${[, "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th"}` : n === 1 ? "1er" : `${nb(n)}e`;
 function blocClassement(ctx, p) {
   const titre = `<h4>${t("Classement")}</h4>`;
   if (!ctx.nuage.configure) return `${titre}<p>${t("Connecte-toi pour te comparer aux autres joueurs de Layrical.")}</p><button class="lien" data-clo>${t("Se connecter")}</button>`;
