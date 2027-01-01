@@ -1,9 +1,9 @@
 /**
  * carte.js — effet de carte holographique au passage de la souris (demande de Funkyll, d'après sa vidéo) :
- * l'image s'incline vers le pointeur et un reflet arc-en-ciel, découpé à sa forme, glisse dessus.
- * Affiches et cônes de lumière de la page Personnages. Souris seulement ; rien si le système demande moins d'animations.
+ * l'image s'incline vers le pointeur ; sur les cônes de lumière, un reflet mat, découpé à leur forme, glisse dessus.
+ * Affiches (inclinaison seule, choix de Funkyll) et cônes de la page Personnages. Souris seulement ; rien si le système demande moins d'animations.
  */
-const CONES = ".con>img,.dc>img,.gri .co>img.im,.bui [data-tb='1']>img";
+const CONES = ".con>img,.dc>img,.gri .co>img.im,.bui [data-tb='1']>img,.aut span>img";
 const calme = matchMedia("(prefers-reduced-motion:reduce)");
 let carte = null, reflet = null, attente = 0, dernier = null;
 
@@ -19,22 +19,26 @@ function visee(e) {
 
 function lacher() {
   if (!carte) return;
-  const r = reflet;
-  carte.style.transform = r.style.transform = "";
-  r.style.opacity = 0;
-  setTimeout(() => r.remove(), 400);
+  carte.style.transform = "";
+  if (reflet) {
+    const r = reflet;
+    r.style.transform = "";
+    r.style.opacity = 0;
+    setTimeout(() => r.remove(), 400);
+  }
   carte = reflet = null;
 }
 
 function prendre(i) {
   lacher();
-  const r = document.createElement("x-reflet"), fond = i.classList.contains("fond");
   i.classList.add("holo");
-  r.style.cssText = `left:${i.offsetLeft}px;top:${i.offsetTop}px;width:${i.offsetWidth}px;height:${i.offsetHeight}px;border-radius:${getComputedStyle(i).borderRadius}`;
-  if (!fond) r.style.setProperty("--m", `url("${i.currentSrc || i.src}")`);
+  carte = i;
+  if (i.classList.contains("fond")) return;
+  const r = reflet = document.createElement("x-reflet");
+  r.style.cssText = `left:${i.offsetLeft}px;top:${i.offsetTop}px;width:${i.offsetWidth}px;height:${i.offsetHeight}px`;
+  r.style.setProperty("--m", `url("${i.currentSrc || i.src}")`);
   i.after(r);
   r.offsetWidth; // départ à opacité 0, sinon pas de fondu
-  carte = i; reflet = r;
 }
 
 function suivre() {
@@ -42,12 +46,11 @@ function suivre() {
   const e = dernier, i = visee(e);
   if (i !== carte) { if (i) prendre(i); else lacher(); }
   if (!carte) return;
-  const b = reflet.parentNode === carte.parentNode ? carte.getBoundingClientRect() : null;
-  if (!b) return lacher();
-  const x = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)), y = Math.min(1, Math.max(0, (e.clientY - b.top) / b.height));
-  const a = carte.classList.contains("fond") ? 5 : 13;
-  carte.style.transform = reflet.style.transform = `perspective(${Math.round(carte.offsetWidth * 2.5)}px) rotateX(${((0.5 - y) * 2 * a).toFixed(2)}deg) rotateY(${((x - 0.5) * 2 * a).toFixed(2)}deg) scale(1.02)`;
-  reflet.style.opacity = carte.classList.contains("fond") ? 0.45 : 0.6;
+  const b = carte.getBoundingClientRect(), x = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)), y = Math.min(1, Math.max(0, (e.clientY - b.top) / b.height)), a = reflet ? 13 : 5;
+  carte.style.transform = `perspective(${Math.round(carte.offsetWidth * 2.5)}px) rotateX(${((0.5 - y) * 2 * a).toFixed(2)}deg) rotateY(${((x - 0.5) * 2 * a).toFixed(2)}deg) scale(1.02)`;
+  if (!reflet) return;
+  reflet.style.transform = carte.style.transform;
+  reflet.style.opacity = 1;
   reflet.style.setProperty("--x", `${(x * 100).toFixed(1)}%`);
   reflet.style.setProperty("--y", `${(y * 100).toFixed(1)}%`);
 }

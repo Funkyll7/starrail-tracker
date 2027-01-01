@@ -3380,6 +3380,12 @@ Sons validés par Funkyll le 2027-01-01 sur une page d'écoute. 31 vrais enregis
 ### 1.266.1 — Lettres de note plus petites sur téléphone
 20 px au lieu de 32 (vignettes) et 30 (cartes ouvertes) ; ordinateur inchangé.
 
+### 1.267.0 : retouches de la page Personnages (01/01/2027, demande de Funkyll)
+
+- Affiches : inclinaison seule au passage de la souris, sans reflet. Cônes : reflet mat, sans tache de lumière ; il s'applique aussi à « Tes autres cônes ».
+- Onglet Cône : S1 à S5 sont des boutons. Simple aperçu du texte de l'effet (`V.sup`, rien n'est enregistré) : doré = possédé, cadre blanc = regardé ; un autre personnage remet la sienne.
+- « Tes autres cônes » : grille à la ligne au lieu d'une bande qui défilait et coupait la dernière case.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
