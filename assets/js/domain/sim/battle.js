@@ -9741,7 +9741,9 @@ function nbMalus(s) {
   if (s.enc && !s.malE && s.enc.slot("boss")) return avecMalusDe(s, s.enc.slot("boss"), () => nbMalus(s));
   const g = s.g;
   let n = s.nbDotsSur("boss");
-  for (const k of MALUS_COMPTES) if (g[k] > 0) n += 1;
+  const lus = s.enc && s.malE ? MALUS_COMPTES_E : null, mal = lus && s.malE.malus; // malus de l'ennemi lus sur place (chemin chaud)
+  if (mal) for (const k of lus.ennemi) if (mal[k] > 0) n += 1;
+  for (const k of lus ? lus.commun : MALUS_COMPTES) if (g[k] > 0) n += 1;
   if (g.swRes && g.swRes.tours > 0) n += 1;
   if (s.malE) n += nbEtatsEnnemi(s.malE);
   if (g.enigmeSib !== undefined) n += 1;
@@ -16166,6 +16168,7 @@ class Rencontre {
  * ennemi désigné, le plus long présent sur le terrain.
  */
 const MALUS_ENNEMI = ["swDef", "bugAtk", "bugDef", "bugVit", "swTous", "swRes", "fletri", "dahVuln", "anaxaDef", "rappaBrk", "murmure", "foxVuln", "mcVuln", "lcSansDef", "lcCerne", "lcYaoVuln", "lent", "prison", "apesanteur", "weltVuln", "fugueDef", "pela", "jq", "jqN", "besot", "fouetAtk", "nerfs", "hysVuln", "michaDef", "guinaiE1", "bsDef", "lukaVuln", "luoE6", "avE2", "embrume", "ratioMalus", "baiserTours", "baiser", "pelaE4", "bulleVide", "affaibli", "ciphVuln", "lienInc", "rinVuln"];
+const MALUS_COMPTES_E = { ennemi: MALUS_COMPTES.filter((k) => MALUS_ENNEMI.includes(k)), commun: MALUS_COMPTES.filter((k) => !MALUS_ENNEMI.includes(k)) };
 /** Absent d'ici : tous les ennemis présents. « cible » : la cible principale ; « touches » : les ennemis touchés par la dernière attaque. */
 const PORTEE_MALUS = { bugAtk: "cible", bugDef: "cible", bugVit: "cible", swTous: "cible", swRes: "cible", lent: "cible", nerfs: "cible", fouetAtk: "cible", lukaVuln: "cible", ratioMalus: "cible", guinaiE1: "cible", baiser: "cible", baiserTours: "cible", pelaE4: "cible", avE2: "touches", bsDef: "touches", fugueDef: "touches", michaDef: "touches", anaxaDef: "touches", rappaBrk: "touches" };
 const MALUS_CUMULS = { jqN: "jq", baiser: "baiserTours" }; // nombre de cumuls : perdu avec la durée qui le porte
@@ -16240,40 +16243,40 @@ function malusCoup(s, e, x) {
   if (we && e.broken && !x.ela && T(we, 3)) x = { ...x, dmg: x.dmg + PJ(we, "a6.valeur", 0.2) }; // Welt d'origine, trace « Châtiment » : DGT +20 % aux ennemis en Rupture
   if (!e.malus && !e.tech && !e.etatsC && !E(s.get("silverwolf"), 2)) return x;
   return avecMalusDe(s, e, () => {
-    const g = s.g;
+    const g = s.g, m = e.malus || {}; // malus de cet ennemi lus sur place, sans passer par s.g (chemin chaud)
     let ign = 0, vuln = 0, pen = 0, dmg = 0, cd = 0;
-    if (g.nerfs > 0) cd += PJ(s.get("aventurine"), "ult.valeur", nv(s.get("aventurine"), 0.15, "Ultra"));
-    if (g.jq > 0 && E(s.get("jiaoqiu"), 1)) dmg += PJ(s.get("jiaoqiu"), "e1.valeur", 0.4);
-    if (g.hysVuln > 0) vuln += PJ(s.get("hysilens"), "comp.valeur", nv(s.get("hysilens"), 0.2, "BPSkill"));
-    if (g.lukaVuln > 0) vuln += PJ(s.get("luka"), "ult.valeur", nv(s.get("luka"), 0.2, "Ultra"));
-    if (g.weltVuln > 0) vuln += 0.12;
-    if (g.dahVuln > 0) vuln += PJ(s.get("dahlia"), "e4.valeur", 0.12);
-    if (g.ciphVuln > 0) vuln += PJ(s.get("cipher"), "e2.valeur", 0.3);
-    if (g.baiser > 0 && g.baiserTours > 0) vuln += PJ(s.get("guinaifen"), "talent.valeur", nv(s.get("guinaifen"), 0.07, "Talent")) * g.baiser;
-    if (g.murmure > 0) vuln += 0.16;
-    if (g.mcVuln > 0) vuln += 0.1;
-    if (g.foxVuln > 0) vuln += PJ(s.get("evanescia"), "a4.valeur", 0.12);
+    if ((m.nerfs || 0) > 0) cd += PJ(s.get("aventurine"), "ult.valeur", nv(s.get("aventurine"), 0.15, "Ultra"));
+    if ((m.jq || 0) > 0 && E(s.get("jiaoqiu"), 1)) dmg += PJ(s.get("jiaoqiu"), "e1.valeur", 0.4);
+    if ((m.hysVuln || 0) > 0) vuln += PJ(s.get("hysilens"), "comp.valeur", nv(s.get("hysilens"), 0.2, "BPSkill"));
+    if ((m.lukaVuln || 0) > 0) vuln += PJ(s.get("luka"), "ult.valeur", nv(s.get("luka"), 0.2, "Ultra"));
+    if ((m.weltVuln || 0) > 0) vuln += 0.12;
+    if ((m.dahVuln || 0) > 0) vuln += PJ(s.get("dahlia"), "e4.valeur", 0.12);
+    if ((m.ciphVuln || 0) > 0) vuln += PJ(s.get("cipher"), "e2.valeur", 0.3);
+    if ((m.baiser || 0) > 0 && (m.baiserTours || 0) > 0) vuln += PJ(s.get("guinaifen"), "talent.valeur", nv(s.get("guinaifen"), 0.07, "Talent")) * (m.baiser || 0);
+    if ((m.murmure || 0) > 0) vuln += 0.16;
+    if ((m.mcVuln || 0) > 0) vuln += 0.1;
+    if ((m.foxVuln || 0) > 0) vuln += PJ(s.get("evanescia"), "a4.valeur", 0.12);
     vuln += s.vulnJiaoqiu();
     if (e.etatsC) { vuln += etatEnnemi(e, "vuln"); ign += etatEnnemi(e, "defBas"); cd += etatEnnemi(e, "cdSubi") + etatEnnemi(e, "cdPorteur", x.owner); }
-    if (g.lcPrint) vuln += g.lcCerne > 0 ? g.lcPrint.v2 : g.lcSansDef > 0 ? g.lcPrint.v1 : 0; // 23029
-    if (g.lcYaoVuln > 0 && x.ela) vuln += g.lcYaoV; // 21064 : comidégâts seulement
-    if (g.fugueDef > 0) ign += PJ(s.get("fugue"), "comp.valeur2", nv(s.get("fugue"), 0.18, "BPSkill"));
-    if (g.michaDef > 0) ign += PJ(s.get("micha"), "e2.valeur", 0.16);
-    if (g.pela > 0) ign += PJ(s.get("pela"), "ult.valeur", nv(s.get("pela"), 0.4, "Ultra"));
-    if (g.bsDef > 0) ign += PJ(s.get("blackswan"), "comp.valeur", nv(s.get("blackswan"), 0.208, "BPSkill"));
-    if (g.apesanteur > 0) { ign += 0.4; if (E(s.get("welt"), 4)) pen += PJ(s.get("welt"), "e4.valeur", 0.3); } // Apesanteur ; E4 renforcé (Rank04) : toutes les RÉS −30 %
+    if (g.lcPrint) vuln += (m.lcCerne || 0) > 0 ? g.lcPrint.v2 : (m.lcSansDef || 0) > 0 ? g.lcPrint.v1 : 0; // 23029
+    if ((m.lcYaoVuln || 0) > 0 && x.ela) vuln += g.lcYaoV; // 21064 : comidégâts seulement
+    if ((m.fugueDef || 0) > 0) ign += PJ(s.get("fugue"), "comp.valeur2", nv(s.get("fugue"), 0.18, "BPSkill"));
+    if ((m.michaDef || 0) > 0) ign += PJ(s.get("micha"), "e2.valeur", 0.16);
+    if ((m.pela || 0) > 0) ign += PJ(s.get("pela"), "ult.valeur", nv(s.get("pela"), 0.4, "Ultra"));
+    if ((m.bsDef || 0) > 0) ign += PJ(s.get("blackswan"), "comp.valeur", nv(s.get("blackswan"), 0.208, "BPSkill"));
+    if ((m.apesanteur || 0) > 0) { ign += 0.4; if (E(s.get("welt"), 4)) pen += PJ(s.get("welt"), "e4.valeur", 0.3); } // Apesanteur ; E4 renforcé (Rank04) : toutes les RÉS −30 %
     { const sw2 = s.get("silverwolf"); if (sw2 && sw2.alive && sw2.renforce && E(sw2, 2)) vuln += PJ(sw2, "e2.valeur", 0.2); } // Rank02_AllDamageTypeTakenRatio : tout ennemi présent
-    if (g.swDef > 0) ign += PJ(s.get("silverwolf"), "ult.valeur", nv(s.get("silverwolf"), 0.45, "Ultra"));
-    if (g.bugDef > 0) ign += PJ(s.get("silverwolf"), "talent.valeur2", nv(s.get("silverwolf"), s.get("silverwolf")?.renforce === false ? 0.08 : 0.12, "Talent"));
-    if (g.fletri > 0) ign += PJ(s.get("dahlia"), "ult.valeur", nv(s.get("dahlia"), 0.18, "Ultra"));
-    if (g.anaxaDef > 0) ign += PJ(s.get("anaxa"), "e1.valeur", 0.16);
+    if ((m.swDef || 0) > 0) ign += PJ(s.get("silverwolf"), "ult.valeur", nv(s.get("silverwolf"), 0.45, "Ultra"));
+    if ((m.bugDef || 0) > 0) ign += PJ(s.get("silverwolf"), "talent.valeur2", nv(s.get("silverwolf"), s.get("silverwolf")?.renforce === false ? 0.08 : 0.12, "Talent"));
+    if ((m.fletri || 0) > 0) ign += PJ(s.get("dahlia"), "ult.valeur", nv(s.get("dahlia"), 0.18, "Ultra"));
+    if ((m.anaxaDef || 0) > 0) ign += PJ(s.get("anaxa"), "e1.valeur", 0.16);
     if (e.tech) { ign += techSomme(s, "def"); vuln += techSomme(s, "vuln", x.elem); }
-    if (g.luoE6 > 0) pen += 0.2;
-    if (g.avE2 > 0) pen += PJ(s.get("aventurine"), "e2.valeur", 0.12);
-    if (g.swTous > 0) pen += g.swTousV || 0.13;
-    if (g.swRes && g.swRes.elem === x.elem) pen += 0.2;
-    if (g.jq > 0 && E(s.get("jiaoqiu"), 6)) pen += 0.03 * (g.jqN || 0);
-    if (g.pelaE4 > 0 && x.elem === "ice") pen += PJ(s.get("pela"), "e4.valeur", 0.12);
+    if ((m.luoE6 || 0) > 0) pen += 0.2;
+    if ((m.avE2 || 0) > 0) pen += PJ(s.get("aventurine"), "e2.valeur", 0.12);
+    if ((m.swTous || 0) > 0) pen += g.swTousV || 0.13;
+    if ((m.swRes || 0) && (m.swRes || 0).elem === x.elem) pen += 0.2;
+    if ((m.jq || 0) > 0 && E(s.get("jiaoqiu"), 6)) pen += 0.03 * ((m.jqN || 0) || 0);
+    if ((m.pelaE4 || 0) > 0 && x.elem === "ice") pen += PJ(s.get("pela"), "e4.valeur", 0.12);
     return { ...x, ign: x.ign + ign, vuln: x.vuln + vuln, pen: x.pen + pen, dmg: x.ela ? x.dmg : x.dmg + dmg, crit: x.crit > 1 ? x.crit + cd : x.crit };
   });
 }
