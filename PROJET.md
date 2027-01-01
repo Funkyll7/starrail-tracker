@@ -3303,6 +3303,7 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 ### 1.258.0 — notes : une équipe qui tombe compte comme sur la page Pulls (01/01/2027)
 - Accord du joueur (01/01/2027). `mesuresDe` (`domain/note.js`) : `tempsEquipe` à la place de `tempsCombat`, sur tous les combats d'une même case. Un essai perdu compte comme un combat plein, 8 au plus.
 - Mesuré sur les mêmes combats, deux comptes, 53 attaquants : 5 lettres changent. Compte du joueur : Castorice S → A, Feixiao SSS → SS. Second compte : Feixiao SSS → S, Himeko D → C, Dr Ratio C → B. Soutiens et soigneurs identiques : l'épreuve ne compte pas de durée.
+- Page Pulls : même règle (`tempsEquipe`, `domain/avenir.js`), 8 essais perdus au plus quel que soit le nombre de combats. `METHODE` passe à 4 : les anciens résultats sont à recalculer.
 - `banc.pareil` : anciens calculs encore valables pour les notes de l'épreuve (`temoin.mjs --epreuve-pareille`). Le site renvoie ces notes au classement sous le nouveau calcul, sans rejouer un combat (`lireClassement`).
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)

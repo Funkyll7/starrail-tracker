@@ -18,7 +18,7 @@ import { role } from "../domain/roles.js";
 
 const MODES = [["chaos", "Mémoire du Chaos"], ["fiction", "Pure fiction"], ["ombre", "Fantômes de l'apocalypse"], ["arbitrage", "Arbitre de l'instable"]];
 const NOMS = Object.fromEntries(MODES), ETAGE = { chaos: 12, fiction: 4, ombre: 4 };
-const CLE = "srt.pulls", METHODE = 3, SAISONS = 4; // METHODE : à augmenter quand le calcul change, pour ne pas mêler deux méthodes ; SAISONS : la saison en cours et les trois d'avant
+const CLE = "srt.pulls", METHODE = 4, SAISONS = 4; // METHODE : à augmenter quand le calcul change, pour ne pas mêler deux méthodes ; SAISONS : la saison en cours et les trois d'avant
 let ctx = null, D = null, R = null, tache = null;
 const V = { f: "tous", plus: false };
 
