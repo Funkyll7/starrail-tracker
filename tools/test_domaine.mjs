@@ -892,6 +892,8 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     assert.equal(err2(D), styles.ruanmei[0].guide.mains.corde === "err", "la corde demandée est celle du guide de l'équipe");
     assert.ok(objectifs({ ...P.aventurine, stats: { ...P.aventurine.stats, cr: 5, cd: 50 } }, P.aventurine, "survie").v >= 0.5);
     assert.deepEqual([1.049, 1.02, 0.986, 0.926, 0.6, 0.59].map((reliques) => rangDe({ reliques })), ["SSS", "SS", "S", "A", "D", "E"]);
+    for (const role of ["soutien", "survie"]) assert.deepEqual([1.05, 1.02, 0.99, 0.94, 0.93, 0.85, 0.84, 0.74, 0.73, 0.62, 0.61].map((reliques) => rangDe({ role, reliques })), ["SSS", "SS", "S", "A", "B", "B", "C", "C", "D", "D", "E"]);
+    assert.equal(rangDe({ role: "attaquant", reliques: 0.93 }), "A");
   });
   ok("note : styles sourcés, une référence par style, la meilleure note gardée", () => {
     for (const [x, l] of Object.entries(styles)) for (const s of l) {

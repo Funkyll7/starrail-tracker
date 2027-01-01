@@ -8,7 +8,7 @@
  *   utiles    améliorations de sous-stats utiles que son panneau montre, au-dessus d'un personnage sans aucune sous-stat (`ref` : celles de la référence, 26 au plus).
  *   objectifs part atteinte des statistiques que le guide demande (objectifs), pour ceux dont l'équipement change à peine la durée d'un combat : soutiens,
  *             soigneurs (Ruan Mei : 96,6 % sans aucune sous-stat, 94,2 % avec dix) et `banc.appoint`, moins d'un quart des DGT de leur équipe (Sampo : 7 %).
- * Rang (demandes du joueur, 31/12/2026 : le % comparé au guide, égaler le guide donne S) : SEUILS, les mêmes pour tous, sur `objectifs` s'il existe, sinon `reliques`.
+ * Rang (demandes du joueur, 31/12/2026 : le % comparé au guide, égaler le guide donne S) : seuilsDe(rôle), sur `objectifs` s'il existe, sinon `reliques`.
  * Catégories du classement (demande du joueur, 31/12/2026), toutes rapportées à la même référence :
  *   e0s0   sans eidolon, le même cône facile à avoir pour tous ;   e0s1   sans eidolon, cône signature S1 ;   e2s1   E2 et cône signature S1 ;
  *   libre  le vrai build. e0s1 et e2s1 demandent d'avoir vraiment le cône, et au moins E2 (categories ; la base le revérifie).
@@ -35,9 +35,12 @@ export const CATS = ["e0s0", "e0s1", "e2s1", "libre"];
 export const STATS = ["atk", "hp", "def", "spd", "cr", "cd", "brk", "elation", "ehr", "res", "err", "heal", "dmg"];
 /** SSS, SS, S, A, B, C, D ; dessous, E. S : le guide, à un point près (la mesure bouge d'autant). SS et SSS : des reliques rares, mais que chacun peut avoir. */
 export const SEUILS = [1.05, 1.02, 0.99, 0.9, 0.8, 0.7, 0.6];
+/** Soutiens et soigneurs (choix du joueur, 01/01/2027) : leurs ensembles et leurs statistiques principales font presque tout, un build moyen y vaut 95 % au lieu de 89 %. De A à D, il en faut donc plus. */
+export const SEUILS_AIDE = [1.05, 1.02, 0.99, 0.94, 0.85, 0.74, 0.62];
+export const seuilsDe = (r) => (["soutien", "survie"].includes(r) ? SEUILS_AIDE : SEUILS);
 export const valeurDe = ({ reliques, epreuve, objectifs: o }) => (o && !epreuve ? o.v : reliques);
 /** Lettre d'une note. Arrondi au point, comme à l'écran : la mesure ne dit pas mieux. */
-export const rangDe = (x) => RANGS[SEUILS.findIndex((s) => Math.round(valeurDe(x) * 100) / 100 >= s)] || "E";
+export const rangDe = (x) => RANGS[seuilsDe(x.role).findIndex((s) => Math.round(valeurDe(x) * 100) / 100 >= s)] || "E";
 
 export const kitDe = (p) => p.kit || kitPour(p);
 /** Saisons du banc → parties à jouer, par mode. `modes` : { chaos, fiction, ombre, arbitrage } (data/modes/*.json). */
@@ -213,7 +216,7 @@ export function finirNote({ role: r, scenes: S, l, style, taches, mesures, stats
   const face = (x, i) => [i, x.moi, x.egal, ...(x.egalNue !== false ? [x.egalNue, x.egal] : [])], notes = l.map((x, i) => contre(...face(x, i))), top = notes.indexOf(Math.max(...notes)), reliques = notes[top], epreuve = !!S[top].danger, deux = axes(...face(l[top], top));
   return {
     role: r, reliques, force: contre(top, l[top].moi, l[top].ref), style: top, styles: S.map((s, i) => ({ ...(s.nom ? { nom: s.nom } : {}), equipe: s.equipe || s.equipes.chaos, v: notes[i] })),
-    utiles, ref: guide, ...(epreuve ? { epreuve } : {}), ...(deux[1] === undefined ? {} : { axes: deux.map(mille) }), ...(o ? { objectifs: o } : {}), rang: rangDe({ reliques, epreuve, objectifs: o }), neufs,
+    utiles, ref: guide, ...(epreuve ? { epreuve } : {}), ...(deux[1] === undefined ? {} : { axes: deux.map(mille) }), ...(o ? { objectifs: o } : {}), rang: rangDe({ role: r, reliques, epreuve, objectifs: o }), neufs,
   };
 }
 

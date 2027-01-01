@@ -13,7 +13,7 @@ import { reveler } from "./revelation.js";
 import { urlJeu } from "./images.js";
 import { donneesCombat } from "./recherche.js";
 import { jouerNote } from "../domain/calcul.js";
-import { preparerNote, finirNote, partiesDuBanc, kitDe, lignesClassement, categories, objectifsDe, valeurDe, CATS, RANGS, SEUILS, rangDe } from "../domain/note.js";
+import { preparerNote, finirNote, partiesDuBanc, kitDe, lignesClassement, categories, objectifsDe, valeurDe, CATS, RANGS, seuilsDe, rangDe } from "../domain/note.js";
 import { aDesStats, kitPour, NOM_KIT } from "../domain/sim/profils.js";
 import { trouverCone, coneParId } from "../domain/sim/catalogue-cones.js";
 import { signature } from "../domain/compte.js";
@@ -33,7 +33,7 @@ export function brancherNotes(c) {
 const notes = () => (compte && compte.data.notesBuild) || {};
 // Arrondi au point : rejouée sur d'autres graines, la mesure bouge d'environ 1 point (Castorice, Luciole).
 /** Ce qu'il faut pour chaque lettre ; la sienne ressort. */
-const echelle = (rang) => `<ul class="ech">${SEUILS.map((s, i) => `<li${RANGS[i] === rang ? ' aria-current="true"' : ""}>${insigne(RANGS[i], RANGS[i])}<b>${p100(s)}</b></li>`).join("")}</ul>`;
+const echelle = ({ rang, role }) => `<ul class="ech">${seuilsDe(role).map((s, i) => `<li${RANGS[i] === rang ? ' aria-current="true"' : ""}>${insigne(RANGS[i], RANGS[i])}<b>${p100(s)}</b></li>`).join("")}</ul>`;
 const valeur = (k, v) => (["hp", "atk", "def", "spd"].includes(k) ? nb(v) : pct(nb(v, 1)));
 const p100 = (v) => pct(Math.round(v * 100));
 
@@ -326,7 +326,7 @@ ${x.epreuve || suite ? `<h4>${t(suite ? "Selon son équipe" : "Son équipe")}</h
 ${obj && x.epreuve ? `<h4>${t("Objectifs du guide, pour t'aider")}</h4>` : ""}${obj ? `<table class="tlt">${x.objectifs.l.map(([k, v, vise]) => `<tr><th scope="row">${t(STATS[k])}</th><td><b>${v == null ? t("non lue") : valeur(k, v)}</b> ${t(`visé ${valeur(k, vise)}`)}</td></tr>`).join("")}</table>` : ""}${conseil((STY[kitDe(p)] || []).find((s) => `${s.equipe}` === `${((x.styles || [])[x.style] || {}).equipe}`))}
 <h4>${t("Sa note en combat")}</h4>
 <table class="tlt">${x.axes ? `<tr><th scope="row">${t("Appui : les DGT de l'équipe")}</th><td><b>${p100(x.axes[0])}</b></td></tr><tr><th scope="row">${t("Survie : la force d'ennemi tenue")}</th><td><b>${p100(x.axes[1])}</b></td></tr>` : ""}<tr><th scope="row">${t("Reliques, niveau et traces")}</th><td><b>${p100(x.reliques)}</b></td></tr><tr><th scope="row">${t("Avec ton cône et tes eidolons")}</th><td><b>${p100(x.force)}</b></td></tr><tr><th scope="row">${t("Améliorations utiles")}</th><td><b>${nb(x.utiles)}</b></td></tr></table>
-<h4>${t(obj && !x.epreuve ? "La lettre selon les objectifs du guide" : "La lettre selon la note des reliques")}</h4>${echelle(x.rang)}
+<h4>${t(obj && !x.epreuve ? "La lettre selon les objectifs du guide" : "La lettre selon la note des reliques")}</h4>${echelle(x)}
 <p class="q">${t("100 % : l'équipement du guide. 50 % ou moins : le même personnage niveau 80, traces débloquées, mais sans aucune relique. Un écart de deux ou trois points n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.")}${x.vieux ? ` <b>${t("Ce build ou le simulateur a changé depuis : relance le calcul.")}</b>` : ""}</p>` : `<p>${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
   const action = ici ? `<p>${t("Calcul en cours. Tu peux continuer à utiliser le site.")}</p><div class="bar"><i data-barre style="width:${tache.part * 100}%"></i></div>`
     : tache && tache.ids.includes(p.id, tache.i + 1) ? `<p>${t("Dans la file : son tour arrive.")}</p>`
@@ -337,7 +337,7 @@ ${obj && x.epreuve ? `<h4>${t("Objectifs du guide, pour t'aider")}</h4>` : ""}${
 <li>${t(epr && x && x.axes ? "Son équipe joue les mêmes combats avec l'équipement du guide, puis avec le tien. Sa note est la moyenne de deux parts. Appui : les DGT de toute l'équipe. Survie : jusqu'à quelle force d'ennemi l'équipe reste debout. Sans aucune relique, il aurait 50 % ou moins." : epr ? "Son équipe joue deux fois le même combat : une fois avec l'équipement du guide, une fois avec le tien. Le site compare les DGT de toute l'équipe : ses bonus et ses propres DGT. Sans aucune relique, il aurait 50 % ou moins." : "Son équipe est la meilleure de la tier list dans chacun des 4 modes. Ses alliés et les ennemis sont les mêmes pour tous les joueurs.")}</li>
 ${epr || STY[kitDe(p)] ? `<li>${t("Ses équipes viennent des guides HoYoLAB et des équipes vraiment jouées (Prydwen). Chacune a sa propre référence.")}</li>` : ""}
 <li>${t("La lettre compare à cône et eidolons égaux. Un joueur qui n'a pas le cône signature n'est donc pas pénalisé.")}</li>
-<li>${t("S : aussi bien que le guide, à un point près. SS et SSS le dépassent. Le barème est le même pour tous.")}</li>
+<li>${t("S : aussi bien que le guide, à un point près. SS et SSS le dépassent.")} ${t("De A à D, il faut un peu plus à un soutien ou à un soigneur : même un équipement moyen lui donne déjà une bonne note.")}</li>
 ${epr ? "" : `<li>${t(obj ? "Aucune équipe essayée ne juge bien son équipement en combat. Sa lettre vient donc des objectifs du guide : la moyenne de ce qu'il en atteint, sans qu'une statistique en trop en rachète une qui manque." : "Pour un attaquant, la note vient de la vitesse de ses combats. Sans aucune relique, il aurait 50 % ou moins.")}</li>`}</ul></details>`, { garde: !!ici || !!x, apres: () => { vu = null; } });
   if (ctx.nuage.configure && !C) lireClassement(ctx).catch(() => { C = { user: ctx.nuage.user.id, erreur: true }; }).then(() => revoir(ctx, p, apres));
 }
