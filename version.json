@@ -1,10 +1,23 @@
 {
-  "version": "1.254.2",
+  "version": "1.255.0",
   "date": "2027-01-01",
   "notes": [
-    "Noter tous mes builds : une fois tes notes prêtes, le site dit clairement que seul le classement continue en arrière-plan, avec son propre avancement."
+    "Page Pulls : le meilleur personnage pour ton compte est calculé sur 16 saisons, en comptant chaque équipe qu'il améliore. Aucun bonus de rôle, et les soigneurs ne sont plus sous-estimés.",
+    "Page Pulls : une équipe qui tombe est comptée avec ses essais perdus. Le premier classement arrive vite, puis il s'affine ; tu peux arrêter et reprendre. Relance ton calcul, la méthode a changé.",
+    "Le menu du haut garde toutes ses pages visibles sur les écrans étroits.",
+    "Simulateur : un combat contre Hoolay ne s'arrête plus par erreur quand la cible de sa condamnation tombe."
   ],
   "historique": [
+    {
+      "version": "1.255.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Pulls : le meilleur personnage pour ton compte est calculé sur 16 saisons, en comptant chaque équipe qu'il améliore. Aucun bonus de rôle, et les soigneurs ne sont plus sous-estimés.",
+        "Page Pulls : une équipe qui tombe est comptée avec ses essais perdus. Le premier classement arrive vite, puis il s'affine ; tu peux arrêter et reprendre. Relance ton calcul, la méthode a changé.",
+        "Le menu du haut garde toutes ses pages visibles sur les écrans étroits.",
+        "Simulateur : un combat contre Hoolay ne s'arrête plus par erreur quand la cible de sa condamnation tombe."
+      ]
+    },
     {
       "version": "1.254.2",
       "date": "2027-01-01",

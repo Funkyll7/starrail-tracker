@@ -3278,6 +3278,14 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 ### 1.254.2 — « Tes notes sont prêtes », le classement continue (01/01/2027)
 - Texte choisi par le joueur. `bande` et `feuilleNotes` (`ui/note.js`) : une fois les notes prêtes, l'avancement ne compte plus que les places au classement (`avancePlaces`).
 
+### 1.255.0 — page Pulls : soigneurs et soutiens à leur juste valeur (01/01/2027, accord de Funkyll)
+- Demande du joueur : trop d'attaquants en tête, soutiens et soigneurs sous-estimés, calcul honnête et sans biais.
+- `avenir.js` : note = moyenne sur 16 saisons (4 modes, saison en cours et trois d'avant) du gain du compte, plus le gain de chaque équipe distincte améliorée × (1 − part des dégâts du personnage, `data/reference/parts.json`, `tools/tierlist/parts.mjs`). Aucun rôle, aucun nombre réglé.
+- `tempsEquipe` : une équipe tombée garde son temps complet au même rythme, plus les essais perdus que ses combats prédisent (plafond 8 × la limite ; 4 ou 12 donnent le même haut de classement). `tempsCombat` reste la règle des notes ; la tier list en ligne n'est pas recalculée. À décider : les aligner (5 lettres sur 27 et 12 rangs sur 99 changeraient).
+- Référence d'un attaquant aidé : 8 combats au moins. Mesuré sur 8 comptes de réglage et 8 de contrôle (`tools/mesure/pulls-duree.mjs`) : sur le contrôle, accord avec l'année suivante 0,36 → 0,43, somme des biais par rôle 1,59 → 1,10 point. Le gain du compte seul prédit aussi bien (0,50 contre 0,48 sur 16 comptes).
+- Places : coupure au plus grand écart de points. Durée, téléphone simulé (2 cœurs de serveur) : 1 min 23 s, puis 26 min pour les bannières.
+- Menu du haut lisible de 1 000 à 1 920 px (`menus.css`). Hoolay : `hlCondamne` plantait si la cible marquée tombait pendant la frappe (`ennemis-propres.js`).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
