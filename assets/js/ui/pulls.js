@@ -6,7 +6,7 @@
 import { t, EN, LOCALE, empreinte, dictionnaire } from "../core/langue.js";
 import { charger, ELEM_JEU, nomPerso } from "./base.js";
 import { urlJeu, urlElement, idPerso } from "./images.js";
-import { A, el, esc, te, nb, pct, img, ouvre, peindre, dit, surClic, surRetour, pilules } from "./coque.js";
+import { A, el, esc, te, nb, pct, img, ouvre, peindre, dit, surClic, surRetour } from "./coque.js";
 import { persosPourCalcul } from "./scenario.js";
 import { equipesDuCompte, forcesMode } from "./simmode.js";
 import { donneesCombat } from "./recherche.js";
@@ -138,12 +138,14 @@ const avance = () => `<b>${p100(tache.part)}</b> ${t(NOMS[tache.mode])} ${tache.
 let kitsVus = null;
 const absentsKits = () => (kitsVus ||= Object.fromEntries(Object.values(equiper({})).map((p) => [p.id, p.gameId])));
 
-function bannieres(miens) {
-  const l = [...D.B.keys()].map((id) => [id, dispo(id)]), g = [["ici", "En ce moment"], ["annonce", "Annoncés"], ["beta", "Version 5.0, bêta : tout peut changer"]];
-  return g.map(([d, n]) => [n, l.filter((x) => x[1] === d).map((x) => x[0])]).filter((x) => x[1].length).map(([n, ids]) => `<section class="pub"><h3>${t(n)}</h3><div class="gri">${ids.map((id) => {
-    const p = D.P[id], e = ELEM_JEU[(p || D.B.get(id)).element], src = p && portrait(id);
-    return `<button data-pb="${id}"><span class="im r5">${src ? img(src) : `<b>${esc(t(D.B.get(id).nom)[0])}</b>`}</span><img class="el" src="${urlElement(e)}" alt=""><span class="no">${nom(id)}</span><small>${miens.has(id) ? `<em>${t("Tu l'as")}</em>` : D.B.get(id).offert ? t("Offerte") : dates(id)}</small></button>`;
-  }).join("")}</div></section>`).join("");
+const grand = (id) => urlJeu(`image/character_portrait_hd/${id}.png`);
+const image = (id, src) => (D.P[id] ? img(src(id)) : `<b class="ini">${esc(t(D.B.get(id).nom)[0])}</b>`);
+const parDispo = (...d) => [...D.B.keys()].filter((id) => d.includes(dispo(id)));
+/** En ce moment puis annoncés : des panneaux à la file, qu'on fait glisser sur téléphone. */
+const bannieres = (miens) => `<div class="bnr">${parDispo("ici").concat(parDispo("annonce")).map((id) => `<button data-pb="${id}"><span class="fo">${image(id, grand)}</span><span class="ti">${miens.has(id) ? `<em>${t("Tu l'as")}</em>` : D.B.get(id).offert ? `<em>${t("Offerte")}</em>` : dispo(id) === "annonce" ? `<em>${t("Annoncé")}</em>` : ""}<b>${nom(id)}</b><small>${D.B.get(id).offert ? "" : dates(id)}</small></span></button>`).join("")}</div>`;
+function aVenir(miens) {
+  const l = parDispo("beta");
+  return l.length ? `<h3>${t("Version 5.0, bêta : tout peut changer")}</h3><p class="q">${t("Montré par HoYoverse pour la 5.0. Date pas encore annoncée.")}</p><div class="gal">${l.map((id) => `<button data-pb="${id}"><span class="im r5">${image(id, portrait)}</span><img class="el" src="${urlElement(ELEM_JEU[(D.P[id] || D.B.get(id)).element])}" alt=""><span class="no"><b>${nom(id)}</b>${miens.has(id) ? `<small>${t("Tu l'as")}</small>` : ""}</span></button>`).join("")}</div>` : "";
 }
 
 const equipes = (x) => Object.values(x.modes).filter((m) => m.g > 0).reduce((n, m) => n + m.noeuds.filter((q) => q.apres.some((y) => y === x.id)).length, 0);
@@ -155,26 +157,26 @@ function pourquoi(x) {
   const att = x.aidees.flatMap(([, eq]) => eq).slice(0, 3).map((id) => te((ctx.compte.personnages[id] || {}).nom || id)), n = equipes(x);
   return `${!x.g ? t(x.note ? "Pas de gain net dans les saisons en cours, mais utile dans celles d'avant" : "Pas de gain net dans tes meilleures équipes") : `${t(n > 1 ? `Dans ${n} de tes meilleures équipes` : "Dans une de tes meilleures équipes")}, ${t(`combats ${p100(x.g)} plus courts aujourd'hui`)}`}${x.aidees.length ? `. ${aidees(x)}${att.length ? ` (${att.join(", ")})` : ""}` : ""}`;
 }
-const ligne = (x, _, l) => { const id = R.kits[x.id]; return `<button data-pp="${x.id}"><b class="pla">${!x.note ? "–" : `${l.some((y) => y !== x && y.place === x.place) ? "=" : ""}${x.place}`}</b>${img(portrait(id), "", `r${D.P[id].rarete}`, true)}<span><b>${nom(id)} ${puce(id)}</b><small>${pourquoi(x)}</small></span><strong>${points(x)}<small>${t("points")}</small>${provisoire(x.id) ? `<small>${t("provisoire")}</small>` : ""}</strong></button>`; };
+const ligne = (x, _, l) => { const id = R.kits[x.id]; return `<button data-pp="${x.id}"><b class="pla">${!x.note ? "–" : `${l.some((y) => y !== x && y.place === x.place) ? "=" : ""}${x.place}`}</b>${img(portrait(id), "", `r${D.P[id].rarete}`, true)}<span><b>${nom(id)} ${puce(id)}</b><small>${pourquoi(x)}</small></span><strong>${points(x)}<small>${t("points")}${provisoire(x.id) ? `<br>${t("provisoire")}` : ""}</small></strong></button>`; };
 
 const tirables = () => Object.keys(R.kits).filter((x) => aTirer(R.kits[x]));
 const faits = () => { const p = tirables(); return classer(R.parMode, Object.keys(R.kits), p.length ? p : undefined).filter((x) => D.P[R.kits[x.id]]); };
+/** Le classement en deux morceaux : les filtres (colonne de gauche sur ordinateur), puis le meilleur choix et la liste. */
 function classement() {
   const tous = faits(), tenu = (x) => { const d = dispo(R.kits[x.id]); return V.f === "tous" || (V.f === "ici" ? d === "ici" : d === "annonce"); };
   const l = tous.filter(tenu), utiles = l.filter((x) => x.note), nuls = l.filter((x) => !x.note), choix = tous.find((x) => x.note && aTirer(R.kits[x.id]));
   const finies = R.fini || tirables().every((x) => Object.values(R.parMode).every((m) => m[x])); // toutes les bannières jouées : la réponse est là
   const exAequo = choix ? tous.filter((x) => x !== choix && x.place === choix.place && aTirer(R.kits[x.id])) : [];
-  const tete = choix ? (() => { const id = R.kits[choix.id]; return `<button class="puh" data-pp="${choix.id}">${img(portrait(id))}<span><small>${t(finies ? "Le meilleur choix, parmi les bannières en cours et annoncées" : "Le meilleur pour l'instant : le calcul n'est pas fini")}</small><b>${nom(id)}</b>${pourquoi(choix)}.${exAequo.length ? ` ${t("Presque à égalité :")} ${exAequo.map((x) => nom(R.kits[x.id])).join(", ")}.` : ""}<small>${dates(id)}</small></span></button>`; })()
+  const tete = choix ? (() => { const id = R.kits[choix.id]; return `<button class="puh" data-pp="${choix.id}">${img(grand(id))}<span><small>${t(finies ? "Le meilleur choix, parmi les bannières en cours et annoncées" : "Le meilleur pour l'instant : le calcul n'est pas fini")}</small><b>${nom(id)}</b><strong>${points(choix)} <small>${t("points")}</small></strong>${pourquoi(choix)}.${exAequo.length ? ` ${t("Presque à égalité :")} ${exAequo.map((x) => nom(R.kits[x.id])).join(", ")}.` : ""}<small>${dates(id)}</small></span></button>`; })()
     : !finies ? "" : `<p class="pun">${t("Aucun personnage en bannière ou annoncé n'améliore tes meilleures équipes. Garde tes sauts !")}</p>`;
   const vieux = R.sig !== signature(), ancien = R.methode !== METHODE;
   const n = tous.length ? Object.keys(tous[0].saisons).length : 0, N = Object.keys(R.parMode).length;
   const etat = R.fini ? "" : `<p class="q"><b>${t(finies ? "Pas encore fini." : "Classement provisoire.")}</b> ${t(finies ? `${tous.length} personnages sur ${Object.keys(R.kits).length}.` : n > 1 ? `${n} saisons calculées sur ${N} : l'ordre peut encore changer.` : `Une saison calculée sur ${N} : l'ordre peut encore changer.`)}</p>`;
-  return `${tete}${etat}
-<div class="ong">${[["tous", "Tous"], ["ici", "En bannière"], ["annonce", "Annoncés"]].map(([k, n]) => `<button data-pf="${k}" aria-pressed="${V.f === k}">${t(n)}</button>`).join("")}</div>
+  return [`<div class="flt"><nav class="cat c3" aria-label="${t("Filtrer")}">${[["tous", "Tous"], ["ici", "En bannière"], ["annonce", "Annoncés"]].map(([k, n]) => `<button data-pf="${k}" aria-pressed="${V.f === k}"><span>${t(n)}</span></button>`).join("")}</nav>
 <p class="q">${t("Les points comptent le temps gagné par ton compte et par chaque équipe améliorée, en moyenne sur les saisons en cours et les trois d'avant. Un = devant le numéro : à égalité, l'écart est trop petit pour les départager.")}</p>
-<div class="lgn pul">${utiles.map(ligne).join("") || `<p class="vid0">${t("Aucun ici n'améliore tes meilleures équipes.")}</p>`}</div>
-${nuls.length ? `<details class="tlx"${V.plus ? " open" : ""}><summary>${t(`${nuls.length} personnages n'améliorent pas tes meilleures équipes, ou trop peu pour le dire`)}</summary><div class="lgn pul">${nuls.map(ligne).join("")}</div></details>` : ""}
-<p class="q">${t(`Calcul du ${new Date(R.date).toLocaleDateString(LOCALE)}.`)} ${ancien ? `<b>${t("La méthode a changé depuis : relance le calcul.")}</b> ` : vieux ? `<b>${t("Tes personnages ont changé depuis : relance le calcul.")}</b> ` : ""}<button class="lien" data-pm>${t("Comment c'est calculé")}</button></p>`;
+<p class="q">${t(`Calcul du ${new Date(R.date).toLocaleDateString(LOCALE)}.`)} ${ancien ? `<b>${t("La méthode a changé depuis : relance le calcul.")}</b> ` : vieux ? `<b>${t("Tes personnages ont changé depuis : relance le calcul.")}</b> ` : ""}<button class="lien" data-pm>${t("Comment c'est calculé")}</button></p></div>`, `<div class="tt">${tete}${etat}</div>
+<div class="lst2"><div class="pul">${utiles.map(ligne).join("") || `<p class="vid0">${t("Aucun ici n'améliore tes meilleures équipes.")}</p>`}</div>
+${nuls.length ? `<details class="tlx"${V.plus ? " open" : ""}><summary>${t(`${nuls.length} personnages n'améliorent pas tes meilleures équipes, ou trop peu pour le dire`)}</summary><div class="pul">${nuls.map(ligne).join("")}</div></details>` : ""}</div>`];
 }
 
 function page() {
@@ -182,16 +184,20 @@ function page() {
   const action = tache ? `<div class="puc"><p data-avance aria-live="off">${avance()}</p><div class="bar"><i style="width:${tache.part * 100}%"></i></div><p class="q">${t("Tu peux changer de page, le calcul continue. Garde le site ouvert. Sur téléphone, garde l'écran allumé : le calcul se met en pause sinon.")}</p><button class="sec" data-ps>${t("Arrêter")}</button></div>`
     : vide ? `<button class="go" data-pi>${t("Importer mes personnages")}</button>`
       : `<button class="${R && !aReprendre() ? "sec" : "go"}" data-pl="${aReprendre() && R.large ? 1 : ""}">${t(aReprendre() ? "Reprendre le calcul" : R ? "Relancer le calcul" : "Calculer pour les bannières")}</button>${aJour() && R.fini && !R.large ? ` <button class="go" data-pl="1">${t("Calculer aussi les autres personnages")}</button>` : ""}`;
-  return `<div class="inf tls pus"><div class="tet"><button class="ret" data-na="base" aria-label="${t("Retour")}">‹</button><h2>${t("Pulls et personnages à venir")}</h2></div>
+  const fait = R && !vide;
+  const [filtres, liste] = fait ? classement() : ["", ""];
+  return `<div class="arc apu"><header><button class="ret" data-na="base" aria-label="${t("Retour")}">‹</button><h2>${t("Pulls et personnages à venir")}</h2></header>
 ${bannieres(miens)}
 <h3 class="put">${t("Qui améliore le plus ton compte ?")}</h3>
-${R && !vide ? "" : `<p class="tli">${t("Le site rejoue tes combats sans puis avec chaque personnage que tu n'as pas, dans les 4 modes, sur les saisons en cours et les trois d'avant. Il compte aussi combien de tes équipes chacun améliorerait.")} ${vide ? "" : t("Les personnages en bannière d'abord, les autres si tu le demandes. Tu peux l'arrêter et le reprendre.")}</p>`}
-${action}${R && !vide ? classement() : ""}
+<div class="plg${tache || !fait || aReprendre() ? " act1" : ""}${fait ? "" : " neuf"}"><div><div class="act">${fait ? "" : `<p class="tli">${t("Le site rejoue tes combats sans puis avec chaque personnage que tu n'as pas, dans les 4 modes, sur les saisons en cours et les trois d'avant. Il compte aussi combien de tes équipes chacun améliorerait.")} ${vide ? "" : t("Les personnages en bannière d'abord, les autres si tu le demandes. Tu peux l'arrêter et le reprendre.")}</p>`}${action}</div>
+${filtres}</div><div>${liste}</div></div>
+${aVenir(miens)}
 <p class="q">${t(`Bannières vérifiées le ${new Date(D.maj).toLocaleDateString(LOCALE)}, heures du serveur Europe.`)}</p></div>`;
 }
 function rendre(doux) {
+  const x = doux ? el("ec").querySelector(".bnr")?.scrollLeft : 0;
   peindre({ html: page(), doux });
-  pilules(el("ec"));
+  if (x) el("ec").querySelector(".bnr").scrollLeft = x;
   const d = el("ec").querySelector(".tlx");
   if (d) d.ontoggle = () => { V.plus = d.open; };
 }
@@ -209,13 +215,17 @@ export async function rendrePulls(c, doux = false) {
 
 /* ---------------------------------- fiches ---------------------------------- */
 
+const haut = (id) => `<div class="tfi t-persos r${(D.P[id] || {}).rarete || 5}">${D.P[id] ? img(grand(id)) : ""}<div><h3>${nom(id)}</h3><p>${puce(id)}</p><p>${dates(id)}</p></div></div>`;
+/** Une case du tableau des saisons : plus elle rapporte, plus elle est dorée. */
+const caseSaison = (v, max) => `<td${v > 0 ? ` style="--i:${Math.round((v / max) * 60) + 8}%"` : ""}>${v === undefined ? "–" : nb(Math.round(v * 100))}</td>`;
+
 const membre = (id) => { const p = ctx.compte.personnages[id], j = p ? idPerso(p) : R.kits[id], q = D.P[j]; return `<span>${img(portrait(j), "", `r${q ? q.rarete : 5}`)}${p ? te(p.nom) : nom(j)}</span>`; };
 function fiche(x) {
   const id = R.kits[x.id], g = Object.entries(x.modes), ref = equiper({ rolls: R.rolls })[x.id];
   const aide = x.aide.slice(0, 6);
-  ouvre(`<div class="dc">${img(portrait(id))}<div><h3>${nom(id)}</h3><p>${puce(id)}</p><p>${dates(id)}</p></div></div>
+  ouvre(`${haut(id)}
 <p class="tlg"><b>${points(x)}</b> ${t("points, en moyenne sur les saisons calculées")}</p>
-${provisoire(x.id) ? `<p class="q"><b>${t("Gain provisoire.")}</b> ${t("Ses compétences viennent de la bêta et peuvent encore changer. Une partie de ses règles est encore approchée.")}</p>` : ""}<h4>${t("Points à chaque saison")}</h4><table class="tlt"><tr><th></th><td>${t("En cours")}</td>${[1, 2, 3].map((n) => `<td>−${n}</td>`).join("")}</tr>${MODES.map(([m, n]) => `<tr><th>${t(n)}</th>${Array.from({ length: SAISONS }, (_, i) => x.saisons[cleSaison(m, i)]).map((v) => `<td>${v === undefined ? "–" : nb(Math.round(v * 100))}</td>`).join("")}</tr>`).join("")}</table>
+${provisoire(x.id) ? `<p class="q"><b>${t("Gain provisoire.")}</b> ${t("Ses compétences viennent de la bêta et peuvent encore changer. Une partie de ses règles est encore approchée.")}</p>` : ""}<h4>${t("Points à chaque saison")}</h4><table class="tlt sai"><tr><th></th><td>${t("En cours")}</td>${[1, 2, 3].map((n) => `<td>−${n}</td>`).join("")}</tr>${MODES.map(([m, n]) => `<tr><th>${t(n)}</th>${Array.from({ length: SAISONS }, (_, i) => x.saisons[cleSaison(m, i)]).map((v) => caseSaison(v, Math.max(...Object.values(x.saisons)))).join("")}</tr>`).join("")}</table>
 <p class="q">${x.g ? t(`Aujourd'hui, tes combats seraient ${p100(x.g)} plus courts en moyenne.`) : t("Pas de gain net dans les saisons en cours.")}</p>
 ${aide.length ? `<h4>${t("Tes attaquants aidés")}</h4><p class="q">${aidees(x)}. ${t("Leur meilleure équipe avec ce personnage, comparée à leur meilleure équipe actuelle, dans le mode où il les aide le plus. Il ne peut jouer que dans une équipe à la fois.")}</p><div class="tlb">${aide.map(([a, v]) => `<div><small>${te((ctx.compte.personnages[a] || {}).nom || a)}</small><i style="--v:${Math.round(v * 100)}%"></i><b>+${p100(v)}</b></div>`).join("")}</div>` : ""}
 ${g.filter(([, y]) => y.g >= 0.005).map(([m, y]) => `<h4>${t(NOMS[m])}</h4>${y.noeuds.map((q, k) => (q.apres.slice().sort().join() === q.avant.slice().sort().join() ? "" : `<p class="q">${t(`Combat ${k + 1} : ${nb(q.tAvant)} de valeur d'action aujourd'hui, ${nb(q.tApres)} avec ce personnage.`)}</p><p class="q">${t("Aujourd'hui")}</p><div class="tle">${q.avant.map(membre).join("")}</div><p class="q">${t(`Avec ${nom(id)}`)}</p><div class="tle">${q.apres.map(membre).join("")}</div>`)).join("")}`).join("")}
@@ -226,7 +236,7 @@ function ficheBanniere(id) {
   const x = k && faits().find((y) => y.id === k);
   if (x) return fiche(x);
   const miens = ctx.compte.listePersos().some((p) => String(idPerso(p) || p.gameId) === id);
-  ouvre(`<div class="dc">${D.P[id] ? img(portrait(id)) : ""}<div><h3>${nom(id)}</h3><p>${puce(id)}</p><p>${dates(id)}</p></div></div><p>${miens ? t("Tu as déjà ce personnage.") : b.type === "beta" ? id === "8011" ? t("Tout le monde l'aura : cette Voie du Pionnier est gratuite.") : t("Lance le calcul pour voir son gain, provisoire tant que la bêta dure.") : t("Lance le calcul pour savoir ce qu'il apporte à ton compte.")}</p><p class="q"><a href="${esc(b.source)}" target="_blank" rel="noopener">${t("Source")}</a></p>`);
+  ouvre(`${haut(id)}<p>${miens ? t("Tu as déjà ce personnage.") : b.type === "beta" ? id === "8011" ? t("Tout le monde l'aura : cette Voie du Pionnier est gratuite.") : t("Lance le calcul pour voir son gain, provisoire tant que la bêta dure.") : t("Lance le calcul pour savoir ce qu'il apporte à ton compte.")}</p><p class="q"><a href="${esc(b.source)}" target="_blank" rel="noopener">${t("Source")}</a></p>`);
 }
 function methode() {
   ouvre(`<h3>${t("Comment c'est calculé")}</h3><ul class="tlm">
