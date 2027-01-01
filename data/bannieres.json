@@ -1,0 +1,99 @@
+{
+ "maj": "2026-12-30",
+ "source": "Annonces officielles de HoYoverse. Heures du serveur Europe.",
+ "liste": [
+  {
+   "id": "1514",
+   "debut": "2026-12-23T04:00:00+01:00",
+   "fin": "2027-02-01T03:59:00+08:00",
+   "type": "nouveau",
+   "source": "https://www.hoyolab.com/article/47904098"
+  },
+  {
+   "id": "1515",
+   "debut": "2026-12-23T04:00:00+01:00",
+   "fin": "2027-02-01T03:59:00+08:00",
+   "type": "nouveau",
+   "offert": "Offerte : connecte-toi au jeu avant la fin de la 5.0 pour la recevoir.",
+   "source": "https://www.hoyolab.com/article/47911800"
+  },
+  {
+   "id": "1512",
+   "debut": "2026-12-23T04:00:00+01:00",
+   "fin": "2027-01-13T11:59:00+01:00",
+   "type": "retour",
+   "source": "https://www.hoyolab.com/article/47904098"
+  },
+  {
+   "id": "1513",
+   "debut": "2027-01-13T12:00:00+01:00",
+   "fin": "2027-02-01T03:59:00+08:00",
+   "type": "retour",
+   "source": "https://www.hoyoverse.com/en-us/news/168416"
+  },
+  {
+   "id": "1508",
+   "debut": "2026-07-24T04:00:00+01:00",
+   "fin": null,
+   "type": "collab",
+   "source": "https://www.prydwen.gg/star-rail/banners"
+  },
+  {
+   "id": "1509",
+   "debut": "2026-07-24T04:00:00+01:00",
+   "fin": null,
+   "type": "collab",
+   "source": "https://www.prydwen.gg/star-rail/banners"
+  },
+  {
+   "id": "1014",
+   "debut": "2025-07-11T04:00:00+01:00",
+   "fin": null,
+   "type": "collab",
+   "source": "https://www.prydwen.gg/star-rail/banners"
+  },
+  {
+   "id": "1015",
+   "debut": "2025-07-11T04:00:00+01:00",
+   "fin": null,
+   "type": "collab",
+   "source": "https://www.prydwen.gg/star-rail/banners"
+  },
+  {
+   "id": "1601",
+   "nom": "Luciole • Luminescence",
+   "element": "Fire",
+   "debut": null,
+   "fin": null,
+   "type": "beta",
+   "source": "https://hoyobuild.com/en/hsr/news/version-5-0-character-preview-firefly-afterflare-hearthlorn-trailblazer-finality"
+  },
+  {
+   "id": "1602",
+   "nom": "Apatris",
+   "element": "Physical",
+   "debut": null,
+   "fin": null,
+   "type": "beta",
+   "source": "https://hoyobuild.com/en/hsr/news/version-5-0-character-preview-firefly-afterflare-hearthlorn-trailblazer-finality"
+  },
+  {
+   "id": "8011",
+   "nom": "Pionnier (La Finalité)",
+   "element": "Wind",
+   "debut": null,
+   "fin": null,
+   "type": "beta",
+   "source": "https://www.hoyolab.com/article/47767188"
+  }
+ ],
+ "permanents": [
+  "1003",
+  "1004",
+  "1101",
+  "1104",
+  "1107",
+  "1209",
+  "1211"
+ ]
+}

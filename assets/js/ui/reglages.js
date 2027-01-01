@@ -2,11 +2,10 @@
  * reglages.js — outils de la page Compte : étoiles HoYoLAB, version du site, extension, calage du boss (admin).
  */
 
-import { h, vider, toast, nb } from "../core/dom.js";
+import { h, vider, toast } from "../core/dom.js";
 import { APP_VERSION } from "../config.js";
 import { miseAJour, comparerVersions, notesEntre } from "../core/maj.js";
 import { listeNotes } from "./maj.js";
-import { BUFFS } from "./commun.js";
 import { etoilesDepuisHoyolab } from "../domain/performances.js";
 import { voiesDesRecords, completerVoies } from "../domain/hoyolab.js";
 import { t as trad } from "../core/langue.js";
@@ -107,17 +106,12 @@ export function demanderExtension(msg) {
   });
 }
 
-/** Boss simulé et runs réelles : réservé au compte admin. */
+/** Boss simulé : réservé au compte admin. */
 export function carteBoss({ boss }) {
   return h("section", { class: "carte carte-large" },
     h("h2", {}, `Boss simulé : ${boss.boss}`),
     h("p", { class: "aide" }, `${boss.mode} · ${boss.cycle} · Nœud ${boss.noeud}, difficulté ${boss.difficulte}. Score : ${boss.score.formule}.`),
     h("details", {}, h("summary", {}, "Mécaniques modélisées"), h("ul", {}, boss.mecaniques.map((m) => h("li", {}, m)))),
-    h("h3", {}, "Calage sur tes runs réelles"),
-    h("p", { class: "aide" }, boss.calage.note),
-    h("div", { class: "table-defile" },
-      h("table", { class: "table" },
-        h("thead", {}, h("tr", {}, ["Date", "Équipe", "Bonus", "Score", "AV", "Note"].map((t) => h("th", {}, t)))),
-        h("tbody", {}, boss.runsReelles.map((r) =>
-          h("tr", {}, h("td", {}, r.date), h("td", {}, r.equipe.join(" · ")), h("td", {}, BUFFS[r.buff]), h("td", {}, nb(r.score)), h("td", {}, nb(r.av)), h("td", {}, r.note || "")))))));
+    h("h3", {}, "Calage"),
+    h("p", { class: "aide" }, boss.calage.note));
 }

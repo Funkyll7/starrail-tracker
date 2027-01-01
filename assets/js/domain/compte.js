@@ -15,6 +15,7 @@
 import { sessionProbable } from "./nuage.js";
 import { CONFIG } from "../config.js";
 import { maintenant } from "../core/dom.js";
+import { empreinte } from "../core/langue.js";
 import { VOIE_KIT } from "./sim/catalogue-cones.js";
 import { kitPour, nomOfficiel } from "./sim/profils.js";
 import { avecPretes, estBeta, poserBeta } from "./beta.js";
@@ -27,7 +28,6 @@ function avecVoie(p) {
 }
 
 const CLE_BASE_VIDE = "srt.base-vide-1";
-const UID_FUNKYLL = "716650153";
 
 export const VIDE = () => ({
   version: 1,
@@ -51,6 +51,15 @@ export function unionVoeux(...listes) {
   const m = new Map();
   for (const l of listes) for (const v of l || []) if (v && v.id && !m.has(String(v.id))) m.set(String(v.id), v);
   return [...m.values()].sort((x, y) => (String(y.id).length - String(x.id).length) || (String(y.id) > String(x.id) ? 1 : -1));
+}
+
+/**
+ * Ce qui compte dans la note d'un build : tout le personnage, sauf ses notes, ses dates, ses autres builds, et son nom et sa Voie (complétés à la lecture).
+ * Clés triées : la base les range autrement, et la même fiche doit donner la même signature sur tous les appareils.
+ */
+export function signature(p) {
+  const { builds, buildChoisi, notes, maj, exMaj, source, nom, voie, ...x } = p;
+  return empreinte(JSON.stringify(x, (_, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort((a, b) => (a[0] < b[0] ? -1 : 1))) : v)));
 }
 
 /** Fusion entité par entité, la date `maj` la plus récente l'emporte. */
@@ -98,6 +107,13 @@ export function fusionner(a, b) {
       if (e.exMaj) out.personnages[id].exMaj = e.exMaj; else delete out.personnages[id].exMaj;
     }
   }
+  // Notes des builds : celle du personnage tel qu'il est après la fusion ; à égalité, la plus récente.
+  for (const id of new Set([...Object.keys(a.notesBuild || {}), ...Object.keys(b.notesBuild || {})])) {
+    const x = (a.notesBuild || {})[id], y = (b.notesBuild || {})[id], p = out.personnages[id];
+    if (!p || p.supprime) continue;
+    const sig = signature(p), juste = [x, y].filter((n) => n && n.sig === sig);
+    (out.notesBuild ||= {})[id] = structuredClone(juste.length === 1 ? juste[0] : x && y ? plusRecent(x, y) : x || y);
+  }
   for (const coll of ["equipes", "runs"]) {
     const m = new Map();
     for (const e of [...(a[coll] || []), ...(b[coll] || [])]) {
@@ -141,13 +157,13 @@ export class Compte {
   /** Charge le cache local, puis le fichier du site, et fusionne. */
   async charger() {
     let local = lireLocal();
-    // 1.93.0 : plus de compte par défaut. data/compte.json (le compte de Funkyll) n'est plus chargé ; chacun part
-    // d'un compte vide et retrouve le sien en se connectant (Supabase). Une fois : la copie du compte de Funkyll
-    // gardée chez un visiteur non connecté est effacée (le vrai compte de Funkyll est dans son compte en ligne).
+    // 1.93.0 : plus de compte par défaut. le compte du dépôt n'est plus chargé ; chacun part
+    // d'un compte vide et retrouve le sien en se connectant (Supabase). Une fois : la copie de ce compte
+    // gardée chez un visiteur non connecté est effacée ; on la reconnaît à ses fiches relevées sur captures (aucun import n'en crée).
     try {
       if (!localStorage.getItem(CLE_BASE_VIDE)) {
         localStorage.setItem(CLE_BASE_VIDE, "1");
-        if (local && local.joueur && String(local.joueur.uid) === UID_FUNKYLL && !sessionProbable()) {
+        if (local && Object.values(local.personnages || {}).some((p) => p.source === "captures") && !sessionProbable()) {
           local = null;
           ecrireSale(false);
         }
@@ -286,6 +302,15 @@ export class Compte {
     const p = this.data.personnages[id];
     this.data.personnages[id] = { id, nom: p ? p.nom : id, supprime: true, maj: maintenant() };
     this.modifier(`suppression ${p ? p.nom : id}`);
+  }
+
+  /** Note d'un build calculée ici. Rien n'est redessiné ni envoyé à chaque note : l'envoi part à la fin de la file, ou quand la page est quittée. */
+  enregistrerNote(id, note) {
+    this.data.notesBuild = { ...this.data.notesBuild, [id]: { ...note, maj: maintenant() } };
+    this.data.maj = maintenant();
+    this.sale = true;
+    ecrireSale(true);
+    this.enregistrerLocal();
   }
 
   /** Import en lot (UID) : une seule écriture, un seul commit. */

@@ -22,9 +22,9 @@ const LIMITES = {
   perso: "Noms français provisoires. Dans la simulation, les DGT de contre-rupture et le choix du meneur sont estimés : le jeu ne publie pas leur règle.",
   objet: "Nom et effet provisoires.",
   inactif: "Son effet n'est pas encore simulé.",
-  ennemi: "Nom français provisoire, capacités en anglais. Dans la simulation, il n'inflige pas de DGT et ses états spéciaux ne sont pas tous joués.",
-  saison: "Résultats trop favorables : les nouveaux ennemis n'infligent pas de DGT.",
-  etage: "Leurs DGT ne sont pas publiés et leurs états spéciaux ne sont pas tous joués. Luocha, Lingsha, Le Fossoyeur et Rappa jouent sans leurs changements de la 5.0.",
+  ennemi: "Nom français provisoire, capacités en anglais. Ses DGT sont estimés, car ils ne sont pas publiés, et ses états spéciaux ne sont pas tous joués.",
+  saison: "Résultats approchés : les DGT des nouveaux ennemis sont estimés.",
+  etage: "Leurs vraies valeurs ne sont pas publiées et leurs états spéciaux ne sont pas tous joués. Luocha, Lingsha, Le Fossoyeur et Rappa jouent sans leurs changements de la 5.0.",
 };
 export const limiteBeta = (x, ...quoi) => (x && x.beta ? `<p class="q">${quoi.filter(Boolean).map((k) => t(LIMITES[k])).join(" ")}</p>` : "");
 export const par = (s) =>
@@ -303,7 +303,7 @@ export const ouvre = (h, o = {}) => {
   D.classList.toggle("large", !!o.large);
   el("voi").hidden = false;
   if (!D.open) D.show();
-  if (!o.garde) D.scrollTop = 0;
+  if (!o.garde || !deja) D.scrollTo({ top: 0, behavior: "instant" }); // l'ouverture vise le premier bouton, parfois tout en bas
   pilules(D);
   if (deja) [...D.firstChild.children].forEach((x) => x.matches(".fer,.ong") || bouge(x, [{ opacity: 0.2 }, { opacity: 1 }], { duration: 220 }));
   else {

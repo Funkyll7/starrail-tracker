@@ -5,3 +5,8 @@ __pycache__/
 Thumbs.db
 dist/
 graphify-out/
+
+# Vrais comptes et vrais records : jamais dans le dépôt (public).
+prive/
+data/compte.json
+data/import/

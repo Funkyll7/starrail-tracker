@@ -13,6 +13,7 @@ import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
 import { SURVIE, meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference, gagneNote, bilanEssais, meilleureFacon, reglerMain, seJoueALaMain, departsDivers, scoreEtage, candidatDe } from "./sim/modes.js";
 
+import { BancAvenir } from "./avenir.js";
 import { guideUtile, appliquerBuild } from "./sim/builds.js";
 import { explorer, valeurCombat } from "./sim/exploration.js";
 
@@ -280,7 +281,7 @@ function departsMode(propre, ids) {
 export async function explorerMode(pool, propre, parties, { essais, fin, graine = 1, lot = 48, surMieux = () => {}, auto = null }) {
   const { mode, saison, niv, difficulte, personnages, DATA } = propre;
   const ids = [...new Set(vivier(personnages, propre.exclus || [], { voies: true }))];
-  if (!auto) await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, DATA } }))); // une fois par cœur
+  if (!auto) await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, nouveaux: propre.nouveaux, DATA } }))); // une fois par cœur
   const objectifs = objectifsEtage(mode, parties), cyclesMax = parties[0].niv.cycles || 0;
   const deps = departsMode(propre, ids), acquis = DATA.synergies && DATA.synergies[mode];
   // Répertoire : les bonnes équipes déjà connues de cet étage, puis celles des autres étages du mode ; elles sont jouées avec les builds du compte.
@@ -481,7 +482,7 @@ async function centEssais(pool, propre, res, parties, objectifs, cyclesMax, prog
     res.equipes.forEach((equipe, k) => choix(mains[k]).forEach((main) => { taches.push({ type: "mode-rejouer", data: { tache: { k, equipe, deb, n: PAS, main } } }); noms.push(fait(k, main)); }));
   }
   progres({ etape: "100 combats", fait: 0, total: taches.length });
-  await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, DATA } }))); // une fois par cœur
+  await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, nouveaux: propre.nouveaux, DATA } }))); // une fois par cœur
   const l = await executerSur(pool, taches, (f, t) => progres({ etape: "100 combats", fait: f, total: t }));
   const bilanDe = (qui) => bilanEssais(mode, objectifs, res.equipes.map((_, k) => { const n = fait(k, mains[k].filter((id) => qui.includes(id))); return l.filter((x, i) => noms[i] === n).flat(); }), cyclesMax);
   const bilan = bilanDe([]), tous = [...new Set(mains.flat())].sort();
@@ -626,3 +627,76 @@ function apercuSansDoublon(vus, objectifs, cyclesMax) {
   };
 }
 
+/**
+ * Page Pulls : chaque personnage que le joueur n'a pas, essayé dans son compte, mode par mode (avenir.js).
+ * `modes` : [{ cle (cleSaison), mode, saison, niv, difficulte, forces }] ; `nouveaux` : { id: personnage équipé }.
+ * `priorites` : ids joués en premier (personnages en bannière).
+ * `memoire` : { lire(cle), garder(cle, valeur) }, équipes du compte gardées pour une reprise. `progres({ part, mode, saison, id, parMode })` : avancement (0 à 1) et personnages déjà faits. Rend { clé: { id: { g, et, noeuds, aide } } }.
+ */
+export async function chercherPulls({ modes, personnages, nouveaux, attaquants, DATA, equipesRef, synergies, signal, deja = {}, priorites = [], memoire = null, parts = {} }, progres = () => {}) {
+  const coeurs = (typeof navigator !== "undefined" && navigator.hardwareConcurrency) || 2, ids = Object.keys(nouveaux), parMode = { ...deja };
+  const pool = Array.from({ length: Math.max(1, Math.min(12, coeurs)) }, ouvrier), persos = { ...personnages, ...nouveaux }, donnees = { ...DATA, synergies };
+  let arreter;
+  const arret = new Promise((_, ko) => { arreter = () => ko(new DOMException("Recherche annulée", "AbortError")); });
+  arret.catch(() => {});
+  if (signal) { if (signal.aborted) arreter(); signal.addEventListener("abort", arreter, { once: true }); }
+  const attendre = (p) => Promise.race([p, arret]);
+  try {
+    const miens = vivier(personnages, [], { voies: true }), bancs = new Map(), COUT_BASE = 6; // équipes du compte à une saison : autant de combats que six personnages essayés (mesuré sur 16 saisons)
+    const jouables = modes.map((m) => ({ ...m, parties: moitiesDe(m.mode, m.saison, m.niv, m.difficulte) })).filter((m) => new Set(vivier(personnages)).size >= 4 * m.parties.length); // trop peu de personnages : mode sauté
+    for (const m of jouables) parMode[m.cle] ||= {};
+    // Les prioritaires saison par saison : premier classement après les saisons en cours, puis il s'affine. Les autres un par un : chaque ligne arrive complète.
+    const autres = ids.filter((X) => !priorites.includes(X));
+    const plan = [...jouables.flatMap((m) => priorites.map((X) => ({ m, X }))), ...autres.flatMap((X) => jouables.map((m) => ({ m, X })))].filter(({ m, X }) => nouveaux[X] && !parMode[m.cle][X]);
+    const total = plan.length + COUT_BASE * new Set(plan.map((x) => x.m)).size;
+    let fait = 0, charge = null; // charge : saison que les cœurs ont en mémoire
+    const preparer = async (m) => {
+      const garde = memoire && (await memoire.lire(m.cle)), avance = (x) => progres({ part: (fait + x * COUT_BASE) / total, mode: m.mode, saison: m.saison.id, id: null, parMode });
+      avance(0);
+      const propre = { ...m, personnages, nouveaux, equipesRef: { compte: m.equipes || [], ...equipesRef }, DATA: donnees };
+      const vus = garde ? garde.vus : (await attendre(explorerMode(pool, propre, m.parties, { essais: Math.max(900, ESSAIS_PAR_NOEUD[m.mode] * m.parties.length), fin: Date.now() + BUDGET_MODE_MS, surMieux: (_, part) => avance(part * 0.7) }))).vus;
+      if (!garde) charge = m;
+      const jouer = async (t) => {
+        if (charge !== m) {
+          const { mode, saison, niv, difficulte } = m;
+          await attendre(executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, nouveaux, DATA: charge ? undefined : donnees } }))));
+          charge = m;
+        }
+        return attendre(executerSur(pool, t.map((x) => ({ type: "mode-eval", data: { ...x, avec: x.membres.find((y) => nouveaux[y]) || null } }))));
+      };
+      const banc = new BancAvenir({ mode: m.mode, nb: m.parties.length, vus, jouer, personne: (id) => personneDe(persos[id]) });
+      if (garde) banc.attaquants = garde.attaquants;
+      else {
+        await banc.preparer(attaquants);
+        if (memoire) await memoire.garder(m.cle, { vus: banc.sans.map(({ k, membres, l, choix, limite }) => ({ k, membres, l, choix, limite })), attaquants: banc.attaquants });
+      }
+      fait += COUT_BASE;
+      return { banc, rang: miens.map((x) => ({ membres: [x], note: (m.forces || {})[x] ?? 0.4 })) };
+    };
+    for (const { m, X } of plan) {
+      if (!bancs.has(m)) bancs.set(m, await preparer(m));
+      const { banc, rang } = bancs.get(m);
+      progres({ part: fait / total, mode: m.mode, saison: m.saison.id, id: X, parMode });
+      await banc.trier(X, { refs: amorcesReference(equipesRef, [...miens, X], rang).filter((e) => e.includes(X)).slice(0, 16) });
+      await banc.approfondir(X); // pour tous : à l'essai, Himeko • Nova passait de 0 après le tri à 10 % ensuite (Fantômes 3023)
+      parMode[m.cle][X] = { ...((await banc.gain(X)) || { g: 0, et: 0, noeuds: [] }), aide: await banc.aide(X), part: parts[X] ?? (await banc.part(X)) };
+      banc.avec.delete(X);
+      fait += 1;
+      progres({ parMode, fini: true }); // gardé tout de suite : un arrêt ne perd que le personnage en cours
+    }
+    return parMode;
+  } finally {
+    for (const w of pool) w.terminate();
+  }
+}
+
+/** Note d'un build (note.js) : joue les combats `taches` et rend leurs résultats dans l'ordre. `surUne(part)` : avancement, de 0 à 1. `arret` (AbortSignal) : coupe tout. */
+export async function jouerNote(taches, DATA, surUne = () => {}, arret = null) {
+  const coeurs = (typeof navigator !== "undefined" && navigator.hardwareConcurrency) || 2, pool = Array.from({ length: Math.max(1, Math.min(8, coeurs - 1)) }, ouvrier);
+  try {
+    const jeu = executerSur(pool, taches.map((data) => ({ type: "note", data: { ...data, DATA } })), (fait, total) => surUne(fait / total));
+    return await (arret ? Promise.race([jeu, new Promise((_, ko) => { arret.addEventListener("abort", () => ko(new Error("arrêt")), { once: true }); })]) : jeu);
+  } finally {
+    for (const w of pool) w.terminate();
+  }
+}

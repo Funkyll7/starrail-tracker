@@ -19,6 +19,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { compteExemple } from "./compte-exemple.mjs";
 import { TRACES_JEU } from "../assets/js/domain/sim/traces-jeu.js";
 import { GUIDES_JEU } from "../assets/js/domain/sim/guides-jeu.js";
 import { CAVERNES, PLANAIRES, trouverCaverne, trouverPlanaire, statsConfig, configVersSets, TYPES_2P } from "../assets/js/domain/sim/sets.js";
@@ -30,7 +31,7 @@ const HOYOLAB = lire("data/reference/guides-hoyolab.json");
 const PALIER = "3"; // « Avancé »
 const PERSOS = Object.values(lire("data/reference/persos.json").persos);
 const CONES = Object.values(lire("data/reference/cones.json").cones);
-const compte = lire("data/compte.json").personnages;
+const compte = compteExemple().personnages; // clés du site → persos du jeu
 
 const ELEM = { Ice: "ice", Wind: "wind", Fire: "fire", Imaginary: "imag", Thunder: "lightning", Quantum: "quantum", Physical: "phys" };
 // Stats principales 5★ niveau +15.

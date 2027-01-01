@@ -1,5 +1,6 @@
 /**
  * sync.js — écrire data/compte.json directement dans le dépôt GitHub.
+ * NE PLUS BRANCHER : le dépôt est public et ne doit contenir aucun compte (retiré en 1.93.0, gardé pour mémoire).
  *
  * Même principe que Funkylldex : le site reste 100 % statique, c'est le
  * navigateur qui parle à l'API GitHub avec un jeton à portée réduite (droit
@@ -179,28 +180,6 @@ export class GitHubSync {
     }
   }
 
-  /* ------------------------- import UID via Actions ------------------------- */
-
-  /** Lance le workflow « Import UID » (le jeton doit avoir le droit Actions: write). */
-  async lancerImport(uid) {
-    const { owner, repo, branch, workflowImport } = this.repo;
-    await this.appel(`${API}/repos/${owner}/${repo}/actions/workflows/${workflowImport}/dispatches`, {
-      method: "POST",
-      body: JSON.stringify({ ref: branch, inputs: { uid: String(uid) } }),
-    });
-  }
-
-  /** Relit data/import/mihomo-{uid}.json (par l'API si jeton, sinon par le site). */
-  async lireImport(uid) {
-    const chemin = `data/import/mihomo-${uid}.json`;
-    if (this.configure) {
-      const data = await this.appel(`${this.url(chemin)}?ref=${encodeURIComponent(this.repo.branch)}`, { cache: "no-store" });
-      return { json: JSON.parse(decoder(data.content)), date: null };
-    }
-    const r = await fetch(chemin, { cache: "no-cache" });
-    if (!r.ok) throw new Error("Aucun import GitHub pour cet UID (lance d'abord le workflow).");
-    return { json: await r.json(), date: r.headers.get("last-modified") };
-  }
 }
 
 /* --------------------------------- outils -------------------------------- */

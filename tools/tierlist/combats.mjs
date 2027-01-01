@@ -4,6 +4,7 @@
  * Note : le TEMPS (valeur d'action) qu'il faut à l'équipe pour finir le combat ; plus c'est court, mieux c'est. C'est la même échelle dans les quatre modes :
  *   combat gagné            → AV de la victoire (Fiction pure : AV à laquelle les 40 000 points sont atteints) ;
  *   combat pas fini         → temps prolongé au même rythme (limite / part des PV retirés, ou limite × 40 000 / points).
+ *   équipe tombée           → un combat entier au même rythme, plus les essais perdus avant de réussir (même règle que la page Pulls : tempsEquipe).
  * Une équipe se note par la moyenne géométrique sur tous les combats : un seul boss très défavorable ne décide pas de tout.
  */
 import { compteReference, D } from "./reference.mjs";
@@ -11,6 +12,7 @@ import { definirGlobaux } from "../../assets/js/domain/sim/battle.js";
 import { moitiesDe, evaluerEquipe } from "../../assets/js/domain/sim/modes.js";
 import { globauxDuCompte } from "../../assets/js/domain/sim/profils.js";
 import { personneDe } from "../../assets/js/domain/groupes.js";
+import { tempsEquipe } from "../../assets/js/domain/avenir.js";
 
 /**
  * Versions du jeu classées : dans chaque mode, la saison en cours et la précédente (dernier étage, difficulté normale), avec les personnages sortis.
@@ -42,11 +44,6 @@ export function terrain(mode) {
   });
 }
 
-export function temps(mode, x, limite) {
-  const fin = x.coupe ? x.av : limite;
-  if (mode === "fiction") return x.p >= POINTS_MAX ? x.av : (fin * POINTS_MAX) / Math.max(800, x.p);
-  return x.v ? x.av : Math.min(8 * limite, fin / Math.max(0.03, Math.min(0.99, x.pr)));
-}
 export const moy = (l) => l.reduce((a, b) => a + b, 0) / l.length;
 export const geo = (l) => Math.exp(moy(l.map(Math.log)));
 
@@ -64,12 +61,12 @@ export class Banc {
   personne(id) { return personneDe(this.P[id]); }
   valide(m) { return new Set(m.map((x) => this.personne(x))).size === m.length; }
   /** `n` combats sur le nœud k → { t: [temps], l, choix }. `cible` : temps au-delà duquel le combat peut s'arrêter. */
-  jouer(m, k, { deb = 0, n = 1, choix = null, cible = Infinity } = {}) {
+  jouer(m, k, { deb = 0, n = 1, choix = null, cible = Infinity, part = null } = {}) {
     definirGlobaux(globauxDuCompte(Object.fromEntries(m.map((x) => [x, this.P[x]])))); // effets de compte (Cocon lunaire…) : seulement avec leur perso dans l'équipe
     this.combats += n;
-    const f = this.mode === "fiction", r = evaluerEquipe(this.args, { k, membres: m, deb, n, choix, coupe: !Number.isFinite(cible) || (f && !(this.lim && this.lim[k])) ? Infinity : f ? Math.min(POINTS_MAX, (this.lim[k] * POINTS_MAX) / cible) : cible });
+    const f = this.mode === "fiction", r = evaluerEquipe(this.args, { k, membres: m, deb, n, choix, part, coupe: !Number.isFinite(cible) || (f && !(this.lim && this.lim[k])) ? Infinity : f ? Math.min(POINTS_MAX, (this.lim[k] * POINTS_MAX) / cible) : cible });
     (this.lim ||= [])[k] = r.limite;
-    return { t: r.l.map((x) => temps(this.mode, x, r.limite)), l: r.l, choix: r.choix };
+    return { t: tempsEquipe(this.mode, r.l, r.limite), l: r.l, choix: r.choix, part: r.part };
   }
   /** Première équipe : apprend la limite et la meilleure bénédiction de chaque nœud. */
   note(m, noeuds = this.noeuds.map((_, k) => k), o = {}) {

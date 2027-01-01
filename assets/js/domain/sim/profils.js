@@ -165,8 +165,8 @@ export function baseDe(perso, stat) {
   return { v: panneau * 0.45, estimee: true };
 }
 
-/** Points « plats » d'une stat (pièce principale + sous-stats), pour isoler la part en %. */
-function plat(perso, stat) {
+/** Points « plats » d'une stat (pièce principale + sous-stats), pour isoler la part en %. `base` : une pièce jamais lue n'apporte pas plus que ce que le panneau montre au-dessus. */
+function plat(perso, stat, base) {
   const rel = perso.reliques || [];
   if (rel.length) {
     let v = 0;
@@ -183,7 +183,8 @@ function plat(perso, stat) {
     for (const r of perso.piecesRelevees) if (r.main && r.main.k === stat) v += r.main.v;
     return v;
   }
-  return { hp: 705.6, atk: 352.8, def: 0 }[stat] || 0;
+  if (perso.source === "hoyolab") return 0; // HoYoLAB donne toutes les pièces portées : il n'en porte aucune
+  return Math.max(0, Math.min({ hp: 705.6, atk: 352.8, def: 0 }[stat] || 0, ((perso.stats || {})[stat] || 0) - base));
 }
 
 /* ------------------- niveau, élévation, cône (progression) ------------------- */
@@ -270,7 +271,7 @@ export function panneauCourant(perso) {
   const base = { ...(perso.base || {}) };
   for (const [k, pk] of [["hp", "hp_pct"], ["atk", "atk_pct"], ["def", "def_pct"]]) {
     if (!bA || !bN) continue;
-    const f = plat(perso, k);
+    const f = plat(perso, k, bA[k]);
     const pct = ((s0[k] || 0) - f) / bA[k] - 1 + (d[pk] || 0) / 100;
     stats[k] = bN[k] * (1 + pct) + f;
     base[k] = bN[k];
@@ -484,7 +485,7 @@ export function equipementHypothetique(perso, hypo = {}) {
     if (!dPct[pk] && !dBase[k]) continue;
     const b = baseDe(perso, k);
     if (b.estimee) notes.push(`base ${k.toUpperCase()} estimée`);
-    const f = plat(perso, k);
+    const f = plat(perso, k, b.v);
     const p = ((s0[k] || 0) - f) / (b.v || 1) - 1;
     stats[k] = (b.v + dBase[k]) * (1 + p + (dPct[pk] || 0) / 100) + f;
   }

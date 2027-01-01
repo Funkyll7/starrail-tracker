@@ -41,7 +41,7 @@ async function charge() {
 /* ---------------------------------- écrans ---------------------------------- */
 
 const TYPES = { ennemis: ["Boss", "Élite", "Sbires"], reliques: ["Caverne", "Ornements"] };
-const accueil = () => `<div class="inf"><h2>${t("Infos du jeu")}</h2><div class="tui"><button class="tlt" data-na="tierlist">${img(urlJeu("image/character_preview/1506.png"))}<span><b>${t("Tier list")}</b>${t("Les meilleurs personnages de chaque mode")}</span></button>${SECT.map(([k, a, b], i) => `<button data-is="${k}">${img(["assets/img/ennemis/Monster_1004030.webp", urlJeu("image/character_preview/1410.png"), urlCone("23044"), urlSet("301"), "assets/img/icones/mode-chaos.webp", "assets/img/icones/roi.webp"][i] || "", "", `i${i}`)}<span><b>${t(a)}</b>${t(b)}</span></button>`).join("")}</div>${ctx.estAdmin() ? `<button class="lien" data-is="croix">Mes croix ✗ (${ctx.compte.listeSignalements().length})</button>` : ""}<p class="legn">${t("Lu dans les fichiers du jeu, version 4.8.")}</p></div>`;
+const accueil = () => `<div class="inf"><h2>${t("Infos du jeu")}</h2><div class="tui"><button class="tlt" data-na="pulls">${img(urlJeu("image/character_preview/1513.png"))}<span><b>${t("Pulls")}</b>${t("Bannières, et le meilleur personnage pour ton compte")}</span></button><button class="tlt" data-na="tierlist">${img(urlJeu("image/character_preview/1506.png"))}<span><b>${t("Tier list")}</b>${t("Les meilleurs personnages de chaque mode")}</span></button><button class="tlt" data-na="classement">${img(urlJeu("image/character_preview/1407.png"))}<span><b>${t("Classement")}</b>${t("Le meilleur build de chaque personnage, entre joueurs")}</span></button>${SECT.map(([k, a, b], i) => `<button data-is="${k}">${img(["assets/img/ennemis/Monster_1004030.webp", urlJeu("image/character_preview/1410.png"), urlCone("23044"), urlSet("301"), "assets/img/icones/mode-chaos.webp", "assets/img/icones/roi.webp"][i] || "", "", `i${i}`)}<span><b>${t(a)}</b>${t(b)}</span></button>`).join("")}</div>${ctx.estAdmin() ? `<button class="lien" data-is="croix">Mes croix ✗ (${ctx.compte.listeSignalements().length})</button>` : ""}<p class="legn">${t("Lu dans les fichiers du jeu, version 4.8.")}</p></div>`;
 const filtre = (x) => va(x) && (!V.voie || x.voie === V.voie) && (!V.type || x.type === V.type || x.rang === V.type);
 const grille = () => {
   const l = J[V.s].filter(filtre), v = l.slice(0, V.n);
@@ -119,11 +119,11 @@ export function capacitesJoueur(f) {
     if (!texte || texte === "(pas de texte)" || /^(Skill|Passive)[\w#]*$/.test(c.titre) || vus.has(c.titre + texte)) continue;
     vus.add(c.titre + texte);
     const x = /^DGT : ATQ de l'ennemi × ([\d.]+)/.exec(c.sim || ""), p = /^DGT : ([\d.,]+) % de l'ATQ/.exec(c.sim || "");
-    l.push({ nom: c.titre, texte, el: (e && ELEMS[e[1]]) || null, atq: x ? Math.round(x[1] * 100) : p ? Number(p[1].replace(",", ".")) : 0, passif: c.cle.startsWith("passif") });
+    l.push({ nom: c.titre, texte, el: (e && ELEMS[e[1]]) || null, atq: x ? Math.round(x[1] * 100) : p ? Number(p[1].replace(",", ".")) : 0, passif: c.cle.startsWith("passif"), estime: c.estime });
   }
   return l;
 }
-const capacites = (f) => { const l = capacitesJoueur(f); return l.length ? `<h4>${t("Capacités")}</h4>${l.map((c) => `<section class="cpt"><h4>${te(c.nom)}</h4>${c.el || c.atq ? `<div class="inf1">${c.el ? `<span>${img(urlElement(elemSite(c.el)))}${te(ELEMENTS[elemSite(c.el)].nom)}</span>` : ""}${c.atq ? `<span>${pct(c.atq)} ${t("de son ATQ")}</span>` : ""}</div>` : ""}${par(c.texte)}</section>`).join("")}` : ""; };
+const capacites = (f) => { const l = capacitesJoueur(f); return l.length ? `<h4>${t("Capacités")}</h4>${l.map((c) => `<section class="cpt"><h4>${te(c.nom)}</h4>${c.el || c.atq ? `<div class="inf1">${c.el ? `<span>${img(urlElement(elemSite(c.el)))}${te(ELEMENTS[elemSite(c.el)].nom)}</span>` : ""}${c.atq ? `<span>${pct(c.atq)} ${t("de son ATQ")}</span>` : ""}</div>` : ""}${par(c.texte)}${c.estime ? `<p class="q">${te(c.estime)}</p>` : ""}</section>`).join("")}` : ""; };
 /** Où l'on rencontre une variante, avec ses PV : « Fantômes de l'apocalypse, saison actuelle : 1 374 858 PV ». */
 function ou(y) {
   const [m, n = ""] = y.groupe.split(" — "), s = y.stats.slice().sort((a, b) => b.niveau - a.niveau)[0];

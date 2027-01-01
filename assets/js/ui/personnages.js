@@ -24,6 +24,8 @@ import { doublons, NOM_STAT, STAT_EN_PCT } from "../domain/mihomo.js";
 import { competencesNiveaux, NIVEAU_MAX_COMP } from "../domain/sim/eidolons.js";
 import { listeBuilds, copierBuild } from "../domain/sim/builds.js";
 import { importer } from "./liaison.js";
+import { insigne } from "./insigne.js";
+import { chargerBanc, notable, noteDe, feuilleNote, lancerNote, gesteClassement } from "./note.js";
 import { cadrage } from "./cadrages.js";
 import { persosBeta } from "../domain/beta.js";
 
@@ -34,7 +36,7 @@ const V = { e: "liste", cur: null, tab: 0, cones: false, el: "", q: "", ch: fals
 const VOIES = ["Destruction", "Chasse", "Érudition", "Harmonie", "Nihilité", "Préservation", "Abondance", "Souvenir", "Allégresse", "Finalité"];
 const COMP = { Normal: "ATQ normale", BPSkill: "Compétence", Ultra: "Ultime", Talent: "Talent", Maze: "Technique", ElationDamage: "Comicompétence", MemospriteSkill: "Compétence de mnémesprit", MemospriteTalent: "Talent de mnémesprit", Finality: "Compétence de la Finalité", Innate: "Trace innée" };
 const EMPL = ["Tête", "Mains", "Corps", "Pieds", "Sphère", "Corde"];
-const STATS = { hp: "PV", atk: "ATQ", def: "DÉF", spd: "VIT", cr: "Taux CRIT", cd: "DGT CRIT", dmg: "Bonus DGT", brk: "Rupture", ehr: "Chances d'app.", res: "RÉS effets", err: "Régén. énergie", heal: "Soins", elation: "Allégresse" };
+export const STATS = { hp: "PV", atk: "ATQ", def: "DÉF", spd: "VIT", cr: "Taux CRIT", cd: "DGT CRIT", dmg: "Bonus DGT", brk: "Rupture", ehr: "Chances d'app.", res: "RÉS effets", err: "Régén. énergie", heal: "Soins", elation: "Allégresse" };
 const TABS = [["Détails", "details"], ["Cône", "cone"], ["Reliques", "reliques"], ["Traces", "traces"], ["Eidolons", "eidolons"]];
 const ico = (d) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const LOUPE = ico("M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20"), FILTRE = ico("M4 6h16M7 12h10M10 18h4"), CRAYON = ico("M4 20h4L19 9l-4-4L4 16z"), DROITE = ico("M9 5l7 7-7 7"), GAUCHE = ico("M15 5l-7 7 7 7");
@@ -51,7 +53,7 @@ const de = (nom) => t(`${/^[AEIOUYÉÈH]/i.test(nom) ? "d'" : "de "}${nom}`);
 /* ---------------------------------- données ---------------------------------- */
 
 async function charge() {
-  const [jeu, arbres, formes, ex, imgs, sets, cones, tous] = await Promise.all([chargerDonneesJeu(), chargerArbres(), chargerFormes(), chargerEx(), chargerImgsEidolons(), charger("data/reference/sets.json"), charger("data/reference/cones.json"), chargerPersosJeu(), dictionnaire("textes")]);
+  const [jeu, arbres, formes, ex, imgs, sets, cones, tous] = await Promise.all([chargerDonneesJeu(), chargerArbres(), chargerFormes(), chargerEx(), chargerImgsEidolons(), charger("data/reference/sets.json"), charger("data/reference/cones.json"), chargerPersosJeu(), chargerBanc(), dictionnaire("textes")]);
   J = { persos: jeu.persos, arbres, formes, ex, imgs, sets: Object.values(sets.sets), cones: cones.cones, tous };
 }
 const persos = () => [...persosBeta(), ...ctx.compte.listePersos()]; // beta : prêtés, jamais dans le compte
@@ -108,7 +110,7 @@ const champ = () => { const x = V.cones ? t("Nom du cône") : t("Nom du personna
 const voieB = (v, attr, on) => `<button data-${attr}="${esc(v)}" aria-pressed="${on}"><i style="--i:url(${new URL(urlVoie(v) || "", document.baseURI)})"></i>${te(v)}</button>`;
 const filtreActif = () => (V.voie ? `<button class="past" data-ef aria-label="${t("Retirer le filtre")} ${te(V.voie)}"><i style="--i:url(${new URL(urlVoie(V.voie) || "", document.baseURI)})"></i>${te(V.voie)}<b>✕</b></button>` : "");
 const vide = () => `<div class="vde"><h2>${t("Tes personnages")}</h2><p>${t("Importe ton compte de jeu, ou ajoute-les un par un.")}</p><button class="go" data-ip>${t("Importer mes personnages")}</button></div>`;
-const liste = () => `<div class="plt"><div class="ong"><button data-vc="0" aria-pressed="${!V.cones}">${t("Personnages")}</button><button data-vc="1" aria-pressed="${V.cones}">${t("Cônes")}</button></div><button data-ch aria-pressed="${V.ch}" aria-label="${t("Chercher")}">${LOUPE}</button><button data-fi class="${V.voie ? "act" : ""}" aria-label="${t("Filtrer et trier")}">${FILTRE}</button></div>${V.cones || ctx.compte.listePersos().length ? "" : vide()}${champ()}${V.cones ? "" : `<div class="els" role="group" aria-label="${t("Élément")}">${Object.keys(ELEMENTS).map((k) => `<button data-fe="${k}" aria-pressed="${V.el === k}" aria-label="${te(ELEMENTS[k].nom)}"><img src="${urlElement(k)}" alt=""></button>`).join("")}</div>`}${filtreActif()}<div id="plg">${V.cones ? grilleCones() : grille()}</div>${V.cones ? `<p class="legn">${t("La recherche essaie tous ces cônes.")}</p>` : ""}`;
+const liste = () => `<div class="plt"><div class="ong"><button data-vc="0" aria-pressed="${!V.cones}">${t("Personnages")}</button><button data-vc="1" aria-pressed="${V.cones}">${t("Cônes")}</button></div><button data-ch aria-pressed="${V.ch}" aria-label="${t("Chercher")}">${LOUPE}</button><button data-fi class="${V.voie ? "act" : ""}" aria-label="${t("Filtrer et trier")}">${FILTRE}</button></div>${V.cones || ctx.compte.listePersos().length ? "" : vide()}${champ()}${V.cones ? "" : `<div class="els" role="group" aria-label="${t("Élément")}">${Object.keys(ELEMENTS).map((k) => `<button data-fe="${k}" aria-pressed="${V.el === k}" aria-label="${te(ELEMENTS[k].nom)}"><img src="${urlElement(k)}" alt=""></button>`).join("")}</div>`}${filtreActif()}${!V.cones && ctx.compte.listePersos().length ? `<button class="sec nto" data-nto>${t("Noter tous mes builds")}</button>` : ""}<div id="plg">${V.cones ? grilleCones() : grille()}</div>${V.cones ? `<p class="legn">${t("La recherche essaie tous ces cônes.")}</p>` : ""}`;
 const filtres = (doux) => ouvre(`<h3>${t("Filtrer et trier")}</h3><p>${t("Voie")}</p><div class="voi">${VOIES.map((v) => voieB(v, "fv", V.voie === v)).join("")}</div><p>${t("Trier par")}</p><div class="rap" style="margin-top:0;grid-template-columns:repeat(${V.cones ? 3 : 4},1fr)">${(V.cones ? ["rar", "sup", "nom"] : ["jeu", "nom", "rar", "eid"]).map((k) => `<button data-tr="${k}" aria-pressed="${(V.cones ? V.triC : V.tri) === k}">${t(TRI[k][0])}</button>`).join("")}</div>`, { garde: doux });
 
 /** Ajouter : personnages du jeu absents du compte, ou cônes pas encore cochés. */
@@ -130,17 +132,22 @@ function ajouter(quoi, doux) {
 
 const sous = (p) => `<small>${p.element ? img(urlElement(p.element)) : ""}${p.voie ? img(urlVoie(p.voie) || "") : ""}${[ELEMENTS[p.element]?.nom, p.voie].filter(Boolean).map(te).join(", ")}</small>`;
 const art = (p) => { const i = idDe(p), c = cadrage(i), u = urlJeu(`image/character_portrait/${i}.png`) || ""; return `<img class="art" src="${u}" srcset="${u} 860w, ${urlJeu(`image/character_portrait_hd/${i}.png`)} 1440w" sizes="${A.pc ? "max(720px, 92vh)" : "530px"}" alt="" style="--fx:${c[0]};--fy:${c[1]};--fp:${c[2] ?? c[0]}">`; };
+/** Fond PC (assets/img/fonds, tools/fonds_persos/) : affiche officielle sans texte, personnage au centre. Sans fond (personnage plus récent que le site) : l'illustration. */
+const sansFond = new Set();
+/** Décalage horizontal du fond (50 = centré) quand l'arme ou le compagnon tombe derrière un panneau. */
+const DECALE = { 1006: 15, 1207: 15, 1209: 15, 1210: 10, 1220: 90, 1224: 95, 1312: 5, 1402: 10, 1403: 35, 1414: 25, 1509: 15 };
+const fond = (p) => (sansFond.has(idDe(p)) ? art(p) : `<img class="art fond" data-i="${idDe(p)}" src="assets/img/fonds/${idDe(p)}.webp" alt="" style="object-position:${DECALE[idDe(p)] ?? 50}% 50%">`);
 const rail = () => `<div class="fpg n" role="group">${TABS.map((x, i) => `<button data-tb="${i}" aria-current="${V.tab === i}"><span class="mi" style="--i:url(${new URL(`assets/img/icones/tab-${x[1]}.webp`, document.baseURI)})"></span>${t(x[0])}</button>`).join("")}</div>`;
 const nomBuild = (p, b) => (!b || b.id === "reliques" ? "" : b.id === "guide" ? "Guide" : b.nom);
 const exDe = (p) => J.ex[idDe(p)] || (p.exJeu && p.exJeu.nom ? p.exJeu : null); // Ex plus récent que le site : nom et texte de l'import
 
 const oDetails = (p) => {
-  const s = statsDe(p), c = coneDe(p.cone), e = p.eidolon || 0, sets = p.sets || [], choisi = p.buildChoisi && p.buildChoisi !== "reliques" ? listeBuilds(p).find((b) => b.id === p.buildChoisi) : null;
+  const s = statsDe(p), c = coneDe(p.cone), e = p.eidolon || 0, note = notable(p) ? noteDe(p) : null, sets = p.sets || [], choisi = p.buildChoisi && p.buildChoisi !== "reliques" ? listeBuilds(p).find((b) => b.id === p.buildChoisi) : null;
   const K = ["hp", "atk", "def", "spd", "cr", "cd", "dmg", "brk", "ehr", "res", "err", s.elation > 0 || p.voie === "Allégresse" ? "elation" : "heal"];
   return `<div class="vue0" data-gl><button class="niv" data-nv aria-label="${t("Changer le niveau")}">${t("Niv.")} <b>${p.niveau || 80}</b>${CRAYON}</button><span class="eto">${etoiles(p.rarete)}</span></div>
 <div class="bui"><button data-tb="1">${p.cone ? `${img(urlCone(p.cone.idJeu || p.cone.nom))}<span><small>${t("Cône")}, S${p.cone.s || 1}</small><em>${te(c ? c.nom : p.cone.nom)}</em></span>` : `<span><small>${t("Cône")}</small>${t("Aucun")}</span>`}</button><button data-tb="4" class="ei"><small>${t("Eidolons")}</small><span class="pip">${[1, 2, 3, 4, 5, 6].map((k) => `<i class="${k <= e ? "on" : ""}"></i>`).join("")}</span><b>${p.nonLu && p.eidolon == null ? "?" : e}/6${p.exEidolon === true ? " + Ex" : ""}</b></button><button data-tb="2" class="re">${sets.length ? sets.slice(0, 3).map((x) => `<span class="un">${img(urlSet(x.nom))}<span><em>${te((setDe(x.nom) || x).nom)}</em><small>${t(`${x.n} pièces`)}</small></span></span>`).join("") : t("Aucune relique")}</button></div>
 ${aDesStats(p) || Number.isFinite(s.atk) ? `<div class="sts">${K.map((k) => `<div><span>${t(STATS[k])}</span><b>${val(k, s[k] || 0)}</b></div>`).join("")}</div>` : `<div class="sts sans"><p>${p.nonLu ? t((ctx.compte.data.joueur || {}).hoyolab ? "Pas encore lu en jeu : HoYoLAB ne donne que la Voie active. Passe sur cette Voie en jeu, puis rouvre le site en étant connecté : elle sera relevée toute seule. En attendant, « Guide si meilleur » dans les réglages de la recherche l'équipe selon le guide du jeu." : "Pas encore lu en jeu : seule la Voie active est donnée. Lie ton compte HoYoLAB dans Compte : la Voie active sera alors relevée à chaque visite. En attendant, « Guide si meilleur » dans les réglages de la recherche l'équipe selon le guide du jeu.") : t("Pas encore de statistiques. Importe-le, ou remplis-les dans Réglages.")}</p></div>`}
-<div class="opt"><button data-gu>${t("Builds")}${choisi ? `<small>${t("Simulé :")} ${te(nomBuild(p, choisi))}</small>` : ""}</button><button data-rs>${t("Réglages")}</button></div>${limiteBeta(p, "perso")}`;
+<div class="opt ${notable(p) ? "tr3" : ""}">${notable(p) ? `<button data-no>${t("Note du build")}${note ? `<small class="lno">${insigne(note.rang, note.rang)}${note.vieux ? ` ${t("à refaire")}` : ""}</small>` : ""}</button>` : ""}<button data-gu>${t("Builds")}${choisi ? `<small>${t("Simulé :")} ${te(nomBuild(p, choisi))}</small>` : ""}</button><button data-rs>${t("Réglages")}</button></div>${limiteBeta(p, "perso")}`;
 };
 const oCone = (p) => {
   const q = p.cone, c = coneDe(q), autres = mesCones().filter((x) => x.voie === p.voie && !(q && x.gid === (q.idJeu || idCone(q.nom)))).sort((a, b) => b.r - a.r || b.s - a.s), b = c && c.base80;
@@ -194,7 +201,7 @@ const corps = () => [oDetails, oCone, oReliques, oTraces, oEidolons][V.tab](pers
 
 const page = () => `<div class="pl">${liste()}</div>`;
 const pageFiche = (p) => `<div class="fp t${V.tab}">${art(p)}<div class="fpt" data-gl><button class="ret" data-qp aria-label="${t("Retour")}">‹</button><h2>${te(p.nom)}${sous(p)}</h2><button class="sui" data-sv="-1" aria-label="${t("Personnage précédent")}">${GAUCHE}</button><button class="sui" data-sv="1" aria-label="${t("Personnage suivant")}">${DROITE}</button></div><div class="fpc c${V.tab}">${corps()}</div></div>`;
-const pagePC = (p) => (V.cones || !p ? `<div class="pcp"><div class="pl cones">${liste()}</div></div>` : `<div class="pcp"><div class="dec">${art(p)}</div><div class="pl">${liste()}</div><div class="cen"><h2>${te(p.nom)}${sous(p)}</h2><div class="bas"><button class="niv" data-nv aria-label="${t("Changer le niveau")}">${t("Niv.")} <b>${p.niveau || 80}</b>${CRAYON}</button><span class="eto">${etoiles(p.rarete)}</span></div></div><div class="dro">${rail()}<div class="fpc c${V.tab}">${corps()}</div></div></div>`);
+const pagePC = (p) => (V.cones || !p ? `<div class="pcp"><div class="pl cones">${liste()}</div></div>` : `<div class="pcp"><div class="dec">${fond(p)}</div><div class="pl">${liste()}</div><div class="cen"><h2>${te(p.nom)}${sous(p)}</h2><div class="bas"><button class="niv" data-nv aria-label="${t("Changer le niveau")}">${t("Niv.")} <b>${p.niveau || 80}</b>${CRAYON}</button><span class="eto">${etoiles(p.rarete)}</span></div></div><div class="dro">${rail()}<div class="fpc c${V.tab}">${corps()}</div></div></div>`);
 
 function rendre(doux = false) {
   if (A.page !== "personnages") return;
@@ -219,6 +226,7 @@ function entree() {
   const a = Q.querySelector(".art"), d = V.sens || 1, per = o[1] !== String(V.cur) || o[0] !== V.e;
   V.sens = 0;
   if (!a) return;
+  if (a.dataset.i) a.onerror = () => { sansFond.add(a.dataset.i); a.outerHTML = art(perso()); };
   if (per) { bouge(a, [{ opacity: 0, translate: `${d * 70}px 0` }, { opacity: V.tab && !A.pc ? 0.13 : 1, translate: "0 0" }], { duration: 460 }); bouge(Q.querySelector("h2"), [{ opacity: 0, translate: `${d * 24}px 0` }, { opacity: 1, translate: "0 0" }]); }
   else if (!A.pc && (Number(o[2]) === 0) !== (V.tab === 0)) bouge(a, [{ opacity: V.tab ? 1 : 0.13, scale: V.tab ? 1 : 1.12 }, { opacity: V.tab ? 0.13 : 1, scale: V.tab ? 1.12 : 1 }], { duration: 420 });
   if (V.tab === 0) { suite(".bui>button", SAUTE, 60, { duration: 400, d: per ? 120 : 0 }); bouge(Q.querySelector(".sts"), MONTE, { delay: per ? 240 : 120 }); bouge(Q.querySelector(".fpc .opt"), MONTE, { delay: per ? 300 : 180 }); }
@@ -388,6 +396,9 @@ surClic((b, d) => {
   else if ("be" in d || "bc" in d) { const x = "bc" in d ? mesBuilds(p)[V.build] : listeBuilds(p)[0], n = (p.builds || []).filter((y) => y && !y.supprime).length + 1; changeBuilds((q) => { q.builds = [...(q.builds || []), copierBuild(x, `Build ${n}`)]; }); V.build = 99; feuilleBuilds(true); }
   else if ("bx" in d) { const x = mesBuilds(p)[V.build], b0 = p; changeBuilds((q) => { q.builds = q.builds.filter((y) => y.id !== x.id); if (q.buildChoisi === x.id) q.buildChoisi = "reliques"; }); V.build = 0; ferme(); dit(`${x.nom} supprimé`, () => { changeBuilds((q) => { q.builds = b0.builds; q.buildChoisi = b0.buildChoisi; }); }); }
   else if ("bm" in d) { const q = structuredClone(p), x = q.builds.find((y) => y.id === mesBuilds(p)[V.build].id); ouvre(formulaireBuild(ctx, q, x, () => ctx.compte.enregistrerPerso(structuredClone(q)), ferme), { large: true, apres: () => rendre(true) }); }
+  else if ("no" in d) feuilleNote(ctx, p, () => rendre(true));
+  else if ("nog" in d) lancerNote(ctx, p, () => rendre(true));
+  else if (gesteClassement(ctx, d, p, () => rendre(true))) return true;
   else if ("rs" in d) feuilleReglages();
   else if ("rm" in d) { ferme(); change((q) => { q.niveau = 80; q.elevation = 6; q.traces = {}; q.niveauxComp = Object.fromEntries(competencesNiveaux(idDe(q)).map((c) => [c.type, NIVEAU_MAX_COMP[c.type] || 10])); }, "Tout est au maximum"); }
   else if ("rf" in d) { ferme(); editerPerso(ctx, p.id, () => rendre(true)); }
