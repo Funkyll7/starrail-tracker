@@ -258,16 +258,30 @@ const haut = (id) => `<div class="tfi t-persos r${(D.P[id] || {}).rarete || 5}">
 /** Une case du tableau des saisons : plus elle rapporte, plus elle est dorée. */
 const caseSaison = (v, max) => `<td${v > 0 ? ` style="--i:${Math.round((v / max) * 60) + 8}%"` : ""}>${v === undefined ? "–" : nb(Math.round(v * 100))}</td>`;
 
-const membre = (id) => { const p = ctx.compte.personnages[id], j = p ? idPerso(p) : R.kits[id], q = D.P[j]; return `<span>${img(portrait(j), "", `r${q ? q.rarete : 5}`)}${p ? te(p.nom) : nom(j)}</span>`; };
+const membre = (id, neuf) => { const p = ctx.compte.personnages[id], j = p ? idPerso(p) : R.kits[id], q = D.P[j]; return `<span${neuf ? ' class="moi"' : ""}>${img(portrait(j), "", `r${q ? q.rarete : 5}`)}${p ? te(p.nom) : nom(j)}</span>`; };
+const memes = (q) => q.apres.slice().sort().join() === q.avant.slice().sort().join();
+/** Avant → après, dans la mesure du mode : points (Fiction, Fantômes) ou cycles. Un calcul d'avant la 1.264.0 ne les a pas gardés : seul l'écart de temps est montré. */
+function avantApres(mode, l) {
+  if (!l.every((q) => q.rAvant)) return "";
+  const pts = mode === "fiction" || mode === "ombre", s = (k) => l.reduce((n, q) => n + q[k].r, 0), a = s("rAvant"), b = s("rApres"), f = (v) => (pts ? nb(Math.round(v)) : v.toLocaleString(LOCALE, { maximumFractionDigits: 1 })), e = b - a;
+  return `<span class="avp"><s>${f(a)}</s><b>${f(b)}</b> ${t(pts ? "points" : "cycles")} <i class="${(pts ? e > 0 : e < 0) ? "ok" : ""}">${e < 0 ? "−" : "+"}${f(Math.abs(e))}</i></span>`;
+}
+const ecart = (v) => (Math.abs(v) < 0.005 ? t("même vitesse") : t(v > 0 ? `${p100(v)} plus rapide` : `${p100(-v)} plus lent`));
+/** Un mode de la saison en cours : d'abord le combat où il joue, puis ceux où les équipes ont seulement été réorganisées. */
+function modeJoue(x, m, y) {
+  const l = y.noeuds.map((q, k) => ({ ...q, k })).filter((q) => !memes(q)).sort((a, b) => b.apres.includes(x.id) - a.apres.includes(x.id) || a.k - b.k);
+  if (!l.some((q) => q.apres.includes(x.id))) return "";
+  return `<section class="pmd"><h4>${t(NOMS[m])}<small>${t("Tout le mode")} : ${avantApres(m, y.noeuds) || ecart(y.g)}</small></h4>${l.map((q) => { const la = q.apres.includes(x.id); return `<div class="pcb${la ? " la" : ""}"><p><b>${t(`Combat ${q.k + 1}`)}</b> ${la ? `${nom(R.kits[x.id])} ${t("joue ici")}` : t("équipes réorganisées")}<span>${avantApres(m, [q]) || ecart(1 - q.tApres / q.tAvant)}</span></p><div><small>${t("Aujourd'hui")}</small><div class="tle">${q.avant.map((i) => membre(i)).join("")}</div></div><div><small>${t("Après")}</small><div class="tle">${q.apres.map((i) => membre(i, i === x.id)).join("")}</div></div></div>`; }).join("")}</section>`;
+}
 function fiche(x) {
   const id = R.kits[x.id], g = Object.entries(x.modes), ref = equiper({ rolls: R.rolls })[x.id];
-  const aide = x.aide.slice(0, 6);
+  const aide = x.aide.slice(0, 6), joue = g.filter(([, y]) => y.g >= 0.005).map(([m, y]) => modeJoue(x, m, y)).join("");
   ouvre(`${haut(id)}
 <p class="tlg"><b>${points(x)}</b> ${t("points, en moyenne sur les saisons calculées")}</p>
 ${provisoire(x.id) ? `<p class="q"><b>${t("Gain provisoire.")}</b> ${t("Ses compétences viennent de la bêta et peuvent encore changer. Une partie de ses règles est encore approchée.")}</p>` : ""}<h4>${t("Points à chaque saison")}</h4><table class="tlt sai"><tr><th></th><td>${t("En cours")}</td>${[1, 2, 3].map((n) => `<td>−${n}</td>`).join("")}</tr>${MODES.map(([m, n]) => `<tr><th>${t(n)}</th>${Array.from({ length: SAISONS }, (_, i) => x.saisons[cleSaison(m, i)]).map((v) => caseSaison(v, Math.max(...Object.values(x.saisons)))).join("")}</tr>`).join("")}</table>
 <p class="q">${x.g ? t(`Aujourd'hui, tes combats seraient ${p100(x.g)} plus courts en moyenne.`) : t("Pas de gain net dans les saisons en cours.")}</p>
 ${aide.length ? `<h4>${t("Tes attaquants aidés")}</h4><p class="q">${aidees(x)}. ${t("Leur meilleure équipe avec ce personnage, comparée à leur meilleure équipe actuelle, dans le mode où il les aide le plus. Il ne peut jouer que dans une équipe à la fois.")}</p><div class="tlb">${aide.map(([a, v]) => `<div><small>${te((ctx.compte.personnages[a] || {}).nom || a)}</small><i style="--v:${Math.round(v * 100)}%"></i><b>+${p100(v)}</b></div>`).join("")}</div>` : ""}
-${g.filter(([, y]) => y.g >= 0.005).map(([m, y]) => `<h4>${t(NOMS[m])}</h4>${y.noeuds.map((q, k) => (q.apres.slice().sort().join() === q.avant.slice().sort().join() ? "" : `<p class="q">${t(`Combat ${k + 1} : ${nb(q.tAvant)} de valeur d'action aujourd'hui, ${nb(q.tApres)} avec ce personnage.`)}</p><p class="q">${t("Aujourd'hui")}</p><div class="tle">${q.avant.map(membre).join("")}</div><p class="q">${t(`Avec ${nom(id)}`)}</p><div class="tle">${q.apres.map(membre).join("")}</div>`)).join("")}`).join("")}
+${joue ? `<h4>${t("Ses combats, saisons en cours")}</h4>${g.some(([, y]) => y.noeuds.some((q) => !q.rAvant)) ? `<p class="q">${t("Ce calcul n'a gardé que l'écart de vitesse. Les cycles et les points s'afficheront au prochain calcul.")}</p>` : ""}${joue}` : ""}
 <h4>${t("Équipement supposé")}</h4><p>${t(`Niveau 80, ${D.P[id].rarete === 4 ? "E6" : "E0"}, sans son cône signature : ${te(ref.cone.nom)} (S${ref.cone.s}). Des reliques aussi bonnes que les tiennes.`)}</p>`, { large: true });
 }
 function ficheBanniere(id) {

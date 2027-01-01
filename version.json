@@ -1,11 +1,122 @@
 {
-  "version": "1.259.1",
+  "version": "1.266.1",
   "date": "2027-01-01",
   "notes": [
-    "Page Personnages : la fiche de droite est alignée d'un bord à l'autre, et ses boutons du bas restent toujours entiers.",
-    "Page Personnages : les personnages en bêta sont toujours en haut de la liste, quel que soit le tri."
+    "Sur téléphone, les lettres de note sont plus petites et ne couvrent plus les personnages."
   ],
   "historique": [
+    {
+      "version": "1.266.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Sur téléphone, les lettres de note sont plus petites et ne couvrent plus les personnages."
+      ]
+    },
+    {
+      "version": "1.266.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Le site a des sons : cartes de notes de E à SSS, import, recherche d'équipes et boutons. Le volume se règle dans Compte, Sons."
+      ]
+    },
+    {
+      "version": "1.265.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Tier list et Classement refaits sur PC : toute la largeur sert, et tes places passent en premier avec ta note et le joueur à battre. Nouveau tri par note dans Classement et Personnages."
+      ]
+    },
+    {
+      "version": "1.264.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Nouvelle page d'étage sur PC et nouvelles fenêtres (ennemis, guide, conseil). Dans Pulls, chaque combat montre les cycles ou les points avant et après, et les reliques mettent leur stat principale en grand. Les cycles et les points apparaîtront au prochain calcul de Pulls."
+      ]
+    },
+    {
+      "version": "1.263.5",
+      "date": "2027-01-01",
+      "notes": [
+        "Personnages : les cases des autres cônes ont toutes la même image et la même marge autour du nom."
+      ]
+    },
+    {
+      "version": "1.263.4",
+      "date": "2027-01-01",
+      "notes": [
+        "Infos du jeu : un onglet Bêta réunit les nouveautés pas encore sorties. Dans chaque liste, la bêta est en haut de sa rareté ; les ennemis de la bêta ont leur propre partie."
+      ]
+    },
+    {
+      "version": "1.263.3",
+      "date": "2027-01-01",
+      "notes": [
+        "Combats : sur les grands écrans, les étages sont plus grands, avec leur numéro et leurs étoiles."
+      ]
+    },
+    {
+      "version": "1.263.2",
+      "date": "2027-01-01",
+      "notes": [
+        "Personnages : le fond d'un personnage sans affiche s'affiche tout de suite, sans recharger la page."
+      ]
+    },
+    {
+      "version": "1.263.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Personnages : l'effet 4 pièces d'un ensemble est montré en sombre quand tu n'en portes que 2. Le cadre jaune autour du niveau n'apparaît plus à l'ouverture."
+      ]
+    },
+    {
+      "version": "1.263.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Images : chaque vignette du site (personnages, cônes, reliques, ennemis, icônes) est affichée à partir d'une version à la bonne taille. Contours plus nets, et jusqu'à cinq fois moins de données à charger."
+      ]
+    },
+    {
+      "version": "1.262.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Personnages sur ordinateur : les affiches et les cônes de lumière s'inclinent sous la souris avec un léger reflet arc-en-ciel"
+      ]
+    },
+    {
+      "version": "1.261.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Combats : sur ordinateur, les portraits des équipes trouvées montrent le visage en entier."
+      ]
+    },
+    {
+      "version": "1.261.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Personnages sur ordinateur : l'affiche officielle de chaque personnage remplace les fonds redessinés"
+      ]
+    },
+    {
+      "version": "1.260.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Classement et Infos du jeu : sur ordinateur, la flèche de retour est de nouveau là. Dans le Classement, le retour ramène au même endroit de la liste."
+      ]
+    },
+    {
+      "version": "1.260.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Combats : sur ordinateur, « Choisir mes équipes » s’ouvre sur toute la largeur, avec les ennemis, les équipes et la liste des personnages visibles ensemble."
+      ]
+    },
+    {
+      "version": "1.259.2",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Personnages : sur ordinateur, les deux colonnes prennent la place libre, avec plus de personnages par ligne et une fiche plus large."
+      ]
+    },
     {
       "version": "1.259.1",
       "date": "2027-01-01",

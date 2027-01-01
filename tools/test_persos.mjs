@@ -696,3 +696,11 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
 }
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");
+{
+  // Page Personnages redessinée pendant que l'affiche se charge : le remplacement par l'illustration doit être posé à chaque dessin, pas seulement au premier.
+  const { readFileSync } = await import("node:fs");
+  const s = readFileSync(new URL("../assets/js/ui/personnages.js", import.meta.url), "utf8"), rendre = s.slice(s.indexOf("function rendre("), s.indexOf("function entree("));
+  const bon = /peindre\([\s\S]*secoursFond\(/.test(rendre);
+  console.log(`${bon ? "ok" : "ÉCHEC"}  page Personnages : secours du fond posé à chaque dessin`);
+  if (!bon) process.exitCode = 1;
+}

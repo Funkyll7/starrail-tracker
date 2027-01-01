@@ -6,6 +6,7 @@ import { t } from "../core/langue.js";
 import { nb, img, bouge, esc, te, RM } from "./coque.js";
 import { chargerImages, urlPerso, urlCone } from "./images.js";
 import { taille } from "../domain/arrivee.js";
+import { boutonSon, preparer, son, sonVarie, taire } from "../core/son.js";
 
 const PAS = 55;
 const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -34,9 +35,10 @@ export function arrivee(persos, { change = () => null, manuels = [], choisir } =
     d.className = "arr";
     d.setAttribute("aria-label", t("Import en cours"));
     d.style.setProperty("--case", `${taille(l.length, innerWidth, innerHeight)}px`);
-    d.innerHTML = `<div class="arr-ciel"><i></i><i></i><i></i></div><div class="arr-tete"><b>${t("Tes personnages arrivent")}</b><span>0 / ${l.length}</span></div>
+    preparer("pose1", "pose2", "pose3", "neuf", "trouve", ...(manuels.length ? ["carte1", "carte2", "carte3", "garde", "retire"] : []));
+    d.innerHTML = `<div class="arr-ciel"><i></i><i></i><i></i></div>${boutonSon(t("Sons"))}<div class="arr-tete"><b>${t("Tes personnages arrivent")}</b><span>0 / ${l.length}</span></div>
 <div class="arr-corps"><div class="arr-sol">${l.map((p) => `<span class="arr-c r${p.rarete === 4 ? 4 : 5}">${img(urlPerso(p, "icon"))}${cone(p) ? `<em>${img(cone(p))}</em>` : ""}${pastille(change(p))}</span>`).join("")}</div></div><div class="arr-scene" hidden></div><button class="arr-passe">${t("Passer")}</button>`;
-    d.addEventListener("close", () => { ferme = true; d.remove(); }, { once: true });
+    d.addEventListener("close", () => { ferme = true; taire(); d.remove(); }, { once: true });
     d.querySelector(".arr-passe").onclick = () => d.close();
     d.onclick = (e) => { if (!e.target.closest("button")) vite = 3; };
     await Promise.all(l.map((p) => prete(urlPerso(p, "icon"))));
@@ -46,11 +48,14 @@ export function arrivee(persos, { change = () => null, manuels = [], choisir } =
     for (const [i, c] of [...d.querySelectorAll(".arr-sol .arr-c")].entries()) {
       if (ferme) return;
       tombe(c);
+      sonVarie("pose", 3, { dans: 0.38 / vite, vitesse: 0.92 + Math.random() * 0.16 });
+      if (c.querySelector(".arr-neuf")) son("neuf", { dans: 0.72 / vite, ecart: 0.3 });
       compte.textContent = `${nb(i + 1)} / ${nb(l.length)}`;
       await attendre(PAS);
     }
     const n = l.map(change), neufs = n.filter((x) => x?.nouveau).length, maj = n.filter((x) => x?.quoi).length;
     if (neufs || maj) compte.textContent = [neufs && t(`Nouveaux : ${neufs}`), maj && t(`Mis à jour : ${maj}`)].filter(Boolean).join(" · ");
+    son("trouve", { dans: 0.55 });
     await attendre(neufs || maj ? 1800 : 800);
     await demander();
     await attendre(400);
@@ -69,6 +74,7 @@ export function arrivee(persos, { change = () => null, manuels = [], choisir } =
       bouge(z.querySelector(".arr-rai"), [{ opacity: 0, scale: "0 1" }, { opacity: 1, scale: "1 1", offset: 0.35 }, { opacity: 0.55, scale: "1.5 1" }], { duration: 900, fill: "both" });
       bouge(z.querySelector(".arr-v"), [{ transform: "translateY(-100dvh) rotateY(180deg)" }, { transform: "translateY(0) rotateY(180deg)", offset: 0.5 }, { transform: "translateY(0) rotateY(0deg)" }], { duration: 900, easing: "cubic-bezier(.3,.7,.3,1)" });
       bouge(z.querySelector(".arr-q"), [{ opacity: 0, translate: "0 14px" }, { opacity: 1, translate: "0 0" }], { duration: 300, delay: 850, fill: "backwards" });
+      sonVarie("carte", 3);
       // Rien à toucher tant que la question n'est pas lisible : un appui de trop ne supprime personne.
       setTimeout(() => { const q = z.querySelector(".arr-q"); if (q && z.contains(carte)) { q.inert = false; q.querySelector(".arr-oui").focus({ preventScroll: true }); } }, 1250);
       const r = await new Promise((ok) => {
@@ -78,6 +84,7 @@ export function arrivee(persos, { change = () => null, manuels = [], choisir } =
       if (r === null) return;
       if (r === "2") { for (const q of manuels.slice(i)) choisir(q, true); break; }
       choisir(p, r === "1");
+      son(r === "1" ? "garde" : "retire");
       await bouge(z.querySelector(".arr-v"), r === "1" ? [{ scale: 1 }, { scale: 0.2, translate: "0 -30dvh", opacity: 0 }] : [{ scale: 1 }, { scale: 0.7, rotate: "9deg", translate: "0 60dvh", opacity: 0, filter: "grayscale(1)" }], { duration: 320, fill: "forwards" })?.finished.catch(() => {});
     }
     z.hidden = true;

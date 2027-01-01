@@ -4,6 +4,7 @@
  * Tout est dessiné sur un canevas décoratif, jamais lancé si l'appareil demande moins d'animations.
  */
 import { RM } from "./coque.js";
+import { son } from "../core/son.js";
 
 const TAU = Math.PI * 2, au = (a, b) => a + Math.random() * (b - a);
 /** Par mode : couleur de l'éclair (r,v,b), couleurs des particules, et familles [forme, nombre, vx, vy, taille]. */
@@ -107,6 +108,7 @@ export function animer(C, nom, { fond = true, coup = false } = {}) {
 }
 /** Éclat du mode par-dessus un écran (bouton Stellaire / Désespérance). */
 export function eclat(R, nom) {
+  son("eclat");
   if (!R || RM.matches) return;
   const C = document.createElement("canvas");
   C.className = "ecl"; C.setAttribute("aria-hidden", "true");

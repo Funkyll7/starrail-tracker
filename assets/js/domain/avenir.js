@@ -32,6 +32,8 @@ export function tempsEquipe(mode, l, limite) {
   const essais = 1 + chutes / (l.length - chutes + Math.max(0.5, l.length / 8)); // entre 1 et 9, quel que soit le nombre de combats joués
   return l.map((x) => essais * (tombe(x) ? Math.min(8 * limite, x.av / Math.max(0.03, Math.min(0.99, x.pr))) : tempsCombat(mode, x, limite)));
 }
+/** Résultat d'une équipe tel que le joueur le lit, moyenne de ses combats : points (Fiction, Ombre) ou cycles, et part des victoires. */
+export const resultat = (mode, l) => ({ r: moyenne(l.map((x) => (mode === "fiction" || mode === "ombre" ? x.p : x.c))), v: moyenne(l.map((x) => x.v)) });
 /** Note d'une équipe : logarithme du temps, moyen sur ses combats (moins = mieux). */
 const noter = (mode, e) => moyenne(tempsEquipe(mode, e.l, e.limite).map(Math.log));
 /** Écart (logarithme du temps) au-delà duquel une équipe n'est plus réglée. */
@@ -229,9 +231,9 @@ export class BancAvenir {
     const mesurer = async (n) => {
       const A = await this.finale(a, n), B = await this.finale(b, n);
       const d = Array.from({ length: n }, (_, i) => moyenne(A.map((x, k) => x[i] - B[k][i]))), m = moyenne(d);
-      const et = Math.sqrt(d.reduce((q, y) => q + (y - m) ** 2, 0) / (n - 1) / n), part = (y) => 1 - Math.exp(-y);
+      const et = Math.sqrt(d.reduce((q, y) => q + (y - m) ** 2, 0) / (n - 1) / n), part = (y) => 1 - Math.exp(-y), lu = (e) => resultat(this.mode, this.neufs.get(this.cle(e.k, e.membres)).slice(0, n));
       if (et > 0.02 && n < 64) return mesurer(n * 2);
-      return { g: part(m), et, noeuds: a.map((e, k) => ({ avant: e.membres, apres: b[k].membres, tAvant: Math.exp(moyenne(A[k])), tApres: Math.exp(moyenne(B[k])) })) };
+      return { g: part(m), et, noeuds: a.map((e, k) => ({ avant: e.membres, apres: b[k].membres, tAvant: Math.exp(moyenne(A[k])), tApres: Math.exp(moyenne(B[k])), rAvant: lu(e), rApres: lu(b[k]) })) };
     };
     return mesurer(n);
   }
