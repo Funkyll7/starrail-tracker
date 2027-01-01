@@ -11,27 +11,33 @@ concurrency:
   group: tierlist-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  combats:
+  # Page Pulls : règle en ligne (v) contre règle corrigée (n), même moteur, comptes tirés au sort (aucun compte de joueur).
+  pulls:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 18
       matrix:
         part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - uses: actions/download-artifact@v4
-        with: { path: avant, merge-multiple: true, pattern: "d-*", run-id: "52896181321", github-token: "${{ github.token }}" }
-      - run: node tools/tierlist/calculer.mjs calcul
-        env: { AVANT: avant, PART: "${{ matrix.part }}/18", VERSION: "4.8-1" }
+      - run: |
+          cp -r . ../avant
+          git show 99a340e:assets/js/domain/avenir.js > ../avant/assets/js/domain/avenir.js
+          for q in 0 1; do
+            node tools/mesure/pulls-regle.mjs res/n $((${{ matrix.part }} * 2 + q))/36 &
+            node ../avant/tools/mesure/pulls-regle.mjs res/v $((${{ matrix.part }} * 2 + q))/36 chaos,ombre &
+          done
+          wait
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "c-${{ matrix.part }}", path: calcul, retention-days: 7 }
+        with: { name: "p-${{ matrix.part }}", path: res, retention-days: 7 }
   affiner:
-    needs: combats
+    needs: pulls
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -44,7 +50,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/download-artifact@v4
-        with: { path: avant, merge-multiple: true, pattern: "c-*" }
+        with: { path: avant, merge-multiple: true, pattern: "d-*", run-id: "53123580107", github-token: "${{ github.token }}" }
       - run: node tools/tierlist/calculer.mjs calcul
         env: { AVANT: avant, PART: "${{ matrix.part }}/18", VERSION: "4.8-1" }
       - if: always()
