@@ -25,7 +25,8 @@ import { competencesNiveaux, NIVEAU_MAX_COMP } from "../domain/sim/eidolons.js";
 import { listeBuilds, copierBuild } from "../domain/sim/builds.js";
 import { importer } from "./liaison.js";
 import { insigne } from "./insigne.js";
-import { chargerBanc, notable, noteDe, carteEnAttente, feuilleNote, lancerNote, gesteClassement } from "./note.js";
+import { ordreCartes } from "../domain/note.js";
+import { chargerBanc, notable, noteDe, noteVisible, carteEnAttente, feuilleNote, lancerNote, gesteClassement } from "./note.js";
 import { cadrage } from "./cadrages.js";
 import "./carte.js";
 import { guideDe } from "../domain/sim/builds.js";
@@ -90,6 +91,7 @@ const TRI = {
   nom: ["Nom", (a, b) => t(a.nom).localeCompare(t(b.nom))],
   rar: ["Rareté", (a, b) => (b.rarete || b.r || 0) - (a.rarete || a.r || 0)],
   jeu: ["Jeu", ordreJeu], // le tri « Niveau » du jeu
+  note: ["Note", (a, b) => { const x = noteVisible(a), y = noteVisible(b); return x && y ? ordreCartes(y, x) : !!y - !!x; }], // lettre, puis pourcentage ; sans note à la fin
   eid: ["Eidolons", (a, b) => (b.eidolon || 0) - (a.eidolon || 0)],
   sup: ["Superposition", (a, b) => b.s - a.s],
 };
@@ -102,7 +104,7 @@ const vus = () => triePersos(persos().filter((p) => (!V.el || p.element === V.el
 const vignette = (p) => img(urlPerso(p, "icon") || "", "", `im r${p.rarete === 4 ? 4 : 5}`, true);
 
 /** Lettre de la note du build, en bas à droite du portrait. Rien sans note, ni si le build a changé depuis, ni avant l'ouverture de sa carte. */
-const lettre = (p) => { const x = notable(p) && !carteEnAttente(p) ? noteDe(p) : null; return x && !x.vieux ? `<span class="nt">${insigne(x.rang, `${t("Note du build")} ${x.rang}`)}</span>` : ""; };
+const lettre = (p) => { const x = noteVisible(p); return x ? `<span class="nt">${insigne(x.rang, `${t("Note du build")} ${x.rang}`)}</span>` : ""; };
 const grille = () => {
   const l = vus();
   return `<div class="gri">${l.map((p) => `<button data-pp="${esc(p.id)}" ${p.beta ? 'class="be"' : ""} ${A.pc && p.id === V.cur ? 'aria-current="true"' : ""}>${vignette(p)}${badgeBeta(p)}${p.element ? `<img class="el" loading="lazy" data-a src="${urlElement(p.element)}" alt="${te(ELEMENTS[p.element]?.nom)}">` : ""}${p.nonLu ? "" : `<u>E${p.eidolon || 0}</u>`}${lettre(p)}<span class="no">${te(p.nom)}</span></button>`).join("")}${!l.length && persos().length ? `<p class="vid0">${t("Aucun personnage ne correspond.")}</p>` : ""}${V.el || V.q || V.voie ? "" : `<button class="aj" data-aj><span class="im">+</span><span class="no">${t("Ajouter")}</span></button>`}</div>`;
@@ -116,7 +118,7 @@ const voieB = (v, attr, on) => `<button data-${attr}="${esc(v)}" aria-pressed="$
 const filtreActif = () => (V.voie ? `<button class="past" data-ef aria-label="${t("Retirer le filtre")} ${te(V.voie)}"><i style="--i:url(${new URL(urlVoie(V.voie) || "", document.baseURI)})"></i>${te(V.voie)}<b>✕</b></button>` : "");
 const vide = () => `<div class="vde"><h2>${t("Tes personnages")}</h2><p>${t("Importe ton compte de jeu, ou ajoute-les un par un.")}</p><button class="go" data-ip>${t("Importer mes personnages")}</button></div>`;
 const liste = () => `<div class="plt"><div class="ong"><button data-vc="0" aria-pressed="${!V.cones}">${t("Personnages")}</button><button data-vc="1" aria-pressed="${V.cones}">${t("Cônes")}</button></div><button data-ch aria-pressed="${V.ch}" aria-label="${t("Chercher")}">${LOUPE}</button><button data-fi class="${V.voie ? "act" : ""}" aria-label="${t("Filtrer et trier")}">${FILTRE}</button></div>${V.cones || ctx.compte.listePersos().length ? "" : vide()}${champ()}${V.cones ? "" : `<div class="els" role="group" aria-label="${t("Élément")}">${Object.keys(ELEMENTS).map((k) => `<button data-fe="${k}" aria-pressed="${V.el === k}" aria-label="${te(ELEMENTS[k].nom)}"><img loading="lazy" data-a src="${urlElement(k)}" alt=""></button>`).join("")}</div>`}${filtreActif()}${!V.cones && ctx.compte.listePersos().length ? `<button class="sec nto" data-nto>${t("Noter tous mes builds")}</button>` : ""}<div id="plg">${V.cones ? grilleCones() : grille()}</div>${V.cones ? `<p class="legn">${t("La recherche essaie tous ces cônes.")}</p>` : ""}`;
-const filtres = (doux) => ouvre(`<h3>${t("Filtrer et trier")}</h3><p>${t("Voie")}</p><div class="voi">${VOIES.map((v) => voieB(v, "fv", V.voie === v)).join("")}</div><p>${t("Trier par")}</p><div class="rap" style="margin-top:0;grid-template-columns:repeat(${V.cones ? 3 : 4},1fr)">${(V.cones ? ["rar", "sup", "nom"] : ["jeu", "nom", "rar", "eid"]).map((k) => `<button data-tr="${k}" aria-pressed="${(V.cones ? V.triC : V.tri) === k}">${t(TRI[k][0])}</button>`).join("")}</div>`, { garde: doux });
+const filtres = (doux) => ouvre(`<h3>${t("Filtrer et trier")}</h3><p>${t("Voie")}</p><div class="voi">${VOIES.map((v) => voieB(v, "fv", V.voie === v)).join("")}</div><p>${t("Trier par")}</p><div class="rap" style="margin-top:0;grid-template-columns:repeat(${V.cones ? 3 : 5},1fr)">${(V.cones ? ["rar", "sup", "nom"] : ["jeu", "note", "nom", "rar", "eid"]).map((k) => `<button data-tr="${k}" aria-pressed="${(V.cones ? V.triC : V.tri) === k}">${t(TRI[k][0])}</button>`).join("")}</div>`, { garde: doux });
 
 /** Ajouter : personnages du jeu absents du compte, ou cônes pas encore cochés. */
 function ajouter(quoi, doux) {

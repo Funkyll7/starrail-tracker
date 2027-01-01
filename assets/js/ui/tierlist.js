@@ -67,17 +67,26 @@ function explication(l) {
   ];
   const clef = G ? t("Le premier est celui qui reste le plus fort partout.") : att ? t("Le chiffre est le nombre de cycles qu'il lui faudrait avec ses seuls dégâts. Moins il y en a, mieux c'est.") : V.m === "fiction" ? t("Le chiffre est le nombre de cycles pour atteindre 40 000 points. Moins il y en a, mieux c'est.") : t("Le chiffre est le nombre de cycles pour gagner. Moins il y en a, mieux c'est.");
   const exemple = G ? "" : att ? t(`Avec ses seuls dégâts, ${nomLigne(x)} finirait un combat en ${cyc(x.t)} cycles.`) : t(`Avec ${nomLigne(x)}, un combat dure d'habitude ${cyc(x.t)} cycles.`);
-  return `${comparerVersions(T.version, MOTEUR) < 0 ? `<p class="tli"><b>${t(DATES)}</b></p>` : ""}<p class="tli"><b>${clef}</b> ${G ? `${t(`${nomLigne(x)} bat en moyenne ${p100(x.v)} ${AUTRES[V.r]}, toutes situations confondues.`)} ` : ""}${t("Tous ont le même équipement, ce n'est pas le tien.")}</p>${V.v === I.versions[0].id ? "" : `<p class="tli">${t(PASSAGES)}</p>`}<details class="tlx"${V.ouvert ? " open" : ""}><summary>${t("Comment c'est calculé")}</summary><ol>${etapes.map((e) => `<li>${e}</li>`).join("")}</ol>${exemple ? `<p><b>${t("Exemple.")}</b> ${exemple}</p>` : ""}<button class="lien" data-tq>${t("Tous les détails")}</button></details>`;
+  const texte = `${comparerVersions(T.version, MOTEUR) < 0 ? `<p class="tli"><b>${t(DATES)}</b></p>` : ""}<p class="tli"><b>${clef}</b> ${G ? `${t(`${nomLigne(x)} bat en moyenne ${p100(x.v)} ${AUTRES[V.r]}, toutes situations confondues.`)} ` : ""}${t("Tous ont le même équipement, ce n'est pas le tien.")}</p>${V.v === I.versions[0].id ? "" : `<p class="tli">${t(PASSAGES)}</p>`}`;
+  return [texte, `<details class="tlx"${V.ouvert ? " open" : ""}><summary>${t("Comment c'est calculé")}</summary><ol>${etapes.map((e) => `<li>${e}</li>`).join("")}</ol>${exemple ? `<p><b>${t("Exemple.")}</b> ${exemple}</p>` : ""}<button class="lien" data-tq>${t("Tous les détails")}</button></details>`];
 }
+const versions = () => `<div class="tlv" role="group" aria-label="${t("Version du jeu")}">${I.versions.map((v) => { const n = t(`Version ${v.nom}`), [a, b] = n.replace("Version ", "").split(", "); return `<button data-tv="${v.id}" aria-pressed="${v.id === V.v}" aria-label="${n}">${a}${b ? `<small>${b}</small>` : ""}</button>`; }).join("")}</div>`;
+const roles = () => `<div class="ong">${ROLES.map(([k, n]) => `<button data-tr="${k}" aria-pressed="${k === V.r}">${t(n)}</button>`).join("")}</div>`;
+const icone = (k) => img(`assets/img/icones/${k === "global" ? "nav-tierlist" : `mode-${k}`}.webp`);
+const rangs = (l) => RANGS.map((r, i) => [r, l.filter((x) => x.rang === r), i]).filter(([, x]) => x.length).map(([r, x, i]) => `<section class="tlr" data-rang="${r}"><h3><span class="vh">${t("Rang")} </span>${r}</h3><p>${sens(i)}</p><div class="gri">${x.map(case_).join("")}</div></section>`).join("");
 const page = () => {
-  const l = cadre().liste;
+  const l = cadre().liste, [texte, calcul] = explication(l), pied = `<p class="q">${t("« ? » : rang incertain, la fiche dit pourquoi.")} ${t(`Calculé le ${T.date.split("-").reverse().join("/")}, version ${T.version} du site.`)}</p>`;
+  // Ordinateur : même page que le Classement, le premier du rang S derrière le titre.
+  if (A.pc) return `<div class="arc acp acl tla"><header class="bdo"><span class="fo" aria-hidden="true">${img(urlJeu(`image/character_portrait_hd/${l[0].id}.png`))}</span><div><h2>${t("Tier list")}</h2><p>${t("N° 1 :")} <b>${nomLigne(l[0])}</b>, ${chiffre(l[0])}</p></div></header>
+<aside><nav aria-label="${t("Tier list")}">${MODES.map(([k, n]) => `<button data-tm="${k}" aria-current="${k === V.m}"><span>${icone(k)}${t(n)}</span></button>`).join("")}</nav>${texte}</aside>
+<div class="tls"><div class="tlo">${roles()}${versions()}</div>${rangs(l)}${calcul}${pied}</div></div>`;
   return `<div class="inf tls"><div class="tet"><button class="ret" data-na="base" aria-label="${t("Retour")}">‹</button><h2>${t("Tier list")}</h2></div>
-<div class="tlv" role="group" aria-label="${t("Version du jeu")}">${I.versions.map((v) => { const n = t(`Version ${v.nom}`), [a, b] = n.replace("Version ", "").split(", "); return `<button data-tv="${v.id}" aria-pressed="${v.id === V.v}" aria-label="${n}">${a}${b ? `<small>${b}</small>` : ""}</button>`; }).join("")}</div>
-<div class="mds tl5">${MODES.map(([k, n]) => `<button data-tm="${k}" aria-pressed="${k === V.m}">${img(`assets/img/icones/${k === "global" ? "nav-tierlist" : `mode-${k}`}.webp`)}${t(n)}</button>`).join("")}</div>
-<div class="ong">${ROLES.map(([k, n]) => `<button data-tr="${k}" aria-pressed="${k === V.r}">${t(n)}</button>`).join("")}</div>
-${explication(l)}
-${RANGS.map((r, i) => [r, l.filter((x) => x.rang === r), i]).filter(([, x]) => x.length).map(([r, x, i]) => `<section class="tlr" data-rang="${r}"><h3><span class="vh">${t("Rang")} </span>${r}</h3><p>${sens(i)}</p><div class="gri">${x.map(case_).join("")}</div></section>`).join("")}
-<p class="q">${t("« ? » : rang incertain, la fiche dit pourquoi.")} ${t(`Calculé le ${T.date.split("-").reverse().join("/")}, version ${T.version} du site.`)}</p></div>`;
+${versions()}
+<div class="mds tl5">${MODES.map(([k, n]) => `<button data-tm="${k}" aria-pressed="${k === V.m}">${icone(k)}${t(n)}</button>`).join("")}</div>
+${roles()}
+${texte}${calcul}
+${rangs(l)}
+${pied}</div>`;
 };
 function rendre(doux) {
   peindre({ html: page(), doux });
