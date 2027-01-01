@@ -3083,5 +3083,8 @@
  "Tes notes sont prêtes.": "Your grades are ready.",
  "Le classement continue en arrière-plan : {0} sur {1}": "The leaderboard is still being computed in the background: {0} of {1}",
  "Le classement continue en arrière-plan.": "The leaderboard is still being computed in the background.",
- "Le site joue encore des combats pour tes places au classement. Si le téléphone met la page en pause, il reprendra là où il en était.": "The site is still running battles for your leaderboard places. If your phone pauses the page, it will pick up where it left off."
+ "Le site joue encore des combats pour tes places au classement. Si le téléphone met la page en pause, il reprendra là où il en était.": "The site is still running battles for your leaderboard places. If your phone pauses the page, it will pick up where it left off.",
+ "Dans les modes en ce moment": "In the current modes",
+ "Dans les saisons passées": "In past seasons",
+ "Dans les mondes": "In the worlds"
 }
