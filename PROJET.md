@@ -3366,6 +3366,9 @@ Demande de Funkyll, d'après sa vidéo (01/01/2027) : affiches et cônes de la p
 ### 1.264.0 — Étage, fenêtres, Pulls et reliques refaits
 Aspect validé par Funkyll le 2027-01-01. `avenir.js` enregistre les cycles ou points et la part de victoires avant et après (`rAvant`, `rApres`), sans changer le calcul ni `METHODE`.
 
+### 1.265.0 — Tier list, Classement et tri par note
+Aspect validé par Funkyll le 2027-01-01. Rangs et chiffres inchangés. Une note dont la carte n'est pas ouverte reste cachée (`noteVisible`).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

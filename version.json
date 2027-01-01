@@ -1,10 +1,17 @@
 {
-  "version": "1.264.0",
+  "version": "1.265.0",
   "date": "2027-01-01",
   "notes": [
-    "Nouvelle page d'étage sur PC et nouvelles fenêtres (ennemis, guide, conseil). Dans Pulls, chaque combat montre les cycles ou les points avant et après, et les reliques mettent leur stat principale en grand. Les cycles et les points apparaîtront au prochain calcul de Pulls."
+    "Tier list et Classement refaits sur PC : toute la largeur sert, et tes places passent en premier avec ta note et le joueur à battre. Nouveau tri par note dans Classement et Personnages."
   ],
   "historique": [
+    {
+      "version": "1.265.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Tier list et Classement refaits sur PC : toute la largeur sert, et tes places passent en premier avec ta note et le joueur à battre. Nouveau tri par note dans Classement et Personnages."
+      ]
+    },
     {
       "version": "1.264.0",
       "date": "2027-01-01",
