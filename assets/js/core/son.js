@@ -90,7 +90,7 @@ export const sonVarie = (nom, n, o = {}) => son(`${nom}${1 + Math.floor(Math.ran
 function toucher(ev) {
   const b = ev.target.closest?.("button,a[href],summary,input[type=checkbox],input[type=radio]");
   if (!b || b.disabled || "son" in b.dataset) return;
-  if (b.closest("nav,#nav") || "lo" in b.dataset) son("onglet");
+  if (b.closest("#nav") || "lo" in b.dataset) son("onglet");
   else if (b.matches("[aria-pressed],[aria-current],[aria-selected],input")) son("choix");
   else sonVarie("touche", 2);
 }

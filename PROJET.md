@@ -3369,6 +3369,9 @@ Aspect validé par Funkyll le 2027-01-01. `avenir.js` enregistre les cycles ou p
 ### 1.265.0 — Tier list, Classement et tri par note
 Aspect validé par Funkyll le 2027-01-01. Rangs et chiffres inchangés. Une note dont la carte n'est pas ouverte reste cachée (`noteVisible`).
 
+### 1.266.0 — Effets sonores
+Sons validés par Funkyll le 2027-01-01 sur une page d'écoute. 31 vrais enregistrements CC0 (`docs/sons.md`), fabriqués par `tools/sons/faire_sons.py`, lus par `assets/js/core/son.js` : rien n'est téléchargé avant le premier geste ni à volume nul. Réglage dans Compte › Sons, haut-parleur sur l'écran des cartes.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

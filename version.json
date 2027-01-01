@@ -1,10 +1,17 @@
 {
-  "version": "1.265.0",
+  "version": "1.266.0",
   "date": "2027-01-01",
   "notes": [
-    "Tier list et Classement refaits sur PC : toute la largeur sert, et tes places passent en premier avec ta note et le joueur à battre. Nouveau tri par note dans Classement et Personnages."
+    "Le site a des sons : cartes de notes de E à SSS, import, recherche d'équipes et boutons. Le volume se règle dans Compte, Sons."
   ],
   "historique": [
+    {
+      "version": "1.266.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Le site a des sons : cartes de notes de E à SSS, import, recherche d'équipes et boutons. Le volume se règle dans Compte, Sons."
+      ]
+    },
     {
       "version": "1.265.0",
       "date": "2027-01-01",
