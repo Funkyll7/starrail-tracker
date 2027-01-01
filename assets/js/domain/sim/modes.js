@@ -128,7 +128,6 @@ const BUFFS_OMBRE = { "Chute de la cité des démons": "chute", "Heure magique":
  * score est le temps (chaos, arbitrage, ombre) ; jamais pendant la simulation finale.
  */
 let AV_COUPURE = Infinity;
-const GAINS_BUFF = new Map(); // bénédiction de l'Ombre → nombre de fois où elle a été la meilleure (ordre d'essai)
 // Abandon progressif (recherche seulement) : la meilleure équipe a fini en AV_ref ; à mi-chemin, un essai qui n'a pas
 // retiré 20 % des PV ennemis (45 % aux 4/5) devrait ensuite frapper plus de 3 fois plus fort pour finir avant la
 // coupure → il s'arrête. Marge large : une équipe qui monte en puissance (cumuls, ultimes) n'est pas écartée.
@@ -168,16 +167,14 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
     let best = null;
     const coupure0 = AV_COUPURE;
     try {
-      // La bénédiction qui gagne le plus souvent d'abord : sa coupure resserre tout de suite les deux autres.
-      const ordre = (cles.length ? cles : [null]).slice().sort((x, y) => (GAINS_BUFF.get(y) || 0) - (GAINS_BUFF.get(x) || 0));
-      for (const k of ordre) {
+      // Toujours dans l'ordre du jeu : jusqu'à la 1.257, la plus gagnante passait d'abord, et un combat changeait selon ceux joués avant lui.
+      for (const k of cles.length ? cles : [null]) {
         const r = simulerMoitie(team, mode, niv, moitie, DATA, n, seed0, k);
         if (!best || r.points.med > best.points.med) best = { ...r, buffOmbre: k };
         // Recherche : la bénédiction suivante ne compte que si elle finit plus tôt → même coupure.
         if (Number.isFinite(coupure0) && best.victoire >= 0.5 && best.av) AV_COUPURE = Math.min(AV_COUPURE, best.av.moy + 1);
       }
     } finally { AV_COUPURE = coupure0; }
-    if (best && best.victoire >= 0.5) GAINS_BUFF.set(best.buffOmbre, (GAINS_BUFF.get(best.buffOmbre) || 0) + 1);
     return best;
   }
   if (mode === "fiction" && niv.fever && !niv.fever.buff && (niv.fever.buffs || []).some((b) => FEVER_CLES[b.nom])) {
