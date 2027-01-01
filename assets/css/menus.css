@@ -1073,3 +1073,4 @@ dialog.arr[open] { display:grid;grid-template-rows:auto minmax(0,1fr) auto;justi
 #dlg, #dlg input:focus:not(:focus-visible) { outline:none } .n .det .ina { opacity:.62 }
 /* Étages : au-delà de 1 920 px, les cristaux, leur numéro et leurs étoiles grandissent avec l'écran. */
 .lay.pc .cr { --zc:clamp(1,100cqw/1280px - .5,1.9) } .lay.pc .cr img { height:calc(var(--h)*1.35*var(--zc)) } .lay.pc .cr button { font-size:calc(18px*var(--zc)) } .lay.pc .cr i { font-size:calc(14px*var(--zc)) } .lay.pc .cr .pla { font-size:calc(16px*var(--zc)) }
+.n [data-de]>h3 { margin-bottom:14px }

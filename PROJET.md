@@ -3357,6 +3357,9 @@ Demande de Funkyll, d'après sa vidéo (01/01/2027) : affiches et cônes de la p
 ### 1.263.3 — étages plus grands sur les grands écrans (01/01/2027, demande de Funkyll)
 - Au-delà de 1 920 px, cristaux, numéros et étoiles grandissent avec la largeur (+50 % à 2 560 px, +90 % au plus), dans les quatre modes. Rien ne change à 1 920 px ni sur téléphone. Les images restent affichées sous leur taille réelle.
 
+### 1.263.4 — bêta en haut des listes des Infos du jeu (01/01/2027, demande de Funkyll)
+- `betaEnTete` (domain/beta.js) : les 5 étoiles bêta avant les autres 5 étoiles, les 4 étoiles bêta avant les autres 4 étoiles, les ensembles bêta en premier. Le reste garde son ordre. Test dans `test_beta.mjs`. Onglet « Bêta » (personnages, cônes, reliques et ornements, ennemis), absent quand il n'y a pas de bêta ; les ennemis de la bêta ne sont plus dans « Dans les saisons passées ».
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

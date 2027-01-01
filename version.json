@@ -1,10 +1,17 @@
 {
-  "version": "1.263.3",
+  "version": "1.263.4",
   "date": "2027-01-01",
   "notes": [
-    "Combats : sur les grands écrans, les étages sont plus grands, avec leur numéro et leurs étoiles."
+    "Infos du jeu : un onglet Bêta réunit les nouveautés pas encore sorties. Dans chaque liste, la bêta est en haut de sa rareté ; les ennemis de la bêta ont leur propre partie."
   ],
   "historique": [
+    {
+      "version": "1.263.4",
+      "date": "2027-01-01",
+      "notes": [
+        "Infos du jeu : un onglet Bêta réunit les nouveautés pas encore sorties. Dans chaque liste, la bêta est en haut de sa rareté ; les ennemis de la bêta ont leur propre partie."
+      ]
+    },
     {
       "version": "1.263.3",
       "date": "2027-01-01",
