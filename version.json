@@ -1,10 +1,17 @@
 {
-  "version": "1.263.4",
+  "version": "1.263.5",
   "date": "2027-01-01",
   "notes": [
-    "Infos du jeu : un onglet Bêta réunit les nouveautés pas encore sorties. Dans chaque liste, la bêta est en haut de sa rareté ; les ennemis de la bêta ont leur propre partie."
+    "Personnages : les cases des autres cônes ont toutes la même image et la même marge autour du nom."
   ],
   "historique": [
+    {
+      "version": "1.263.5",
+      "date": "2027-01-01",
+      "notes": [
+        "Personnages : les cases des autres cônes ont toutes la même image et la même marge autour du nom."
+      ]
+    },
     {
       "version": "1.263.4",
       "date": "2027-01-01",

@@ -3360,6 +3360,9 @@ Demande de Funkyll, d'après sa vidéo (01/01/2027) : affiches et cônes de la p
 ### 1.263.4 — bêta en haut des listes des Infos du jeu (01/01/2027, demande de Funkyll)
 - `betaEnTete` (domain/beta.js) : les 5 étoiles bêta avant les autres 5 étoiles, les 4 étoiles bêta avant les autres 4 étoiles, les ensembles bêta en premier. Le reste garde son ordre. Test dans `test_beta.mjs`. Onglet « Bêta » (personnages, cônes, reliques et ornements, ennemis), absent quand il n'y a pas de bêta ; les ennemis de la bêta ne sont plus dans « Dans les saisons passées ».
 
+### 1.263.5 — cases des autres cônes alignées (01/01/2027, bug signalé par Funkyll)
+- Un bouton étiré centre son contenu en hauteur : avec un nom court, l'image descendait dans la case. L'image est maintenant calée en haut et le nom remplit le reste. Mesuré à 1 920, 2 560 px et sur téléphone : même hauteur d'image dans toutes les cases. Le catalogue de cônes n'avait pas ce défaut ; l'effet de carte n'est pas en cause.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
