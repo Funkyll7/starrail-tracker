@@ -42,7 +42,6 @@ const MOTS = { ici: "En bannière", annonce: "Annoncé", beta: "Bêta", permanen
 const puce = (id) => { const d = dispo(id); return `<i class="pud" data-d="${d}">${t(MOTS[d])}</i>`; };
 function dates(id) {
   const b = D.B.get(id), d = dispo(id);
-  if (b && b.offert) return t(b.offert);
   if (d === "beta") return t("Montré par HoYoverse pour la 5.0. Date pas encore annoncée.");
   if (d === "annonce") return `${t("Du")} ${jour(b.debut)} ${t("au")} ${jour(b.fin)}`;
   if (d === "ici") return b.fin ? `${t("Jusqu'au")} ${jour(b.fin)}` : t("Sans date de fin");
@@ -141,11 +140,15 @@ const absentsKits = () => (kitsVus ||= Object.fromEntries(Object.values(equiper(
 const grand = (id) => urlJeu(`image/character_portrait_hd/${id}.png`);
 const image = (id, src) => (D.P[id] ? img(src(id)) : `<b class="ini">${esc(t(D.B.get(id).nom)[0])}</b>`);
 const parDispo = (...d) => [...D.B.keys()].filter((id) => d.includes(dispo(id)));
-/** En ce moment puis annoncés : des panneaux à la file, qu'on fait glisser sur téléphone. */
-const bannieres = (miens) => `<div class="bnr">${parDispo("ici").concat(parDispo("annonce")).map((id) => `<button data-pb="${id}"><span class="fo">${image(id, grand)}</span><span class="ti">${miens.has(id) ? `<em>${t("Tu l'as")}</em>` : D.B.get(id).offert ? `<em>${t("Offerte")}</em>` : dispo(id) === "annonce" ? `<em>${t("Annoncé")}</em>` : ""}<b>${nom(id)}</b><small>${D.B.get(id).offert ? "" : dates(id)}</small></span></button>`).join("")}</div>`;
-function aVenir(miens) {
-  const l = parDispo("beta");
-  return l.length ? `<h3>${t("Version 5.0, bêta : tout peut changer")}</h3><p class="q">${t("Montré par HoYoverse pour la 5.0. Date pas encore annoncée.")}</p><div class="gal">${l.map((id) => `<button data-pb="${id}"><span class="im r5">${image(id, portrait)}</span><img class="el" src="${urlElement(ELEM_JEU[(D.P[id] || D.B.get(id)).element])}" alt=""><span class="no"><b>${nom(id)}</b>${miens.has(id) ? `<small>${t("Tu l'as")}</small>` : ""}</span></button>`).join("")}</div>` : "";
+/** Bannières limitées, la première à partir en tête ; le même jour : les retours, puis les personnages offerts, puis les nouveaux. */
+const limitees = () => parDispo("ici", "annonce").map((id) => D.B.get(id)).filter((b) => b.fin)
+  .sort((a, b) => Date.parse(a.fin) - Date.parse(b.fin) || (b.type === "retour") - (a.type === "retour") || !!b.offert - !!a.offert).map((b) => b.id);
+const mot = (id, miens) => (dispo(id) === "beta" ? "Bientôt" : miens.has(id) ? "Tu l'as" : D.B.get(id).offert ? "Offerte" : dispo(id) === "annonce" ? "Annoncé" : "");
+/** Les bannières limitées puis les personnages à venir : des panneaux à la file, qu'on fait glisser sur téléphone. */
+const bannieres = (miens) => `<div class="bnr">${limitees().concat(parDispo("beta")).map((id) => { const m = mot(id, miens), b = dispo(id) === "beta"; return `<button data-pb="${id}"${b ? ' class="bie"' : ""}><span class="fo">${image(id, grand)}</span><span class="ti">${m ? `<em>${t(m)}</em>` : ""}<b>${nom(id)}</b><small>${b ? t("Version 5.0, bêta : tout peut changer") : dates(id)}</small></span></button>`; }).join("")}</div>`;
+function sansFin(miens) {
+  const l = parDispo("ici").filter((id) => !D.B.get(id).fin);
+  return l.length ? `<h3>${t("Bannières sans date de fin")}</h3><div class="gal">${l.map((id) => `<button data-pb="${id}"><span class="im r5">${image(id, portrait)}</span><img class="el" src="${urlElement(ELEM_JEU[(D.P[id] || D.B.get(id)).element])}" alt=""><span class="no"><b>${nom(id)}</b>${miens.has(id) ? `<small>${t("Tu l'as")}</small>` : ""}</span></button>`).join("")}</div>` : "";
 }
 
 const equipes = (x) => Object.values(x.modes).filter((m) => m.g > 0).reduce((n, m) => n + m.noeuds.filter((q) => q.apres.some((y) => y === x.id)).length, 0);
@@ -191,7 +194,7 @@ ${bannieres(miens)}
 <h3 class="put">${t("Qui améliore le plus ton compte ?")}</h3>
 <div class="plg${tache || !fait || aReprendre() ? " act1" : ""}${fait ? "" : " neuf"}"><div><div class="act">${fait ? "" : `<p class="tli">${t("Le site rejoue tes combats sans puis avec chaque personnage que tu n'as pas, dans les 4 modes, sur les saisons en cours et les trois d'avant. Il compte aussi combien de tes équipes chacun améliorerait.")} ${vide ? "" : t("Les personnages en bannière d'abord, les autres si tu le demandes. Tu peux l'arrêter et le reprendre.")}</p>`}${action}</div>
 ${filtres}</div><div>${liste}</div></div>
-${aVenir(miens)}
+${sansFin(miens)}
 <p class="q">${t(`Bannières vérifiées le ${new Date(D.maj).toLocaleDateString(LOCALE)}, heures du serveur Europe.`)}</p></div>`;
 }
 function rendre(doux) {
@@ -215,7 +218,7 @@ export async function rendrePulls(c, doux = false) {
 
 /* ---------------------------------- fiches ---------------------------------- */
 
-const haut = (id) => `<div class="tfi t-persos r${(D.P[id] || {}).rarete || 5}">${D.P[id] ? img(grand(id)) : ""}<div><h3>${nom(id)}</h3><p>${puce(id)}</p><p>${dates(id)}</p></div></div>`;
+const haut = (id) => `<div class="tfi t-persos r${(D.P[id] || {}).rarete || 5}">${D.P[id] ? img(grand(id)) : ""}<div><h3>${nom(id)}</h3><p>${puce(id)}</p><p>${dates(id)}</p>${(D.B.get(id) || {}).offert ? `<p>${t(D.B.get(id).offert)}</p>` : ""}</div></div>`;
 /** Une case du tableau des saisons : plus elle rapporte, plus elle est dorée. */
 const caseSaison = (v, max) => `<td${v > 0 ? ` style="--i:${Math.round((v / max) * 60) + 8}%"` : ""}>${v === undefined ? "–" : nb(Math.round(v * 100))}</td>`;
 

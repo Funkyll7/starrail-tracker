@@ -1,10 +1,17 @@
 {
-  "version": "1.257.2",
+  "version": "1.258.0",
   "date": "2027-01-01",
   "notes": [
-    "Ouverture des cartes : elles vont maintenant toujours de la moins bonne lettre à la meilleure, même quand attaquants, soutiens et soigneurs sont mélangés."
+    "Page Pulls : en haut, seulement les bannières limitées, la première à partir en tête, puis les personnages de la 5.0. Les bannières sans date de fin sont en bas de page."
   ],
   "historique": [
+    {
+      "version": "1.258.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Pulls : en haut, seulement les bannières limitées, la première à partir en tête, puis les personnages de la 5.0. Les bannières sans date de fin sont en bas de page."
+      ]
+    },
     {
       "version": "1.257.2",
       "date": "2027-01-01",
