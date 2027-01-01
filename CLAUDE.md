@@ -23,11 +23,13 @@ Dépôt : Funkyll7/starrail-tracker (GitHub Pages, branche main). Le propriétai
 - Techniques : le joueur les lance toutes dans la mesure du possible, avec un seul champ à la fois (confirmé le 2026-12-23) ; `choisirTechniques` fait pareil.
 - Auto-combat : la sim reproduit l'auto-combat du jeu (pas de choix de joueur optimisés par défaut) ; l'IA de Phainon suit l'auto-combat du jeu.
 - **Secrets : ne demande, ne lis et ne manipule jamais** les cookies HoYoLAB (ltuid_v2/ltoken_v2), la clé Supabase `service_role`/secret, `HOYO_CLE`, le secret Discord, le mot de passe de la base. Seule la clé publishable est dans le site. Le propriétaire les saisit lui-même.
+- **Aucune dépense de crédits** (Figma Weave, Canva, API payante…) sans approbation explicite ; il préfère les solutions gratuites.
+- **Règles « approche » et bêta** : chercher avec Exa en plus des fichiers du jeu (et avec l'API Gemini s'il donne un accès). Une réponse d'IA n'est jamais une preuve : ouvrir et citer la page.
 - Ne contourne pas un site refusé par les outils (ex. homdgcat.wiki). Tous les autres sites sont autorisés.
 - Pas de captures d'écran de son PC (« arrête de regarder mon pc »).
 
 ## Passation entre sessions
-Avant de couper une longue session : mettre à jour `docs/handoff.md` (six parties), puis repartir d'une session neuve en mode plan qui lit ce fichier. Message de démarrage prêt à coller : `docs/prompt-opus-5.6.md`.
+**À lire en premier : `docs/handoff.md`** (objectifs, état, à ne pas refaire). Avant de couper une longue session : le mettre à jour (six parties), puis repartir d'une session neuve. `docs/prompt-opus-5.6.md` est un ancien message de démarrage (1.113.0).
 
 ## Procédure d'une étape (toujours dans cet ordre)
 1. `node tools/nouvelle_version.mjs X.Y.Z "note"`
@@ -62,7 +64,7 @@ Ils utilisent des identifiants de personnages en **slug** (`ruanmei` ≠ `rmc`, 
 - `pfreel2.mjs <F>` : Fiction pure ; `calarb.mjs` : Arbitrage ; `calroi.mjs`, `mocreel.mjs`, `ombrereel.mjs` : autres modes.
 (Certains chemins `/tmp` dans ces scripts sont à adapter ; les workflows de test navigateur utilisent Playwright + `python3 -m http.server 8765`.)
 
-## État du simulateur (2026-12-24, version 1.181.0)
+## État du simulateur (historique, 1.181.0 : l'état à jour est dans `docs/handoff.md`)
 Les ennemis jouent deux actions par tour quand le jeu le dit (`actions` dans `ennemis.json`). Mesures par nœud : dernière entrée de `calage.json` `historique`. Liste vivante : `PROJET.md` § 8 bis.
 Ouvert :
 1. Fiction pure : facteur 1 depuis la 1.151.0 ; Castorice 19 664 (16 009-22 700, 200 combats, 1.167.0 : VIT d'Aha cône compris, DGT additionnels de Tribbie) pour 19 640 dans la vidéo du joueur du 2026-12-23 (1.162.0 : trace d'histoire du Pionnier mal importée, attaques de Mem ; une série de Souffles = une seule attaque, vérifié) ; Achéron / Jiaoqiu / Welt / Robin 25 356 pour 27 320 (3 % des combats l'atteignent ; 1.173.0 : technique à chaque vague ; 1.163.0 : tout malus donne un Rêve flétri) ; Hysilens / Kafka / Cygne noir 27 368 pour 29 680 (1.169.0) ; Achéron (équipe de `pfreel2`) 27 522 (26 603-28 966) pour 30 120 (score cherché au maximum, sans soigneur : ses morts sont normales) avec son eidolon d'affinité (le joueur l'a, mais l'import ne le donne pas : mettre `exEidolon: true` dans le compte de mesure) ; Louve d'argent juste (40 000). Le reste venait surtout des explosions d'ennemis au coup fatal et de l'Armure de guerre. PV de vague, horloge et relation HPParentChild vérifiés. L'excédent de soin remplit la jauge de Castorice (Prydwen, étiquette OverHeal du jeu).

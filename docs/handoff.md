@@ -1,42 +1,70 @@
-> **Passation la plus récente : [`passation-2026-12-28.md`](passation-2026-12-28.md)** (versions 1.192.1 et 1.197.0). Le texte ci-dessous date de la 1.113.0.
+# Passation — Layrical (2027-01-01, version 1.268.0)
 
-# Passation — Layrical (2026-12-22, version 1.113.0)
+La nouvelle conversation repart de ce fichier et de `CLAUDE.md`, sans relire les anciennes. Le détail de chaque version est dans `PROJET.md` : chercher avec `bash tools/carte.sh "question"`, ne pas tout lire.
 
-Format en six parties (méthode « handoff.md ») : la nouvelle session repart de CE fichier, sans relire l'ancienne conversation.
-Chemins utiles : projet `/home/claude/srt` ; données du jeu `/home/claude/data-jeu/tbgd/repo` (lis avec `git show HEAD:Config/...`) ; textures `/home/claude/umaichanuwu/starrailtextures`. Dossier à fournir à la nouvelle session : le dépôt `Funkyll7/starrail-tracker` (le clone des données du jeu est préparé dans l'environnement ; sinon `git clone --filter=blob:none https://github.com/DimbreathBot/TurnBasedGameData`).
+## 1. Objectifs (choix de Funkyll, 2027-01-01)
+Deux seulement. Le reste est fini ou en entretien.
 
-## 1. Objectif
-Faire coller le simulateur de modes de fin de jeu (Chaos, Fiction pure, Ombre apocalyptique, Arbitrage) au jeu réel **sans multiplicateur** (`data/modes/calage.json` → `parMode` vers 1) et garder le site (suivi de compte, import HoYoLAB, étoiles en jeu) fiable. Règles permanentes dans `CLAUDE.md`.
+### A. Kits et multiplicateurs exacts de la bêta 5.0
+Chercher avec Exa (et l'API Gemini s'il donne un accès), prouver, puis remplacer les valeurs supposées. Personnages : Luciole • Luminescence (1601), Apatris (1602), Pionnier de la Finalité (8011 / 8012).
 
-## 2. État actuel
-**Mise à jour 1.113.0** : l'état à jour, les mesures et les pistes sont dans `CLAUDE.md` (« État du simulateur ») et dans l'entrée 1.113.0 de `PROJET.md`. Ce qui suit date de la 1.111.5.
+| À trouver | Ce que joue le simulateur | Où |
+|---|---|---|
+| Formule des DGT de contre-rupture | formule de la super rupture × % de la capacité, avec CRIT | `kits-beta.js` |
+| Contre-robustesse pleine | DGT de Rupture sur la robustesse max du moment, infligés par le meneur | `kits-beta.js` |
+| Zones de bonus (« base augmentée », « DGT de contretemps », « amplification finale ») | trois zones séparées | `kits-beta.js` |
+| Meneur avec deux personnages de la Finalité ; départ du Chœur en auto | Luciole mène ; départ dès 1 000 points | `kits-beta.js` |
+| Cônes 21063 et 21067, ensemble 332 | non simulés | `beta-donnees.js` |
+| Niveaux de compétence | toujours au maximum | `kits-beta.js` |
+| Changements 5.0 de Luocha, Lingsha, Le Fossoyeur, Rappa | non repris | `battle.js` |
+| DGT des ennemis et boss de la bêta | 13 attaques reprises d'un ennemi identique de la 4.8, les autres à la médiane d'attaques comparables | `tools/beta/ennemis.py` |
+| États spéciaux des ennemis (invocations, VIT de Sam en Combustion, Étourdissement, pertes d'énergie et de PC, « Forte », « Aimanté », cadence de la « Liesse ») | non simulés | `tools/beta/ennemis.py` |
+| Noms français, dates du Chaos 1039 | supposés | `tools/beta/textes_persos.py`, `data/beta/` |
 
-- Version 1.111.5 poussée sur `main`, `npm test` à 0 échec.
-- Calage : ombre 1,05 ; chaos 1,25 ; **fiction 1,0** (résolu) ; arbitrage 1,5.
-- Fiction pure : total sim ≈ 104 000 contre 91 640 réels (Castorice 21 785 contre 21 520 ; Acheron plafonne à 40 000 contre 30 120).
-- Ombre nœud 3 (Chevalier d'argent) : 805 AV en sim (1.116.0, F = 1) contre 1 291 réels ; avant la première Rupture le boss perd ses PV ≈ 3 fois trop vite (voir PROJET.md, 1.113.3).
-- Arbitrage : Cav I 3 cycles (réel ≤ 2), Cav II 5 (OK), Cav III perdu (réel gagné), Roi non mesuré.
+- **Déjà sûrs dans la limite de la bêta** : les pourcentages des capacités, traces, eidolons et cônes viennent des données de la bêta (`static.nanoka.cc`, `hsr.gachabase.net`), lues par `tools/beta/extraire.py`. Ils peuvent changer d'une version de la bêta à l'autre : commencer par relire la source et comparer.
+- **Déjà fouillé sans succès pour les DGT des ennemis** (1.246.0) : gachabase, nanoka (4.8.52), FortOfFans/HSRMaps, dépôt des données du jeu (4.8.0), Telegram, forums. Refaire seulement si une version plus récente est sortie.
+- **Règle de preuve** : un chiffre n'entre dans le code qu'avec une adresse lue. Une réponse de Gemini n'est jamais une preuve : elle sert à trouver des pages, qu'il faut ouvrir. Deux sources qui se copient n'en font qu'une. Sans preuve, la fiche reste « approche ».
+- **Gemini** : aucune clé dans l'environnement au 2027-01-01. Ne jamais la demander dans la discussion : `request_credential` (hôte `generativelanguage.googleapis.com`, en-tête `x-goog-api-key`), Funkyll la saisit lui-même. Vérifier que l'usage reste gratuit, sinon lui demander. Exa marche sans rien faire.
+- À la sortie de la 5.0 : reprendre les vraies valeurs (`tools/extraire_modes.py`), retirer les lignes marquées « beta ».
 
-## 3. Fichiers en cours / à connaître
-`assets/js/domain/sim/battle.js` (moteur ; `buffAleaVague`, modèle du Chevalier `chev*`, `encCoup`), `modes.js`, `data/modes/{calage,boss,fiction,arbitrage,ombre,chaos}.json`, `data/reference/revue/modes/*.json`, `PROJET.md` § 8 bis, `tools/mesure/*` (scripts de mesure ; ids en slug : `ruanmei` ≠ `rmc`).
+### B. Ce qui est ouvert
+1. **Tier list** : recalcul avec la règle des équipes tombées (1.259.0), et points en Pure fiction et chez les Fantômes. Branche `claude/project-thread-gqptrf`, 27 commits d'avance, encore active le 2027-01-01 à 19 h 56 UTC (4.8, 4.7 et 4.6 enregistrées ; la 4.5 reste à voir). **Ne pas y toucher ni refaire le calcul** : demander à Funkyll si l'autre conversation est finie. La tier list en ligne suit encore l'ancienne règle.
+2. **27 règles « approche »** (6 967 exactes). 22 tiennent à une seule donnée absente des fichiers : la valeur de départ de l'étiquette DamageCarry (Hoolay, Super idole, allié visé par 12 soutiens). Les autres : 1313 (Sunday : allié visé, dernier PC), 1015 et 1508 (rang d'attaquant), 1314 (agent). Ce qui prouverait chacune et les pistes déjà lues : commit `03b7b8cd`, branche `claude/project-thread-1kxupd`, **pas dans main** (`git show 03b7b8cd`).
+3. **Chaos 1036, nœud supplémentaire, avec Phaénon et Robin à la main** : 10 cycles simulés pour 7 réels, mesuré le 2026-12-25, à remesurer avant tout. Piste : attendre les bonus de Sunday et de Robin avant l'ultime de Phaénon, non codé.
+4. **Records encore rares** à la dernière mesure connue de la conversation précédente : Ombre 3 860, Ombre 2 722, et un combat en 11 cycles. À remesurer : le moteur a beaucoup changé (1.223.0 à 1.268.0).
+5. **Affiches** : 1001, 1004, 1101, 1104, 1106, 1108 seulement en chinois ; aucune pour Natasha et les Pionniers Destruction, Préservation, Harmonie.
+6. **Confidentialité** : le compte de Funkyll est retiré du dépôt (1.247.0), mais reste lisible dans l'historique git public. Réécrire l'historique est irréversible et casse les autres branches : seulement avec son accord explicite.
+7. **Tier list, rangs inexpliqués** (« ? ») : Luciole, Achéron, Ruan Mei, Mars 7 (Chasse), plus bas que l'avis des joueurs.
+8. **Jamais vérifié en vrai** : durées comptées au début du tour (1.245.1) sur une vidéo.
 
-## 4. Changements faits (cette phase, 1.110.x → 1.111.5)
-Chevalier : 80 % partagés avec les atténuations du boss, provocation du Bouclier (Skill15), calage ombre 1,1 → 1,05. Fiction pure : le bonus de vague (`FantasticStory_Wave_Ability_0001`, Retarget ByRandom) ne touche qu'un ennemi tiré au hasard + un tirage après chaque ultime ; calage 2,3 → 1,0. [Corrigé en 1.112.0 : il touche TOUS les ennemis ; calage 2,0, écart encore inexpliqué.] Hoolay : `vitParLoup` 0, sources confirmées (compte à rebours 105, avance 0,85). Hashs `BE_Index` / `BE_Count` résolus. Chronologie vidéo réelle du nœud 3 dans `prive/records.json`. Setup : `CLAUDE.md`, `docs/`, `tools/mesure/`.
+## 2. État
+- En ligne : 1.268.0, `main` = `ca4ef504`. Facteur 1 partout dans `calage.json`.
+- Plusieurs conversations publient en même temps : `git fetch` avant chaque travail et avant chaque publication, vérifier le numéro de version.
+- Les six suites de tests passent sur la 1.268.0 (relancées le 2027-01-01). Lancer les `tools/test_*.mjs` en parallèle : bien plus rapide que `npm test`.
+- Les branches `project-thread-ihox75` et `sj037b` semblent dépassées : leurs commits de même titre sont dans `main`.
 
-## 5. Tentatives ratées (ne pas refaire)
-- Vitesse du boss Chevalier ×1,15 / ×1,3 : aucun effet sur la durée. Bouclier au 4ᵉ tour à la place de la Piété : combat plus court (pire).
-- Hash 696029444 (Phainon) : résolu, c'est la fonction `max` (pas une variable) ; rien à changer dans la sim.
-- Avance 0,77 de Hoolay : les fichiers donnent `SkillP03` = [0 ; 0,15 ; 0,33] (P3 = index 2 = 0,33) ; le 0,77 du wiki n'est pas reproductible.
-- Mesures de l'Ombre faites avec `rmc` (Pionnier Souvenir) au lieu de `ruanmei` : faussées, à ne pas réutiliser.
-- DoT et statues : le joueur croyait qu'ils ne passent pas ; faux (HitDamageSplit sans filtre) — version 1.110.1 annulée en 1.110.2.
-- Aucune règle trouvée dans `StrongChallengeEX_*` / `MCommon_SuperArmor` qui retarde la baisse de robustesse du Chevalier.
+## 3. Fichiers à connaître
+- Moteur : `assets/js/domain/sim/battle.js` (22 000 lignes), `modes.js`, `worker.js`, `reference.js` ; recherche d'équipes `domain/calcul.js`.
+- Bêta : `domain/beta.js`, `beta-donnees.js` (généré), `sim/kits-beta.js`, `data/beta/`, `tools/beta/`, `tools/test_beta.mjs`.
+- Tier list : `ui/tierlist.js`, `tools/tierlist/`. Pulls : `domain/avenir.js`, `ui/pulls.js`, `data/bannieres.json` (`suite` à changer à chaque version). Notes : `domain/note.js`, `ui/note.js`, `epreuve.js`. Classement : `ui/classement.js`, `supabase/classement*.sql`.
+- Recherches déjà faites : `docs/exa-regles.md`. Textes officiels des kits : `docs/regles/`.
+- Vrais comptes : jamais dans le dépôt. `prive/` (ignoré par git) est vide dans une nouvelle session : Funkyll joint son export. Ceux de ses deux amis sont à redemander.
 
-## 6. Prochaines étapes (ordre conseillé)
-1. **Mode plan d'abord** : audit en lecture seule (voir `docs/prompt-opus-5.6.md`).
-2. Arbitrage : lire `MCommon_Monster_Floating_DamageReduceController` (`Config/ConfigGlobalModifier/GlobalModifier_Monster.json`, formule décodée : réduction = max × (1 − (PV − verrou)/rampe)), BattleEvent 60061, Yabuli (~450 AV sim contre ~290), DPS Cav III.
-3. Chevalier nœud 3 : si le propriétaire réimporte son compte (HoYoLAB), comparer ses vrais niveaux/cônes/reliques à ceux du compte de base avant de toucher au code ; sinon chercher une règle de ciblage/ordre dans les Config (comme pour la Fiction pure).
-4. Hoolay DPS, Phainon (durée des 8 tours), Acheron plafonné en Fiction pure.
-5. Côté propriétaire : redéployer `clever-function`, réimporter son compte, fournir de nouvelles vidéos de runs réelles.
+## 4. Fait depuis la 1.207.0
+Page Compte et extension 1.3.1, thèmes, écran de chargement, Voies lues en arrière-plan, règles jaunes passées de dizaines à 27, tier list par mode et par version, page Pulls, notes de E à SSS avec ouverture de cartes, classement entre joueurs, bêta 5.0, affiches officielles entières (elles remplacent les décors redessinés), sons, images à la bonne taille, moteur sans hasard caché.
 
-## Coût / économie de tokens (conseils des reels analysés)
-Ne pas faire relire les anciennes conversations (le cache est rechargé et coûte cher) : ce fichier suffit. Lectures ciblées, mesures à 12 graines, un seul sous-agent à la fois.
+## 5. À ne pas refaire
+- Étiquette DamageCarry : `GridFightRoleAutoWeight.json` ne vaut que pour la Guerre des devises ; les copies des fichiers du jeu sur GitHub et GitLab n'ont pas la valeur (liste dans `03b7b8cd`).
+- Ne pas mesurer un record très rare avec 200 combats : l'Arbitre III 1103 en 5 cycles demande 4 000 combats (0,2 à 0,3 %).
+- Chevalier d'argent : vitesse ×1,15 ou ×1,3 sans effet ; saignement, plafond de Hysilens et bénédiction déjà vérifiés.
+- Hoolay : l'avance de 0,77 du wiki n'existe pas dans les fichiers. Hash 696029444 : c'est la fonction `max`.
+- `rmc` est le Pionnier Souvenir, pas Ruan Mei (`ruanmei`).
+- Fonds : flou, miroir, dégradé, Canva et Weave refusés par Funkyll.
+- Sites refusés par les outils (homdgcat.wiki, lecture directe de Fandom) : ne pas contourner.
+
+## 6. Ordre conseillé
+1. Lire `CLAUDE.md`, puis `git fetch`.
+2. Demander l'export du compte et si la conversation de la tier list est finie.
+3. Objectif A : relire la source de la bêta (version, changements), puis formule de contre-rupture, puis cônes et ensemble manquants, puis les ennemis.
+4. Objectif B, dans l'ordre de la liste.
+Un seul sous-agent à la fois. Le garde-fou passe avant chaque publication ; Funkyll valide tout changement visuel.
