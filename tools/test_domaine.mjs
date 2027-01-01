@@ -870,6 +870,10 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     for (const pr of [0.05, 0.3, 0.6, 0.95]) assert.ok(geo([tombe(pr), v, v, v]) > 1000 && geo([tombe(pr), tombe(pr)]) > 1000);
     const jamais = (av) => geo([1, 1, 1, 1].map(() => ({ v: 0, av, pr: av / 3200 }))); // jamais gagné, même rythme : tenir plus longtemps ne pénalise pas
     assert.ok(jamais(1500) <= jamais(300) + 1e-6);
+    // Jamais gagné : au plus 9 fois un combat plein, et 64 combats ne pénalisent pas plus que 4.
+    const t = (n) => geo(Array.from({ length: n }, () => tombe(0.5)));
+    assert.equal(Math.round(t(4)), 9000);
+    assert.equal(Math.round(t(64)), 9000);
   });
   ok("Pulls : qualité des reliques = médiane du compte", () => {
     const p = (n) => ({ reliques: Array.from({ length: 6 }, () => ({ subs: [{ k: "cr", n }, { k: "def", n: 9 }] })) });
