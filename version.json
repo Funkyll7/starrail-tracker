@@ -1,10 +1,17 @@
 {
-  "version": "1.266.0",
+  "version": "1.266.1",
   "date": "2027-01-01",
   "notes": [
-    "Le site a des sons : cartes de notes de E à SSS, import, recherche d'équipes et boutons. Le volume se règle dans Compte, Sons."
+    "Sur téléphone, les lettres de note sont plus petites et ne couvrent plus les personnages."
   ],
   "historique": [
+    {
+      "version": "1.266.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Sur téléphone, les lettres de note sont plus petites et ne couvrent plus les personnages."
+      ]
+    },
     {
       "version": "1.266.0",
       "date": "2027-01-01",
