@@ -20,7 +20,7 @@ import { coneParId, trouverCone } from "./sim/catalogue-cones.js";
 import { moitiesDe } from "./sim/modes.js";
 import { guideDe } from "./sim/builds.js";
 import { GUIDES_JEU } from "./sim/guides-jeu.js";
-import { tempsCombat } from "./avenir.js";
+import { tempsEquipe } from "./avenir.js";
 import { role } from "./roles.js";
 import { lieuxEpreuve, valeurEpreuve, partsEpreuve, LOT } from "./epreuve.js";
 import { empreinte } from "../core/langue.js";
@@ -41,6 +41,8 @@ export const seuilsDe = (r) => (["soutien", "survie"].includes(r) ? SEUILS_AIDE 
 export const valeurDe = ({ reliques, epreuve, objectifs: o }) => (o && !epreuve ? o.v : reliques);
 /** Lettre d'une note. Arrondi au point, comme à l'écran : la mesure ne dit pas mieux. */
 export const rangDe = (x) => RANGS[seuilsDe(x.role).findIndex((s) => Math.round(valeurDe(x) * 100) / 100 >= s)] || "E";
+/** De la pire lettre à la meilleure, puis selon la note : les paliers changent avec le rôle, la note seule mélange les lettres. */
+export const ordreCartes = (a, b) => RANGS.indexOf(b.rang) - RANGS.indexOf(a.rang) || valeurDe(a) - valeurDe(b);
 
 export const kitDe = (p) => p.kit || kitPour(p);
 /** Saisons du banc → parties à jouer, par mode. `modes` : { chaos, fiction, ombre, arbitrage } (data/modes/*.json). */
@@ -196,7 +198,9 @@ function equipe(R, s, membres, kit, x) {
 
 /** Résultats des tâches (evaluerEquipe, dans l'ordre) → combats joués, à garder pour ne pas les refaire { clé: mesures }. */
 export function mesuresDe({ taches, mesures }, resultats) {
-  taches.forEach((x, i) => { mesures[x.m].cases[x.c].push(...resultats[i].l.map((c) => (mesures[x.m].epreuve ? valeurEpreuve(x.c, c) : Math.log(tempsCombat(x.mode, c, resultats[i].limite))))); });
+  const lus = mesures.map((m) => m.cases.map(() => null)); // les combats d'une case restent ensemble : la part qui tombe se compte sur tous
+  taches.forEach((x, i) => { const y = (lus[x.m][x.c] ||= { l: [], limite: resultats[i].limite, mode: x.mode }); y.l.push(...resultats[i].l); });
+  lus.forEach((cases, m) => cases.forEach((y, c) => { if (y) mesures[m].cases[c].push(...(mesures[m].epreuve ? y.l.map((x) => valeurEpreuve(c, x)) : tempsEquipe(y.mode, y.l, y.limite).map(Math.log))); }));
   return Object.fromEntries(mesures.filter((m) => !m.vu && m.cases[0].length).map((m) => [m.cle, m.cases.map((c) => Number((c.reduce((a, b) => a + b, 0) / c.length).toPrecision(5)))]));
 }
 /**

@@ -3,7 +3,7 @@
  * La note reste dans ce navigateur, avec l'empreinte du build noté : un build changé depuis le dit.
  * Classement : seulement pour qui s'inscrit (nuage.js, supabase/classement.sql). Une note part alors dès qu'elle est calculée. La page est dans classement.js.
  */
-import { t, empreinte } from "../core/langue.js";
+import { t, empreinte, EN } from "../core/langue.js";
 import { charger } from "./base.js";
 import { A, ouvre, ferme, esc, te, nb, pct, dit, el, img, bouge } from "./coque.js";
 import { connexion } from "./moncompte.js";
@@ -13,7 +13,7 @@ import { reveler } from "./revelation.js";
 import { urlJeu } from "./images.js";
 import { donneesCombat } from "./recherche.js";
 import { jouerNote } from "../domain/calcul.js";
-import { preparerNote, finirNote, partiesDuBanc, kitDe, lignesClassement, categories, objectifsDe, valeurDe, CATS, RANGS, seuilsDe, rangDe } from "../domain/note.js";
+import { preparerNote, finirNote, partiesDuBanc, kitDe, lignesClassement, categories, objectifsDe, valeurDe, CATS, RANGS, seuilsDe, rangDe, ordreCartes } from "../domain/note.js";
 import { aDesStats, kitPour, NOM_KIT } from "../domain/sim/profils.js";
 import { trouverCone, coneParId } from "../domain/sim/catalogue-cones.js";
 import { signature } from "../domain/compte.js";
@@ -32,10 +32,19 @@ export function brancherNotes(c) {
 }
 const notes = () => (compte && compte.data.notesBuild) || {};
 // Arrondi au point : rejouée sur d'autres graines, la mesure bouge d'environ 1 point (Castorice, Luciole).
-/** Ce qu'il faut pour chaque lettre ; la sienne ressort. */
-const echelle = ({ rang, role }) => `<ul class="ech">${seuilsDe(role).map((s, i) => `<li${RANGS[i] === rang ? ' aria-current="true"' : ""}>${insigne(RANGS[i], RANGS[i])}<b>${p100(s)}</b></li>`).join("")}</ul>`;
-const valeur = (k, v) => (["hp", "atk", "def", "spd"].includes(k) ? nb(v) : pct(nb(v, 1)));
 const p100 = (v) => pct(Math.round(v * 100));
+/** Les lettres de E à SSS, ce qu'il faut pour chacune, et un curseur là où se trouve cette note. */
+function echelle(x) {
+  const v = valeurDe(x), bas = [0.5, ...[...seuilsDe(x.role)].reverse()], i = RANGS.length - 1 - RANGS.indexOf(x.rang), haut = bas[i + 1] || bas[i] + 0.05;
+  const part = (i + Math.min(0.9, Math.max(0.1, (v - bas[i]) / (haut - bas[i])))) / bas.length;
+  return `<div class="ech"><b class="cur" style="left:${(part * 100).toFixed(1)}%">${p100(v)}</b><ol>${bas.map((s, k) => { const r = RANGS[RANGS.length - 1 - k]; return `<li${r === x.rang ? ' aria-current="true"' : ""}>${insigne(r, r)}<span>${k ? p100(s) : ""}</span></li>`; }).join("")}</ol></div>`;
+}
+/** Barres comparées au guide : [nom, ce qui s'affiche, part du guide (1 : autant que lui), précision]. Le trait marque le guide, au même endroit sur toutes. */
+function barres(l) {
+  const max = Math.max(1.25, ...l.map(([, , v]) => v || 0));
+  return `<div class="brs">${l.map(([n, a, v, plus = ""]) => `<div><span>${n}</span><b>${a}</b><i style="--v:${((Math.max(0, v || 0) / max) * 100).toFixed(1)}%;--u:${(100 / max).toFixed(1)}%"></i>${plus ? `<small>${plus}</small>` : ""}</div>`).join("")}</div>`;
+}
+const valeur = (k, v) => (["hp", "atk", "def", "spd"].includes(k) ? nb(v) : pct(nb(v, 1)));
 
 export const chargerBanc = async () => {
   let persos, cones, styles;
@@ -69,10 +78,15 @@ export const enCalcul = () => tache;
 // `tache` : { ids, i, id, part, lot, arret }. Dans la file, « 12 » calcule la note du personnage 12 ; « +12 », joué après toutes les notes, ses autres catégories du
 // classement. La file et les cartes à ouvrir restent dans ce navigateur : si le téléphone ferme la page, le calcul repart
 // au personnage où il en était (reprendreNotes) ; chaque note finie est déjà gardée.
-const FILE = "srt.file", CARTES = "srt.cartes", VITESSE = "srt.vitesse2", TEMPS = "srt.temps";
+const FILE = "srt.file", CARTES = "srt.cartes", CACHEES = "srt.cachees", VITESSE = "srt.vitesse2", TEMPS = "srt.temps";
 const lis = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const range = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* sans stockage : pour cette visite */ } };
-let cartes = null, donnees = null;
+let cartes = null, donnees = null, cachees = lis(CACHEES) || [];
+/** Nouvelle lettre à ne pas montrer : sa carte n'est pas encore ouverte. Par appareil, comme les cartes. */
+export const carteEnAttente = (p) => cachees.includes(p.id);
+const cacher = (l) => { cachees = l; range(CACHEES, l.length ? l : null); };
+/** Ne cache plus que les lettres dont la carte attend vraiment. */
+const devoiler = () => cacher(cachees.filter((id) => (cartes || []).includes(id)));
 const lireDonnees = () => (donnees ||= (async () => {
   const [livres, D, ...m] = await Promise.all([charger("data/reference/temps-note.json"), donneesCombat({ personnages: {}, data: {} }), ...MODES.map((k) => charger(`data/modes/${k}.json`))]);
   const { aideAha, ...DATA } = D, gardes = lis(TEMPS) || {}; // aideAha : réglage du compte, le banc est le même pour tous
@@ -133,10 +147,10 @@ function bande() {
 }
 /** Cartes de ces personnages, de la pire note à la meilleure. Jamais une note à refaire : build changé, ou calcul d'une ancienne version. */
 function ouvrirCartes(ctx, ids) {
-  cartes = null; range(CARTES, null); bande();
+  cartes = null; range(CARTES, null); bande(); devoiler();
   const l = ids.map((id) => ctx.compte.personnages[id]).filter(Boolean).map((p) => ({ p, x: noteDe(p) })).filter((y) => y.x && !y.x.vieux && RANGS.includes(y.x.rang));
-  l.sort((a, b) => valeurDe(a.x) - valeurDe(b.x));
-  return l.length ? reveler(l.map(({ p, x }) => ({ p, rang: x.rang, valeur: p100(valeurDe(x)) }))).then(() => proposer(ctx)) : feuilleNotes(ctx);
+  l.sort((a, b) => ordreCartes(a.x, b.x));
+  return l.length ? reveler(l.map(({ p, x }) => ({ p, rang: x.rang, valeur: p100(valeurDe(x)) }))).then(() => { redessine(ctx)(); return proposer(ctx); }) : feuilleNotes(ctx);
 }
 
 const redessine = (ctx) => () => { if (A.page === "personnages" || A.page === "classement") ctx.rafraichir(); };
@@ -157,10 +171,10 @@ async function noter(ctx, ids, { lot = false, duree = 0, apres = redessine(ctx),
   let rate = "";
   // Une note déjà sous les yeux du joueur n'a pas besoin de carte.
   const montrerCartes = () => {
-    if (!faits.length || T.arret.signal.aborted || (faits.length === 1 && ((vu === faits[0] && el("dlg").open) || discret()))) return;
+    if (!faits.length || T.arret.signal.aborted || (faits.length === 1 && ((vu === faits[0] && el("dlg").open) || discret()))) { devoiler(); return; }
     cartes = T.lot && !T.vues ? aNoter(ctx).filter((p) => !sansNote(p)).map((p) => p.id) : [...new Set([...(cartes || []), ...faits])];
     T.vues = true; faits.length = 0;
-    range(CARTES, cartes); bande();
+    range(CARTES, cartes); bande(); devoiler();
   };
   const dessine = () => { if (!document.activeElement?.matches("input, textarea, select")) for (const f of T.apres) f(); }; // jamais pendant une saisie
   for (; T.i < T.ids.length && !T.arret.signal.aborted; T.i++) {
@@ -178,6 +192,7 @@ async function noter(ctx, ids, { lot = false, duree = 0, apres = redessine(ctx),
       const { neufs, ...r } = finirNote(x, await jouer(x.taches, D.DATA, (part) => { T.part = part; bande(); for (const b of document.querySelectorAll("[data-barre]")) b.style.width = `${(b.dataset.barre === "rang" ? avancePlaces().av / 100 : b.dataset.barre === "lot" ? (T.i + part) / T.ids.length : part) * 100}%`; }, T.arret.signal));
       retenir(D, neufs);
       delete r.objectifs; // refaits à chaque lecture
+      if (!places) cacher([...new Set([...cachees, p.id])]);
       ctx.compte.enregistrerNote(p.id, places ? { ...notes()[p.id], ...r } : { ...r, sig, banc: banc.calcul, v: APP_VERSION });
       if (!places) faits.push(p.id);
       else if (C && C.pseudo) await envoyer(ctx, [p]).catch(() => dit("Note calculée, mais pas envoyée au classement."));
@@ -200,10 +215,11 @@ export async function reprendreNotes(ctx) {
   el("bnn").onclick = () => { if (tache && !(cartes && tache.places)) feuilleNotes(ctx); else if (cartes) ouvrirCartes(ctx, cartes); };
   const f = lis(FILE);
   cartes = lis(CARTES);
-  if (!f && !cartes) return;
+  if (!f && !cartes) return devoiler();
   await chargerBanc();
   cartes = (cartes || []).filter((id) => { const p = ctx.compte.personnages[id]; return p && notable(p) && !sansNote(p); }); // le site a pu changer de calcul depuis
   if (!cartes.length) { cartes = null; range(CARTES, null); }
+  if (!f) devoiler(); // file en route : les lettres déjà finies attendent leurs cartes
   bande();
   if (f && Array.isArray(f.ids) && f.ids.length && !(navigator.locks && (await navigator.locks.query()).held.some((x) => x.name === FILE))) { if (ctx.nuage.configure && ctx.nuage.user) await lireClassement(ctx).catch(() => {}); noter(ctx, f.ids, { lot: f.lot, duree: f.duree || 0 }); }
 }
@@ -249,6 +265,9 @@ export function gesteNotes(ctx, d) {
 }
 
 
+/** Note à montrer : à jour, et sa carte déjà ouverte. Sinon null. */
+export const noteVisible = (p) => { const x = notable(p) && !carteEnAttente(p) ? noteDe(p) : null; return x && !x.vieux ? x : null; };
+
 /** Ce que la note dit, en une phrase. */
 function sens(x) {
   if (x.objectifs && !x.epreuve) return x.rang[0] === "S" ? t("Ses statistiques atteignent tous les objectifs du guide.") : t(`Ses statistiques atteignent ${p100(x.objectifs.v)} des objectifs du guide.`);
@@ -270,7 +289,7 @@ export async function envoyer(ctx, persos) {
 }
 /** Photo d'un joueur : personnage choisi, photo Discord ou Google, sinon son initiale (dessous, au cas où l'image ne se charge pas). */
 export const visage = (photo, nom) => `<span class="vis"><s>${esc([...String(nom || "?")][0].toUpperCase())}</s>${photo ? img(/^\d+$/.test(photo) ? urlJeu(`icon/character/${photo}.png`) : photo).replace("<img", '<img referrerpolicy="no-referrer"') : ""}</span>`;
-export const rangEn = (n) => t(n === 1 ? "1er" : `${nb(n)}e`);
+export const rangEn = (n) => EN ? `${nb(n)}${[, "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th"}` : n === 1 ? "1er" : `${nb(n)}e`;
 function blocClassement(ctx, p) {
   const titre = `<h4>${t("Classement")}</h4>`;
   if (!ctx.nuage.configure) return `${titre}<p>${t("Connecte-toi pour te comparer aux autres joueurs de Layrical.")}</p><button class="lien" data-clo>${t("Se connecter")}</button>`;
@@ -279,7 +298,7 @@ function blocClassement(ctx, p) {
   if (C.erreur) return `${titre}<p>${t("Le classement n'a pas pu être chargé.")}</p><button class="lien" data-cre>${t("Réessayer")}</button>`;
   if (!C.pseudo) return `${titre}<p>${t("Compare tes personnages à ceux des joueurs de Layrical qui participent.")}</p><button class="lien" data-cin>${t("Participer")}</button>`;
   const l = CATS.map((c) => [c, C.places[`${kitDe(p)} ${c}`]]).filter(([, x]) => x);
-  return `${titre}${l.length ? `<table class="tlt">${l.map(([c, x]) => `<tr><th scope="row">${t(NOM_CAT[c])}</th><td><b>${rangEn(x.place)}</b> ${t(`sur ${nb(x.total)}`)}</td></tr>`).join("")}</table>` : `<p>${!importe(p) ? t("Ses statistiques sont remplies à la main : il n'entre pas au classement.") : t("Calcule sa note pour connaître ses places.")}</p>`}<button class="lien" data-cli>${t("Voir le classement")}</button> <button class="lien" data-cin>${t("Mon inscription")}</button>`;
+  return `${titre}${l.length ? `<ul class="plc">${l.map(([c, x]) => `<li><span>${t(NOM_CAT[c])}</span>${insigne(x.place, rangEn(x.place)) || `<b>${rangEn(x.place)}</b>`}<small>${t(`sur ${nb(x.total)}`)}</small></li>`).join("")}</ul>` : `<p>${!importe(p) ? t("Ses statistiques sont remplies à la main : il n'entre pas au classement.") : t("Calcule sa note pour connaître ses places.")}</p>`}<button class="lien" data-cli>${t("Voir le classement")}</button> <button class="lien" data-cin>${t("Mon inscription")}</button>`;
 }
 export const NOM_CAT = { e0s0: "E0S0", e0s1: "E0S1", e2s1: "E2S1", libre: "Sans limite" };
 /** Recharge la feuille si elle montre encore ce personnage. */
@@ -338,18 +357,19 @@ export function feuilleNote(ctx, p, apres) {
   vu = p.id;
   const x = noteDe(p), obj = !!(x ? x.objectifs : objectifsDe(p, REF)), ici = tache && tache.id === p.id, refaire = aCalculer(ctx, p), epr = obj && !!STY[kitDe(p)];
   const suite = !!(x && x.styles && x.styles.length > 1), avec = (s) => s.equipe.filter((k) => k !== kitDe(p)).map((k) => esc(NOMS[k] || k)).join(", ");
-  const res = x ? `<div class="nob" data-rang="${x.rang}">${insigne(x.rang, `${t("Rang")} ${x.rang}`)}<p>${sens(x)}</p></div>
-${x.epreuve || suite ? `<h4>${t(suite ? "Selon son équipe" : "Son équipe")}</h4><table class="tlt">${x.styles.map((s, i) => `<tr${suite && i === x.style ? ' class="top"' : ""}><th scope="row">${s.nom ? `${t(s.nom)} : ` : ""}${avec(s)}</th><td><b>${p100(s.v)}</b></td></tr>`).join("")}</table>${suite ? `<p class="q">${t("Il peut se jouer de plusieurs façons. La meilleure note est gardée.")}</p>` : ""}` : ""}
-${obj && x.epreuve ? `<h4>${t("Objectifs du guide, pour t'aider")}</h4>` : ""}${obj ? `<table class="tlt">${x.objectifs.l.map(([k, v, vise]) => `<tr><th scope="row">${t(STATS[k])}</th><td><b>${v == null ? t("non lue") : valeur(k, v)}</b> ${t(`visé ${valeur(k, vise)}`)}</td></tr>`).join("")}</table>` : ""}${conseil((STY[kitDe(p)] || []).find((s) => `${s.equipe}` === `${((x.styles || [])[x.style] || {}).equipe}`))}
-<h4>${t("Sa note en combat")}</h4>
-<table class="tlt">${x.axes ? `<tr><th scope="row">${t("Appui : les DGT de l'équipe")}</th><td><b>${p100(x.axes[0])}</b></td></tr><tr><th scope="row">${t("Survie : la force d'ennemi tenue")}</th><td><b>${p100(x.axes[1])}</b></td></tr>` : ""}<tr><th scope="row">${t("Reliques, niveau et traces")}</th><td><b>${p100(x.reliques)}</b></td></tr><tr><th scope="row">${t("Avec ton cône et tes eidolons")}</th><td><b>${p100(x.force)}</b></td></tr><tr><th scope="row">${t("Améliorations utiles")}</th><td><b>${nb(x.utiles)}</b></td></tr></table>
+  const res = x ? `<p class="sen">${sens(x)}</p>
 <h4>${t(obj && !x.epreuve ? "La lettre selon les objectifs du guide" : "La lettre selon la note des reliques")}</h4>${echelle(x)}
-<p class="q">${t("100 % : l'équipement du guide. 50 % ou moins : le même personnage niveau 80, traces débloquées, mais sans aucune relique. Un écart de deux ou trois points n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.")}${x.vieux ? ` <b>${t("Ce build ou le simulateur a changé depuis : relance le calcul.")}</b>` : ""}</p>` : `<p>${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
+<h4>${t("Sa note en combat")}</h4>
+${barres([...(x.axes ? [[t("Appui : les DGT de l'équipe"), p100(x.axes[0]), x.axes[0]], [t("Survie : la force d'ennemi tenue"), p100(x.axes[1]), x.axes[1]]] : []), [t("Reliques, niveau et traces"), p100(x.reliques), x.reliques], [t("Avec ton cône et tes eidolons"), p100(x.force), x.force], ...(x.ref ? [[t("Améliorations utiles"), nb(x.utiles), x.utiles / x.ref, t(`Les sous-statistiques qui lui servent. L'équipement du guide en a ${nb(x.ref)}.`)]] : [])])}
+<p class="q rpr">${t("Le trait : l'équipement du guide, 100 %.")}</p>
+${x.epreuve || suite ? `<h4>${t(suite ? "Selon son équipe" : "Son équipe")}</h4><table class="tlt">${x.styles.map((s, i) => `<tr${suite && i === x.style ? ' class="top"' : ""}><th scope="row">${s.nom ? `${t(s.nom)} : ` : ""}${avec(s)}</th><td><b>${p100(s.v)}</b></td></tr>`).join("")}</table>${suite ? `<p class="q">${t("Il peut se jouer de plusieurs façons. La meilleure note est gardée.")}</p>` : ""}` : ""}
+${obj ? `<h4>${t("Objectifs du guide, pour t'aider")}</h4>${barres(x.objectifs.l.map(([k, v, vise]) => [t(STATS[k]), `${v == null ? t("non lue") : valeur(k, v)} <small>${t(`visé ${valeur(k, vise)}`)}</small>`, v / vise]))}` : ""}${conseil((STY[kitDe(p)] || []).find((s) => `${s.equipe}` === `${((x.styles || [])[x.style] || {}).equipe}`))}
+<p class="q">${t("50 % ou moins : le même personnage niveau 80, traces débloquées, mais sans aucune relique. Un écart de deux ou trois points n'est pas sûr. Près d'une limite, la lettre peut donc changer d'un cran.")}</p>${x.vieux ? `<p class="er">${t("Ce build ou le simulateur a changé depuis : relance le calcul.")}</p>` : ""}` : `<p class="sen">${t("Le site joue des combats avec ton personnage, puis les mêmes avec l'équipement conseillé par le guide. La note dit ce que valent tes reliques.")}</p>`;
   const action = ici ? `<p>${t("Calcul en cours. Tu peux continuer à utiliser le site.")}</p><div class="bar"><i data-barre style="width:${tache.part * 100}%"></i></div>`
     : tache && tache.ids.includes(p.id, tache.i + 1) ? `<p>${t("Dans la file : son tour arrive.")}</p>`
       : !aDesStats(p) ? `<p>${t("Ses statistiques n'ont pas encore été lues : importe ton compte, ou remplis-les à la main.")}</p>`
         : !refaire ? "" : `<button class="go" data-nog>${t(x ? "Recalculer la note" : "Calculer la note")}</button>`;
-  ouvre(`<h3>${t("Note du build")} ${te(p.nom)}</h3>${res}${action}${blocClassement(ctx, p)}<details class="tlx"><summary>${t("Comment c'est calculé")}</summary><ul class="tlm">
+  ouvre(`<div class="tfi nbt r${p.rarete || 5}">${img(urlJeu(`image/character_portrait_hd/${p.gameId}.png`))}<div><p>${t("Note du build")}</p><h3>${te(p.nom)}</h3>${x ? insigne(x.rang, `${t("Rang")} ${x.rang}`) : ""}</div></div>${res}${action}${blocClassement(ctx, p)}<details class="tlx"><summary>${t("Comment c'est calculé")}</summary><ul class="tlm">
 <li>${t("Équipement de référence : niveau 80, sans eidolon pour un 5★, avec le cône et les reliques du guide et 26 améliorations de sous-statistiques au plus.")}</li>
 <li>${t(epr && x && x.axes ? "Son équipe joue les mêmes combats avec l'équipement du guide, puis avec le tien. Sa note est la moyenne de deux parts. Appui : les DGT de toute l'équipe. Survie : jusqu'à quelle force d'ennemi l'équipe reste debout. Sans aucune relique, il aurait 50 % ou moins." : epr ? "Son équipe joue deux fois le même combat : une fois avec l'équipement du guide, une fois avec le tien. Le site compare les DGT de toute l'équipe : ses bonus et ses propres DGT. Sans aucune relique, il aurait 50 % ou moins." : "Son équipe est la meilleure de la tier list dans chacun des 4 modes. Ses alliés et les ennemis sont les mêmes pour tous les joueurs.")}</li>
 ${epr || STY[kitDe(p)] ? `<li>${t("Ses équipes viennent des guides HoYoLAB et des équipes vraiment jouées (Prydwen). Chacune a sa propre référence.")}</li>` : ""}

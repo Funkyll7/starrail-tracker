@@ -20,7 +20,7 @@
  * VERSION suit APP_VERSION (config.js) : npm test vérifie qu'ils concordent.
  */
 
-const VERSION = "funkyllrail-1.255.0";
+const VERSION = "funkyllrail-1.268.0";
 const CACHE = `${VERSION}-site`;
 /** Images (assets/img/) : cache à part, gardé d'une version à l'autre (elles ne changent pas de contenu). */
 const CACHE_IMAGES = "funkyllrail-images-4"; // +1 quand une image change de contenu sans changer de nom
@@ -67,7 +67,7 @@ self.addEventListener("message", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     (async () => {
-      for (const k of await caches.keys()) if (!k.startsWith(VERSION) && k !== CACHE_IMAGES) await caches.delete(k);
+      for (const k of await caches.keys()) if (!k.startsWith(VERSION) && k !== CACHE_IMAGES && k !== "pulls") await caches.delete(k);
       await self.clients.claim();
     })()
   );

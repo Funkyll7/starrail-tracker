@@ -8,6 +8,7 @@ Les images étaient chargées depuis raw.githubusercontent.com à chaque afficha
 gardées par le service worker dans un cache qui survit aux mises à jour (sw.js, cache « images »).
 Les images des menus (icon/character, image/character_preview, image/light_cone_preview) et assets/img/ennemis
 sont ensuite remplacées par des versions agrandies : tools/agrandir_images.py. Ne pas les écraser.
+Puis lancer tools/images_petites.py (versions réduites des petites vignettes).
 Même arborescence que StarRailRes, extension .webp : assets/img/jeu/<chemin>.webp.
 """
 import os

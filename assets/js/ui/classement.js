@@ -8,7 +8,7 @@ import { insigne } from "./insigne.js";
 import { urlJeu, urlElement, urlCone } from "./images.js";
 import { A, el, esc, te, nb, pct, img, dit, peindre, surClic, surRetour, pilules } from "./coque.js";
 import { STATS as NOMS } from "./personnages.js";
-import { chargerBanc, notable, noteDe, droits, aCalculer, importe, enCalcul, lancerNote, envoyer, gesteClassement, classementLu, lireClassement, rangEn, visage, NOM_CAT } from "./note.js";
+import { chargerBanc, notable, noteDe, noteVisible, droits, aCalculer, importe, enCalcul, lancerNote, envoyer, gesteClassement, classementLu, lireClassement, rangEn, visage, NOM_CAT } from "./note.js";
 import { CATS, STATS, kitDe } from "../domain/note.js";
 import { kitPour } from "../domain/sim/profils.js";
 import { role } from "../domain/roles.js";
@@ -20,7 +20,7 @@ const REGLE = {
   libre: "Le vrai build, avec tous ses eidolons et son cône.",
 };
 const ENTIER = new Set(["hp", "atk", "def", "spd"]);
-const V = { cat: "e0s0", q: "" };
+const V = { cat: "e0s0", q: "", tri: "note" };
 let ctx = null, D = null;
 /** Lu dans la base : { user, premiers, listes: { "perso cat": lignes } }. Vidé quand mes notes changent. */
 let L = null;
@@ -58,7 +58,8 @@ async function lire(cle) {
 
 /* ---------------------------------- écran ---------------------------------- */
 
-const onglets = () => `<div class="ong">${CATS.map((c) => `<button data-kc="${c}" aria-pressed="${V.cat === c}">${t(NOM_CAT[c])}</button>`).join("")}</div>`;
+/** Les quatre catégories et la règle de celle qui est choisie : en ligne sur téléphone, dans la colonne de gauche sur ordinateur. */
+const onglets = () => `<nav class="cat" aria-label="${t("Classement")}">${CATS.map((c) => `<button data-kc="${c}" aria-pressed="${V.cat === c}"><span>${t(NOM_CAT[c])}</span></button>`).join("")}</nav><p class="q">${t(REGLE[V.cat])}</p>`;
 const connecte = () => ctx.nuage.configure;
 /** Bandeau du haut : se connecter, participer, ou rien quand c'est déjà fait. */
 function participer() {
@@ -68,24 +69,30 @@ function participer() {
   return C && !C.pseudo ? `<p class="pun">${t("Tu ne participes pas : rien n'est envoyé. Tu verras le nom et la photo montrés aux autres avant de dire oui.")}</p><button class="go" data-cin>${t("Participer")}</button>`
     : C && !C.erreur ? `<div class="cli">${visage(C.photo, C.pseudo)}<p>${t("Tu participes sous le nom")} <b>${esc(C.pseudo)}</b><br>${t("Ta photo suit celle de ton compte, mise à jour chaque jour à 5 h (heure de Paris).")}<br><button class="lien" data-cin>${t("Mon inscription")}</button></p></div>` : "";
 }
+/** Ma note dans la catégorie choisie, ou -1 : pas de note, build changé, ou carte pas encore ouverte. */
+const maNote = (k) => { const p = mien(k), x = p && noteVisible(p), c = x && x.cats && x.cats[V.cat]; return c ? c.note : -1; };
+const premier = (x) => `<small>${x ? `<span>${rangEn(1)}</span>${visage(x.photo, x.pseudo)}<span>${esc(x.pseudo)}</span>` : L && L.premiers ? t("Première place à prendre") : ""}</small>`;
 function case_(k) {
-  const p = D.P[k], x = L && L.premiers && L.premiers[`${k} ${V.cat}`], C = classementLu(), moi = C && C.places && C.places[`${k} ${V.cat}`];
-  return `<button data-kp="${k}"><span class="im r${p.rarete}">${img(portrait(k), "", "", true)}</span><img class="el" src="${urlElement(ELEM_JEU[p.element])}" alt="">${moi ? `<u${moi.place < 4 ? ' class="ui"' : ""} aria-label="${t("Ta place")} ${nb(moi.place)}">${insigne(moi.place) || rangEn(moi.place)}</u>` : ""}<span class="no">${nom(k)}</span><small>${x ? `<span class="tet1">${visage(x.photo, x.pseudo)}<b>${esc(x.pseudo)}</b></span>` : L && L.premiers ? t("Place libre") : ""}</small></button>`;
+  const p = D.P[k], x = L && L.premiers && L.premiers[`${k} ${V.cat}`], moi = place(k), n = maNote(k), el5 = `<img class="el" loading="lazy" data-a src="${urlElement(ELEM_JEU[p.element])}" alt="">`, im = `<span class="im r${p.rarete}">${img(portrait(k), "", "", true)}</span>`;
+  if (!moi) return `<button data-kp="${k}">${im}${el5}${n < 0 ? "" : `<u>${note100(n)}</u>`}<span class="no"><b>${nom(k)}</b>${premier(x)}</span></button>`;
+  return `<button data-kp="${k}"${moi.place < 4 ? ` data-m="${moi.place}"` : ""}>${im}<span class="no"><b>${nom(k)}</b><span class="mpc" aria-label="${t("Ta place")} ${nb(moi.place)}">${insigne(moi.place) || rangEn(moi.place)}<small>${t(`sur ${nb(moi.total)}`)}</small>${n < 0 ? "" : `<strong>${note100(n)}</strong>`}</span>${moi.place === 1 ? `<small>${t("Tu es premier")}</small>` : x ? premier(x) : ""}</span></button>`;
 }
+const place = (k) => { const C = classementLu(); return C && C.places && C.places[`${k} ${V.cat}`]; };
+/** Mes places d'abord, puis mes autres personnages, puis ceux que je n'ai pas. */
 function grilles() {
   const q = norm(V.q), l = Object.keys(D.P).filter((k) => !q || norm(`${t(nomPerso(D.P[k]))} ${D.P[k].nomEn}`).includes(q)), miens = new Set(ctx.compte.listePersos().map(kitDe));
-  const recents = (a, b) => D.P[b].rarete - D.P[a].rarete || (Number(D.P[b].id) % 8000) - (Number(D.P[a].id) % 8000);
-  return [["Tes personnages", l.filter((k) => miens.has(k))], [miens.size ? "Les autres personnages" : "Tous les personnages", l.filter((k) => !miens.has(k))]].filter(([, x]) => x.length)
-    .map(([n, x]) => `<section class="pub"><h3>${t(n)}</h3><div class="gri">${x.sort(recents).map(case_).join("")}</div></section>`).join("") || `<p class="vid0">${t("Rien ne correspond.")}</p>`;
+  const recents = (a, b) => D.P[b].rarete - D.P[a].rarete || (Number(D.P[b].id) % 8000) - (Number(D.P[a].id) % 8000), ordre = V.tri === "note" ? (a, b) => maNote(b) - maNote(a) || (place(a) || { place: 0 }).place - (place(b) || { place: 0 }).place || recents(a, b) : recents;
+  const classes = l.filter(place), reste = l.filter((k) => !place(k));
+  return [["Tes places", classes, "places"], [classes.length ? "Tes autres personnages" : "Tes personnages", reste.filter((k) => miens.has(k)), ""], [miens.size ? "Les autres personnages" : "Tous les personnages", reste.filter((k) => !miens.has(k)), miens.size ? "petit" : ""]].filter(([, x]) => x.length)
+    .map(([n, x, c]) => `<h3>${t(n)} <small>${x.length}</small></h3><div class="${c === "places" ? "gmp" : `gal g-places ${c}`}">${x.sort(ordre).map(case_).join("")}</div>`).join("") || `<p class="vid0">${t("Rien ne correspond.")}</p>`;
 }
-/** Bandeau du haut : l'illustration du jeu à droite, le titre à gauche. */
-const entete = (id, titre, sous, retour) => `<header class="clh"><img class="art" src="${urlJeu(`image/character_portrait_hd/${id}.png`)}" alt="" decoding="async"><button class="ret ret2" ${retour} aria-label="${t("Retour")}">‹</button><div><h2>${titre}</h2><p>${sous}</p></div></header>`;
-const accueil = () => `<div class="inf tls pus cla3 clac">${entete("1506", t("Classement"), t("Choisis un personnage et vois qui a le meilleur build parmi les joueurs de Layrical."), 'data-na="base"')}
-${participer()}${onglets()}<p class="q">${t(REGLE[V.cat])}</p>
-<input class="plq" id="kfq" type="search" value="${esc(V.q)}" placeholder="${t("Chercher")}" aria-label="${t("Chercher")}"><div id="kfl">${grilles()}</div></div>`;
+/** Bandeau du haut : l'illustration du jeu derrière le titre. */
+const entete = (id, titre, sous, retour) => `<header class="bdo"><span class="fo" aria-hidden="true">${img(urlJeu(`image/character_portrait_hd/${id}.png`))}</span><button class="ret" ${retour} aria-label="${t("Retour")}">‹</button><div><h2>${titre}</h2>${sous ? `<p>${sous}</p>` : ""}</div></header>`;
+const accueil = () => `<div class="arc acp acl">${entete("1506", t("Classement"), t("Choisis un personnage et vois qui a le meilleur build parmi les joueurs de Layrical."), 'data-na="base"')}
+<aside>${participer()}${onglets()}<input class="plq" id="kfq" type="search" value="${esc(V.q)}" placeholder="${t("Chercher")}" aria-label="${t("Chercher")}"><div class="ong" role="group" aria-label="${t("Trier par")}">${[["note", "Par note"], ["recent", "Récents"]].map(([k, n]) => `<button data-kt="${k}" aria-pressed="${V.tri === k}">${t(n)}</button>`).join("")}</div></aside><div id="kfl">${grilles()}</div></div>`;
 
 const chiffre = (k, v) => (ENTIER.has(k) ? nb(v) : pct(nb(v, 1)));
-const stats = (x) => `<span class="cls">${STATS.filter((k) => Number.isFinite(x[k])).map((k) => `<span>${t(NOMS[k])} <b>${chiffre(k, x[k])}</b></span>`).join("")}${Number.isFinite(x.utiles) ? `<span>${t("Améliorations utiles")} <b>${nb(x.utiles)}</b></span>` : ""}</span>`;
+const stats = (x) => `<span class="cls">${STATS.filter((k) => Number.isFinite(x[k])).map((k) => `<span>${t(NOMS[k])} <b>${chiffre(k, x[k])}</b></span>`).join("")}${Number.isFinite(x.utiles) ? `<span class="ut">${t("Améliorations utiles")} <b>${nb(x.utiles)}</b></span>` : ""}</span>`;
 /** Les eidolons et le cône réels, seulement là où ils comptent. */
 const vrai = (x) => (V.cat === "libre" ? ` <small>E${Number(x.eidolon)}${x.cone ? ` ${img(urlCone(x.cone))} S${Number(x.s)}` : ""}</small>` : "");
 const toi = (x) => (x.moi ? ` <em>${t("Toi")}</em>` : "");
@@ -114,10 +121,9 @@ function maPlace(k) {
 function fiche(k) {
   const p = D.P[k], l = L && L.listes[`${k} ${V.cat}`], suite = l ? l.slice(3) : [];
   const vide = !connecte() ? "" : L && L.erreur ? "" : !l ? `<p class="att">${t("Chargement…")}</p>` : `${podium(l)}${l.length ? "" : `<p class="vid0">${t("Personne n'est encore classé dans cette catégorie.")}</p>`}`;
-  return `<div class="inf tls pus cla3">${entete(p.id, nom(k), t(REGLE[V.cat]), "data-kh")}
-${onglets()}
-<div class="clg"><div>${vide}</div><div>${maPlace(k)}
-${suite.length ? `<ol class="cll" start="4">${suite.map(ligne).join("")}</ol>` : ""}</div></div>
+  return `<div class="arc acp acl aclp">${entete(p.id, nom(k), "", "data-kh")}
+<aside>${onglets()}</aside><div class="podi">${vide}</div><div class="mien">${maPlace(k)}</div>
+${suite.length ? `<ol class="cll" start="4">${suite.map(ligne).join("")}</ol>` : ""}
 <details class="tlx"><summary>${t("Comment c'est calculé")}</summary><ul class="tlm"><li>${t("Le personnage joue les mêmes combats pour tout le monde, avec les mêmes alliés, dans les 4 modes.")}</li>
 <li>${t("100 % : aussi vite que l'équipement conseillé par le guide, en E0 avec son cône S1. 120 % : 20 % plus vite. Un écart d'un point n'est pas sûr.")}</li>
 ${role({ id: k, voie: p.voie }) === "attaquant" ? "" : `<li>${t("Un soutien ou un soigneur est classé sur les DGT qu'il apporte à son équipe. S'il se joue de plusieurs façons, sa meilleure équipe est gardée.")}</li>`}
@@ -126,7 +132,10 @@ ${role({ id: k, voie: p.voie }) === "attaquant" ? "" : `<li>${t("Un soutien ou u
 }
 function rendre(doux) {
   const k = D.P[ctx.sous] ? ctx.sous : null;
+  const E = el("ec"), de = E.querySelector(".aclp") ? "fiche" : E.querySelector(".acl") ? "liste" : "";
+  if (k && de === "liste") V.y = E.scrollTop;
   peindre({ html: k ? fiche(k) : accueil(), doux });
+  if (!k && de === "fiche") E.scrollTop = V.y || 0; // retour à la liste, au même endroit
   pilules(el("ec"));
   if (connecte()) lire(k ? `${k} ${V.cat}` : null);
 }
@@ -150,6 +159,7 @@ document.addEventListener("input", (e) => { if (e.target.id === "kfq") { V.q = e
 surClic((b, d) => {
   if (!ici()) return false;
   if (d.kc) { V.cat = d.kc; rendre(true); }
+  else if (d.kt) { V.tri = d.kt; rendre(true); }
   else if (d.kp) ctx.aller("classement", { sous: d.kp });
   else if ("kh" in d) ctx.aller("classement");
   else if ("kr" in d) { L = null; rendreClassement(ctx); }

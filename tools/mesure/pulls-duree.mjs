@@ -23,7 +23,6 @@ const STANDARD = new Set(D("bannieres").permanents.map(String).filter((g) => sor
 const TOUS = Object.keys(REF).filter((x) => sortie(x)), gratuit = (x) => persos[REF[x].gameId].rarete === 4 || Number(REF[x].gameId) >= 8000, standard = (x) => STANDARD.has(REF[x].gameId);
 const limites = TOUS.filter((x) => !gratuit(x) && !standard(x));
 
-const DECAL = Number(process.env.DECAL || 0); // autres tirages de combat, pour mesurer la part du hasard
 const alea = (g) => () => { g = (g + 0x6d2b79f5) | 0; let t = Math.imul(g ^ (g >>> 15), 1 | g); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const melanger = (l, r) => l.map((x) => [r(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 const plus = (date, semaines) => new Date(Date.parse(date) + semaines * 7 * 864e5).toISOString().slice(0, 10);
@@ -54,7 +53,7 @@ export function saisonDu(mode, d) {
 export async function mesurer(mode, saison, compte, essais) {
   const niv = saison.etages.find((x) => x.etage === { chaos: 12, fiction: 4, ombre: 4 }[mode]), parties = moitiesDe(mode, saison, niv), pris = (l) => Object.fromEntries(l.map((x) => [x, REF[x]]));
   const ids = vivier(pris(compte), [], { voies: true }), args = { mode, saison, niv, personnages: pris([...compte, ...essais]), DATA };
-  const jouer = async (t) => t.map((q) => { definirGlobaux(globauxDuCompte(pris([...new Set([...ids, ...q.membres])]))); return evaluerEquipe(args, { ...q, deb: (q.deb || 0) + DECAL }); });
+  const jouer = async (t) => t.map((q) => { definirGlobaux(globauxDuCompte(pris([...new Set([...ids, ...q.membres])]))); return evaluerEquipe(args, q); });
   const prior = ids.map((x) => ({ membres: [x], note: 0.4 })), personne = (x) => personneDe(REF[x]);
   const deps = [...amorcesReference(pry.equipes, ids), ...amorcesReference(pry.equipes, ids, prior), ...amorcesParCarry([prior], 0, ids), ...departsDivers(ids)];
   const base = await explorer({ acquis: M("synergies")[mode], ids, nb: parties.length, mode, essais: 900, fin: Infinity, graine: 1, lot: 48, personne, departs: parties.map(() => deps), score: scoreEtage(mode, objectifsEtage(mode, parties), niv.cycles || 0), jouer });

@@ -347,6 +347,15 @@ import { comparerVersions, notesEntre, peutRecharger } from "../assets/js/core/m
   const racine = new URL("../", import.meta.url);
   const vj = JSON.parse(lireFichier(new URL("version.json", racine), "utf8"));
   const sw = lireFichier(new URL("sw.js", racine), "utf8");
+  ok("sons : chaque son joué par le site a son fichier, et chaque fichier sert", () => {
+    const code = ["core/son", "ui/revelation", "ui/arrivee", "ui/coque", "ui/effets", "ui/recherche", "ui/moncompte"].map((x) => lireFichier(new URL(`assets/js/${x}.js`, racine), "utf8")).join("\n");
+    const noms = ["E", "D", "C", "B", "A", "S", "SS", "SSS"].map((x) => x.toLowerCase());
+    for (const m of code.matchAll(/\bsonVarie\("(\w+)", (\d)/g)) for (let i = 1; i <= +m[2]; i++) noms.push(m[1] + i);
+    for (const m of code.matchAll(/\bson\((?:[^"();]*\? )?"(\w+)"(?: : "(\w+)")?/g)) noms.push(...m.slice(1).filter(Boolean));
+    for (const m of code.matchAll(/\bson\(r === "1" \? "(\w+)" : "(\w+)"/g)) noms.push(m[1], m[2]);
+    const fichiers = readdirSync(new URL("assets/sons/", racine)).map((x) => x.replace(".mp3", "")).sort();
+    assert.deepEqual([...new Set(noms)].filter((x) => x !== "1").sort(), fichiers);
+  });
   ok("mise à jour : APP_VERSION = version.json = sw.js", () => {
     assert.equal(vj.version, APP_VERSION, "version.json doit annoncer APP_VERSION");
     assert.match(sw, new RegExp(`const VERSION = "funkyllrail-${APP_VERSION.replace(/\./g, "\\.")}"`), "sw.js : VERSION doit suivre APP_VERSION");
@@ -808,12 +817,38 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
 
 /* --- Page Pulls : répartition, classement, équipement d'un personnage absent --- */
 {
-  const { repartir, classer, rollsDuCompte, ROLLS_DEFAUT, BancAvenir, equipesAidees, tempsCombat, tempsEquipe } = await import("../assets/js/domain/avenir.js");
+  const { repartir, classer, cleSaison, valeurPassee, rollsDuCompte, ROLLS_DEFAUT, BancAvenir, equipesAidees, tempsCombat, tempsEquipe, resultat } = await import("../assets/js/domain/avenir.js");
   const eq = (k, m, t) => ({ k, membres: m.split(""), t, l: Array(4).fill({ v: 1, av: Math.exp(t) }), limite: 450 }), id = (x) => x;
   ok("Pulls : la répartition n'emploie personne deux fois", () => {
     const r = repartir([eq(0, "abcd", 1), eq(0, "efgh", 2), eq(1, "abij", 1), eq(1, "klmn", 5)], 2, id);
     assert.deepEqual(r.map((e) => e.membres.join("")), ["efgh", "abij"]);
     assert.equal(repartir([eq(0, "abcd", 1), eq(1, "defg", 1)], 2, id), null);
+  });
+  {
+    const { garderCombats, partager } = await import("../assets/js/domain/calcul.js"), perso = (atk) => ({ id: "seele", nom: "Seele", kit: "seele", niveau: 80, eidolon: 0, stats: { hp: 3000, atk, def: 1000, spd: 130, cr: 60, cd: 150 } });
+    const connus = new Map(), joues = [], jouer = async (t) => t.map((x) => { joues.push(x.data.deb); return { l: [{ v: x.data.deb }] }; }), t = (deb, avec = null) => ({ type: "mode-eval", data: { k: 0, membres: ["seele"], deb, avec } });
+    const a = await garderCombats(jouer, connus, { seele: perso(3000) }).coeur([t(1), t(2), t(3, "x")]);
+    a[0].l.push("ajout de l'appelant");
+    const b = await garderCombats(jouer, connus, { seele: { ...perso(3000), maj: "2027-01-01" } }).coeur([t(2), t(4), t(1), t(3, "x")]);
+    await garderCombats(jouer, connus, { seele: perso(3100) }).coeur([t(1)]);
+    ok("Pulls : un combat déjà joué est relu dans le bon ordre, rejoué si l'équipement a changé ou si le personnage est à l'essai", () => {
+      assert.deepEqual(joues, [1, 2, 3, 4, 3, 1]);
+      assert.deepEqual(b.map((x) => x.l.map((y) => y.v)), [[2], [4], [1], [3]]);
+    });
+    const ordre = [], w = () => ({ postMessage(m) { if (m.type !== "mode-eval") return; ordre.push(m.data.nom); setTimeout(() => this.onmessage({ data: { type: "fin", res: m.data.nom } }), m.data.ms); } });
+    const pour = partager([w(), w()]), lot = (...l) => l.map(([nom, ms]) => ({ type: "mode-eval", data: { nom, ms } }));
+    const r = await Promise.all([pour(1)(lot(["b1", 1], ["b2", 1], ["b3", 1])), pour(0)(lot(["a1", 1], ["a2", 20])), pour(2)([])]);
+    ok("Pulls : les cœurs libres passent à une autre saison, la première de la liste d'abord, et chaque série garde son ordre", () => {
+      assert.deepEqual(r, [["b1", "b2", "b3"], ["a1", "a2"], []]);
+      assert.equal(ordre.indexOf("b3"), 4, "a1 et a2 passent devant b3");
+    });
+  }
+  ok("Pulls : entre deux appareils, le résultat le plus complet, ou le dernier si le compte a changé", () => {
+    const r = (x) => ({ methode: 4, sig: "s", cle: "c", n: 10, date: 1, ...x }), g = (a, b) => [fusionner({ ...VIDE(), pulls: a }, { ...VIDE(), pulls: b }), fusionner({ ...VIDE(), pulls: b }, { ...VIDE(), pulls: a })].map((x) => x.pulls);
+    for (const [a, b] of [[r({ n: 90 }), r({ date: 2 })], [r({ sig: "t", date: 2 }), r({ n: 90 })], [r({ methode: 5 }), r({ date: 2, n: 90 })], [r({}), undefined]]) assert.deepEqual(g(a, b), [a, a]);
+  });
+  ok("Moteur : aucun mélange par un tri au hasard (le résultat changerait d'un navigateur à l'autre)", () => {
+    for (const f of readdirSync(new URL("../assets/js/domain/sim/", import.meta.url))) assert.ok(!/^(?!\s*\/\/).*sort\(\(\) =>/m.test(readFileSync(new URL(`../assets/js/domain/sim/${f}`, import.meta.url), "utf8")), f);
   });
   ok("Pulls : les équipes gardées pour un nœud en comptent de jouables à côté de l'autre", () => {
     const b = new BancAvenir({ mode: "chaos", nb: 2, vus: [eq(0, "abcd", 1), eq(0, "abce", 1.1), eq(0, "efgh", 2), eq(1, "abij", 0.5), eq(1, "klmn", 5)], jouer: null, personne: id });
@@ -830,6 +865,10 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     ok("Pulls : un attaquant d'appoint ne fait pas gagner de points à l'équipe d'un meilleur", () => assert.deepEqual(r.map((y) => [y[0], Math.round(y[1] * 100)]), [["a", g], ["e", g]]));
     ok("Pulls : un attaquant ne compte que sur le nœud où il jouerait, pas là où il est loin des autres", () => assert.deepEqual([a, Math.round(v * 100)], ["e", 10], "nœud 1 (10 %), pas nœud 0 (63 %)"));
   }
+  ok("Pulls : chaque combat garde ses cycles ou ses points", () => {
+    const l = [{ c: 3, p: 100, v: 1 }, { c: 6, p: 300, v: 0 }];
+    assert.deepEqual([resultat("chaos", l), resultat("arbitrage", l).r, resultat("fiction", l).r, resultat("ombre", l).r], [{ r: 4.5, v: 0.5 }, 4.5, 200, 200]);
+  });
   ok("Pulls : écart dans le bruit = même place ; aucun gain = dernier", () => {
     const l = classer({ chaos: { a: { g: 0.1, et: 0.03, aide: [] }, b: { g: 0.09, et: 0.03, aide: [] }, c: { g: 0.02, et: 0.03, aide: [] } } }, ["c", "b", "a"]);
     assert.deepEqual(l.map((x) => [x.id, x.place]), [["a", 1], ["b", 1], ["c", 3]]);
@@ -848,15 +887,22 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
   });
   ok("Pulls : à points presque égaux, même place", () => {
     const x = (...g) => g, S = { perle: x(0.5, 0.0, 0.4, 0.02), robin: x(0.0, 0.3, 0.02, 0.12), avw: x(0.11, 0.1, 0.11, 0.108), nul: x(0, 0, 0, 0) }, p = {};
-    for (const i of [0, 1, 2, 3]) p[i ? `chaos-${i}` : "chaos"] = Object.fromEntries(Object.entries(S).map(([k, g]) => [k, { g: g[i], et: 0, aide: [] }]));
+    for (const i of [0, 1, 2, 3]) p[cleSaison("chaos", i)] = Object.fromEntries(Object.entries(S).map(([k, g]) => [k, { g: g[i], et: 0, aide: [] }]));
     const l = Object.fromEntries(classer(p, Object.keys(S)).map((y) => [y.id, y.place]));
     assert.ok(l.perle === 1 && l.robin === l.avw && l.nul === 4, JSON.stringify(l));
   });
   ok("Pulls : la note est la moyenne des saisons, le gain affiché celui des saisons en cours", () => {
-    const x = (g) => ({ g, et: 0, aide: [] }), l = classer({ chaos: { a: x(0.2), b: x(0.1) }, "chaos-1": { a: x(0), b: x(0.12) }, "chaos-2": { a: x(0), b: x(0.11) } }, ["a", "b"]);
+    const x = (g) => ({ g, et: 0, aide: [] }), l = classer({ chaos: { a: x(0.2), b: x(0.1) }, "chaos+1": { a: x(0), b: x(0.12) }, "chaos+2": { a: x(0), b: x(0.11) } }, ["a", "b"]);
     assert.deepEqual(l.map((y) => [y.id, Math.round(y.note * 1000), y.g]), [["b", 110, 0.1], ["a", 67, 0.2]]);
     assert.deepEqual(l.map((y) => y.place), [1, 1], "a change trop d'une saison à l'autre");
     assert.deepEqual(Object.keys(l[0].modes), ["chaos"]);
+  });
+  ok("Pulls : la tier list remplace trois saisons passées par mode, sans ajouter de points", () => {
+    const x = (g) => ({ g, et: 0, aide: [] }), p = { chaos: { a: x(0.2), b: x(0), beta: x(0.1) }, "chaos+1": { a: x(0.2), b: x(0), beta: x(0.1) } }, r = (l) => Object.fromEntries(l.map((y) => [y.id, Math.round(y.note * 1000) / 1000]));
+    assert.deepEqual(r(classer(p, ["a", "b", "beta"], undefined, { a: 0.35, b: 0.85, beta: null })), { a: 0.08, b: 0.12, beta: 0.1 }, "2 saisons jouées + 3 : a = 2/5 × 0,2 ; un inconnu garde sa moyenne");
+    assert.deepEqual(r(classer({ chaos: { a: x(0), b: x(0) } }, ["a", "b"], undefined, { a: 0.9, b: 0.5 })), { a: 0, b: 0 }, "personne n'aide ce compte : la tier list ne crée pas de points");
+    const I = { versions: [{ id: "v3" }, { id: "v2" }, { id: "v1" }], rangs: { a: { v3: ["S", 0.9], v2: ["A", 0.6], v1: ["A", 0.8] }, neuf: { v3: ["S", 0.9] } } };
+    assert.deepEqual([valeurPassee(I, "a"), valeurPassee(I, "neuf"), valeurPassee(I, "beta"), valeurPassee(undefined, "a")], [0.7, 0.9, null, null], "la tier list de la saison en cours ne compte que seule");
   });
   ok("Pulls : une équipe tombée recommence, elle ne dure pas jusqu'à la limite", () => {
     assert.equal(tempsCombat("chaos", { v: 0, av: 500, pr: 0.5 }, 3000), 1500);
@@ -880,15 +926,22 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     assert.equal(rollsDuCompte({ a: p(1) }, () => ["cr"]), ROLLS_DEFAUT);
     assert.equal(rollsDuCompte({ a: p(2), b: p(3), c: p(4), d: p(4), e: p(5) }, () => ["cr"]), 24);
   });
+  const { visageDe } = await import("../assets/js/ui/cadrages.js");
+  ok("illustrations : le visage de chaque personnage est relevé (cadrages.js)", () => {
+    const source = readFileSync(new URL("../assets/js/ui/cadrages.js", import.meta.url), "utf8").split("const V = {")[1];
+    for (const x of Object.keys(JSON.parse(readFileSync(new URL("../data/reference/persos.json", import.meta.url))).persos)) assert.ok(source.includes(`${x}: [`) && visageDe(x).every((v) => v > 0 && v < 1), x);
+  });
   ok("Pulls : bannières lisibles, dates dans l'ordre, source citée", () => {
     const b = JSON.parse(readFileSync(new URL("../data/bannieres.json", import.meta.url)));
     for (const x of b.liste) { assert.match(x.source, /^https:/, x.id); if (x.fin) assert.ok(Date.parse(x.fin) > Date.parse(x.debut), x.id); else assert.equal(x.debut === null, x.type === "beta", x.id); }
+    assert.match(b.suite.version, /^\d+\.\d+$/); assert.ok(Date.parse(b.suite.debut) > 0);
   });
 }
 
 /* --- Note du build : banc, améliorations utiles, calcul --- */
 {
-  const { preparerNote, finirNote, partiesDuBanc, lignesClassement, categories, rangDe, objectifs, objectifsDe, SEUILS, STATS, COMBATS } = await import("../assets/js/domain/note.js");
+  const { preparerNote, finirNote, mesuresDe, partiesDuBanc, lignesClassement, categories, rangDe, ordreCartes, objectifs, objectifsDe, SEUILS, STATS, COMBATS } = await import("../assets/js/domain/note.js");
+  const { tempsEquipe } = await import("../assets/js/domain/avenir.js");
   const { compteReference } = await import("./tierlist/reference.mjs");
   const lireD = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), "utf8"));
   const banc = lireD("reference/banc-note"), persos = lireD("reference/persos").persos, cones = Object.values(lireD("reference/cones").cones), parties = partiesDuBanc(banc, Object.fromEntries(Object.keys(banc.saisons).map((m) => [m, lireD(`modes/${m}`)])));
@@ -922,6 +975,12 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     assert.deepEqual([r.force, r.reliques, r.rang].map((v) => (v.toFixed ? Number(v.toFixed(6)) : v)), [2, 1, "S"]);
     assert.equal(preparerNote({ ...P.castorice, stats: {} }, D), null);
   });
+  ok("note : une équipe qui tombe paie ses essais perdus, comptés sur tous les combats de la case", () => {
+    const x = preparerNote(P.acheron, { ...tout, styles: {} }), t = x.taches.findIndex((y) => y.mode === "chaos"), { m, c } = x.taches[t], L = 3000;
+    const res = x.taches.map((y) => ({ limite: L, l: Array.from({ length: y.n }, (_, i) => (i % 2 ? { v: 0, av: 400, pr: 0.5, p: 40000 } : { v: 1, av: 800, pr: 1, p: 40000 })) }));
+    const attendu = tempsEquipe("chaos", res[t].l, L).reduce((s, v) => s + Math.log(v), 0) / x.taches[t].n;
+    assert.ok(Math.abs(mesuresDe(x, res)[x.mesures[m].cle][c] - attendu) < 1e-3 && attendu > Math.log(1000));
+  });
   ok("note : objectifs du guide pour les soutiens, la survie et les attaquants d'appoint ; les atteindre donne S, une stat en trop n'en rachète pas une autre", () => {
     // Les objectifs montrés sont ceux du guide de l'équipe retenue : son propre équipement les atteint.
     const selon = (x, rolls) => compteReference({ rolls, seul: P[x].gameId, guide: ((styles[x] || [])[0] || {}).guide || null })[x];
@@ -943,6 +1002,11 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     assert.deepEqual([1.049, 1.02, 0.986, 0.926, 0.6, 0.59].map((reliques) => rangDe({ reliques })), ["SSS", "SS", "S", "A", "D", "E"]);
     for (const role of ["soutien", "survie"]) assert.deepEqual([1.05, 1.02, 0.99, 0.94, 0.93, 0.85, 0.84, 0.74, 0.73, 0.62, 0.61].map((reliques) => rangDe({ role, reliques })), ["SSS", "SS", "S", "A", "B", "B", "C", "C", "D", "D", "E"]);
     assert.equal(rangDe({ role: "attaquant", reliques: 0.93 }), "A");
+    const paquet = [["attaquant", 0.81], ["soutien", 0.84], ["attaquant", 0.86], ["survie", 0.78], ["soutien", 0.93], ["attaquant", 0.9], ["attaquant", 0]].map(([role, reliques]) => ({ role, reliques, rang: rangDe({ role, reliques }) })).sort(ordreCartes);
+    assert.deepEqual(paquet.map((x) => `${x.rang}${Math.round(x.reliques * 100)}`), ["E0", "C78", "C84", "B81", "B86", "B93", "A90"]); // rôles mélangés : jamais B, C, B, C
+    // capture du joueur : Cygne noir (A) entre Sunday et Cérydra (B), Clara (B) entre Bronya et Pérégrine (C)
+    const capture = [["Pérégrine", "soutien", 0.84], ["Clara", "attaquant", 0.84], ["Bronya", "soutien", 0.84], ["Cérydra", "soutien", 0.92], ["Cygne noir", "attaquant", 0.925], ["Sunday", "soutien", 0.93]].map(([nom, role, reliques]) => ({ nom, role, reliques, rang: rangDe({ role, reliques }) })).sort(ordreCartes);
+    assert.deepEqual(capture.map((x) => `${x.nom} ${x.rang}`), ["Pérégrine C", "Bronya C", "Clara B", "Cérydra B", "Sunday B", "Cygne noir A"]);
   });
   ok("note : styles sourcés, une référence par style, la meilleure note gardée", () => {
     for (const [x, l] of Object.entries(styles)) for (const s of l) {
@@ -1009,6 +1073,22 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
       const g = P[k].gameId, m = sql.match(new RegExp(`\\('${k}', '\\{([0-9,]+)\\}', (?:'(\\d+)'|null)`));
       assert.ok(m && m[1].split(",").includes(g) && (m[2] || undefined) === sig[g], `${k} : lancer node tools/signatures.mjs, puis rejouer l'insertion dans la base`);
       assert.ok(P[k].rarete === 4 || Number(g) > 8000 || sig[g], `${k} : cône signature`);
+    }
+  });
+}
+{
+  const { PETITES, petite } = await import("../assets/js/ui/images.js");
+  ok("images : la version réduite couvre toujours la taille affichée, et chaque image a les siennes", () => {
+    const g = "assets/img/jeu/image/character_preview/1001.webp";
+    assert.equal(petite(g, 136), "assets/img/petites/136/jeu/image/character_preview/1001.webp");
+    assert.equal(petite(g, 137), "assets/img/petites/240/jeu/image/character_preview/1001.webp");
+    assert.equal(petite(g, 100, 300), "assets/img/petites/240/jeu/image/character_preview/1001.webp"); // recadrée en hauteur
+    for (const w of [241, 0]) assert.equal(petite(g, w), g);
+    assert.equal(petite("assets/img/accueil.webp", 10), "assets/img/accueil.webp");
+    const img = (d) => new URL(`../assets/img/${d}/`, import.meta.url);
+    for (const [d, [, ...l]] of Object.entries(PETITES)) {
+      const noms = readdirSync(img(d)).filter((f) => f.endsWith(".webp"));
+      for (const w of l) { const la = new Set(readdirSync(img(`petites/${w}/${d}`))); assert.deepEqual(noms.filter((f) => !la.has(f)), [], `${d} en ${w} px : lancer python3 tools/images_petites.py`); }
     }
   });
 }

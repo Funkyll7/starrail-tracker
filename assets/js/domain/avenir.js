@@ -32,6 +32,8 @@ export function tempsEquipe(mode, l, limite) {
   const essais = 1 + chutes / (l.length - chutes + Math.max(0.5, l.length / 8)); // entre 1 et 9, quel que soit le nombre de combats joués
   return l.map((x) => essais * (tombe(x) ? Math.min(8 * limite, x.av / Math.max(0.03, Math.min(0.99, x.pr))) : tempsCombat(mode, x, limite)));
 }
+/** Résultat d'une équipe tel que le joueur le lit, moyenne de ses combats : points (Fiction, Ombre) ou cycles, et part des victoires. */
+export const resultat = (mode, l) => ({ r: moyenne(l.map((x) => (mode === "fiction" || mode === "ombre" ? x.p : x.c))), v: moyenne(l.map((x) => x.v)) });
 /** Note d'une équipe : logarithme du temps, moyen sur ses combats (moins = mieux). */
 const noter = (mode, e) => moyenne(tempsEquipe(mode, e.l, e.limite).map(Math.log));
 /** Écart (logarithme du temps) au-delà duquel une équipe n'est plus réglée. */
@@ -229,9 +231,9 @@ export class BancAvenir {
     const mesurer = async (n) => {
       const A = await this.finale(a, n), B = await this.finale(b, n);
       const d = Array.from({ length: n }, (_, i) => moyenne(A.map((x, k) => x[i] - B[k][i]))), m = moyenne(d);
-      const et = Math.sqrt(d.reduce((q, y) => q + (y - m) ** 2, 0) / (n - 1) / n), part = (y) => 1 - Math.exp(-y);
+      const et = Math.sqrt(d.reduce((q, y) => q + (y - m) ** 2, 0) / (n - 1) / n), part = (y) => 1 - Math.exp(-y), lu = (e) => resultat(this.mode, this.neufs.get(this.cle(e.k, e.membres)).slice(0, n));
       if (et > 0.02 && n < 64) return mesurer(n * 2);
-      return { g: part(m), et, noeuds: a.map((e, k) => ({ avant: e.membres, apres: b[k].membres, tAvant: Math.exp(moyenne(A[k])), tApres: Math.exp(moyenne(B[k])) })) };
+      return { g: part(m), et, noeuds: a.map((e, k) => ({ avant: e.membres, apres: b[k].membres, tAvant: Math.exp(moyenne(A[k])), tApres: Math.exp(moyenne(B[k])), rAvant: lu(e), rApres: lu(b[k]) })) };
     };
     return mesurer(n);
   }
@@ -290,8 +292,18 @@ export function equipesAidees(aide) {
   return l;
 }
 
-/** Clé d'un calcul : le mode pour la saison en cours, « mode-1 » pour celle d'avant, etc. */
-export const cleSaison = (mode, avant) => (avant ? `${mode}-${avant}` : mode);
+/** Clé d'un calcul : le mode pour la saison en cours, « mode+1 » pour la suivante, etc. */
+export const cleSaison = (mode, apres) => (apres ? `${mode}+${apres}` : mode);
+/** Valeur d'un personnage dans les saisons passées : sa part d'autres battus (0 à 1), moyenne des tier lists. La plus récente joue déjà la saison en cours : elle ne compte que s'il n'y en a pas d'autre. */
+export function valeurPassee({ versions = [], rangs = {} } = {}, gameId) {
+  const r = rangs[gameId] || {}, l = versions.filter((v) => r[v.id]).map((v) => r[v.id][1]);
+  return l.length ? moyenne(l.length > 1 && r[versions[0].id] ? l.slice(1) : l) : null;
+}
+/**
+ * La tier list compte comme les trois saisons passées qu'elle remplace. Sur 16 comptes passés (tools/mesure/pulls-tier.mjs), accord avec l'année suivante : 0,63 avec la saison
+ * en cours, la suivante et la tier list, contre 0,58 pour quatre saisons rejouées (écart non prouvé) et 0,48 pour la saison en cours seule. Sous RIEN, un personnage n'y rapporte rien à un compte.
+ */
+const PASSEES = 3, RIEN = 0.35, FLOU = 0.03; // FLOU : écart moyen d'un personnage entre deux tier lists de suite
 /**
  * Ce qu'un personnage apporte sur une saison : temps gagné par le compte (0 si l'incertitude des combats l'emporte), plus le gain de chaque équipe distincte améliorée.
  * Aider une équipe, c'est la renforcer, pas faire ses dégâts à sa place : ce gain compte pour la part des dégâts faite par les autres (1 − `part`). Aucun rôle n'est regardé.
@@ -301,23 +313,28 @@ const apport = (d) => (d.g < Math.max(0.005, 1.5 * d.et) ? 0 : d.g) + (1 - (d.pa
 
 /**
  * Bilan pour chaque personnage : [{ id, note, g, modes: { mode: gain }, saisons: { clé: apport }, aide, aidees: [[part, attaquants]…], place }], le meilleur d'abord.
- * `note` : apport moyen sur toutes les saisons calculées ; c'est elle qui classe, sans regarder le rôle. Sur des comptes passés rejoués pendant un an
- * (tools/mesure/pulls-duree.mjs), son accord avec l’utilité de l’année suivante est de 0,48, contre 0,41 pour le gain du jour seul (écart non prouvé sur 16 comptes). `g`, `modes`, `aide` et `aidees` : saisons en cours seulement.
+ * `note` : c'est elle qui classe, sans regarder le rôle. Elle réunit l'apport moyen sur les saisons calculées (`mesure`) et `passe`, ce que `valeurs` ({ id: valeurPassee }) annonce pour les saisons passées.
+ * Rien n'est compté deux fois : `passe` ne fait que répartir autrement les points mesurés, sa moyenne est la leur. Personnage sans valeur (bêta) : la moyenne. `g`, `modes`, `aide` et `aidees` : saisons en cours seulement.
  * Calcul en cours : les saisons finies pour tous les `priorites`, et les personnages joués à chacune.
  * Même place : d'une saison à l'autre, l'écart avec le premier de la place change trop pour les départager. Coupure au plus grand écart de points.
  */
-export function classer(parMode, ids, priorites = ids) {
+export function classer(parMode, ids, priorites = ids, valeurs = {}) {
   const cles = Object.keys(parMode).filter((m) => priorites.every((x) => parMode[m][x]));
   const l = ids.filter((x) => cles.length && cles.every((m) => parMode[m][x])).map((id) => {
-    const jour = cles.filter((m) => !/-\d+$/.test(m)), d = jour.map((m) => parMode[m][id]), aide = new Map();
+    const jour = cles.filter((m) => !/[+-]\d+$/.test(m)), d = jour.map((m) => parMode[m][id]), aide = new Map();
     for (const x of d) for (const y of x.aide) if (!((aide.get(y[0]) || [])[1] >= y[1])) aide.set(y[0], y);
     const aides = [...aide.values()].sort((a, b) => b[1] - a[1]), saisons = Object.fromEntries(cles.map((m) => [m, apport(parMode[m][id])]));
     const g = d.length ? moyenne(d.map((x) => Math.max(0, x.g))) : 0, et = d.length ? Math.sqrt(d.reduce((s, x) => s + x.et ** 2, 0)) / d.length : 0;
-    return { id, note: moyenne(Object.values(saisons)), g: g < Math.max(0.005, 1.5 * et) ? 0 : g, et, modes: Object.fromEntries(jour.map((m, i) => [m, d[i]])), saisons, aide: aides, aidees: equipesAidees(aides) };
-  }).sort((a, b) => b.note - a.note || b.g - a.g);
+    return { id, mesure: moyenne(Object.values(saisons)), g: g < Math.max(0.005, 1.5 * et) ? 0 : g, et, modes: Object.fromEntries(jour.map((m, i) => [m, d[i]])), saisons, aide: aides, aidees: equipesAidees(aides) };
+  });
+  const connus = l.map((x) => valeurs[x.id]).filter((v) => v != null).map((v) => Math.max(0, v - RIEN)), neutre = connus.length ? moyenne(connus) : 1;
+  const force = (x) => (valeurs[x.id] == null ? neutre : Math.max(0, valeurs[x.id] - RIEN)), base = l.filter((x) => priorites.includes(x.id)), de = base.length ? base : l;
+  const echelle = l.length ? moyenne(de.map((x) => x.mesure)) / (moyenne(de.map(force)) || 1) : 0, n = cles.length, p = connus.length ? PASSEES * new Set(cles.map((m) => m.split("+")[0])).size : 0;
+  for (const x of l) { x.passe = echelle * force(x); x.note = (n * x.mesure + p * x.passe) / (n + p); }
+  l.sort((a, b) => b.note - a.note || b.g - a.g);
   const flou = (a, b) => {
-    const e = cles.map((m) => a.saisons[m] - b.saisons[m]), m = moyenne(e), n = e.length;
-    return 1.5 * Math.max(Math.hypot(a.et, b.et), n > 2 ? Math.sqrt(e.reduce((s, x) => s + (x - m) ** 2, 0) / (n - 1) / n) : 0);
+    const e = cles.map((m) => a.saisons[m] - b.saisons[m]), m = moyenne(e); // l'incertitude vient des combats, qui ne font qu'une part de la note
+    return (p * echelle * FLOU + 1.5 * n * Math.max(Math.hypot(a.et, b.et), n > 2 ? Math.sqrt(e.reduce((s, x) => s + (x - m) ** 2, 0) / (n - 1) / n) : 0)) / (n + p);
   };
   // Une place s'arrête au premier trop loin du meilleur de la place ; la coupure se fait au plus grand écart de points, sinon deux personnages à 11 points avaient des places différentes.
   for (let i = 0, j; i < l.length; i = j) {

@@ -1,13 +1,209 @@
 {
-  "version": "1.255.0",
+  "version": "1.268.0",
   "date": "2027-01-01",
   "notes": [
-    "Page Pulls : le meilleur personnage pour ton compte est calculé sur 16 saisons, en comptant chaque équipe qu'il améliore. Aucun bonus de rôle, et les soigneurs ne sont plus sous-estimés.",
-    "Page Pulls : une équipe qui tombe est comptée avec ses essais perdus. Le premier classement arrive vite, puis il s'affine ; tu peux arrêter et reprendre. Relance ton calcul, la méthode a changé.",
-    "Le menu du haut garde toutes ses pages visibles sur les écrans étroits.",
-    "Simulateur : un combat contre Hoolay ne s'arrête plus par erreur quand la cible de sa condamnation tombe."
+    "Pulls : calcul plus de deux fois plus court. Il joue la saison en cours et celles déjà connues, jusqu'à la version 5.0 ; la tier list remplace les saisons passées. Relance ton calcul une fois.",
+    "Pulls : l'avancement s'affiche sur toutes les pages, et un résultat calculé sur PC se lit sur le téléphone avec le même compte.",
+    "Notes de build : une équipe qui tombe au combat est mieux comptée. Certaines lettres changent : refais tes notes une fois.",
+    "Simulateur : deux combats identiques donnent toujours le même résultat."
   ],
   "historique": [
+    {
+      "version": "1.268.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Pulls : calcul plus de deux fois plus court. Il joue la saison en cours et celles déjà connues, jusqu'à la version 5.0 ; la tier list remplace les saisons passées. Relance ton calcul une fois.",
+        "Pulls : l'avancement s'affiche sur toutes les pages, et un résultat calculé sur PC se lit sur le téléphone avec le même compte.",
+        "Notes de build : une équipe qui tombe au combat est mieux comptée. Certaines lettres changent : refais tes notes une fois.",
+        "Simulateur : deux combats identiques donnent toujours le même résultat."
+      ]
+    },
+    {
+      "version": "1.267.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Personnages : S1 à S5 montrent l'effet du cône à chaque superposition, en aperçu",
+        "Page Personnages : plus de reflet sur les affiches, reflet plus mat sur les cônes, et tes autres cônes tiennent tous dans la colonne"
+      ]
+    },
+    {
+      "version": "1.266.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Sur téléphone, les lettres de note sont plus petites et ne couvrent plus les personnages."
+      ]
+    },
+    {
+      "version": "1.266.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Le site a des sons : cartes de notes de E à SSS, import, recherche d'équipes et boutons. Le volume se règle dans Compte, Sons."
+      ]
+    },
+    {
+      "version": "1.265.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Tier list et Classement refaits sur PC : toute la largeur sert, et tes places passent en premier avec ta note et le joueur à battre. Nouveau tri par note dans Classement et Personnages."
+      ]
+    },
+    {
+      "version": "1.264.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Nouvelle page d'étage sur PC et nouvelles fenêtres (ennemis, guide, conseil). Dans Pulls, chaque combat montre les cycles ou les points avant et après, et les reliques mettent leur stat principale en grand. Les cycles et les points apparaîtront au prochain calcul de Pulls."
+      ]
+    },
+    {
+      "version": "1.263.5",
+      "date": "2027-01-01",
+      "notes": [
+        "Personnages : les cases des autres cônes ont toutes la même image et la même marge autour du nom."
+      ]
+    },
+    {
+      "version": "1.263.4",
+      "date": "2027-01-01",
+      "notes": [
+        "Infos du jeu : un onglet Bêta réunit les nouveautés pas encore sorties. Dans chaque liste, la bêta est en haut de sa rareté ; les ennemis de la bêta ont leur propre partie."
+      ]
+    },
+    {
+      "version": "1.263.3",
+      "date": "2027-01-01",
+      "notes": [
+        "Combats : sur les grands écrans, les étages sont plus grands, avec leur numéro et leurs étoiles."
+      ]
+    },
+    {
+      "version": "1.263.2",
+      "date": "2027-01-01",
+      "notes": [
+        "Personnages : le fond d'un personnage sans affiche s'affiche tout de suite, sans recharger la page."
+      ]
+    },
+    {
+      "version": "1.263.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Personnages : l'effet 4 pièces d'un ensemble est montré en sombre quand tu n'en portes que 2. Le cadre jaune autour du niveau n'apparaît plus à l'ouverture."
+      ]
+    },
+    {
+      "version": "1.263.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Images : chaque vignette du site (personnages, cônes, reliques, ennemis, icônes) est affichée à partir d'une version à la bonne taille. Contours plus nets, et jusqu'à cinq fois moins de données à charger."
+      ]
+    },
+    {
+      "version": "1.262.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Personnages sur ordinateur : les affiches et les cônes de lumière s'inclinent sous la souris avec un léger reflet arc-en-ciel"
+      ]
+    },
+    {
+      "version": "1.261.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Combats : sur ordinateur, les portraits des équipes trouvées montrent le visage en entier."
+      ]
+    },
+    {
+      "version": "1.261.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Personnages sur ordinateur : l'affiche officielle de chaque personnage remplace les fonds redessinés"
+      ]
+    },
+    {
+      "version": "1.260.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Classement et Infos du jeu : sur ordinateur, la flèche de retour est de nouveau là. Dans le Classement, le retour ramène au même endroit de la liste."
+      ]
+    },
+    {
+      "version": "1.260.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Combats : sur ordinateur, « Choisir mes équipes » s’ouvre sur toute la largeur, avec les ennemis, les équipes et la liste des personnages visibles ensemble."
+      ]
+    },
+    {
+      "version": "1.259.2",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Personnages : sur ordinateur, les deux colonnes prennent la place libre, avec plus de personnages par ligne et une fiche plus large."
+      ]
+    },
+    {
+      "version": "1.259.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Personnages : la fiche de droite est alignée d'un bord à l'autre, et ses boutons du bas restent toujours entiers.",
+        "Page Personnages : les personnages en bêta sont toujours en haut de la liste, quel que soit le tri."
+      ]
+    },
+    {
+      "version": "1.259.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Pulls : le visage du personnage est toujours visible sur la grande bannière, et les vignettes de la liste sont plus grandes et nettes.",
+        "Page Personnages : sur grand écran, les colonnes gardent la même part de l'écran et leur contenu grandit avec elles."
+      ]
+    },
+    {
+      "version": "1.258.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Pulls : au survol, les panneaux du haut zooment sur le visage du personnage."
+      ]
+    },
+    {
+      "version": "1.258.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Pulls : en haut, seulement les bannières limitées, la première à partir en tête, puis les personnages de la 5.0. Les bannières sans date de fin sont en bas de page."
+      ]
+    },
+    {
+      "version": "1.257.2",
+      "date": "2027-01-01",
+      "notes": [
+        "Ouverture des cartes : elles vont maintenant toujours de la moins bonne lettre à la meilleure, même quand attaquants, soutiens et soigneurs sont mélangés."
+      ]
+    },
+    {
+      "version": "1.257.1",
+      "date": "2027-01-01",
+      "notes": [
+        "La nouvelle lettre d'un personnage ne s'affiche sur son icône qu'une fois sa carte ouverte, pour garder la surprise."
+      ]
+    },
+    {
+      "version": "1.257.0",
+      "date": "2027-01-01",
+      "notes": [
+        "La note du build s'affiche sur l'icône de chaque personnage, en bas à droite du portrait. Une note à refaire ne s'affiche pas."
+      ]
+    },
+    {
+      "version": "1.256.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Choisir mes équipes : les personnages 4★ ont maintenant un fond violet, et plus le doré des 5★."
+      ]
+    },
+    {
+      "version": "1.256.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Infos du jeu, Pulls et Classement : nouvelle présentation, avec les grandes illustrations du jeu, sur téléphone et sur ordinateur.",
+        "Note du build : une échelle de E à SSS montre où tu te situes, et des barres te comparent au guide."
+      ]
+    },
     {
       "version": "1.255.0",
       "date": "2027-01-01",

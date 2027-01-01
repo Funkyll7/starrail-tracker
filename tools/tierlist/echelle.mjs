@@ -52,6 +52,7 @@ function note(m, noeuds, o, seul) {
   delete B.jouer;
   e.nets = e.parNoeud.map((t, i) => t / (seul ? parts[i] : 1));
   e.net = geo(e.nets);
+  e.partNoeud = e.nets.map((t, i) => Math.round((e.parNoeud[i] / t) * 1000) / 1000);
   return e;
 }
 /** La meilleure équipe sensée de l'attaquant `a` au palier `pal`, avec `sujet` (ou sans lui : `banni`). */
@@ -106,7 +107,9 @@ function chercher(a, pal, sujet, banni) {
   }
   const duel = [...complets.values()].sort((x, y) => x.net - y.net).slice(0, 3).map((e) => note(e.m, TOUS, { n: 4, deb: 200, choix: e.choix }, seul)).sort((x, y) => x.net - y.net)[0];
   const c = duel.d.flatMap((x) => x.l);
-  return { m: duel.m, t: Math.round(duel.net), brut: Math.round(duel.temps), n: duel.nets.map(Math.round), part: Math.round((duel.temps / duel.net) * 100) / 100, vic: c.reduce((s, x) => s + (x.v ? 1 : 0), 0) / c.length, p: Math.round(c.reduce((s, x) => s + (x.p || 0), 0) / c.length) };
+  return { m: duel.m, t: Math.round(duel.net), brut: Math.round(duel.temps), n: duel.nets.map(Math.round), part: Math.round((duel.temps / duel.net) * 100) / 100, vic: c.reduce((s, x) => s + (x.v ? 1 : 0), 0) / c.length, p: Math.round(c.reduce((s, x) => s + (x.p || 0), 0) / c.length),
+    // Combat par combat, sur chaque nœud : [gagné, points, valeur d'action, part des PV retirés]. De quoi refaire les notes sans rejouer.
+    pn: duel.partNoeud, c: duel.d.map((x) => x.l.map((y) => [y.v, Math.round(y.p || 0), Math.round(y.av), Math.round((y.pr ?? 1) * 1e4) / 1e4])) };
 }
 const lignes = {};
 for (const pal of Object.keys(PALIERS)) {

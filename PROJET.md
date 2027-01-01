@@ -3286,6 +3286,114 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 - Places : coupure au plus grand écart de points. Durée, téléphone simulé (2 cœurs de serveur) : 1 min 23 s, puis 26 min pour les bannières.
 - Menu du haut lisible de 1 000 à 1 920 px (`menus.css`). Hoolay : `hlCondamne` plantait si la cible marquée tombait pendant la frappe (`ennemis-propres.js`).
 
+### 1.256.0 — refonte visuelle d'Infos du jeu, Pulls, Classement et Note du build (01/01/2027, accord de Funkyll)
+- Aucun calcul changé : seulement `infos.js`, `classement.js`, `note.js`, `pulls.js`, `ui.json` et `menus.css` (section finale).
+- Repères communs : panneaux penchés (`--pen`), `.arc` / `.bdo` (en-tête illustré), `.gal` (cartes), `.cat` (onglets), `.tfi` (haut des fiches). Colonne de gauche de 256 px sur ordinateur.
+- Pulls : bannières en panneaux (`.bnr`), meilleur choix illustré, avancement du calcul avant la réponse tant qu'il n'est pas fini.
+
+### 1.256.1 — équipes à la main : 4★ en violet (01/01/2027)
+- Signalé par le joueur. Feuille « Choisir mes équipes » (`combats.js`, `rar`) : le fond suit la rareté, dans la liste et dans les places de l'équipe. L'écart datait d'avant la refonte 1.256.0.
+
+### 1.257.0 — la note sur l'icône des personnages (01/01/2027, choix de Funkyll)
+- Page Personnages, téléphone et ordinateur : la lettre de la note du build en bas à droite du portrait (`lettre` dans `personnages.js`, `.gri .nt`). Choisie parmi trois aperçus. Rien sans note, en bêta, ou si la note est à refaire.
+
+### 1.257.1 — la surprise des cartes est gardée (01/01/2027)
+- Tant que la carte d'un personnage attend d'être ouverte, sa nouvelle lettre n'apparaît ni sur son icône ni sur le bouton « Note du build » de sa fiche (`carteEnAttente` dans `note.js`, liste `srt.cachees` gardée sur l'appareil). Elle apparaît quand les cartes sont ouvertes ou passées, et tout de suite s'il n'y a pas de carte.
+
+### 1.257.2 — ouverture des cartes : de la moins bonne lettre à la meilleure (01/01/2027)
+- Signalé par le joueur (B, C, B, C). Le tri suivait le pourcentage seul. Depuis les paliers plus stricts des soutiens et des soigneurs (1.254.0), 84 % vaut C pour un soutien et B pour un attaquant. `ordreCartes` (`domain/note.js`) trie par lettre, puis par pourcentage. Le bouton « Passer au premier B » redevient juste aussi.
+
+### 1.258.0 — page Pulls : bannières limitées en haut (01/01/2027, demande de Funkyll)
+- Barre du haut (`limitees` dans `pulls.js`) : bannières avec une date de fin, triées par cette date ; le même jour, les retours, puis les personnages offerts, puis les nouveaux. Ensuite les personnages en bêta, « Bientôt ».
+- Sans date de fin (Rin, Gilgamesh, Saber, Archer) : section en bas de page, toujours comptés dans le classement.
+- Astra Yao : sa bannière finit le 31 janvier comme celle d'Ellen ; le cadeau de connexion dure jusqu'à la fin de la 5.0 (https://www.hoyolab.com/article/47911800).
+
+### 1.258.1 — page Pulls : zoom sur le visage (01/01/2027, demande de Funkyll)
+- `cadrages.js` : `visageDe(id)`, centre du visage dans chaque illustration, vérifié à l'œil pour les 105 images. Un nouveau personnage doit y être ajouté (`test_domaine.mjs` le demande).
+- Classe `.vg` (`menus.css`) : garde ce point en vue quelle que soit la forme de la boîte ; zoom au survol centré dessus.
+
+### 1.259.0 — Pulls et Personnages sur très grand écran (01/01/2027, accord de Funkyll)
+- Pulls : grande bannière cadrée sur le visage (`.vg`, `visageDe`), vérifiée avec les 105 illustrations ; vignettes découpées par `clip-path` (le `skew` les rendait floues).
+- Personnages : colonnes de 17,5 % et 19,4 % de l'écran (`--pg`, `--pd`), 296 et 328 px au minimum. Leur contenu suit `--z` (`taille`, `main.js`) : 1 à 1 920 px, 0,88 au minimum, limité par la hauteur de la fenêtre.
+
+### 1.259.1 — page Personnages : fiche alignée, bêta en tête (01/01/2027, demande de Funkyll)
+- Onglets, cadres, statistiques et boutons ont les mêmes bords. Les lignes de statistiques se resserrent (35 à 21 px) quand la fenêtre est basse : les boutons du bas ne sont plus coupés.
+- `triePersos` : la bêta en tête pour tous les tris ; à l'ouverture, la fiche montrée reste un personnage du compte.
+### 1.259.0 — équipes qui tombent et combats toujours identiques (01/01/2027)
+- Notes : `mesuresDe` (`domain/note.js`) utilise `tempsEquipe` à la place de `tempsCombat`, sur tous les combats d'une même case, comme la page Pulls (accord du joueur, 01/01/2027). Un essai perdu compte comme un combat plein, 8 au plus quel que soit le nombre de combats.
+- Moteur : l'ordre d'essai des bénédictions de l'Ombre ne dépend plus des combats déjà joués (`simulerMoitie`), et `avantGarde` mélange avec `sample`, pas avec `sort(() => rand() - 0.5)`, dont le résultat change avec le navigateur.
+- Mesuré sur deux comptes, règle et moteur ensemble, lettres qui changent. Compte du joueur (58 notes) : Castorice S → A, Feixiao SSS → SS, Gallagher S → A, Sunday B → A, Aventurine SS → SSS. Second compte (65 notes) : Feixiao SSS → S, Dr Ratio C → B, Ruan Mei A → S.
+- Toutes les références de la note sont rejouées (`temps-note.mjs --tout`). Nouveau `calcul` : toutes les notes sont à refaire. Page Pulls : `METHODE` passe à 4.
+
+### 1.259.2 — page Personnages : colonnes qui prennent la place libre (01/01/2027, accord de Funkyll)
+- `taille` (`main.js`) : parts de 17,5 % et 19,4 % au minimum, plus la place que l'illustration laisse libre (60 % à gauche, 40 % à droite), jusqu'à 30 % et 24 %. Vignettes de 84 px au moins. Le contenu de droite suit `--zd`.
+- Fond élargi de (`--pg` − `--pd`) pour rester centré entre les colonnes ; vérifié avec les 105 fonds en 1 920 px.
+
+### 1.260.0 — Combats : « Choisir mes équipes » sur toute la largeur (01/01/2027, accord de Funkyll)
+- `composer` (`combats.js`) s'ouvre avec `plein: true` (`coque.js`, classe `#dlg.plein`) : ennemis et faiblesses, équipes, puis liste toujours visible sur ordinateur. Lancer reste désactivé tant qu'une équipe est incomplète. Téléphone inchangé.
+
+### 1.260.1 — flèche de retour sur ordinateur (01/01/2027, bug signalé par Funkyll)
+- La refonte cachait toutes les flèches `.bdo .ret` sur ordinateur ; seules celles qui mènent à l'accueil (`data-na`) restent cachées. Visible à nouveau sur un personnage du Classement et dans les rubriques des Infos du jeu.
+- Classement : `rendre` garde la position de la liste (`V.y`) ; flèche et bouton Retour du navigateur y reviennent (vérifié à 1 920, 2 560 et sur téléphone).
+
+### 1.261.0 : affiches officielles sur la page Personnages (PC)
+
+Choix de Funkyll (01/01/2027) : l'affiche officielle entière entre les deux colonnes, nom en anglais, devant sa copie floutée ; elle remplace les fonds redessinés de la 1.248.0. 98 images `assets/img/affiches/`, ni retouchées ni redimensionnées, téléchargées par `tools/affiches.py` (adresses dans `affiches.json` : HoYoLAB, Miyoushe, wiki Fandom). Pas d'affiche en anglais pour 1001, 1004, 1101, 1104, 1106, 1108 (chinois). Aucune affiche pour Natasha et les Pionniers Destruction, Préservation et Harmonie : illustration du jeu. Les anciens fonds restent dans `assets/img/fonds/`, sans être affichés. Téléphone inchangé.
+
+### 1.261.1 — Combats : portraits des équipes visibles en entier (01/01/2027, bug signalé par Funkyll)
+- Sur ordinateur, hauteur fixe (72 ou 124 px) remplacée par un format 3/2 plafonné à 13 ou 24 % de l'écran, cadré à 17 % du haut : visage en vue pour les 105 portraits, vérifié de 1 366 à 2 560 px.
+
+### 1.262.0 : effet de carte au passage de la souris (PC)
+
+Demande de Funkyll, d'après sa vidéo (01/01/2027) : affiches et cônes de la page Personnages (onglets Cône et Détails, listes, fenêtres) s'inclinent vers la souris avec un reflet arc-en-ciel, en version légère (son choix) : `ui/carte.js`. Dans les cases, la couleur de rareté est passée derrière l'image : seul le cône bouge. Souris seulement, coupé si le système demande moins d'animations.
+
+### 1.263.0 — images à la bonne taille (01/01/2027, demande de Funkyll)
+- Cause : le navigateur réduit mal une image plus de deux fois trop grande (portrait de 564 px affiché à 156 : contours en escalier).
+- `PETITES` (`images.js`) : largeurs disponibles par dossier ; `tools/images_petites.py` crée les versions réduites (4 722 fichiers, 66 Mo, Lanczos) dans `assets/img/petites/`. `ajuster` choisit, avant le chargement, la plus petite qui couvre la taille affichée et la densité de l'écran ; jamais d'image agrandie.
+- Données chargées, mesurées avec le compte d'exemple : Classement 14,0 → 4,8 Mo, Personnages 13,3 → 2,3 Mo (1 920 px) ; « Choisir mes équipes » 34 → 17 Mo (2 560 px).
+
+### 1.263.1 — effet 4 pièces inactif, et contour à l'ouverture des feuilles (01/01/2027, demandes de Funkyll)
+- Onglet Reliques : tous les effets de l'ensemble, ceux qui ne sont pas actifs assombris et marqués « pas actif ». Ordinateur et téléphone.
+- `ouvre` donne la sélection à la feuille, plus au premier réglage ; le contour revient avec la touche Tab.
+
+### 1.263.2 — fond absent après une mise à jour (01/01/2027, bug signalé par Funkyll)
+- Quand la page était redessinée avant la réponse du réseau (compte ou notes qui arrivent), le remplacement de l'affiche manquante n'était plus posé. `secoursFond` est appelé à chaque dessin. Reproduit puis vérifié avec un réseau lent : Pionnier (Destruction) et Robin ; test dans `test_persos.mjs`.
+
+### 1.263.3 — étages plus grands sur les grands écrans (01/01/2027, demande de Funkyll)
+- Au-delà de 1 920 px, cristaux, numéros et étoiles grandissent avec la largeur (+50 % à 2 560 px, +90 % au plus), dans les quatre modes. Rien ne change à 1 920 px ni sur téléphone. Les images restent affichées sous leur taille réelle.
+
+### 1.263.4 — bêta en haut des listes des Infos du jeu (01/01/2027, demande de Funkyll)
+- `betaEnTete` (domain/beta.js) : les 5 étoiles bêta avant les autres 5 étoiles, les 4 étoiles bêta avant les autres 4 étoiles, les ensembles bêta en premier. Le reste garde son ordre. Test dans `test_beta.mjs`. Onglet « Bêta » (personnages, cônes, reliques et ornements, ennemis), absent quand il n'y a pas de bêta ; les ennemis de la bêta ne sont plus dans « Dans les saisons passées ».
+
+### 1.263.5 — cases des autres cônes alignées (01/01/2027, bug signalé par Funkyll)
+- Un bouton étiré centre son contenu en hauteur : avec un nom court, l'image descendait dans la case. L'image est maintenant calée en haut et le nom remplit le reste. Mesuré à 1 920, 2 560 px et sur téléphone : même hauteur d'image dans toutes les cases. Le catalogue de cônes n'avait pas ce défaut ; l'effet de carte n'est pas en cause.
+
+### 1.264.0 — Étage, fenêtres, Pulls et reliques refaits
+Aspect validé par Funkyll le 2027-01-01. `avenir.js` enregistre les cycles ou points et la part de victoires avant et après (`rAvant`, `rApres`), sans changer le calcul ni `METHODE`.
+
+### 1.265.0 — Tier list, Classement et tri par note
+Aspect validé par Funkyll le 2027-01-01. Rangs et chiffres inchangés. Une note dont la carte n'est pas ouverte reste cachée (`noteVisible`).
+
+### 1.266.0 — Effets sonores
+Sons validés par Funkyll le 2027-01-01 sur une page d'écoute. 31 vrais enregistrements CC0 (`docs/sons.md`), fabriqués par `tools/sons/faire_sons.py`, lus par `assets/js/core/son.js` : rien n'est téléchargé avant le premier geste ni à volume nul. Réglage dans Compte › Sons, haut-parleur sur l'écran des cartes.
+
+### 1.266.1 — Lettres de note plus petites sur téléphone
+20 px au lieu de 32 (vignettes) et 30 (cartes ouvertes) ; ordinateur inchangé.
+
+### 1.267.0 : retouches de la page Personnages (01/01/2027, demande de Funkyll)
+
+- Affiches : inclinaison seule au passage de la souris, sans reflet. Cônes : reflet mat, sans tache de lumière ; il s'applique aussi à « Tes autres cônes ».
+- Onglet Cône : S1 à S5 sont des boutons. Simple aperçu du texte de l'effet (`V.sup`, rien n'est enregistré) : doré = possédé, cadre blanc = regardé ; un autre personnage remet la sienne.
+- « Tes autres cônes » : grille à la ligne au lieu d'une bande qui défilait et coupait la dernière case.
+
+### 1.268.0 — Pulls jusqu'à la version connue, moteur, règle et notes ensemble (01/01/2027, demande de Funkyll)
+- Version commune : moteur sans hasard caché, règle des équipes tombées (`tempsEquipe`) dans les notes et Pulls. Tier list en ligne encore sur l'ancienne règle (`MOTEUR`, `DATES` dans `tierlist.js`).
+- Seulement la saison en cours de chaque mode et celles déjà connues (`combat(mode, apres)`, clé « mode+1 »), bêta comprise (`donneesCombat(compte, true)`). La version vient de `suite` dans `data/bannieres.json` (à changer à chaque version) ; la page dit, avant le calcul, pendant et dans les fiches, jusqu'où il va et quel mode n'a pas encore sa saison.
+- `classer` : note = saisons simulées + tier list comptée comme trois saisons par mode. La tier list répartit autrement les points mesurés, sans en ajouter ; celle de la saison en cours ne sert que si le personnage n'en a pas d'autre ; personnage absent (bêta) : la moyenne.
+- Vérifié sur 16 comptes tirés au sort (`tools/mesure/pulls-tier.mjs`), accord avec les 24 à 48 semaines suivantes : 0,63, contre 0,58 pour quatre saisons rejouées (+0,04 ± 0,05 : pas de différence prouvée) et 0,48 pour la saison en cours seule (−0,11 ± 0,05).
+- Plus rapide : saisons calculées ensemble (`partager`), combats gardés d'un calcul à l'autre (`garderCombats`, cache « pulls »), résultat gardé dans le compte et lu sur un autre appareil (`meilleurPulls`), bande d'avancement sur toutes les pages (`bandePulls`).
+- Limites : les DGT des ennemis de la bêta sont estimés ; aucune saison 5.0 connue pour l'Arbitrage.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

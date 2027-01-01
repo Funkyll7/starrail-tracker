@@ -1,47 +1,21 @@
-# Temporaire (branche) : recalcul complet avec la règle des équipes tombées (1.255.0, corrigée), deux passes pour la 4.8, puis les anciennes versions. La version de main est à remettre avant de publier.
+# Temporaire (branche) : recalcul complet avec la version publiée 1.268.0 (moteur et règle des équipes tombées), points combat par combat. Deux passes pour la 4.8, puis les anciennes versions.
+# Chaque étape enregistre ses combats sur la branche (calcul/tierlist/). La version de main est à remettre avant de publier.
 name: Calculer la tier list
 on:
   push:
     branches: [claude/project-thread-gqptrf]
     paths: [.github/workflows/tierlist.yml]
 permissions:
-  contents: read
+  contents: write
   actions: read
 concurrency:
   group: tierlist-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  # Page Pulls : règle en ligne (v) contre règle corrigée (n), même moteur, deux autres tirages de combat ; comptes tirés au sort (aucun compte de joueur).
-  pulls:
+  combats:
     runs-on: ubuntu-latest
     timeout-minutes: 150
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: |
-          cp -r . ../v && cp -r . ../n
-          git show 99a340e:assets/js/domain/avenir.js > ../v/assets/js/domain/avenir.js
-          git show 5429ea8:assets/js/domain/avenir.js > ../n/assets/js/domain/avenir.js
-          cp -r . ../m
-          for s in m0 n1 v1 m1 n2 v2 m2; do
-            for q in 0 1 2 3; do DECAL=${s:1}00000 node ../${s:0:1}/tools/mesure/pulls-regle.mjs res/$s $((${{ matrix.part }} * 4 + q))/72 chaos,ombre & done
-            wait
-          done
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: "p-${{ matrix.part }}", path: res, retention-days: 7 }
-  affiner:
-    needs: pulls
-    if: false
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    strategy:
+    strategy: &parts
       fail-fast: false
       max-parallel: 18
       matrix:
@@ -56,17 +30,43 @@ jobs:
         env: { AVANT: avant, PART: "${{ matrix.part }}/18", VERSION: "4.8-1" }
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "d-${{ matrix.part }}", path: calcul, retention-days: 7 }
-  anciennes:
-    needs: affiner
+        with: { name: "c-${{ matrix.part }}", path: calcul, retention-days: 7 }
+  affiner:
+    needs: combats
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      max-parallel: 18
-      matrix:
-        version: ['4.7', '4.6', '4.5']
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    timeout-minutes: 150
+    strategy: *parts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { path: avant, merge-multiple: true, pattern: "c-*" }
+      - run: node tools/tierlist/calculer.mjs calcul
+        env: { AVANT: avant, PART: "${{ matrix.part }}/18", VERSION: "4.8-1" }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "d-${{ matrix.part }}", path: calcul, retention-days: 7 }
+  garder:
+    needs: affiner
+    if: always()
+    runs-on: ubuntu-latest
+    env: { V: "4.8-1", MOTIF: "d-*" }
+    steps: &enregistrer
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: "calcul/tierlist/${{ env.V }}", merge-multiple: true, pattern: "${{ env.MOTIF }}" }
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add calcul/tierlist
+          git commit -m "Tier list $V : combats enregistrés"
+          for i in 1 2 3; do git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break; sleep 10; done
+  a47:
+    needs: [affiner]
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy: *parts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -74,10 +74,66 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: avant, merge-multiple: true, pattern: "d-*" }
       - uses: actions/download-artifact@v4
-        with: { path: vieux, merge-multiple: true, pattern: "v-${{ matrix.version }}-*", run-id: "52896181321", github-token: "${{ github.token }}" }
+        with: { path: vieux, merge-multiple: true, pattern: "v-4.7-*", run-id: "52896181321", github-token: "${{ github.token }}" }
       - run: for f in vieux/e-*; do mv "$f" "avant/e-v-$(basename "$f")"; done
       - run: node tools/tierlist/calculer.mjs calcul
-        env: { AVANT: avant, PART: "${{ matrix.part }}/18", VERSION: "${{ matrix.version }}" }
+        env: { AVANT: avant, PART: "${{ matrix.part }}/18", VERSION: "4.7" }
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "v-${{ matrix.version }}-${{ matrix.part }}", path: calcul, retention-days: 7 }
+        with: { name: "v-4.7-${{ matrix.part }}", path: calcul, retention-days: 7 }
+  garder47:
+    needs: a47
+    if: always()
+    runs-on: ubuntu-latest
+    env: { V: "4.7", MOTIF: "v-4.7-*" }
+    steps: *enregistrer
+  a46:
+    needs: [affiner, a47]
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy: *parts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { path: avant, merge-multiple: true, pattern: "d-*" }
+      - uses: actions/download-artifact@v4
+        with: { path: vieux, merge-multiple: true, pattern: "v-4.6-*", run-id: "52896181321", github-token: "${{ github.token }}" }
+      - run: for f in vieux/e-*; do mv "$f" "avant/e-v-$(basename "$f")"; done
+      - run: node tools/tierlist/calculer.mjs calcul
+        env: { AVANT: avant, PART: "${{ matrix.part }}/18", VERSION: "4.6" }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "v-4.6-${{ matrix.part }}", path: calcul, retention-days: 7 }
+  garder46:
+    needs: a46
+    if: always()
+    runs-on: ubuntu-latest
+    env: { V: "4.6", MOTIF: "v-4.6-*" }
+    steps: *enregistrer
+  a45:
+    needs: [affiner, a46]
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy: *parts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { path: avant, merge-multiple: true, pattern: "d-*" }
+      - uses: actions/download-artifact@v4
+        with: { path: vieux, merge-multiple: true, pattern: "v-4.5-*", run-id: "52896181321", github-token: "${{ github.token }}" }
+      - run: for f in vieux/e-*; do mv "$f" "avant/e-v-$(basename "$f")"; done
+      - run: node tools/tierlist/calculer.mjs calcul
+        env: { AVANT: avant, PART: "${{ matrix.part }}/18", VERSION: "4.5" }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "v-4.5-${{ matrix.part }}", path: calcul, retention-days: 7 }
+  garder45:
+    needs: a45
+    if: always()
+    runs-on: ubuntu-latest
+    env: { V: "4.5", MOTIF: "v-4.5-*" }
+    steps: *enregistrer
