@@ -20,7 +20,7 @@ import { coneParId, trouverCone } from "./sim/catalogue-cones.js";
 import { moitiesDe } from "./sim/modes.js";
 import { guideDe } from "./sim/builds.js";
 import { GUIDES_JEU } from "./sim/guides-jeu.js";
-import { tempsCombat } from "./avenir.js";
+import { tempsEquipe } from "./avenir.js";
 import { role } from "./roles.js";
 import { lieuxEpreuve, valeurEpreuve, partsEpreuve, LOT } from "./epreuve.js";
 import { empreinte } from "../core/langue.js";
@@ -196,7 +196,9 @@ function equipe(R, s, membres, kit, x) {
 
 /** Résultats des tâches (evaluerEquipe, dans l'ordre) → combats joués, à garder pour ne pas les refaire { clé: mesures }. */
 export function mesuresDe({ taches, mesures }, resultats) {
-  taches.forEach((x, i) => { mesures[x.m].cases[x.c].push(...resultats[i].l.map((c) => (mesures[x.m].epreuve ? valeurEpreuve(x.c, c) : Math.log(tempsCombat(x.mode, c, resultats[i].limite))))); });
+  const lus = mesures.map((m) => m.cases.map(() => null)); // les combats d'une case restent ensemble : la part qui tombe se compte sur tous
+  taches.forEach((x, i) => { const y = (lus[x.m][x.c] ||= { l: [], limite: resultats[i].limite, mode: x.mode }); y.l.push(...resultats[i].l); });
+  lus.forEach((cases, m) => cases.forEach((y, c) => { if (y) mesures[m].cases[c].push(...(mesures[m].epreuve ? y.l.map((x) => valeurEpreuve(c, x)) : tempsEquipe(y.mode, y.l, y.limite).map(Math.log))); }));
   return Object.fromEntries(mesures.filter((m) => !m.vu && m.cases[0].length).map((m) => [m.cle, m.cases.map((c) => Number((c.reduce((a, b) => a + b, 0) / c.length).toPrecision(5)))]));
 }
 /**
