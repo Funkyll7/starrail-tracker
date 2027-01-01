@@ -11,10 +11,10 @@ concurrency:
   group: tierlist-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  # Page Pulls : règle en ligne (v) contre règle corrigée (n), même moteur, comptes tirés au sort (aucun compte de joueur).
+  # Page Pulls : règle en ligne (v) contre règle corrigée (n), même moteur, deux autres tirages de combat ; comptes tirés au sort (aucun compte de joueur).
   pulls:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -27,9 +27,9 @@ jobs:
       - run: |
           cp -r . ../avant
           git show 99a340e:assets/js/domain/avenir.js > ../avant/assets/js/domain/avenir.js
-          for q in 0 1; do
-            node tools/mesure/pulls-regle.mjs res/n $((${{ matrix.part }} * 2 + q))/36 &
-            node ../avant/tools/mesure/pulls-regle.mjs res/v $((${{ matrix.part }} * 2 + q))/36 chaos,ombre &
+          for d in 1 2; do
+            DECAL=${d}00000 node tools/mesure/pulls-regle.mjs res/n$d ${{ matrix.part }}/18 chaos,ombre &
+            DECAL=${d}00000 node ../avant/tools/mesure/pulls-regle.mjs res/v$d ${{ matrix.part }}/18 chaos,ombre &
           done
           wait
       - if: always()
@@ -37,7 +37,7 @@ jobs:
         with: { name: "p-${{ matrix.part }}", path: res, retention-days: 7 }
   affiner:
     needs: pulls
-    if: ${{ !cancelled() }}
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
