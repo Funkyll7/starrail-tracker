@@ -92,7 +92,8 @@ const TRI = {
   sup: ["Superposition", (a, b) => b.s - a.s],
 };
 const trie = (l, k) => l.sort((a, b) => TRI[k][1](a, b) || TRI.nom[1](a, b));
-const triePersos = (l, k) => l.sort((a, b) => TRI[k][1](a, b) || ordreJeu(a, b));
+/** La bêta toujours en tête, quel que soit le tri. */
+const triePersos = (l, k) => l.sort((a, b) => !!b.beta - !!a.beta || TRI[k][1](a, b) || ordreJeu(a, b));
 const trouve = (x, q) => !q || norm(t(x.nom)).includes(norm(q)) || norm(x.nom).includes(norm(q));
 const garde = (x) => (!V.voie || x.voie === V.voie) && (trouve(x, V.q) || (!V.cones && repondA(x, V.q)));
 const vus = () => triePersos(persos().filter((p) => (!V.el || p.element === V.el) && garde(p)), V.tri);
@@ -138,7 +139,7 @@ const art = (p) => { const i = idDe(p), c = cadrage(i), u = urlJeu(`image/charac
 const sansFond = new Set();
 /** Décalage horizontal du fond (50 = centré) quand l'arme ou le compagnon tombe derrière un panneau. */
 const DECALE = { 1006: 15, 1207: 15, 1209: 15, 1210: 10, 1220: 90, 1224: 95, 1312: 5, 1402: 10, 1403: 35, 1414: 25, 1509: 15 };
-const fond = (p) => (sansFond.has(idDe(p)) ? art(p) : `<img class="art fond" data-i="${idDe(p)}" src="assets/img/fonds/${idDe(p)}.webp" alt="" style="object-position:${DECALE[idDe(p)] ?? 50}% 50%">`);
+const fond = (p) => (sansFond.has(idDe(p)) ? art(p) : `<img class="art fond" data-i="${idDe(p)}" src="assets/img/fonds/${idDe(p)}.webp" alt="" style="object-position:${DECALE[idDe(p)] ?? 50}% 25%">`);
 const rail = () => `<div class="fpg n" role="group">${TABS.map((x, i) => `<button data-tb="${i}" aria-current="${V.tab === i}"><span class="mi" style="--i:url(${new URL(`assets/img/icones/tab-${x[1]}.webp`, document.baseURI)})"></span>${t(x[0])}</button>`).join("")}</div>`;
 const nomBuild = (p, b) => (!b || b.id === "reliques" ? "" : b.id === "guide" ? "Guide" : b.nom);
 const exDe = (p) => J.ex[idDe(p)] || (p.exJeu && p.exJeu.nom ? p.exJeu : null); // Ex plus récent que le site : nom et texte de l'import
@@ -209,7 +210,7 @@ function rendre(doux = false) {
   if (A.page !== "personnages") return;
   const p = perso();
   if (!p) { V.cur = null; V.e = "liste"; }
-  if (A.pc && !V.cones && !p) V.cur = (vus()[0] || persos()[0] || {}).id || null;
+  if (A.pc && !V.cones && !p) V.cur = (vus().find((x) => !x.beta) || vus()[0] || persos()[0] || {}).id || null;
   const q = perso(), fic = !A.pc && V.e === "fiche" && q, Q = el("ec"), y = Q.querySelector(".pl")?.scrollTop;
   peindre({ html: fic ? pageFiche(q) : A.pc ? pagePC(q) : page(), fic: !!fic || A.pc, rail: fic ? rail() : "", doux });
   if (doux && y != null && Q.querySelector(".pl")) Q.querySelector(".pl").scrollTop = y;

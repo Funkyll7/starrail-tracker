@@ -6,7 +6,7 @@
 import { t, EN, LOCALE, empreinte, dictionnaire } from "../core/langue.js";
 import { charger, ELEM_JEU, nomPerso } from "./base.js";
 import { urlJeu, urlElement, idPerso } from "./images.js";
-import { A, el, esc, te, nb, pct, img, ouvre, peindre, dit, surClic, surRetour } from "./coque.js";
+import { A, el, bouge, esc, te, nb, pct, img, ouvre, peindre, dit, surClic, surRetour } from "./coque.js";
 import { styleVisage } from "./cadrages.js";
 import { persosPourCalcul } from "./scenario.js";
 import { equipesDuCompte, forcesMode } from "./simmode.js";
@@ -129,11 +129,11 @@ async function lancer(large) {
       Object.assign(T, p);
       if (T.part !== undefined) T.depuis ||= { part: T.part, a: Date.now() };
       if (p.fini) garder(p.parMode, false);
-      if (A.page !== "pulls") return;
+      if (A.page !== "pulls") return bandePulls();
       if (p.fini) rendre(true);
       else { const b = el("ec").querySelector(".bar i"), m = el("ec").querySelector("[data-avance]"); if (b) b.style.width = `${T.part * 100}%`; if (m) m.innerHTML = avance(); }
     });
-    if (Object.keys(parMode).length) garder(parMode, true);
+    if (Object.keys(parMode).length) { garder(parMode, true); pret = true; }
     else dit("Il te faut au moins 8 personnages équipés pour ce calcul.");
   } catch (e) {
     if (e.name !== "AbortError") dit(`Calcul impossible : ${e.message}`);
@@ -141,6 +141,7 @@ async function lancer(large) {
   if (ecran) ecran.release();
   tache = null;
   await partager(); // même arrêté en route : l'autre appareil reprend la suite
+  bandePulls();
   if (A.page === "pulls") rendre(true);
 }
 
@@ -154,6 +155,19 @@ function reste() {
   return t(min < 60 ? `Encore environ ${min} min.` : `Encore environ ${Math.floor(min / 60)} h ${min % 60} min.`);
 }
 const avance = () => `<b>${p100(tache.part)}</b> ${t(NOMS[tache.mode])} ${tache.saison || ""}${tache.id ? ` · ${nom(absentsKits()[tache.id])}` : ` · ${t("tes équipes actuelles")}`}<br><small>${reste()}</small>`;
+let pret = false; // calcul fini pendant que le joueur était sur une autre page
+/** Bande au-dessus du menu, sur toutes les autres pages : avancement du calcul, puis résultat prêt. Un clic ramène ici. */
+export function bandePulls(c = ctx) {
+  const b = el("bnp"), avant = b.hidden;
+  ctx = c;
+  if (A.page === "pulls") pret = false;
+  b.hidden = A.page === "pulls" || !(tache || pret);
+  if (b.hidden) return;
+  b.onclick = () => ctx.aller("pulls");
+  b.innerHTML = tache ? `<span>${t("Calcul des pulls :")} ${p100(tache.part)}<small>${reste()}</small></span><b>${t("Voir")}</b><i style="width:${tache.part * 100}%"></i>`
+    : `<span>${t("Calcul des pulls terminé")}<small>${t("Ton classement est prêt")}</small></span><b>${t("Voir")}</b>`;
+  if (avant) bouge(b, [{ translate: "0 100%", opacity: 0 }, { translate: "0 0", opacity: 1 }]);
+}
 let kitsVus = null;
 const absentsKits = () => (kitsVus ||= Object.fromEntries(Object.values(equiper({})).map((p) => [p.id, p.gameId])));
 
@@ -182,7 +196,7 @@ function pourquoi(x) {
   const att = x.aidees.flatMap(([, eq]) => eq).slice(0, 3).map((id) => te((ctx.compte.personnages[id] || {}).nom || id)), n = equipes(x);
   return `${!x.g ? t(x.note ? "Pas de gain net dans les saisons en cours, mais utile dans celles d'avant" : "Pas de gain net dans tes meilleures équipes") : `${t(n > 1 ? `Dans ${n} de tes meilleures équipes` : "Dans une de tes meilleures équipes")}, ${t(`combats ${p100(x.g)} plus courts aujourd'hui`)}`}${x.aidees.length ? `. ${aidees(x)}${att.length ? ` (${att.join(", ")})` : ""}` : ""}`;
 }
-const ligne = (x, _, l) => { const id = R.kits[x.id]; return `<button data-pp="${x.id}"><b class="pla">${!x.note ? "–" : `${l.some((y) => y !== x && y.place === x.place) ? "=" : ""}${x.place}`}</b>${img(portrait(id), "", `r${D.P[id].rarete}`, true)}<span><b>${nom(id)} ${puce(id)}</b><small>${pourquoi(x)}</small></span><strong>${points(x)}<small>${t("points")}${provisoire(x.id) ? `<br>${t("provisoire")}` : ""}</small></strong></button>`; };
+const ligne = (x, _, l) => { const id = R.kits[x.id]; return `<button data-pp="${x.id}"><b class="pla">${!x.note ? "–" : `${l.some((y) => y !== x && y.place === x.place) ? "=" : ""}${x.place}`}</b><span class="vn r${D.P[id].rarete}">${img(portrait(id), "", "", true)}</span><span><b>${nom(id)} ${puce(id)}</b><small>${pourquoi(x)}</small></span><strong>${points(x)}<small>${t("points")}${provisoire(x.id) ? `<br>${t("provisoire")}` : ""}</small></strong></button>`; };
 
 const tirables = () => Object.keys(R.kits).filter((x) => aTirer(R.kits[x]));
 const faits = () => { const p = tirables(); return classer(R.parMode, Object.keys(R.kits), p.length ? p : undefined).filter((x) => D.P[R.kits[x.id]]); };
@@ -192,7 +206,7 @@ function classement() {
   const l = tous.filter(tenu), utiles = l.filter((x) => x.note), nuls = l.filter((x) => !x.note), choix = tous.find((x) => x.note && aTirer(R.kits[x.id]));
   const finies = R.fini || tirables().every((x) => Object.values(R.parMode).every((m) => m[x])); // toutes les bannières jouées : la réponse est là
   const exAequo = choix ? tous.filter((x) => x !== choix && x.place === choix.place && aTirer(R.kits[x.id])) : [];
-  const tete = choix ? (() => { const id = R.kits[choix.id]; return `<button class="puh" data-pp="${choix.id}">${img(grand(id))}<span><small>${t(finies ? "Le meilleur choix, parmi les bannières en cours et annoncées" : "Le meilleur pour l'instant : le calcul n'est pas fini")}</small><b>${nom(id)}</b><strong>${points(choix)} <small>${t("points")}</small></strong>${pourquoi(choix)}.${exAequo.length ? ` ${t("Presque à égalité :")} ${exAequo.map((x) => nom(R.kits[x.id])).join(", ")}.` : ""}<small>${dates(id)}</small></span></button>`; })()
+  const tete = choix ? (() => { const id = R.kits[choix.id]; return `<button class="puh" data-pp="${choix.id}">${visee(id)}<span class="tx"><small>${t(finies ? "Le meilleur choix, parmi les bannières en cours et annoncées" : "Le meilleur pour l'instant : le calcul n'est pas fini")}</small><b>${nom(id)}</b><strong>${points(choix)} <small>${t("points")}</small></strong>${pourquoi(choix)}.${exAequo.length ? ` ${t("Presque à égalité :")} ${exAequo.map((x) => nom(R.kits[x.id])).join(", ")}.` : ""}<small>${dates(id)}</small></span></button>`; })()
     : !finies ? "" : `<p class="pun">${t("Aucun personnage en bannière ou annoncé n'améliore tes meilleures équipes. Garde tes sauts !")}</p>`;
   const vieux = R.sig !== signature(), ancien = R.methode !== METHODE;
   const n = tous.length ? Object.keys(tous[0].saisons).length : 0, N = Object.keys(R.parMode).length;
