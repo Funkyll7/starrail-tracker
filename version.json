@@ -1,11 +1,19 @@
 {
-  "version": "1.259.0",
+  "version": "1.259.1",
   "date": "2027-01-01",
   "notes": [
-    "Page Pulls : le visage du personnage est toujours visible sur la grande bannière, et les vignettes de la liste sont plus grandes et nettes.",
-    "Page Personnages : sur grand écran, les colonnes gardent la même part de l'écran et leur contenu grandit avec elles."
+    "Page Personnages : la fiche de droite est alignée d'un bord à l'autre, et ses boutons du bas restent toujours entiers.",
+    "Page Personnages : les personnages en bêta sont toujours en haut de la liste, quel que soit le tri."
   ],
   "historique": [
+    {
+      "version": "1.259.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Personnages : la fiche de droite est alignée d'un bord à l'autre, et ses boutons du bas restent toujours entiers.",
+        "Page Personnages : les personnages en bêta sont toujours en haut de la liste, quel que soit le tri."
+      ]
+    },
     {
       "version": "1.259.0",
       "date": "2027-01-01",

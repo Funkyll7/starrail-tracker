@@ -92,7 +92,8 @@ const TRI = {
   sup: ["Superposition", (a, b) => b.s - a.s],
 };
 const trie = (l, k) => l.sort((a, b) => TRI[k][1](a, b) || TRI.nom[1](a, b));
-const triePersos = (l, k) => l.sort((a, b) => TRI[k][1](a, b) || ordreJeu(a, b));
+/** La bêta toujours en tête, quel que soit le tri. */
+const triePersos = (l, k) => l.sort((a, b) => !!b.beta - !!a.beta || TRI[k][1](a, b) || ordreJeu(a, b));
 const trouve = (x, q) => !q || norm(t(x.nom)).includes(norm(q)) || norm(x.nom).includes(norm(q));
 const garde = (x) => (!V.voie || x.voie === V.voie) && (trouve(x, V.q) || (!V.cones && repondA(x, V.q)));
 const vus = () => triePersos(persos().filter((p) => (!V.el || p.element === V.el) && garde(p)), V.tri);
@@ -209,7 +210,7 @@ function rendre(doux = false) {
   if (A.page !== "personnages") return;
   const p = perso();
   if (!p) { V.cur = null; V.e = "liste"; }
-  if (A.pc && !V.cones && !p) V.cur = (vus()[0] || persos()[0] || {}).id || null;
+  if (A.pc && !V.cones && !p) V.cur = (vus().find((x) => !x.beta) || vus()[0] || persos()[0] || {}).id || null;
   const q = perso(), fic = !A.pc && V.e === "fiche" && q, Q = el("ec"), y = Q.querySelector(".pl")?.scrollTop;
   peindre({ html: fic ? pageFiche(q) : A.pc ? pagePC(q) : page(), fic: !!fic || A.pc, rail: fic ? rail() : "", doux });
   if (doux && y != null && Q.querySelector(".pl")) Q.querySelector(".pl").scrollTop = y;

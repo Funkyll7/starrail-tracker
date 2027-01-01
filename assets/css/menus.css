@@ -560,11 +560,11 @@ html, body { height: 100%; overflow: hidden; }
 .n .pcp .cen .bas { display:flex;justify-content:space-between;align-items:center }
 .n .pcp .cen .sui { width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--nui) 80%,transparent);display:grid;place-items:center }
 .n .pcp .dro { display:flex;flex-direction:column;min-height:0 }
-.n .pcp .fpg { background:none;padding:0 16px }
+.n .pcp .fpg { background:none;margin:0 16px } .n .pcp .fpg .pil { transform:none;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%) }
 .n .pcp .fpc { padding:14px 16px 16px;gap:12px }
 .n .pcp .vue0 { display:none }
-.n .pcp .sts { grid-template-columns:1fr;font-size:16px;padding:6px 16px }
-.n .pcp .sts div { height:35px }
+.n .pcp .sts { grid-template-columns:1fr;grid-auto-rows:minmax(21px,35px);min-height:0;font-size:16px;padding:6px 16px }
+.n .pcp .sts div { height:auto;min-height:0 } .n .pcp .opt { flex:none }
 .n .pcp .sts div:nth-last-child(2) { border-bottom:1px solid var(--fil) }
 .n .pcp .bui { grid-template-columns:1fr 112px }
 .n .pcp .bui button { height:68px;font-size:15px }
