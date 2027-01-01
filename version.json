@@ -1,11 +1,17 @@
 {
-  "version": "1.259.1",
+  "version": "1.259.2",
   "date": "2027-01-01",
   "notes": [
-    "Page Personnages : la fiche de droite est alignée d'un bord à l'autre, et ses boutons du bas restent toujours entiers.",
-    "Page Personnages : les personnages en bêta sont toujours en haut de la liste, quel que soit le tri."
+    "Page Personnages : sur ordinateur, les deux colonnes prennent la place libre, avec plus de personnages par ligne et une fiche plus large."
   ],
   "historique": [
+    {
+      "version": "1.259.2",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Personnages : sur ordinateur, les deux colonnes prennent la place libre, avec plus de personnages par ligne et une fiche plus large."
+      ]
+    },
     {
       "version": "1.259.1",
       "date": "2027-01-01",

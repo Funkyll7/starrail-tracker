@@ -3320,6 +3320,10 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 - Onglets, cadres, statistiques et boutons ont les mêmes bords. Les lignes de statistiques se resserrent (35 à 21 px) quand la fenêtre est basse : les boutons du bas ne sont plus coupés.
 - `triePersos` : la bêta en tête pour tous les tris ; à l'ouverture, la fiche montrée reste un personnage du compte.
 
+### 1.259.2 — page Personnages : colonnes qui prennent la place libre (01/01/2027, accord de Funkyll)
+- `taille` (`main.js`) : parts de 17,5 % et 19,4 % au minimum, plus la place que l'illustration laisse libre (60 % à gauche, 40 % à droite), jusqu'à 30 % et 24 %. Vignettes de 84 px au moins. Le contenu de droite suit `--zd`.
+- Fond élargi de (`--pg` − `--pd`) pour rester centré entre les colonnes ; vérifié avec les 105 fonds en 1 920 px.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
