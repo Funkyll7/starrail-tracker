@@ -125,7 +125,10 @@ ${role({ id: k, voie: p.voie }) === "attaquant" ? "" : `<li>${t("Un soutien ou u
 }
 function rendre(doux) {
   const k = D.P[ctx.sous] ? ctx.sous : null;
+  const E = el("ec"), de = E.querySelector(".aclp") ? "fiche" : E.querySelector(".acl") ? "liste" : "";
+  if (k && de === "liste") V.y = E.scrollTop;
   peindre({ html: k ? fiche(k) : accueil(), doux });
+  if (!k && de === "fiche") E.scrollTop = V.y || 0; // retour à la liste, au même endroit
   pilules(el("ec"));
   if (connecte()) lire(k ? `${k} ${V.cat}` : null);
 }

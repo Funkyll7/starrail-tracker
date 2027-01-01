@@ -539,10 +539,10 @@ html, body { height: 100%; overflow: hidden; }
 .n .dc { display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:start }
 .n .dc img { width:92px }
 .lay.pc #ec.fic { padding-top:0 }
-.n .pcp { padding-top:var(--ht);flex:1!important;min-height:0;display:grid;--pg:max(17.5cqw,296px);--pd:max(19.4cqw,328px);grid-template-columns:var(--pg) minmax(0,1fr) var(--pd) }
-.n .pcp>* { min-width:0 } .n .pcp>:is(.pl,.cen,.dro) { zoom:var(--z) }
+.n .pcp { padding-top:var(--ht);flex:1!important;min-height:0;display:grid;grid-template-columns:var(--pg) minmax(0,1fr) var(--pd) }
+.n .pcp>* { min-width:0 } .n .pcp>:is(.pl,.cen) { zoom:var(--z) } .n .pcp>.dro { zoom:var(--zd) }
 .n .pcp .pl { padding:16px 14px;overflow:auto;align-content:start;scrollbar-width:thin;scrollbar-color:var(--bor) #0000 }
-.n .pcp .gri { grid-template-columns:repeat(3,1fr) }
+.n .pcp .gri { grid-template-columns:repeat(auto-fill,minmax(84px,1fr)) }
 .n .pcp .els { gap:0 }
 .n .pcp .els button { min-height:44px }
 .n .pcp .els img { width:26px;height:26px }
@@ -737,6 +737,16 @@ body:has(#charge:not(.va)) .n .rou :is(.exp img,.now,.gue) { animation-play-stat
 .lay.pc .n .cpo button { aspect-ratio:auto;height:112px }
 .n .ros { display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:42cqh;overflow:auto;margin-top:12px;padding:2px } .n .ros button { border-radius:10px;overflow:hidden;background:#e7e1d5;font-size:13px;line-height:1.15;font-weight:600;align-self:start } .n .ros img { width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 12%;background:linear-gradient(#7d5b3c,#c99a5b) } .n .cpo .r4,.n .ros .r4 { background:linear-gradient(#453b7c,#7f6cc0) } .n .ros span { display:grid;place-items:center;min-height:32px;padding:2px } .n .ros :disabled { opacity:.35 }
 .n .cpb { display:flex;flex-wrap:wrap;gap:4px 16px } #dlg .n .go { margin-top:10px }
+/* Choisir mes équipes : sur téléphone, une feuille ; sur ordinateur, tout l'écran, les équipes à gauche et les personnages à droite. */
+.lay:not(.pc) .n .cpo :is(.adv,button>span), .lay:not(.pc) .n .cpo.fini~:is(.plq,.ros), .lay:not(.pc) .n .go[data-te]:disabled { display:none }
+.lay.pc #dlg.plein { width:100%;padding:0;overflow:hidden;background:var(--bg);color:var(--ink) } .lay.pc #dlg.plein :focus-visible { outline-color:var(--or) }
+.lay.pc #dlg.plein .n { height:100%;display:grid;grid-template:"h q q q" auto "o r r r" minmax(0,1fr) "b b f g" auto/minmax(430px,37%) minmax(0,1fr) auto auto;gap:16px clamp(20px,2cqw,48px);padding:20px 28px 18px }
+.lay.pc #dlg.plein h3 { grid-area:h;align-self:center;margin:0;font-size:clamp(28px,1.7cqw,42px);font-weight:800;letter-spacing:-.02em } .lay.pc #dlg.plein .plq { grid-area:q;margin:0;min-height:52px;font-size:17px;background:var(--nui);color:var(--ink);border-color:var(--bor) }
+.lay.pc #dlg.plein .cpo { grid-area:o;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--bor) #0000;grid-auto-rows:minmax(120px,1fr);gap:clamp(8px,1.8cqh,18px);padding:3px } .lay.pc #dlg.plein .cpo>div { grid-template-rows:auto minmax(0,1fr);gap:8px 10px;max-height:min(46cqh,30cqw) }
+.lay.pc #dlg.plein .cpo b { grid-column:1;align-self:center;font-size:clamp(17px,1cqw,24px);white-space:nowrap } .n .cpo .adv { grid-column:2/-1;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0;font-size:clamp(14px,.75cqw,19px);color:var(--dim) } .n .cpo .adv>span { white-space:nowrap;overflow:hidden;text-overflow:ellipsis } .n .cpo .adv>img { width:40px;height:40px;flex:none;border-radius:50%;object-position:top } .n .cpo .adv .fai { margin:0;flex:none;flex-wrap:nowrap } .n .cpo .adv .fai img { width:22px;height:22px;background:none }
+.lay.pc #dlg.plein .cpo button { position:relative;height:auto;min-height:0;background:color-mix(in srgb,var(--pan) 80%,transparent);color:var(--dim);border:1px solid var(--lig) } .lay.pc #dlg.plein .cpo button>img { position:absolute;inset:0 } .n .cpo button>span { position:absolute;inset:auto 0 0;padding:26px 6px 7px;background:linear-gradient(#0000,#090d15e6 60%);color:#fff;font-size:clamp(14px,.75cqw,19px);font-weight:600;line-height:1.15 } .lay.pc #dlg.plein .cpo [aria-pressed=true] { box-shadow:0 0 0 3px var(--or);color:var(--or) } .lay.pc #dlg.plein .cpo button:hover { border-color:var(--or) }
+.lay.pc #dlg.plein .ros { grid-area:r;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(clamp(104px,5.6cqw,168px),1fr));gap:10px;align-content:start;max-height:none;min-height:0;margin:0;padding:3px 8px 3px 3px;scrollbar-width:thin;scrollbar-color:var(--bor) #0000 } .lay.pc #dlg.plein .ros button { position:relative;background:var(--pan);color:var(--ink);font-size:clamp(14px,.72cqw,18px) } .lay.pc #dlg.plein .ros span { min-height:2.9em } .lay.pc #dlg.plein .ros button:not(:disabled):hover { box-shadow:0 0 0 2px var(--or) }
+.lay.pc #dlg.plein .cpb { grid-area:b;align-items:center } .lay.pc #dlg.plein .lien { color:var(--ink) } .lay.pc #dlg.plein :is(.go,.fer) { margin:0;width:auto;min-width:200px;min-height:54px;padding:0 28px;font-size:17px;box-shadow:none } .lay.pc #dlg.plein .go { grid-area:g } .lay.pc #dlg.plein .go:disabled { opacity:.35;filter:grayscale(.6) } .lay.pc #dlg.plein .fer { grid-area:f;position:static;background:none;color:var(--ink);border:1px solid var(--bor) }
 #dlg .n .plq { background:#fff;color:var(--enc);border-color:#a9a08e }
 /* Pages à outils (Ombre) et contenus repris de l'ancien site dans la feuille */
 .lay .tete-outils { display:flex;align-items:center;gap:8px;margin-bottom:10px } .lay .tete-outils h2 { margin:0;font-size:22px } .lay .retour-outils { font-size:28px;width:44px;min-height:44px;background:none;border:0;color:var(--or) }
@@ -961,7 +971,7 @@ dialog.arr[open] { display:grid;grid-template-rows:auto minmax(0,1fr) auto;justi
 .n .acp :is(.chs,.vois) { display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 var(--blc);padding:0 var(--px) } .n .acp .chs button { flex:none;border-radius:6px;white-space:nowrap }
 .n .vois button { flex:none;width:44px;height:44px;border-radius:6px } .n .vois img { width:30px;height:30px;margin:auto } .n .vois span { display:none } .n .vois [aria-pressed=true] { background:var(--cie);box-shadow:inset 0 -3px 0 var(--or) }
 .lay.pc .n .acp { grid-template-columns:256px minmax(0,1fr);gap:22px 36px;width:auto;margin:0 calc(28px - var(--px)) }
-.lay.pc .n .bdo { grid-column:1/-1;--blc:-28px;height:calc(var(--ht) + 176px);padding:0 28px 14px } .lay.pc .n .bdo h2 { font-size:54px } .lay.pc .n .acp .fo-ennemis img { object-position:50% 42% } .lay.pc .n .bdo .ret { display:none }
+.lay.pc .n .bdo { grid-column:1/-1;--blc:-28px;height:calc(var(--ht) + 176px);padding:0 28px 14px } .lay.pc .n .bdo h2 { font-size:54px } .lay.pc .n .acp .fo-ennemis img { object-position:50% 42% } .lay.pc .n .bdo .ret[data-na] { display:none } .lay.pc .n .bdo .ret:not([data-na]) { font-size:44px } .lay.pc .n .bdo .ret:not([data-na])~:is(h2,div) :is(h2,p),.lay.pc .n .bdo .ret:not([data-na])~h2 { grid-column:2 }
 .lay.pc .n .bdo .fo { -webkit-mask:linear-gradient(#000 30%,#0000),linear-gradient(90deg,#0000 20%,#000 60%);-webkit-mask-composite:source-in;mask:linear-gradient(#000 30%,#0000),linear-gradient(90deg,#0000 20%,#000 60%);mask-composite:intersect } .lay.pc .n .acp .fo:is(.fo-persos,.fo-cones) img { left:auto;right:0;width:62% }
 .lay.pc .n .acp .fo-reliques img:nth-child(2) { width:170px;height:170px;right:280px;top:60px } .lay.pc .n .acp .fo-reliques img:nth-child(3) { width:130px;height:130px;right:170px;top:54px } .lay.pc .n .acp .fo-reliques img:nth-child(4) { width:130px;height:130px;right:60px;top:84px } .lay.pc .n .acp .fo-regles img:nth-child(2) { width:250px;height:250px;right:120px;top:20px }
 .lay.pc .n .acp aside { position:sticky;top:0;gap:18px;align-self:start } .lay.pc .n .acp nav { display:grid }

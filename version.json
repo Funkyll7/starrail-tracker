@@ -1,11 +1,31 @@
 {
-  "version": "1.259.1",
+  "version": "1.260.1",
   "date": "2027-01-01",
   "notes": [
-    "Page Personnages : la fiche de droite est alignée d'un bord à l'autre, et ses boutons du bas restent toujours entiers.",
-    "Page Personnages : les personnages en bêta sont toujours en haut de la liste, quel que soit le tri."
+    "Classement et Infos du jeu : sur ordinateur, la flèche de retour est de nouveau là. Dans le Classement, le retour ramène au même endroit de la liste."
   ],
   "historique": [
+    {
+      "version": "1.260.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Classement et Infos du jeu : sur ordinateur, la flèche de retour est de nouveau là. Dans le Classement, le retour ramène au même endroit de la liste."
+      ]
+    },
+    {
+      "version": "1.260.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Combats : sur ordinateur, « Choisir mes équipes » s’ouvre sur toute la largeur, avec les ennemis, les équipes et la liste des personnages visibles ensemble."
+      ]
+    },
+    {
+      "version": "1.259.2",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Personnages : sur ordinateur, les deux colonnes prennent la place libre, avec plus de personnages par ligne et une fiche plus large."
+      ]
+    },
     {
       "version": "1.259.1",
       "date": "2027-01-01",
