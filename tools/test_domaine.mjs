@@ -868,7 +868,8 @@ ok("personnages triés comme en jeu : niveau, élévation, rareté, élément, p
     assert.equal(Math.round(notes[0]), 1000);
     notes.slice(1).forEach((x, i) => assert.ok(x > notes[i], "plus elle tombe, plus elle est lente"));
     for (const pr of [0.05, 0.3, 0.6, 0.95]) assert.ok(geo([tombe(pr), v, v, v]) > 1000 && geo([tombe(pr), tombe(pr)]) > 1000);
-    assert.ok(geo([{ v: 0, av: 2900, pr: 0.1 }, { v: 0, av: 2900, pr: 0.1 }]) <= 8 * L);
+    const jamais = (av) => geo([1, 1, 1, 1].map(() => ({ v: 0, av, pr: av / 3200 }))); // jamais gagné, même rythme : tenir plus longtemps ne pénalise pas
+    assert.ok(jamais(1500) <= jamais(300) + 1e-6);
   });
   ok("Pulls : qualité des reliques = médiane du compte", () => {
     const p = (n) => ({ reliques: Array.from({ length: 6 }, () => ({ subs: [{ k: "cr", n }, { k: "def", n: 9 }] })) });
