@@ -58,11 +58,12 @@ self.onmessage = (e) => {
       donnees = data.DATA ? data : { ...data, DATA: donnees.DATA }; // changer de saison n'envoie pas de nouveau les ennemis ; compte et ennemis gardés : les tâches « mode-rejouer » n'envoient que l'équipe
       res = true;
     } else if (type === "mode-eval") {
+      const ici = data.rang === undefined ? donnees : (donnees.parRang ||= [])[data.rang] ||= { ...donnees, ...donnees.saisons[data.rang] }; // page Pulls : plusieurs saisons à la fois
       if (data.avec) { // page Pulls : un personnage que le joueur n'a pas, avec ses effets de compte
-        const x = ((donnees.essai ||= {})[data.avec] ||= { ...donnees, personnages: { ...donnees.personnages, [data.avec]: donnees.nouveaux[data.avec] } });
+        const x = ((ici.essai ||= {})[data.avec] ||= { ...ici, personnages: { ...ici.personnages, [data.avec]: ici.nouveaux[data.avec] } });
         definirGlobaux(globauxDuCompte(x.personnages));
-        try { res = evaluerEquipe(x, data); } finally { definirGlobaux(globauxDuCompte(donnees.personnages)); }
-      } else res = evaluerEquipe(donnees, data);
+        try { res = evaluerEquipe(x, data); } finally { definirGlobaux(globauxDuCompte(ici.personnages)); }
+      } else res = evaluerEquipe(ici, data);
     } else if (type === "note") { // note d'un build (domain/note.js) : la tâche porte ses quatre personnages
       res = evaluerEquipe(data, data);
     } else if (type === "mode-rejouer") {
