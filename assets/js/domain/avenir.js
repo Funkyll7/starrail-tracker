@@ -321,7 +321,7 @@ const apport = (d) => (d.g < Math.max(0.005, 1.5 * d.et) ? 0 : d.g) + (1 - (d.pa
 export function classer(parMode, ids, priorites = ids, valeurs = {}) {
   const cles = Object.keys(parMode).filter((m) => priorites.every((x) => parMode[m][x]));
   const l = ids.filter((x) => cles.length && cles.every((m) => parMode[m][x])).map((id) => {
-    const jour = cles.filter((m) => !m.includes("+")), d = jour.map((m) => parMode[m][id]), aide = new Map();
+    const jour = cles.filter((m) => !/[+-]\d+$/.test(m)), d = jour.map((m) => parMode[m][id]), aide = new Map();
     for (const x of d) for (const y of x.aide) if (!((aide.get(y[0]) || [])[1] >= y[1])) aide.set(y[0], y);
     const aides = [...aide.values()].sort((a, b) => b[1] - a[1]), saisons = Object.fromEntries(cles.map((m) => [m, apport(parMode[m][id])]));
     const g = d.length ? moyenne(d.map((x) => Math.max(0, x.g))) : 0, et = d.length ? Math.sqrt(d.reduce((s, x) => s + x.et ** 2, 0)) / d.length : 0;

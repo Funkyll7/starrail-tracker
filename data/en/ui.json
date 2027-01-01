@@ -2748,7 +2748,6 @@
  "Un cycle.": "A cycle.",
  "C'est l'unité de temps du jeu : 150 de valeur d'action pour le premier, 100 pour les suivants. Quand une équipe ne finit pas à temps, le reste du combat est estimé au même rythme.": "This is the game's unit of time: 150 action value for the first, 100 for each one after. When a team does not finish in time, the rest of the fight is estimated at the same pace.",
  "Anciennes versions.": "Older versions.",
- "Le simulateur vient d'être corrigé : Ruan Mei, Robin et Tribbie, entre autres, relancent leur compétence au bon moment. Ces résultats datent d'avant la correction, de nouveaux sont en cours de calcul.": "The simulator has just been fixed: Ruan Mei, Robin and Tribbie, among others, now recast their skill at the right time. These results predate the fix; new ones are being computed.",
  "Les versions 4.7 à 4.5 ont été calculées en moins de passages que la 4.8 : un écart de quelques points entre deux versions n'est pas sûr.": "Versions 4.7 to 4.5 were computed in fewer passes than 4.8, so a gap of a few points between two versions is not certain.",
  "Les combats et les personnages de l'époque, mais avec les règles d'aujourd'hui pour chaque personnage.": "The fights and characters of that time, but with today's rules for each character.",
  "Bat au moins {0} des autres attaquants": "Beats at least {0} of the other DPS",
@@ -3139,8 +3138,7 @@
  "Le calcul joue la saison en cours de chaque mode et celles déjà connues. La tier list remplace les saisons passées.": "The calculation plays the current season of each mode and those already known. The tier list replaces past seasons.",
  "Pas encore de saison {0} connue :": "No {0} season known yet:",
  "Saison tirée de la bêta, qui peut changer :": "Season taken from the beta, may change:",
- "Pas de gain net dans les saisons en cours, mais utile dans une saison à venir": "No clear gain in the current seasons, but useful in an upcoming one",
- "Pas de gain net dans tes meilleures équipes : ses points viennent de la tier list": "No clear gain in your best teams: their points come from the tier list",
+ "Pas de gain net dans les saisons en cours, mais utile dans une autre saison": "No clear gain in the current seasons, but useful in another one",
  "Les points comptent le temps gagné par ton compte et par chaque équipe améliorée, dans la saison en cours et celles à venir, puis la valeur du personnage dans la tier list. Un = devant le numéro : à égalité, l'écart est trop petit pour les départager.": "Points count the time saved by your account and by each improved team, in the current season and the upcoming ones, then the character's value in the tier list. An = before the number: tied, the gap is too small to separate them.",
  "Le site rejoue tes combats sans puis avec chaque personnage que tu n'as pas, dans les 4 modes. Il compte aussi combien de tes équipes chacun améliorerait.": "The site replays your fights without, then with each character you don't have, in all 4 modes. It also counts how many of your teams each one would improve.",
  "Suivante": "Next",
@@ -3151,5 +3149,7 @@
  "La tier list remplace les saisons passées.": "The tier list replaces past seasons.",
  "Un personnage fort seulement contre les ennemis du moment perd des points. Sa valeur dans les tier lists précédentes compte comme trois saisons par mode. Elle répartit autrement les points de ton compte, sans en ajouter. Un personnage absent de la tier list reçoit la moyenne.": "A character who is only strong against the current enemies loses points. Their value in the previous tier lists counts as three seasons per mode. It shares out your account's points differently, without adding any. A character missing from the tier list gets the average.",
  "Une prévision vérifiée.": "A checked forecast.",
- "Sur 16 comptes tirés au sort, rejoués pendant un an, ce classement prévoit la suite aussi bien que l'ancien calcul sur quatre saisons. Il annonce une partie de l'utilité, pas toute. L'essai reste petit, avec tous les personnages en E0.": "On 16 randomly drawn accounts, replayed over a year, this ranking predicts what comes next as well as the old calculation over four seasons. It predicts part of the usefulness, not all of it. The test is still small, with every character at E0."
+ "Sur 16 comptes tirés au sort, rejoués pendant un an, ce classement prévoit la suite aussi bien que l'ancien calcul sur quatre saisons. Il annonce une partie de l'utilité, pas toute. L'essai reste petit, avec tous les personnages en E0.": "On 16 randomly drawn accounts, replayed over a year, this ranking predicts what comes next as well as the old calculation over four seasons. It predicts part of the usefulness, not all of it. The test is still small, with every character at E0.",
+ "N'améliore aucune de tes équipes simulées : ses points viennent seulement de la tier list, ce n'est pas un gain mesuré": "Improves none of your simulated teams: their points only come from the tier list, this is not a measured gain",
+ "La règle des équipes qui tombent au combat a changé dans les notes et dans Pulls. Cette tier list suit encore l'ancienne règle : elle sera recalculée.": "The rule for teams that fall in battle has changed in the ratings and in Pulls. This tier list still follows the old rule: it will be recalculated."
 }

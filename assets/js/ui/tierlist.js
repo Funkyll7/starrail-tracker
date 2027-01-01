@@ -31,8 +31,8 @@ const V = { m: "global", r: "attaquant", v: "", vu: "" };
 let I = null, T = null, P = null, C = null;
 
 /** Dernière version du site dont une correction du moteur change ces résultats : ceux calculés avant le disent. */
-const MOTEUR = "1.245.1";
-const DATES = "Le simulateur vient d'être corrigé : Ruan Mei, Robin et Tribbie, entre autres, relancent leur compétence au bon moment. Ces résultats datent d'avant la correction, de nouveaux sont en cours de calcul.";
+const MOTEUR = "1.268.0";
+const DATES = "La règle des équipes qui tombent au combat a changé dans les notes et dans Pulls. Cette tier list suit encore l'ancienne règle : elle sera recalculée.";
 const PASSAGES = "Les versions 4.7 à 4.5 ont été calculées en moins de passages que la 4.8 : un écart de quelques points entre deux versions n'est pas sûr.";
 const p100 = (v) => pct(Math.round(v * 100));
 /** Valeur d'action → cycles du jeu : 150 pour le premier, 100 pour les suivants. */
