@@ -387,6 +387,10 @@ html, body { height: 100%; overflow: hidden; }
 .n .gri u { position:absolute;right:4px;top:4px;text-decoration:none;background:#0b111be0;border-radius:6px;padding:1px 6px;font-size:13px;font-weight:700 }
 .n .bet { position:absolute;z-index:1;right:3px;top:3px;padding:1px 6px;border-radius:6px;color:#fff;background:#d5202b;box-shadow:0 0 0 1.5px #fff,0 1px 4px #000a;font:800 12px/1.35 Figtree } .n .gri .be u { top:28px } .n .ros button { position:relative } .n .sai .bet, .n .lst .bet { position:static;margin:0 6px;box-shadow:none }
 .n .gri .co .im { aspect-ratio:232/272;object-fit:contain }
+/* Couleur de rareté derrière le cône, pas dans son image : seul le cône bouge au passage de la souris (ui/carte.js). */
+.n .gri .co:has(>img.im)::before { content:"";position:absolute;inset:0 0 auto;aspect-ratio:232/272;background:linear-gradient(#7d5b3c,#c99a5b) }
+.n .gri .co:has(>.r4)::before { background:linear-gradient(#453b7c,#7f6cc0) } .n .gri .co:has(>.r3)::before { background:linear-gradient(#2c4a76,#4f7fb8) }
+.n .gri .co>img.im { position:relative;background:none }
 .n .gri .aj .im { display:grid;place-items:center;font-size:30px;font-weight:400;background:var(--cas) }
 .n .gri [aria-current=true] { box-shadow:0 0 0 3px var(--or) }
 .n .vid0 { grid-column:1/-1;color:var(--dim);text-align:center;padding:26px 10px }

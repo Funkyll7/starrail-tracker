@@ -1,10 +1,17 @@
 {
-  "version": "1.261.0",
+  "version": "1.262.0",
   "date": "2027-01-01",
   "notes": [
-    "Page Personnages sur ordinateur : l'affiche officielle de chaque personnage remplace les fonds redessinés"
+    "Page Personnages sur ordinateur : les affiches et les cônes de lumière s'inclinent sous la souris avec un léger reflet arc-en-ciel"
   ],
   "historique": [
+    {
+      "version": "1.262.0",
+      "date": "2027-01-01",
+      "notes": [
+        "Page Personnages sur ordinateur : les affiches et les cônes de lumière s'inclinent sous la souris avec un léger reflet arc-en-ciel"
+      ]
+    },
     {
       "version": "1.261.0",
       "date": "2027-01-01",

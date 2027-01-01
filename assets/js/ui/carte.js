@@ -47,7 +47,7 @@ function suivre() {
   const x = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)), y = Math.min(1, Math.max(0, (e.clientY - b.top) / b.height));
   const a = carte.classList.contains("fond") ? 5 : 13;
   carte.style.transform = reflet.style.transform = `perspective(${Math.round(carte.offsetWidth * 2.5)}px) rotateX(${((0.5 - y) * 2 * a).toFixed(2)}deg) rotateY(${((x - 0.5) * 2 * a).toFixed(2)}deg) scale(1.02)`;
-  reflet.style.opacity = carte.classList.contains("fond") ? 0.75 : 1;
+  reflet.style.opacity = carte.classList.contains("fond") ? 0.45 : 0.6;
   reflet.style.setProperty("--x", `${(x * 100).toFixed(1)}%`);
   reflet.style.setProperty("--y", `${(y * 100).toFixed(1)}%`);
 }
