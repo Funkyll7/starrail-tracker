@@ -552,7 +552,12 @@ html, body { height: 100%; overflow: hidden; }
 .n .pcp::before { content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(420px 170px at calc(var(--pg) + 144px) 30px,color-mix(in srgb,var(--bg) 85%,transparent),color-mix(in srgb,var(--bg) 65%,transparent) 40%,color-mix(in srgb,var(--bg) 0%,transparent)) }
 .n .dec { position:absolute;inset:0;z-index:-2;pointer-events:none;--c:calc(100% - var(--pd));--f:linear-gradient(90deg,#0000 calc(var(--pg) - 40px),#0002 calc(var(--pg) - 14px),#0009 calc(var(--pg) + 20px),#000d calc(var(--pg) + 44px),#000 calc(var(--pg) + 69px),#000 calc(var(--c) - 76px),#000d calc(var(--c) - 48px),#0009 calc(var(--c) - 20px),#0002 calc(var(--c) + 14px),#0000 calc(var(--c) + 38px));-webkit-mask:var(--f);mask:var(--f) }
 .n .dec:has(.fond) { -webkit-mask:none;mask:none }
-.n .dec .fond { --w:min(100% - var(--pg) - var(--pd) - 40px,(100cqh - var(--ht) - 190px*var(--z,1))*16/9);left:calc(var(--pg) + (100% - var(--pg) - var(--pd))/2);top:calc(50% + var(--ht)/2);transform:translate(-50%,-50%);width:calc(var(--w));border-radius:10px;box-shadow:0 0 0 1px #fff3,0 14px 50px #000a }
+.n .dec .fond { --w:min(100cqw - var(--pg) - var(--pd) - 40px,(100cqh - var(--ht) - 190px*var(--z,1))*16/9);left:calc(var(--pg) + (100cqw - var(--pg) - var(--pd) - var(--w))/2);top:calc(50% + var(--ht)/2 - var(--w)*9/32);width:calc(var(--w));border-radius:10px;box-shadow:0 0 0 1px #fff3,0 14px 50px #000a }
+/* Effet de carte au passage de la souris (ui/carte.js) */
+.holo { transition:transform .16s ease-out }
+x-reflet { position:absolute;pointer-events:none;opacity:0;mix-blend-mode:screen;transition:transform .16s ease-out,opacity .35s;-webkit-mask:var(--m,none) center/contain no-repeat;mask:var(--m,none) center/contain no-repeat;
+  background:radial-gradient(circle at var(--x) var(--y),#ffffff40,#fff0 45%),linear-gradient(115deg,#ff3b5c66,#ffb03b66,#7dff6a5c,#3bffd05c,#4a8bff66,#c04aff66,#ff3b5c66) var(--x) var(--y)/280% 280% }
+.n .dec x-reflet { z-index:-1 }
 .n .dec .flou { position:absolute;z-index:-2;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);object-fit:cover;filter:blur(38px) brightness(.45) }
 .n .pcp .cen h2 { font-size:32px;line-height:1.1;text-shadow:0 2px 8px #04081e }
 .n .pcp .cen h2 small { display:flex;align-items:center;gap:7px;font-size:15px;font-weight:500;color:var(--ink);margin-top:6px }

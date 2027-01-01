@@ -27,6 +27,7 @@ import { importer } from "./liaison.js";
 import { insigne } from "./insigne.js";
 import { chargerBanc, notable, noteDe, carteEnAttente, feuilleNote, lancerNote, gesteClassement } from "./note.js";
 import { cadrage } from "./cadrages.js";
+import "./carte.js";
 import { persosBeta } from "../domain/beta.js";
 
 let ctx = null, J = null;
