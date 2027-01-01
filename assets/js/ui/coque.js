@@ -6,6 +6,7 @@
  */
 import { t, EN } from "../core/langue.js";
 import { nb as nombre, remplir } from "../core/dom.js";
+import { son } from "../core/son.js";
 
 export const el = (i) => document.getElementById(i);
 /** État partagé : `pc` = grand écran. */
@@ -271,6 +272,7 @@ let surFerme = null;
 export const ferme = () => {
   const D = el("dlg");
   if (!D.open) return;
+  son("ferme");
   const k = ++fg,
     fin = () => {
       if (k == fg) {
@@ -305,6 +307,7 @@ export const ouvre = (h, o = {}) => {
   if (!D.open) D.show();
   if (!o.garde || !deja) D.scrollTo({ top: 0, behavior: "instant" }); // l'ouverture vise le premier bouton, parfois tout en bas
   pilules(D);
+  if (!deja) son("ouvre");
   if (deja) [...D.firstChild.children].forEach((x) => x.matches(".fer,.ong") || bouge(x, [{ opacity: 0.2 }, { opacity: 1 }], { duration: 220 }));
   else {
     bouge(D, [{ translate: glisse() }, { translate: "0 0" }], { duration: 320 });
@@ -332,6 +335,7 @@ export const dit = (s, f) => {
     T.setAttribute("role", "status");
     el("lay").append(T);
   }
+  son("message");
   T.hidden = false;
   T.innerHTML = `<span>${te(s)}</span>${f ? `<button data-un>${t("Annuler")}</button>` : ""}`;
   bouge(

@@ -10,6 +10,7 @@ import { donneesBeta, estBeta, persosBeta } from "../domain/beta.js";
 import { guideSiNonLu } from "../domain/sim/builds.js";
 import { empreinte } from "../core/langue.js";
 import { APP_VERSION } from "../config.js";
+import { preparer, son } from "../core/son.js";
 import { equipesDuCompte, forcesMode, niveauAideAha } from "./simmode.js";
 
 /** Part de la barre pour chaque étape du calcul. */
@@ -76,6 +77,8 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
   annuler();
   const { compte } = ctx;
   const t = (tache = { mode, saison, niv, d, av: 0, apercu: null, fin: false, erreur: null, resultat: null, stop: new AbortController(), choisies: !!equipes });
+  son("lance");
+  preparer("trouve", "rate");
   const dire = (genre) => { if (tache === t) ecoute(t, genre); };
   // Dernière étape sans mesure : la barre avance doucement.
   const pouls = setInterval(() => { if (t.etape === "simulation finale") { t.av = Math.min(91.5, t.av + 0.25); dire("barre"); } }, 500);
@@ -130,6 +133,7 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
   }
   t.av = 100;
   t.fin = true;
+  son(t.erreur ? "rate" : "trouve");
   dire("fin");
   return t;
 }

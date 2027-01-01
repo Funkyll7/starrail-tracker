@@ -347,6 +347,15 @@ import { comparerVersions, notesEntre, peutRecharger } from "../assets/js/core/m
   const racine = new URL("../", import.meta.url);
   const vj = JSON.parse(lireFichier(new URL("version.json", racine), "utf8"));
   const sw = lireFichier(new URL("sw.js", racine), "utf8");
+  ok("sons : chaque son joué par le site a son fichier, et chaque fichier sert", () => {
+    const code = ["core/son", "ui/revelation", "ui/arrivee", "ui/coque", "ui/effets", "ui/recherche", "ui/moncompte"].map((x) => lireFichier(new URL(`assets/js/${x}.js`, racine), "utf8")).join("\n");
+    const noms = ["E", "D", "C", "B", "A", "S", "SS", "SSS"].map((x) => x.toLowerCase());
+    for (const m of code.matchAll(/\bsonVarie\("(\w+)", (\d)/g)) for (let i = 1; i <= +m[2]; i++) noms.push(m[1] + i);
+    for (const m of code.matchAll(/\bson\((?:[^"();]*\? )?"(\w+)"(?: : "(\w+)")?/g)) noms.push(...m.slice(1).filter(Boolean));
+    for (const m of code.matchAll(/\bson\(r === "1" \? "(\w+)" : "(\w+)"/g)) noms.push(m[1], m[2]);
+    const fichiers = readdirSync(new URL("assets/sons/", racine)).map((x) => x.replace(".mp3", "")).sort();
+    assert.deepEqual([...new Set(noms)].filter((x) => x !== "1").sort(), fichiers);
+  });
   ok("mise à jour : APP_VERSION = version.json = sw.js", () => {
     assert.equal(vj.version, APP_VERSION, "version.json doit annoncer APP_VERSION");
     assert.match(sw, new RegExp(`const VERSION = "funkyllrail-${APP_VERSION.replace(/\./g, "\\.")}"`), "sw.js : VERSION doit suivre APP_VERSION");

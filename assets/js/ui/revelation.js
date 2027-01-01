@@ -6,6 +6,7 @@ import { t } from "../core/langue.js";
 import { nb, img, bouge, te, RM } from "./coque.js";
 import { chargerImages, urlPerso } from "./images.js";
 import { insigne } from "./insigne.js";
+import { boutonSon, preparer, son, sonVarie, taire } from "../core/son.js";
 
 const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 /** Lumière de chaque lettre, temps laissé avant la carte suivante, éclats. */
@@ -13,6 +14,8 @@ const EFFETS = {
   E: ["#98918b", 900, 0], D: ["#74b3a0", 1000, 0], C: ["#e2a077", 1100, 0], B: ["#c3cfe2", 1300, 6], A: ["#ffc83a", 1600, 12],
   S: ["#ee5cff", 2100, 22], SS: ["#ee5cff", 2600, 34], SSS: ["#ee5cff", 3400, 52],
 };
+/** Lettres annoncées par un souffle de cymbale. */
+const GRANDES = ["S", "SS", "SSS"];
 const visuel = (p) => urlPerso(p, "preview") || urlPerso(p, "icon") || "";
 
 /** `l` : [{ p, rang, valeur }], de la pire à la meilleure. Promesse tenue une fois l'écran fermé. */
@@ -25,8 +28,9 @@ export async function reveler(l) {
   const attendre = (ms) => (ferme || tout || ici < saut ? null : new Promise((ok) => { passe = ok; if (ms < 1e6) setTimeout(ok, ms); }));
   d.className = "arr rev gros";
   d.setAttribute("aria-label", t("Tes notes"));
-  d.innerHTML = `<div class="arr-ciel"><i></i><i></i><i></i></div><div class="rev-tete" aria-live="polite"></div><div class="arr-scene"></div><div class="rev-bas"><p>${t("Touche l'écran pour passer à la suite")}</p>${premier > 0 ? `<button class="arr-passe" data-saut>${t(`Passer au premier ${l[premier].rang}`)}</button>` : ""}<button class="arr-passe" data-tout>${t(l.length > 1 ? "Tout révéler" : "Fermer")}</button></div>`;
-  const fini = new Promise((ok) => d.addEventListener("close", () => { ferme = true; passe && passe(); d.remove(); ok(); }, { once: true }));
+  preparer("carte1", "carte2", "carte3", "elan", "montee", "bilan", ...new Set(l.map((x) => x.rang.toLowerCase())));
+  d.innerHTML = `<div class="arr-ciel"><i></i><i></i><i></i></div>${boutonSon(t("Sons"))}<div class="rev-tete" aria-live="polite"></div><div class="arr-scene"></div><div class="rev-bas"><p>${t("Touche l'écran pour passer à la suite")}</p>${premier > 0 ? `<button class="arr-passe" data-saut>${t(`Passer au premier ${l[premier].rang}`)}</button>` : ""}<button class="arr-passe" data-tout>${t(l.length > 1 ? "Tout révéler" : "Fermer")}</button></div>`;
+  const fini = new Promise((ok) => d.addEventListener("close", () => { ferme = true; passe && passe(); taire(); d.remove(); ok(); }, { once: true }));
   const scene = d.querySelector(".arr-scene"), tete = d.querySelector(".rev-tete");
   d.onclick = (e) => {
     if (e.target.closest("[data-fin]")) d.close();
@@ -36,6 +40,7 @@ export async function reveler(l) {
   };
   document.body.append(d);
   d.showModal();
+  let annonce = () => {}, lettre = () => {};
   for (const [i, x] of l.entries()) {
     if (ferme || tout) break;
     if ((ici = i) < saut) continue;
@@ -51,11 +56,16 @@ export async function reveler(l) {
     note.style.visibility = "hidden";
     bouge(rai, [{ opacity: 0, scale: "0 1" }, { opacity: 1, scale: "1 1", offset: 0.35 }, { opacity: final ? 0.9 : 0.5, scale: final ? "2 1" : "1.4 1" }], { duration: (chute + 250) * vite, fill: "both" });
     bouge(carte, [{ transform: "translateY(-100dvh) rotateY(180deg)" }, { transform: "translateY(0) rotateY(180deg)", offset: 0.4 }, ...(final ? [{ transform: "translateY(0) rotateY(180deg) scale(1.05)", offset: 0.75 }] : []), { transform: "translateY(0) rotateY(0deg)" }], { duration: chute * vite, easing: "cubic-bezier(.3,.7,.3,1)" });
+    sonVarie("carte", 3, { dans: final ? 0.1 : 0 });
+    annonce = final ? son("montee") : GRANDES.includes(x.rang) ? son("elan", { dans: 0.12 }) : () => {};
     await attendre((chute + 220) * vite);
+    annonce(); // un appui a pu passer la descente : rien ne monte plus une fois la lettre là
     if (ferme || tout) break;
     if (i < saut) continue;
     note.style.visibility = "";
     const fort = eclats > 20 || final;
+    lettre(0.25);
+    lettre = son(x.rang.toLowerCase(), { dans: fort ? 0.31 : 0.21 }); // l'instant où l'insigne touche la carte
     bouge(note.querySelector(".ins"), [{ opacity: 0, scale: fort ? 4 : 2.4, rotate: "-16deg" }, { opacity: 1, scale: 0.86, rotate: "4deg", offset: 0.55 }, { scale: 1.08, rotate: "-2deg", offset: 0.8 }, { scale: 1, rotate: "0deg" }], { duration: fort ? 560 : 380, easing: "ease-in" });
     bouge(note.querySelector("b"), [{ opacity: 0, translate: "0 10px" }, { opacity: 1, translate: "0 0" }], { duration: 260, delay: 380 });
     if (fort) bouge(scene.querySelector(".rev-duo"), [{ translate: "0 0" }, { translate: "-7px 4px" }, { translate: "6px -4px" }, { translate: "-3px 2px" }, { translate: "0 0" }], { duration: 300, delay: 310 });
@@ -69,6 +79,7 @@ export async function reveler(l) {
   if (ferme) return fini;
   if (l.length < 2 && !RM.matches) { d.close(); return fini; }
   // Récapitulatif : la meilleure en premier.
+  son("bilan");
   const compte = [...new Set(l.map((x) => x.rang))].reverse().map((r) => `<li>${insigne(r, r)}<b>${nb(l.filter((x) => x.rang === r).length)}</b></li>`).join("");
   d.classList.add("rev-fin");
   tete.innerHTML = `<b>${t("Tes notes")}</b><ul>${compte}</ul>`;
