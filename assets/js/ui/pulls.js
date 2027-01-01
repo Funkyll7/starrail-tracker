@@ -69,7 +69,7 @@ const combats = () => Array.from({ length: 4 }, (_, apres) => MODES.map(([k]) =>
 function portee() {
   const { version, debut } = D.suite, l = combats(), dans = (k) => l.filter((c) => c.mode === k && c.saison.dates && serveur(c.saison.dates.fin) > serveur(debut)), liste = (x) => x.map(([, n]) => t(n)).join(", ");
   const sans = MODES.filter(([k]) => !dans(k).length), beta = MODES.filter(([k]) => dans(k).some((c) => c.saison.beta));
-  return `<p class="q pjq"><b>${t(`Simulé seulement jusqu'à la version ${version} du jeu.`)}</b> ${t("Le calcul joue la saison en cours de chaque mode et celles déjà connues. La tier list remplace les saisons passées.")}${sans.length ? ` ${t(`Pas encore de saison ${version} connue :`)} ${liste(sans)}.` : ""}${beta.length ? ` ${t("Saison tirée de la bêta, qui peut changer :")} ${liste(beta)}.` : ""}</p>`;
+  return `<p class="q"><b>${t(`Simulé seulement jusqu'à la version ${version} du jeu.`)}</b> ${t("Le calcul joue la saison en cours de chaque mode et celles déjà connues. La tier list remplace les saisons passées.")}${sans.length ? ` ${t(`Pas encore de saison ${version} connue :`)} ${liste(sans)}.` : ""}${beta.length ? ` ${t("Saison tirée de la bêta, qui peut changer :")} ${liste(beta)}.` : ""}</p>`;
 }
 /** Personnages du jeu que le joueur n'a pas (ni une autre forme gratuite de l'un des siens), équipés comme les siens. */
 function absents() {
