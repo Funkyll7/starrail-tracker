@@ -80,10 +80,15 @@ export const enCalcul = () => tache;
 // `tache` : { ids, i, id, part, lot, arret }. Dans la file, « 12 » calcule la note du personnage 12 ; « +12 », joué après toutes les notes, ses autres catégories du
 // classement. La file et les cartes à ouvrir restent dans ce navigateur : si le téléphone ferme la page, le calcul repart
 // au personnage où il en était (reprendreNotes) ; chaque note finie est déjà gardée.
-const FILE = "srt.file", CARTES = "srt.cartes", VITESSE = "srt.vitesse2", TEMPS = "srt.temps";
+const FILE = "srt.file", CARTES = "srt.cartes", CACHEES = "srt.cachees", VITESSE = "srt.vitesse2", TEMPS = "srt.temps";
 const lis = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const range = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* sans stockage : pour cette visite */ } };
-let cartes = null, donnees = null;
+let cartes = null, donnees = null, cachees = lis(CACHEES) || [];
+/** Nouvelle lettre à ne pas montrer : sa carte n'est pas encore ouverte. Par appareil, comme les cartes. */
+export const carteEnAttente = (p) => cachees.includes(p.id);
+const cacher = (l) => { cachees = l; range(CACHEES, l.length ? l : null); };
+/** Ne cache plus que les lettres dont la carte attend vraiment. */
+const devoiler = () => cacher(cachees.filter((id) => (cartes || []).includes(id)));
 const lireDonnees = () => (donnees ||= (async () => {
   const [livres, D, ...m] = await Promise.all([charger("data/reference/temps-note.json"), donneesCombat({ personnages: {}, data: {} }), ...MODES.map((k) => charger(`data/modes/${k}.json`))]);
   const { aideAha, ...DATA } = D, gardes = lis(TEMPS) || {}; // aideAha : réglage du compte, le banc est le même pour tous
@@ -144,10 +149,10 @@ function bande() {
 }
 /** Cartes de ces personnages, de la pire note à la meilleure. Jamais une note à refaire : build changé, ou calcul d'une ancienne version. */
 function ouvrirCartes(ctx, ids) {
-  cartes = null; range(CARTES, null); bande();
+  cartes = null; range(CARTES, null); bande(); devoiler();
   const l = ids.map((id) => ctx.compte.personnages[id]).filter(Boolean).map((p) => ({ p, x: noteDe(p) })).filter((y) => y.x && !y.x.vieux && RANGS.includes(y.x.rang));
   l.sort((a, b) => valeurDe(a.x) - valeurDe(b.x));
-  return l.length ? reveler(l.map(({ p, x }) => ({ p, rang: x.rang, valeur: p100(valeurDe(x)) }))).then(() => proposer(ctx)) : feuilleNotes(ctx);
+  return l.length ? reveler(l.map(({ p, x }) => ({ p, rang: x.rang, valeur: p100(valeurDe(x)) }))).then(() => { redessine(ctx)(); return proposer(ctx); }) : feuilleNotes(ctx);
 }
 
 const redessine = (ctx) => () => { if (A.page === "personnages" || A.page === "classement") ctx.rafraichir(); };
@@ -168,10 +173,10 @@ async function noter(ctx, ids, { lot = false, duree = 0, apres = redessine(ctx),
   let rate = "";
   // Une note déjà sous les yeux du joueur n'a pas besoin de carte.
   const montrerCartes = () => {
-    if (!faits.length || T.arret.signal.aborted || (faits.length === 1 && ((vu === faits[0] && el("dlg").open) || discret()))) return;
+    if (!faits.length || T.arret.signal.aborted || (faits.length === 1 && ((vu === faits[0] && el("dlg").open) || discret()))) { devoiler(); return; }
     cartes = T.lot && !T.vues ? aNoter(ctx).filter((p) => !sansNote(p)).map((p) => p.id) : [...new Set([...(cartes || []), ...faits])];
     T.vues = true; faits.length = 0;
-    range(CARTES, cartes); bande();
+    range(CARTES, cartes); bande(); devoiler();
   };
   const dessine = () => { if (!document.activeElement?.matches("input, textarea, select")) for (const f of T.apres) f(); }; // jamais pendant une saisie
   for (; T.i < T.ids.length && !T.arret.signal.aborted; T.i++) {
@@ -189,6 +194,7 @@ async function noter(ctx, ids, { lot = false, duree = 0, apres = redessine(ctx),
       const { neufs, ...r } = finirNote(x, await jouer(x.taches, D.DATA, (part) => { T.part = part; bande(); for (const b of document.querySelectorAll("[data-barre]")) b.style.width = `${(b.dataset.barre === "rang" ? avancePlaces().av / 100 : b.dataset.barre === "lot" ? (T.i + part) / T.ids.length : part) * 100}%`; }, T.arret.signal));
       retenir(D, neufs);
       delete r.objectifs; // refaits à chaque lecture
+      if (!places) cacher([...new Set([...cachees, p.id])]);
       ctx.compte.enregistrerNote(p.id, places ? { ...notes()[p.id], ...r } : { ...r, sig, banc: banc.calcul, v: APP_VERSION });
       if (!places) faits.push(p.id);
       else if (C && C.pseudo) await envoyer(ctx, [p]).catch(() => dit("Note calculée, mais pas envoyée au classement."));
@@ -211,10 +217,11 @@ export async function reprendreNotes(ctx) {
   el("bnn").onclick = () => { if (tache && !(cartes && tache.places)) feuilleNotes(ctx); else if (cartes) ouvrirCartes(ctx, cartes); };
   const f = lis(FILE);
   cartes = lis(CARTES);
-  if (!f && !cartes) return;
+  if (!f && !cartes) return devoiler();
   await chargerBanc();
   cartes = (cartes || []).filter((id) => { const p = ctx.compte.personnages[id]; return p && notable(p) && !sansNote(p); }); // le site a pu changer de calcul depuis
   if (!cartes.length) { cartes = null; range(CARTES, null); }
+  if (!f) devoiler(); // file en route : les lettres déjà finies attendent leurs cartes
   bande();
   if (f && Array.isArray(f.ids) && f.ids.length && !(navigator.locks && (await navigator.locks.query()).held.some((x) => x.name === FILE))) { if (ctx.nuage.configure && ctx.nuage.user) await lireClassement(ctx).catch(() => {}); noter(ctx, f.ids, { lot: f.lot, duree: f.duree || 0 }); }
 }

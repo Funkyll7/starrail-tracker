@@ -13,6 +13,13 @@
       ]
     },
     {
+      "version": "1.257.1",
+      "date": "2027-01-01",
+      "notes": [
+        "La nouvelle lettre d'un personnage ne s'affiche sur son icône qu'une fois sa carte ouverte, pour garder la surprise."
+      ]
+    },
+    {
       "version": "1.257.0",
       "date": "2027-01-01",
       "notes": [

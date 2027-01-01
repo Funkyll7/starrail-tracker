@@ -3297,6 +3297,9 @@ Demande du joueur (31/12/2026). `supabase/classement.sql` : `classement_photo_de
 ### 1.257.0 — la note sur l'icône des personnages (01/01/2027, choix de Funkyll)
 - Page Personnages, téléphone et ordinateur : la lettre de la note du build en bas à droite du portrait (`lettre` dans `personnages.js`, `.gri .nt`). Choisie parmi trois aperçus. Rien sans note, en bêta, ou si la note est à refaire.
 
+### 1.257.1 — la surprise des cartes est gardée (01/01/2027)
+- Tant que la carte d'un personnage attend d'être ouverte, sa nouvelle lettre n'apparaît ni sur son icône ni sur le bouton « Note du build » de sa fiche (`carteEnAttente` dans `note.js`, liste `srt.cachees` gardée sur l'appareil). Elle apparaît quand les cartes sont ouvertes ou passées, et tout de suite s'il n'y a pas de carte.
+
 ### 1.258.0 — notes : une équipe qui tombe compte comme sur la page Pulls (01/01/2027)
 - Accord du joueur (01/01/2027). `mesuresDe` (`domain/note.js`) : `tempsEquipe` à la place de `tempsCombat`, sur tous les combats d'une même case. Un essai perdu compte comme un combat plein, 8 au plus.
 - Mesuré sur les mêmes combats, deux comptes, 53 attaquants : 5 lettres changent. Compte du joueur : Castorice S → A, Feixiao SSS → SS. Second compte : Feixiao SSS → S, Himeko D → C, Dr Ratio C → B. Soutiens et soigneurs identiques : l'épreuve ne compte pas de durée.
