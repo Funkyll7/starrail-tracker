@@ -1,10 +1,17 @@
 {
-  "version": "1.263.0",
+  "version": "1.263.1",
   "date": "2027-01-01",
   "notes": [
-    "Images : chaque vignette du site (personnages, cônes, reliques, ennemis, icônes) est affichée à partir d'une version à la bonne taille. Contours plus nets, et jusqu'à cinq fois moins de données à charger."
+    "Personnages : l'effet 4 pièces d'un ensemble est montré en sombre quand tu n'en portes que 2. Le cadre jaune autour du niveau n'apparaît plus à l'ouverture."
   ],
   "historique": [
+    {
+      "version": "1.263.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Personnages : l'effet 4 pièces d'un ensemble est montré en sombre quand tu n'en portes que 2. Le cadre jaune autour du niveau n'apparaît plus à l'ouverture."
+      ]
+    },
     {
       "version": "1.263.0",
       "date": "2027-01-01",
