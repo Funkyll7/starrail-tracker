@@ -3452,6 +3452,9 @@ Sons validés par Funkyll le 2027-01-01 sur une page d'écoute. 31 vrais enregis
 - Boss en grand : `assets/img/ennemis_hd` (static.nanoka.cc, saisons en cours et suivantes) ; absent, l'image habituelle. `HAUT` : hauteur à montrer quand la tête n'est pas en haut de l'image.
 - Téléphone et nouveau visiteur : inchangés. La vraie page d'accueil du site reste à choisir (3 versions à proposer).
 
+### 1.272.1 : l'onglet Combats ouvre son accueil (02/01/2027, signalé par Funkyll)
+- Depuis une autre page, le menu rouvrait le dernier mode (`dernierMode`, retiré) : l'accueil de Combats n'était presque jamais vu. Même règle sur ordinateur et téléphone.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

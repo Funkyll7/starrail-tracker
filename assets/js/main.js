@@ -152,7 +152,7 @@ function menu() {
 }
 surClic((b, d) => {
   if (gesteNotes(ctx, d)) return true;
-  if (d.na) ctx.aller(d.na === "accueil" && A.page !== "combats" ? `mode-${ctx.dernierMode || "chaos"}` : d.na);
+  if (d.na) ctx.aller(d.na);
   else if ("lo" in d && b.closest("#haut")) ctx.aller("accueil");
   else if ("l" in d && b.closest("#haut")) ctx.changerLangue();
   else if ("co" in d) { if (nuage.configure) ctx.aller("reglages"); else connexion(ctx); }

@@ -1,10 +1,17 @@
 {
-  "version": "1.272.0",
+  "version": "1.272.1",
   "date": "2027-01-02",
   "notes": [
-    "Combats, sur ordinateur : nouvelle page d'accueil. Le mode à finir en premier est affiché en grand, avec les étoiles qui te manquent, à côté des trois autres modes, des bannières et des dates à retenir."
+    "L'onglet Combats ouvre toujours sa page d'accueil, au lieu du dernier mode regardé."
   ],
   "historique": [
+    {
+      "version": "1.272.1",
+      "date": "2027-01-02",
+      "notes": [
+        "L'onglet Combats ouvre toujours sa page d'accueil, au lieu du dernier mode regardé."
+      ]
+    },
     {
       "version": "1.272.0",
       "date": "2027-01-02",

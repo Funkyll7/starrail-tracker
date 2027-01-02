@@ -709,7 +709,7 @@ const F = { cyc: expliqueCycle, chg: tousChangements, sta: () => stats(), cal: c
 
 /* ---------------------------------- clics ---------------------------------- */
 
-const situer = () => { ctx.dernierMode = V.m; ctx.situer(V.e === "home" ? "accueil" : `mode-${V.m}`); };
+const situer = () => ctx.situer(V.e === "home" ? "accueil" : `mode-${V.m}`);
 function allerMode(m) {
   if (!D) { ctx.aller(`mode-${m}`); return; } // accueil affiché avant la fin des lectures
   V.m = m; V.d = "normal"; V.e = "avant"; V.n = (V.etages || {})[m] || null;
