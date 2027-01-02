@@ -13,6 +13,13 @@
       ]
     },
     {
+      "version": "1.269.2",
+      "date": "2027-01-02",
+      "notes": [
+        "Sur ordinateur, la fenêtre « Nouveautés » et les fenêtres à remplir (équipe, personnage, combat noté) sont sombres, comme le reste du site. Sur téléphone, elles restent claires."
+      ]
+    },
+    {
       "version": "1.269.1",
       "date": "2027-01-02",
       "notes": [

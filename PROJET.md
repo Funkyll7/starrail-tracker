@@ -3422,6 +3422,9 @@ Sons validés par Funkyll le 2027-01-01 sur une page d'écoute. 31 vrais enregis
 - Hypothèse : la Rupture et la contre-rupture qu'elle déclenche donnent chacune des « Lueurs de braise » (A2 de Luciole).
 - Mesure (40 combats, E0, Ombre, 2 moitiés, Luciole / Pionnier / Dahlia / Ruan Mei) : 3 567 et 3 713 avant, 3 638 et 3 762 après ; Pionnier placé à gauche : 793 et 1 706. Équipes sans Finalité : identiques.
 
+### 1.269.2 : boîtes de dialogue sombres sur ordinateur (02/01/2027, demande de Funkyll)
+- `dialogue()` (dom.js) ajoutait sa boîte à la fin de la page, hors de `.lay` : elle ne recevait pas les couleurs sombres des feuilles d'ordinateur et gardait le papier clair du téléphone. Elle s'ouvre maintenant dans `.lay` et partage les variables de `#dlg`. Concerne « Nouveautés », la fiche d'équipe, la fiche de personnage, la run notée et le combat simulé. Les champs à remplir suivent aussi le thème.
+
 ### 1.270.0 : valeurs de superposition des cônes en couleur (02/01/2027, accord de Funkyll)
 - `parCone` (`coque.js`) compare les textes des 5 superpositions et colore les nombres qui changent : doré pour celle du joueur, vert pour un aperçu. Funkyll a choisi la couleur seule, sans l'ancienne valeur barrée.
 - Sert dans l'onglet Cône d'un personnage, la feuille d'un cône possédé et Infos du jeu. Vérifié dans le navigateur sur les 174 cônes, en français et en anglais.

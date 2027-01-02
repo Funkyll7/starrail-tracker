@@ -759,14 +759,14 @@ body:has(#charge:not(.va)) .n .rou :is(.exp img,.now,.gue) { animation-play-stat
 #dlg .n h5 { font-size:15px;font-weight:600;color:var(--fd,#3a475b);margin:8px 0 0 } .n .per { gap:8px }
 #dlg .n .enr .rsi { padding-bottom:10px }
 /* Formulaires sur papier : feuille et boîtes de dialogue reprises */
-/* La palette donne aux boîtes de dialogue ses couleurs de fond sombre : ici le fond est clair */
-.dlg, :root[data-palette] .dlg { --sor:#141a24;--text:#152033;--muted:#3a475b;--accent:#2b5a8f;--lien:#2b5a8f;--line:#dcd5c7;color:#152033;color-scheme:light }
+/* La palette donne aux boîtes de dialogue ses couleurs de fond sombre : sur téléphone le fond est clair ; sur ordinateur elles suivent les feuilles sombres (.lay.pc, plus bas) */
+.lay:not(.pc) .dlg { --sor:#141a24;--text:#152033;--muted:#3a475b;--accent:#2b5a8f;--lien:#2b5a8f;--line:#dcd5c7;color:#152033;color-scheme:light }
 .dlg { background:var(--pap,#f6f3ec);border:0;border-radius:18px;width:min(560px,calc(100vw - 20px));max-height:92dvh;box-shadow:0 20px 60px #0008 }
-.dlg .dlg-tete, .dlg .dlg-pied { background:none;border-color:var(--ff,#dcd5c7);color:#152033 } .dlg .dlg-tete h2 { color:#152033;font:700 20px Figtree } .dlg .dlg-tete h2::before { display:none } .dlg .btn-icone { color:#152033;background:none;border:0;min-width:44px;min-height:44px }
+.dlg .dlg-tete, .dlg .dlg-pied { background:none;border-color:var(--ff,#dcd5c7);color:var(--enc) } .dlg .dlg-tete h2 { color:var(--enc);font:700 20px Figtree } .dlg .dlg-tete h2::before { display:none } .dlg .btn-icone { color:var(--enc);background:none;border:0;min-width:44px;min-height:44px }
 .dlg .dlg-contenu { background:none }
 :is(.dlg,#dlg .feuille) :is(h3,h4,label,summary,.champ-label,b,strong,td,th) { color:var(--enc) } :is(.dlg,#dlg .feuille) h3 { font:700 18px Figtree;margin:14px 0 6px;letter-spacing:0;text-transform:none } :is(.dlg,#dlg .feuille) h4 { font:600 16px Figtree;margin:14px 0 6px;letter-spacing:0;text-transform:none } :is(.dlg,#dlg .feuille) :is(h2,h3)::before { display:none }
 :is(.dlg,#dlg .feuille) :is(.aide,small) { color:var(--fd,#3a475b);font-size:14px } :is(.dlg,#dlg .feuille) .champ-label { font-size:14px;font-weight:600 }
-:is(.dlg,#dlg .feuille) :is(input:not([type=checkbox],[type=range],[type=file]),select,textarea) { background:#fff;color:#152033;border:1px solid #a9a08e;border-radius:10px;font:16px Figtree;min-height:44px;padding:0 10px;max-width:100% } :is(.dlg,#dlg .feuille) textarea { padding:10px } :is(.dlg,#dlg .feuille) ::placeholder { color:var(--fd,#5b6679);opacity:1 }
+:is(.dlg,#dlg .feuille) :is(input:not([type=checkbox],[type=range],[type=file]),select,textarea) { background:var(--fp,#fff);color:var(--enc);border:1px solid var(--ff,#a9a08e);border-radius:10px;font:16px Figtree;min-height:44px;padding:0 10px;max-width:100% } :is(.dlg,#dlg .feuille) textarea { padding:10px } :is(.dlg,#dlg .feuille) ::placeholder { color:var(--fd,#5b6679);opacity:1 }
 :is(.dlg,#dlg .feuille) .grille-form { display:grid;grid-template-columns:1fr 1fr;gap:10px } :is(.dlg,#dlg .feuille) .champ :is(input,select) { width:100% }
 :is(.dlg,#dlg .feuille) .btn { background:var(--fp,#e0dace);color:var(--enc);border:0;border-radius:10px;min-height:44px;font-weight:600;box-shadow:none } :is(.dlg,#dlg .feuille) .btn-primaire { background:var(--or,#e0b983);color:var(--sor,#141a24) } :is(.dlg,#dlg .feuille) .btn-danger { background:none;color:var(--fr,#9c1c16);text-decoration:underline }
 :is(.dlg,#dlg .feuille) details { background:none;border:0;border-top:1px solid var(--ff,#dcd5c7);border-radius:0;padding:0;margin:12px 0 0;box-shadow:none } :is(.dlg,#dlg .feuille) details>summary { min-height:46px;display:flex;align-items:center;font-weight:600;cursor:pointer }
@@ -1061,7 +1061,8 @@ dialog.arr[open] { display:grid;grid-template-rows:auto minmax(0,1fr) auto;justi
 
 /* ============ Feuilles sur ordinateur : sombres, à la taille de leur contenu ============ */
 /* Au centre par défaut ; `cote` : à droite, sans voile, la page reste utilisable. Les couleurs de la feuille claire (téléphone) sont reprises par ces variables. */
-.lay.pc #dlg { --pap:var(--bg);--enc:var(--ink);--fp:var(--pan);--ff:var(--fil);--fd:var(--dim);--fr:#ffaaa2;padding:0;color:var(--ink);background:var(--bg);scrollbar-width:thin;scrollbar-color:var(--lig) #0000 }
+.lay.pc :is(#dlg,.dlg) { --pap:var(--bg);--enc:var(--ink);--fp:var(--pan);--ff:var(--fil);--fd:var(--dim);--fr:#ffaaa2;padding:0;color:var(--ink);background:var(--bg);scrollbar-width:thin;scrollbar-color:var(--lig) #0000 }
+.lay.pc .dlg { border:1px solid var(--lig);border-bottom:3px solid var(--or);border-radius:6px }
 .lay.pc #dlg.fen { inset:var(--ht) 0 0;margin:auto;width:min(600px*var(--z),94cqw);height:fit-content;max-height:calc(100% - var(--ht) - 32px);border:1px solid var(--lig);border-bottom:3px solid var(--or);border-radius:6px;box-shadow:0 30px 90px #000b } .lay.pc #dlg.large { width:min(1000px*var(--z),94cqw) } .lay.pc #dlg.fen:has(.vgs) { width:min(1240px*var(--z),94cqw) }
 .lay.pc #dlg.cote { inset:var(--ht) 0 0 auto;width:calc(clamp(360px,23cqw,620px) + 2.4cqw + 16px);height:auto;max-height:none;border-radius:0;border-left:1px solid var(--lig);box-shadow:-20px 0 60px #0008 }
 .lay.pc #dlg:not(.plein)>* { zoom:var(--z);padding:24px 28px } .lay.pc #dlg:not(.plein)>.feuille+.n { padding-top:0 } .lay.pc #dlg.cote>.n { padding:20px 22px;min-height:100%;display:flow-root }
