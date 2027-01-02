@@ -25,7 +25,7 @@ await Promise.all(vues.flatMap(v=>mod.map(async m=>{
  await p.goto("http://localhost:8765/?onglet=classement&d="+m+(process.env.SOUS?"&sous="+process.env.SOUS:""));
  await p.waitForSelector(".arc",{timeout:25000});await p.waitForTimeout(4000);
  if(process.env.Y)await p.evaluate(y=>{const e=[...document.querySelectorAll("*")].filter(x=>x.scrollHeight>x.clientHeight+50&&/auto|scroll/.test(getComputedStyle(x).overflowY));e[0]&&(e[0].scrollTop=y)},+process.env.Y);
- await p.waitForTimeout(1500);
+ if(process.env.K){await p.evaluate(k=>document.querySelector(`[data-kv="${k}"]`).click(),process.env.K);await p.waitForTimeout(2500)}await p.waitForTimeout(1500);
  const o=await p.evaluate(()=>{const e=document.getElementById("ec");return [e.scrollWidth,e.clientWidth,e.scrollHeight]});
- await p.screenshot({path:S+`d${m}-${v}${process.env.Y||""}.png`});console.log(m,v,o.join(" "));
+ await p.screenshot({path:S+`d${m}-${v}${process.env.Y||""}${process.env.K||""}.png`});console.log(m,v,o.join(" "));
 })));await b.close();})();

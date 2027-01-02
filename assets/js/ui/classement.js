@@ -4,7 +4,7 @@
  */
 import { t } from "../core/langue.js";
 import { charger, ELEM_JEU, nomPerso, norm } from "./base.js";
-import { visageAffiche } from "./cadrages.js";
+import { visageAffiche, styleVisage } from "./cadrages.js";
 import { insigne } from "./insigne.js";
 import { urlJeu, urlElement, urlCone } from "./images.js";
 import { A, el, esc, te, nb, pct, img, dit, peindre, surClic, surRetour, pilules } from "./coque.js";
@@ -90,7 +90,7 @@ function grilles() {
 /** Bandeau du haut : l'illustration du jeu derrière le titre. */
 const entete = (id, titre, sous, retour) => `<header class="bdo"><span class="fo" aria-hidden="true">${img(urlJeu(`image/character_portrait_hd/${id}.png`))}</span><button class="ret" ${retour} aria-label="${t("Retour")}">‹</button><div><h2>${titre}</h2>${sous ? `<p>${sous}</p>` : ""}</div></header>`;
 /* ---- maquettes : trois pages au choix, ?d=1|2|3 ---- */
-const MODELE = new URLSearchParams(location.search).get("d");
+const [MODELE, VAR] = new URLSearchParams(location.search).get("d") || "";
 const CATX = { e0s0: ["Build seul", "E0S0"], e0s1: ["Avec cône signature", "E0S1"], e2s1: ["E2 et signature", "E2S1"], libre: ["Compte réel", "sans limite"] };
 const REGX = { e0s0: "Tout le monde a E0 et le même cône : seules les reliques et les stats comptent.", e0s1: "Tout le monde a E0 et le cône signature S1.", e2s1: "Tout le monde a E2 et le cône signature S1.", libre: "Chacun garde ses vrais eidolons et son vrai cône." };
 const cats = () => `<div class="ctx" role="group" aria-label="${t("Catégorie")}">${CATS.map((c) => `<button data-kc="${c}" aria-pressed="${V.cat === c}"><b>${CATX[c][0]}</b><small>${CATX[c][1]}</small></button>`).join("")}</div>`;
@@ -133,17 +133,55 @@ function rail() {
   const l = lots(), c = choisi();
   return [["À rattraper", l.suit], ["Tu es premier", l.tete], ["Pas encore classés", l.sans], ["Tu ne les as pas", l.pas]].map(([n, x]) => [n, x.filter(filtre)]).filter(([, x]) => x.length).map(([n, x]) => `<h3>${n} <small>${x.length}</small></h3><div>${x.map((k) => {
     const m = place(k), v = maNote(k);
-    return `<button data-kv="${k}" aria-pressed="${k === c}"><span class="im r${D.P[k].rarete}">${img(portrait(k), "", "", true)}</span><span class="nm"><b>${nom(k)}</b><small>${m ? `${m.total > 1 ? `${rangEn(m.place)} sur ${nb(m.total)}` : "Seul classé"}` : tete(k) ? `1er : ${esc(tete(k).pseudo)}` : "Place libre"}</small></span>${v < 0 ? "" : `<strong>${note100(v)}</strong>`}</button>`;
+    return `<button data-kv="${k}" aria-pressed="${k === c}"${m && m.place < 4 ? ` data-m="${m.place}"` : ""}><span class="im r${D.P[k].rarete}">${img(portrait(k), "", "", true)}</span><span class="nm"><b>${nom(k)}</b><small>${m ? `${m.total > 1 ? `${rangEn(m.place)} sur ${nb(m.total)}` : "Seul classé"}` : tete(k) ? `1er : ${esc(tete(k).pseudo)}` : "Place libre"}</small></span>${v < 0 ? "" : `<strong>${note100(v)}</strong>`}</button>`;
   }).join("")}</div>`).join("");
 }
 const compare2 = (l) => { const K = [...STATS, "utiles"].filter((k) => l.some((x) => Number.isFinite((x.stats || {})[k]))); return K.length && l.length > 1 ? `<table class="cp2"><tr><th></th>${l.map((x) => `<th scope="col">${x.moi ? "Toi" : esc(x.pseudo)}</th>`).join("")}</tr>${K.map((k) => { const M = Math.max(...l.map((x) => x.stats[k] || 0)); return `<tr><th scope="row">${t(k === "utiles" ? "Améliorations utiles" : NOMS[k])}</th>${l.map((x) => `<td${x.stats[k] === M ? ' class="top"' : ""}>${k === "utiles" ? nb(x.stats[k]) : chiffre(k, x.stats[k])}</td>`).join("")}</tr>`; }).join("")}</table>` : ""; };
-function scene() {
-  const k = choisi(), p = D.P[k], v = visageAffiche(p.id), l = L && L.listes[`${k} ${V.cat}`], m = place(k), e = ecart(k);
-  const phrase = m ? (m.place === 1 ? (m.total > 1 && l && l[1] ? `Tu es <b>1er</b>, avec ${nb(Math.round(l[0].note * 100) - Math.round(l[1].note * 100))} points d'avance.` : "Tu es <b>seul</b> dans ce classement.") : `Tu es <b>${rangEn(m.place)}</b>. Il te manque <b>${nb(e)} points</b> pour prendre la première place.`) : mien(k) ? "Tu as ce personnage, mais tu n'es pas encore classé." : "Tu n'as pas ce personnage.";
-  return `<header>${v ? `<span class="fo aff" style="--vx:${v[0]};--vy:${v[1]}" aria-hidden="true">${img(`assets/img/affiches/${p.id}.webp`)}</span>` : `<span class="fo" aria-hidden="true">${img(urlJeu(`image/character_portrait_hd/${p.id}.png`))}</span>`}<div><h2>${nom(k)}</h2><p>${phrase}</p></div></header>${cats()}<p class="q">${REGX[V.cat]}</p>
-<div class="podi">${!l ? `<p class="att">${t("Chargement…")}</p>` : podium(l).replace(/<table.*<\/table>/s, "") + compare2(l.slice(0, 3))}</div>${l && l.length > 3 ? `<ol class="cll" start="4">${l.slice(3).map(ligne).join("")}</ol>` : ""}<p class="q ech2">100 % : aussi vite que le build conseillé par le guide. 120 % : 20 % plus vite.</p>`;
+const TEINTE = { Physical: "#d9d4cf", Fire: "#ff7350", Ice: "#62cdf7", Thunder: "#cf7bff", Wind: "#56dca6", Quantum: "#8f87ff", Imaginary: "#ffd95a" };
+const pts = (a, b) => Math.round(a * 100) - Math.round(b * 100);
+function phrase2(k, l) {
+  const m = place(k), x = tete(k);
+  if (m && m.place > 1) return `Tu es <b>${rangEn(m.place)}</b>. Il te manque <b>${nb(ecart(k))} points</b> pour passer devant ${esc(x.pseudo)}.`;
+  if (m) return l && l[1] ? `Tu es <b>1er</b>, avec <b>${nb(pts(l[0].note, l[1].note))} points d'avance</b> sur ${esc(l[1].pseudo)}.` : "Tu es <b>1er</b>, et le seul joueur classé pour l'instant.";
+  return x ? `<b>${esc(x.pseudo)}</b> tient la première place avec ${note100(x.note)}.` : "La première place est <b>libre</b>.";
 }
-const page2 = () => `<div class="arc p2"><aside><h1>Classement</h1>${cherche()}<div id="kfl">${rail()}</div></aside><section>${scene()}</section></div>`;
+/** Moi et celui à qui je me compare : le premier, ou le deuxième si je suis premier. */
+const paire = (l) => { const moi = l.find((x) => x.moi); return moi ? [moi, l[0] === moi ? l[1] : l[0]] : [l[0], l[1]]; };
+const lesCles = (l) => [...STATS, "utiles"].filter((k) => l.some((x) => x && Number.isFinite((x.stats || {})[k])));
+const nomCle = (k) => t(k === "utiles" ? "Améliorations utiles" : NOMS[k]);
+const val = (k, v) => (!Number.isFinite(v) ? "–" : k === "utiles" ? nb(v) : chiffre(k, v));
+const signe = (k, d) => (Math.abs(d) < 0.05 ? "=" : (d > 0 ? "+" : "−") + val(k, Math.abs(d)));
+const qui = (x) => (x.moi ? "Toi" : esc(x.pseudo));
+/** A et C : tableau avec l'écart. */
+function tableau(l) {
+  const [a, b] = paire(l), K = lesCles([a, b]);
+  return `<table class="cp2 cp3"><tr><th></th><th scope="col">${qui(a)}</th>${b ? `<th scope="col">${qui(b)}</th><th scope="col">Écart</th>` : ""}</tr>${K.map((k) => { const d = b ? (a.stats[k] || 0) - (b.stats[k] || 0) : 0; return `<tr><th scope="row">${nomCle(k)}</th><td>${val(k, a.stats[k])}</td>${b ? `<td class="lui">${val(k, b.stats[k])}</td><td class="${d < 0 ? "moins" : "plus"}">${signe(k, d)}</td>` : ""}</tr>`; }).join("")}</table>`;
+}
+/** B : chaque statistique en deux barres. */
+function barres(l) {
+  const [a, b] = paire(l);
+  return `<div class="brr">${lesCles([a, b]).map((k) => { const M = Math.max(a.stats[k] || 0, b ? b.stats[k] || 0 : 0) * 1.04, d = b ? (a.stats[k] || 0) - (b.stats[k] || 0) : 0, r = (x, c) => `<span>${qui(x)}</span><i class="${c}" style="--v:${x.stats[k] / M * 100}%"></i><b>${val(k, x.stats[k])}</b>`; return `<div><h5>${nomCle(k)}${b ? `<em class="${d < 0 ? "moins" : "plus"}">${signe(k, d)}</em>` : ""}</h5>${r(a, "a")}${b ? r(b, "b") : ""}</div>`; }).join("")}</div>`;
+}
+/** B : la course, chaque joueur posé à sa note, et le repère du guide. */
+function course(l) {
+  const H = Math.max(1.1, l[0].note * 1.03), B = Math.min(0.7, l[l.length - 1].note - 0.1), X = (n) => (n - B) / (H - B) * 100, moi = l.find((x) => x.moi);
+  return `<div class="crs"><i class="pis"><i style="--v:${X((moi || l[0]).note)}%"></i></i><span class="gd" style="--x:${X(1)}%">Build du guide<b>${note100(1)}</b></span>${l.slice(0, 8).map((x) => `<span class="jr${x.moi ? " moi" : ""}" style="--x:${X(x.note)}%">${visage(x.photo, x.pseudo)}<b>${note100(x.note)}</b></span>`).join("")}</div>`;
+}
+/** C : ce qui manque, en clair. */
+function manque(l) {
+  const [a, b] = paire(l), K = lesCles([a, b]).map((k) => [k, a.stats[k] || 0, b ? b.stats[k] || 0 : 0]), devant = b && l[0] === a;
+  const R = b ? K.filter(([, x, y]) => (devant ? x - y : y - x) > 0.05) : K;
+  return `<div class="mq"><h4>${!b ? "Ses statistiques" : devant ? `${a.moi ? "Ce que tu as" : `Ce que ${esc(a.pseudo)} a`} de plus que ${esc(b.pseudo)}` : `Ce que ${esc(b.pseudo)} a de plus que ${a.moi ? "toi" : esc(a.pseudo)}`}</h4><ul>${R.map(([k, x, y]) => `<li><span>${nomCle(k)}</span><b>${b ? "+" : ""}${val(k, b ? Math.abs(x - y) : x)}</b>${b ? `<small>${qui(a)} ${val(k, x)}<br>${qui(b)} ${val(k, y)}</small>` : ""}</li>`).join("")}</ul></div>`;
+}
+function scene() {
+  const k = choisi(), p = D.P[k], v = visageAffiche(p.id), l = L && L.listes[`${k} ${V.cat}`], m = place(k), x = tete(k);
+  const fo = v ? `<span class="fo aff" style="--vx:${v[0]};--vy:${v[1]}" aria-hidden="true">${img(`assets/img/affiches/${p.id}.webp`)}</span>` : `<span class="fo" aria-hidden="true">${img(urlJeu(`image/character_portrait_hd/${p.id}.png`))}</span>`;
+  const pod = l ? podium(l).replace(/<table.*<\/table>|<span class="cls">.*/s, "") : "", n = l && l.length;
+  const corps = !l ? `<p class="att">${t("Chargement…")}</p>` : !n ? pod : VAR === "b" ? `${course(l)}${pod}${barres(l)}` : VAR === "c" ? `<div class="sce" style="--im:url('${new URL(urlJeu(`image/character_portrait_hd/${p.id}.png`), document.baseURI)}');${styleVisage(p.id)}">${pod}</div>${manque(l)}` : `${pod}${tableau(l)}`;
+  return `<header>${VAR === "c" ? "" : fo}<div><h2>${img(urlElement(ELEM_JEU[p.element]), "", "elt")}${nom(k)}</h2><p>${phrase2(k, l)}</p></div>${m ? `<div class="mano"><small>Ta note</small><b>${note100(maNote(k))}</b><small>100 % = build du guide</small></div>` : ""}</header>${cats()}<p class="q">${REGX[V.cat]}</p>
+<div class="podi">${corps}</div>${n > 3 ? `<ol class="cll" start="4">${l.slice(3).map(ligne).join("")}</ol>` : ""}${m || !mien(k) ? "" : `<div class="mien">${maPlace(k)}</div>`}`;
+}
+const page2 = () => `<div class="arc p2 v${VAR}" style="--el:${TEINTE[D.P[choisi()].element] || "#fff"}"><aside><h1>Classement</h1>${cherche()}<div id="kfl">${rail()}</div></aside><section>${scene()}</section></div>`;
 
 /* 3. Les joueurs, puis mes duels */
 function joueurs() {
