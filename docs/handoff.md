@@ -10,8 +10,8 @@ Chercher avec Exa (et l'API Gemini s'il donne un accès), prouver, puis remplace
 
 | À trouver | Ce que joue le simulateur | Où |
 |---|---|---|
-| Formule des DGT de contre-rupture | formule de la super rupture × % de la capacité, avec CRIT | `kits-beta.js` |
-| Contre-robustesse pleine | DGT de Rupture sur la robustesse max du moment, infligés par le meneur | `kits-beta.js` |
+| Formule des DGT de contre-rupture | base 1 600 au niveau 80 (table de la bêta, 1.268.1) × robustesse retirée / 10 × % de la capacité, avec CRIT ; reste à comparer à une vidéo ; rupture extrême convertie non prouvée | `kits-beta.js` |
+| Contre-robustesse pleine | même base × (0,5 + robustesse max du moment / 40), sans élément (une seule source), infligés par le meneur | `kits-beta.js` |
 | Zones de bonus (« base augmentée », « DGT de contretemps », « amplification finale ») | trois zones séparées | `kits-beta.js` |
 | Meneur avec deux personnages de la Finalité ; départ du Chœur en auto | Luciole mène ; départ dès 1 000 points | `kits-beta.js` |
 | Cônes 21063 et 21067, ensemble 332 | non simulés | `beta-donnees.js` |

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { avecPretes, betaEnTete, estBeta, persosBeta } from "../assets/js/domain/beta.js";
 import { simulerMoitie, moitiesDe, finirMode, journaliser } from "../assets/js/domain/sim/modes.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
+import { BASE_CONTRE, brancherBeta } from "../assets/js/domain/sim/kits-beta.js";
 import { compteReference } from "./tierlist/reference.mjs";
 
 const lire = (f) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url)));
@@ -48,4 +49,10 @@ const fin = finirMode({ mode: "ombre", saison, niv, difficulte: "normal", person
 verif(fin.equipes.length === 2, "équipes choisies à la main : résultat complet avec un cône de la bêta");
 const o = (id, r, beta) => ({ id, r, jeu: { beta } });
 verif(betaEnTete([o("a", 5), o("b", 5, true), o("c", 4), o("d", 4, true), o("e", 4)]).map((x) => x.id).join("") === "badce", "Infos du jeu : bêta en tête de sa rareté, le reste dans le même ordre");
+
+// Contre-rupture : base 1 600 au niveau 80 au lieu de 3 767,55, sans multiplicateur d'élément (feu × 2), base + 15 % avec Luciole.
+const faux = brancherBeta({ KITS: {}, nivA: () => 80, baseRupt: () => 3767.55, E: () => false, T: () => false });
+const meneuse = { name: "luminescence", alive: true, buffs: {} };
+const part = (on) => faux.rupture({ fin: { on }, g: {}, rand: () => 1, get: (n) => (n === "luminescence" ? meneuse : null) }, meneuse, 2);
+verif(BASE_CONTRE.length === 80 && Math.abs(part(true) * 3767.55 * 2 - 1600 * 1.15) < 1e-6 && part(false) === 1, "contre-rupture : base 1 600, sans élément, seulement pendant le Chœur");
 if (ko) process.exit(1);

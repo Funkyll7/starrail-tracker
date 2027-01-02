@@ -18830,7 +18830,7 @@ function effetRupture(s, x) {
     + (b.lingE2 > 0 ? 0.4 : 0) + (s.fin ? FIN.be(s, x) : 0); // beta
 }
 /** Multiplicateur des DGT de rupture et de rupture extrême (Attacker_BreakDamageExtraAddedRatio) : Pérégrine E4. Luciole renforcée passe par les DGT subis (dgtRupture). */
-const dgtRuptureX = (s, x) => (1 + (x.ruptX || 0) + (E(s.get("fugue"), 4) && s.estBeni(x.name) ? PJ(s.get("fugue"), "e4.valeur3", 0.2) : 0)) * (s.fin ? FIN.rupture(s, x) : 1); // beta
+const dgtRuptureX = (s, x, elem = 1) => (1 + (x.ruptX || 0) + (E(s.get("fugue"), 4) && s.estBeni(x.name) ? PJ(s.get("fugue"), "e4.valeur3", 0.2) : 0)) * (s.fin ? FIN.rupture(s, x, elem) : 1); // beta
 /** Pérégrine : un ennemi subit une Rupture infligée par l'équipe. A6 avant les DGT (OnBeforeBeingBreak), puis retard (A2) et énergie (E2). */
 function fugueRupture(s, e, avant) {
   const fu = s.get("fugue");
@@ -18883,7 +18883,7 @@ function encRupture(s, u, elem, robMax, tgt, facteur, seul = false) {
     const resm = 1 - Math.max(-1, Math.min(0.9, (e.res[el] || 0) + (e.fx ? fxRes(e, el) : 0) - mal.pen - (s.g.numi > 0 ? PJ(s.get("tribbie"), "comp.valeur", nv(s.get("tribbie"), 0.24, "BPSkill")) : 0) - (s.g.rmult > 0 ? PJ(s.get("ruanmei"), "ult.valeur", nv(s.get("ruanmei"), 0.25, "Ultra")) : 0)));
     const vuln = 1 + roiRupt(s.enc, s.enc.slot(tgt) || {}) + ((s.enc.braises && s.enc.braises.rupture) || 0) + 0.05 * (s.enc.enchev || 0) + (s.g.zone > 0 ? PJ(s.get("tribbie"), "ult.valeur", 0.3) : 0) + mal.vuln + rappaSubi(s, e) + ruptSubis(s) + (s.g.vulnGen || 0) + vulnRencontre(s.enc, e) + vulnConquis(e, x.owner) + (e.couronne ? e.couronne.rupture : 0);
     const kindB = (x.dmgKind && x.dmgKind.rupture) || 0;
-    return baseRupt(x) * MULT_ELEM[el] * (0.5 + robMax / 40) * (1 + effetRupture(s, x) + kindB) * dgtRuptureX(s, x) * defm * resm * (vuln + (x.dgtRupture || 0) + (x.dgtSubisRupt || 0) + etatEnnemi(e, "vulnRupt")) * (x.over > 0 ? 0.1 : 1); // Luciole : Ultra_BreakDamageAddRatio, AllDamageTypeTakenRatio +20 % pour ElementDamage
+    return baseRupt(x) * MULT_ELEM[el] * (0.5 + robMax / 40) * (1 + effetRupture(s, x) + kindB) * dgtRuptureX(s, x, MULT_ELEM[el]) * defm * resm * (vuln + (x.dgtRupture || 0) + (x.dgtSubisRupt || 0) + etatEnnemi(e, "vulnRupt")) * (x.over > 0 ? 0.1 : 1); // Luciole : Ultra_BreakDamageAddRatio, AllDamageTypeTakenRatio +20 % pour ElementDamage
   };
   let total = facteur * etat(true) * avecMalusDe(s, e, () => mult(u, elem));
   const rm = s.get("ruanmei");
@@ -21197,7 +21197,7 @@ function runRencontre(s, CAP, limiteAV) {
 Object.assign(VIT_ATQ, VIT_ATQ_BETA);
 SOUTIENS_BP.add("apatris");
 for (const n of ["luminescence", "mcfinalite"]) PORTEURS.add(n);
-const FIN = brancherBeta({ KITS, unit, fwd, changerVit, energieUlt, gainFixe, mom, tribbieFua, TOUT, cibleAlea, cibleSoutien, implanter, effetRupture, baseRupt, encRupture, protege, robProtegee, estBoss, nbFaiblesses, fxStat, E, T });
+const FIN = brancherBeta({ KITS, unit, fwd, changerVit, energieUlt, gainFixe, mom, tribbieFua, TOUT, cibleAlea, cibleSoutien, implanter, effetRupture, baseRupt, nivA, encRupture, protege, robProtegee, estBoss, nbFaiblesses, fxStat, E, T });
 Object.assign(TECHNIQUES, FIN.techniques);
 
 // Chaque capacité d'un allié (tour, ultime, comicompétence) retient ses attaques de suivi jusqu'à sa fin (voir suivre).

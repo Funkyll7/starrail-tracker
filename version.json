@@ -1,13 +1,17 @@
 {
-  "version": "1.268.0",
-  "date": "2027-01-01",
+  "version": "1.268.1",
+  "date": "2027-01-02",
   "notes": [
-    "Pulls : calcul plus de deux fois plus court. Il joue la saison en cours et celles déjà connues, jusqu'à la version 5.0 ; la tier list remplace les saisons passées. Relance ton calcul une fois.",
-    "Pulls : l'avancement s'affiche sur toutes les pages, et un résultat calculé sur PC se lit sur le téléphone avec le même compte.",
-    "Notes de build : une équipe qui tombe au combat est mieux comptée. Certaines lettres changent : refais tes notes une fois.",
-    "Simulateur : deux combats identiques donnent toujours le même résultat."
+    "Bêta 5.0 : les DGT de contre-rupture suivent la table de la bêta (1 600 au niveau 80, et non 3 768). Ils étaient environ 2,4 fois trop forts, et jusqu'à 4,7 fois quand une Rupture devient contre-rupture ; la formule complète reste une estimation."
   ],
   "historique": [
+    {
+      "version": "1.268.1",
+      "date": "2027-01-02",
+      "notes": [
+        "Bêta 5.0 : les DGT de contre-rupture suivent la table de la bêta (1 600 au niveau 80, et non 3 768). Ils étaient environ 2,4 fois trop forts, et jusqu'à 4,7 fois quand une Rupture devient contre-rupture ; la formule complète reste une estimation."
+      ]
+    },
     {
       "version": "1.268.0",
       "date": "2027-01-01",

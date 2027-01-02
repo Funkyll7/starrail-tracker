@@ -3394,6 +3394,12 @@ Sons validés par Funkyll le 2027-01-01 sur une page d'écoute. 31 vrais enregis
 - Plus rapide : saisons calculées ensemble (`partager`), combats gardés d'un calcul à l'autre (`garderCombats`, cache « pulls »), résultat gardé dans le compte et lu sur un autre appareil (`meilleurPulls`), bande d'avancement sur toutes les pages (`bandePulls`).
 - Limites : les DGT des ennemis de la bêta sont estimés ; aucune saison 5.0 connue pour l'Arbitrage.
 
+### 1.268.1 : base de la contre-rupture (02/01/2027, accord de Funkyll)
+- `BASE_CONTRE` dans `kits-beta.js` : base par niveau, 1 600 au niveau 80 au lieu de 3 767,55. Source : table publiée par Seele Leaks le 24/12/2026 avec le fichier `FinalityBreakDamage.json` (bêta 4.8.51), https://opentg.ai/c/Seele_Leaks/lv-base-lv-base-lv-base-1-42219. Elle sert aux capacités, à la contre-robustesse pleine, à la Rupture et à la rupture extrême devenues contre-rupture.
+- Contre-robustesse pleine et Rupture devenue contre-rupture : plus de multiplicateur d'élément (feu × 2). Une seule source : github.com/Phap-Lee/ALL-FOR-FIREFLY, `docs/ENGINE.md` § 5zh.
+- Reste « approche » : aucun chiffre comparé à une vidéo ; pour la rupture extrême devenue contre-rupture, le multiplicateur gardé n'est pas prouvé ; images de formule de Seele Leaks non lues.
+- Équipes sans personnage de la Finalité : résultats identiques avant et après.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

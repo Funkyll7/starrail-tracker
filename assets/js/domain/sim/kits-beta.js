@@ -3,8 +3,10 @@
  *
  * Règles : textes de la bêta (data/beta/donnees.json), valeurs dans beta-donnees.js. Le jeu n'a publié ni les fichiers de ces capacités ni la
  * formule de la contre-rupture. Tout ce fichier reste donc une « approche » ; hypothèses :
- *   - DGT de contre-rupture = formule de la rupture extrême (niveau × robustesse retirée / 10 × (1 + effet de Rupture)) × % de la capacité, avec CRIT ;
- *   - contre-robustesse pleine : DGT de Rupture sur la robustesse max du moment, infligés par le meneur ;
+ *   - DGT de contre-rupture = base de contre-rupture (BASE_CONTRE) × robustesse retirée / 10 × (1 + effet de Rupture) × % de la capacité, avec CRIT ;
+ *   - contre-robustesse pleine, et Rupture devenue contre-rupture : même base × (0,5 + robustesse max du moment / 40), sans multiplicateur d'élément
+ *     (une seule source : github.com/Phap-Lee/ALL-FOR-FIREFLY, docs/ENGINE.md 5zh) ; la contre-robustesse frappe avec le meneur ;
+ *   - rupture extrême devenue contre-rupture : même base, son multiplicateur gardé (non prouvé) ;
  *   - trois zones séparées : « base augmentée », « DGT de contretemps augmentés », « amplification finale » ;
  *   - avec deux personnages de la Finalité, Luciole mène ; en auto, le Chœur part dès 1 000 points d'énergie de la Finalité.
  * shortcut: niveaux de compétence toujours au maximum et cônes 4★ de la Finalité non simulés, à reprendre à la sortie de la 5.0.
@@ -13,11 +15,13 @@ import { VALEURS, VAL_CONES } from "../beta-donnees.js";
 
 const DIRECTS = new Set(["basic", "skill", "ult", "fua"]);
 const MAX = 1000;
+/** Base des DGT de contre-rupture, niveaux 1 à 80 (FinalityBreakDamage, bêta 4.8.51 : opentg.ai/c/Seele_Leaks/lv-base-lv-base-lv-base-1-42219). */
+export const BASE_CONTRE = [23.2, 24.8, 26.4, 28.8, 30.4, 32, 32.8, 34.4, 35.2, 36.8, 39.2, 41.6, 44, 46.4, 48.8, 51.2, 52.8, 55.2, 57.6, 60, 64, 68, 72, 76, 80, 83.2, 87.2, 91.2, 95.2, 98.4, 104.8, 111.2, 117.6, 123.2, 128.8, 134.4, 140, 144.8, 149.6, 155.2, 173.6, 192, 210.4, 228, 245.6, 263.2, 280, 296.8, 313.6, 329.6, 370.4, 410.4, 448.8, 487.2, 524, 560, 595.2, 630.4, 664, 696.8, 744.8, 791.2, 836.8, 880.8, 924.8, 967.2, 1009.6, 1050.4, 1090.4, 1129.6, 1180.8, 1231.2, 1280.8, 1328.8, 1376, 1422.4, 1468, 1512.8, 1556.8, 1600];
 const NORMALES = new Set(["160101", "160201", "801101"]), ULTIMES = new Set(["160103", "160203", "801103"]), CHOEURS = new Set(["160128", "160132", "801128", "801132"]);
 
 /** `J` : ce que battle.js prête. Rend les crochets posés dans le moteur ; ils ne servent que si `s.fin` existe (un de ces trois persos est dans l'équipe). */
 export function brancherBeta(J) {
-  const { KITS, unit, fwd, changerVit, energieUlt, gainFixe, mom, tribbieFua, TOUT, cibleAlea, cibleSoutien, implanter, effetRupture, baseRupt, encRupture, protege, robProtegee, estBoss, nbFaiblesses, fxStat, E, T } = J;
+  const { KITS, unit, fwd, changerVit, energieUlt, gainFixe, mom, tribbieFua, TOUT, cibleAlea, cibleSoutien, implanter, effetRupture, baseRupt, nivA, encRupture, protege, robProtegee, estBoss, nbFaiblesses, fxStat, E, T } = J;
   const ELEMS = ["phys", "fire", "ice", "light", "wind", "quantum", "imag"];
   const comp = (u, id) => {
     const l = VALEURS[u.name].comp[id];
@@ -31,6 +35,7 @@ export function brancherBeta(J) {
   const meneur = (s) => s.get("luminescence") || s.get("mcfinalite");
   const mene = (s, u) => !!u && meneur(s) === u;
   const second = (s, u) => { const a = apa(s); return !!a && !!a.second && (u.name === a.second || (u === a && E(a, 6))); };
+  const baseContre = (u) => BASE_CONTRE[Math.min(80, Math.max(1, nivA(u))) - 1];
   const tous = (m, tg) => TOUT(tg).map(([c, , r]) => [c, m, r]);
 
   /** État de la Finalité : « rupt », « temps » ou null. */
@@ -163,7 +168,7 @@ export function brancherBeta(J) {
     const crit6 = x.o.tbSuivi && x.crit > 1 && E(t, 6) && nbFaiblesses(s, e) >= 3 ? (x.crit + eido(t, 6)[0]) / x.crit : 1;
     if (x.o.contra) {
       const l = lum(s), prot = protegee(s, e);
-      let d = baseRupt(u) * ((x.o.contra * x.brkEff) / 10) * (1 + effetRupture(s, u)) * x.m * x.crit * crit6 * c.commun * contre(s, e, u, c.vu, true);
+      let d = baseContre(u) * ((x.o.contra * x.brkEff) / 10) * (1 + effetRupture(s, u)) * x.m * x.crit * crit6 * c.commun * contre(s, e, u, c.vu, true);
       if (prot && l && T(l, 2)) d *= trace(l, 2)[0];
       if (t && t.cone5 && etat(s, t) === "rupt" && (u === t || u === l)) d *= 1 + t.cone5[1] + (x.o.conjointe ? t.cone5[3] : 0);
       if (u === l && f.on && E(l, 6)) d *= 1 + eido(l, 6)[1];
@@ -176,13 +181,13 @@ export function brancherBeta(J) {
     const temps = x.o.contretemps || etat(s, u) === "temps" || (a && a.second === u.name && etat(s, a) === "temps");
     return c.d * ((temps ? contre(s, e, u, c.vu, false) : 1) * crit6 - 1);
   }
-  /** Rupture et rupture extrême pendant le Chœur de Luciole : ce sont des contre-ruptures, qui peuvent être critiques. */
-  function rupture(s, u) {
+  /** Rupture et rupture extrême pendant le Chœur de Luciole : ce sont des contre-ruptures, qui peuvent être critiques. Remplace la base de Rupture et le multiplicateur d'élément `elem`. */
+  function rupture(s, u, elem) {
     const l = lum(s);
     if (!s.fin.on || !l || !u) return 1;
     s.fin.aube = true;
     const b = bonus(s, u, u, "rupture", {});
-    return contre(s, null, u, 1, true) * (s.rand() < (u.cr || 0) + b.cr ? 1 + (u.cd || 0) + b.cd : 1);
+    return (baseContre(u) / (baseRupt(u) * elem)) * contre(s, null, u, 1, true) * (s.rand() < (u.cr || 0) + b.cr ? 1 + (u.cd || 0) + b.cd : 1);
   }
   /** Effet de Rupture en plus. */
   function be(s, u) {
