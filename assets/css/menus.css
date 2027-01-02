@@ -215,6 +215,27 @@ html, body { height: 100%; overflow: hidden; }
 .lay.pc .acc.gr { height:calc(var(--ht) + 400px) }
 .lay.pc .car button { height:250px;font-size:18px }
 .lay.pc .ho .go { width:360px }
+/* Accueil de Combats sur PC : remplit l'écran quelle que soit sa taille (--u : taille du texte) */
+.n .tdb { --u:clamp(13px,.82cqw,24px);font-size:var(--u);display:grid;gap:calc(var(--u)*.8);grid-template-columns:7fr 5fr;grid-template-rows:1.75fr 1fr;height:calc(100cqh - var(--ht) - 2*var(--py));min-height:calc(var(--u)*46);margin:0 calc(28px - var(--px)) }
+.n .tdb :is(.her,.aum button,section) { position:relative;overflow:hidden;border-radius:14px;text-align:left;background:var(--pan) }
+.n .tdb .her,.n .tdb .aum button { background:linear-gradient(100deg,var(--pan) 30%,color-mix(in srgb,#7d3f86 60%,var(--pan))) }
+.n .tdb :is(.her,.aum)>img,.n .tdb .aum img { position:absolute;right:0;top:0;height:100%;object-fit:cover;object-position:50% var(--fy,4%);transition:scale .4s cubic-bezier(.2,.7,.2,1) }
+.n .tdb .her>img { width:68%;-webkit-mask:linear-gradient(90deg,#0000,#000 38%);mask:linear-gradient(90deg,#0000,#000 38%) }
+.n .tdb .aum img { width:42%;-webkit-mask:linear-gradient(90deg,#0000,#000 35%);mask:linear-gradient(90deg,#0000,#000 35%) }
+.n .tdb .inf { position:absolute;display:grid;gap:.4em } .n .tdb .inf b { font-weight:800;line-height:1.08;letter-spacing:-.02em }
+.n .tdb .her .inf { inset:auto 44% 0 0;padding:calc(var(--u)*2.2);gap:.7em;justify-items:start } .n .tdb .her .inf>b { font-size:3.1em } .n .tdb .her .inf>small { color:var(--or);font-weight:700;font-size:1.05em } .n .tdb .her .inf>span { font-size:1.15em }
+.n .tdb .lgs { display:grid;width:18em;max-width:100%;margin-bottom:.5em } .n .tdb .lgs>span { display:flex;justify-content:space-between;padding:.35em 0;border-bottom:1px solid var(--lig);color:var(--dim) } .n .tdb .lgs .mq { color:var(--ink);font-weight:700 }
+.n .tdb .e3 { font-style:normal;letter-spacing:.06em } .n .tdb .e3 u { text-decoration:none;color:var(--bor) } .n .tdb .e3 .on { color:var(--or) }
+.lay.pc .n .tdb .go { width:auto;display:grid;place-items:center;padding:0 1.7em;font-size:1.15em;min-height:2.9em }
+.n .tdb .aum { display:grid;gap:inherit } .n .tdb .aum .inf { inset:0 40% 0 0;padding:0 calc(var(--u)*1.5);align-content:center } .n .tdb .aum b { font-size:1.55em } .n .tdb .aum small { color:var(--dim) }
+.n .tdb .aum .inf { width:60%;right:auto } .n .tdb .bil { display:flex;gap:1em } .n .tdb .bil em { font-style:normal;font-weight:700;color:var(--or);margin:0;padding:0;background:none } .n .tdb .bil span { color:var(--dim) } .n .tdb .jau { height:4px;border-radius:4px;background:var(--lig);overflow:hidden } .n .tdb .jau i { display:block;height:100%;background:var(--or) }
+.n .tdb section { display:flex;flex-direction:column;gap:.7em;padding:calc(var(--u)*1.1) calc(var(--u)*1.3) } .n .tdb h3 { font-size:1.25em }
+.n .tdb .bna>div { flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:calc(var(--u)*.6) } .n .tdb .bna button { position:relative;isolation:isolate;overflow:hidden;border-radius:10px;text-align:left;background:var(--cas) }
+.n .tdb .bna button::after { content:"";position:absolute;inset:40% 0 0;z-index:0;background:linear-gradient(#0000,color-mix(in srgb,var(--nui) 92%,transparent) 76%) } .n .tdb .bna .inf { z-index:1;inset:auto .9em .7em;gap:0;color:#fff } .n .tdb .bna b { font-size:1.1em;letter-spacing:0 }
+.n .tdb .vg img { --vh:190cqh;position:absolute;transition:scale .4s cubic-bezier(.2,.7,.2,1) } .n .tdb button:is(:hover,:focus-visible) img { scale:1.04 }
+.n .tdb ol { list-style:none;margin:0;padding:0;flex:1;display:grid;align-content:space-between } .n .tdb li { display:grid;grid-template-columns:5.5em 1fr auto;gap:0 .6em;align-items:baseline } .n .tdb time { font-weight:800;color:var(--or) } .n .tdb li :is(span,small) { color:var(--dim) } .n .tdb li b { color:var(--ink) }
+.n .tdb section.dat:nth-child(3) { grid-column:1/-1 }
+@media (prefers-reduced-motion:reduce) { .n .tdb img { transition:none } }
 .n .inv { border:2px dashed var(--lig);border-radius:12px;min-height:300px;display:grid;place-content:center;text-align:center;gap:14px;padding:20px;color:var(--dim) }
 @container (max-height:700px) {
   .lay { --py:10px } .lay #ec { gap:7px }

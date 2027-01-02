@@ -3,8 +3,9 @@
  * recherche des équipes et résultat. Repris de la maquette « Menus de Layrical ».
  * Écrans : home (accueil), avant (étages), etage, rech (recherche en cours), res (équipes).
  */
-import { t, EN, dictionnaire } from "../core/langue.js";
-import { charger } from "./base.js";
+import { t, EN, LOCALE, dictionnaire } from "../core/langue.js";
+import { charger, nomPerso } from "./base.js";
+import { styleVisage } from "./cadrages.js";
 import { urlJeu, urlMonstre, urlPerso, urlCone, urlSet, idSet, idPerso, ordreJeu } from "./images.js";
 import { A, el, esc, te, nb, pct, par, img, badgeBeta, limiteBeta, bouge, suite, MONTE, SAUTE, RM, pilules, pose, morph, anim, ouvre, ferme, dit, peindre, surClic, surRetour } from "./coque.js";
 import { animer, eclat } from "./effets.js";
@@ -363,7 +364,34 @@ function principal() {
   return `${limiteBeta(S.saison, "saison")}${r && r.fixes ? `<p class="q">${autour(r.fixes)}</p>` : ""}<button class="go" data-go>${V.e === "res" && trouve() ? t("Relancer la recherche") : t("Trouver mon équipe")}</button>`;
 }
 
+/** Boss en grand : l'image de assets/img/ennemis_hd, sinon celle de la liste. `HAUT` : hauteur à montrer quand la tête n'est pas en haut. */
+const HAUT = { 4014010: "65%", 5035010: "35%" };
+function grandEnnemi(e) {
+  const src = imgEnnemi(e), id = (/\d{7}/.exec(src) || [])[0];
+  return src ? `<img src="${esc(src.replace("/ennemis/", "/ennemis_hd/"))}" onerror="this.onerror=null;this.src='${esc(src)}'" alt=""${HAUT[id] ? ` style="--fy:${HAUT[id]}"` : ""}>` : "";
+}
+const et3 = (n) => `<i class="e3" role="img" aria-label="${t(mots(n, "étoile"))}">${[1, 2, 3].map((i) => `<u${i <= n ? ' class="on"' : ""}>★</u>`).join("")}</i>`;
+/** Accueil de Combats sur PC : le mode à finir en grand, les trois autres, les bannières et les prochaines dates. */
+function tableau() {
+  const now = Date.now(), jour = (d, month) => new Date(d).toLocaleDateString(LOCALE, { day: "numeric", month });
+  const modes0 = Object.keys(NOMS).map((k) => {
+    const s = saisonDe(k), l = etagesDe(k, s), x = l.map((n) => etoiles(k, s, n)), a = x.reduce((n, y) => n + Math.min(3, y ? y.n : 0), 0);
+    return { k, s, nom: te(NOMS[k]), e: teteDe(moitiesDe(k, s, l[l.length - 1], "normal")[0].moitie), etages: l.map((n, i) => ({ n, x: Math.min(3, x[i] ? x[i].n : 0) })), a, max: l.length * 3, su: x.some(Boolean), fin: s.dates ? +serveur(s.dates.fin) : 9e15 };
+  });
+  const manque = (i) => (i.su ? i.max - i.a : 0), etat = (i) => (!i.su ? "" : manque(i) ? `<em>${t(`${mots(manque(i), "étoile")} à prendre`)}</em>` : `<span>${t("Terminé")}</span>`);
+  // Le plus d'étoiles à prendre d'abord, puis la saison qui finit le plus tôt.
+  const [h, ...autres] = modes0.slice().sort((a, b) => manque(b) - manque(a) || a.fin - b.fin), rate = h.etages.filter((y) => y.x < 3), vise = (manque(h) ? rate : h.etages).slice(-1)[0].n;
+  const lignes = h.su ? (h.etages.length > 4 && rate.length ? rate : h.etages).slice(-4) : [];
+  const nomB = (b) => te(D.persos[b.id] ? nomPerso(D.persos[b.id]) : b.nom || b.id), arrive = (b) => Date.parse(b.debut) > now;
+  const ban = D.bannieres.filter((b) => b.fin && Date.parse(b.fin) > now).sort((a, b) => arrive(a) - arrive(b) || Date.parse(a.fin) - Date.parse(b.fin)).slice(0, 4);
+  const dates = [...modes0.filter((i) => i.fin < 9e15 && i.fin > now).map((i) => [i.fin, t("Fin de saison :"), i.nom]), ...ban.map((b) => (arrive(b) ? [Date.parse(b.debut), t("Arrivée :"), nomB(b)] : [Date.parse(b.fin), t("Dernier jour :"), nomB(b)]))].sort((a, b) => a[0] - b[0]).slice(0, 5);
+  return `<div class="tdb"><button class="her" data-m="${h.k}" data-ze="${esc(vise.id)}">${grandEnnemi(h.e)}<span class="inf"><small>${t(manque(h) ? "À finir en premier" : h.su ? "Toutes tes étoiles sont prises" : "Trouve ta meilleure équipe")}</small><b>${h.nom}</b><span>${manque(h) ? `${t(`Il te manque ${mots(manque(h), "étoile")}`)}. ` : h.su ? "" : `${t("Lie HoYoLAB pour voir tes étoiles")}. `}${reste(h.s)}</span>${lignes.length ? `<span class="lgs">${lignes.map((y) => `<span${y.x < 3 ? ' class="mq"' : ""}>${esc(nomEtage(h.k, h.s, y.n))}${et3(y.x)}</span>`).join("")}</span>` : ""}<strong class="go">${t("Trouver mon équipe")}</strong></span></button>
+<div class="aum">${autres.map((i) => `<button data-m="${i.k}">${grandEnnemi(i.e)}<span class="inf"><b>${i.nom}</b><small>${reste(i.s)}</small>${i.su ? `<span class="bil"><strong>${i.a}/${i.max} ★</strong>${etat(i)}</span><span class="jau"><i style="width:${(i.a / i.max) * 100}%"></i></span>` : ""}</span></button>`).join("")}</div>
+${ban.length ? `<section class="bna"><h3>${t("Bannières")}</h3><div class="arc">${ban.map((b) => `<button data-na="pulls"><span class="vg" style="${styleVisage(b.id)}">${img(urlJeu(`image/character_portrait_hd/${b.id}.png`))}</span><span class="inf"><b>${nomB(b)}</b><small>${arrive(b) ? t("À partir du") : t("Jusqu'au")} ${jour(arrive(b) ? b.debut : b.fin, "long")}</small></span></button>`).join("")}</div></section>` : ""}
+<section class="dat"><h3>${t("Dates à retenir")}</h3><ol>${dates.map(([d, quoi, qui]) => { const j = Math.floor((d - now) / 864e5); return `<li><time>${jour(d, "short")}</time><span>${quoi} <b>${qui}</b></span><small>${j < 1 ? t("Dernier jour") : t(`Dans ${mots(j, "jour")}`)}</small></li>`; }).join("")}</ol></section></div>`;
+}
 function accueil() {
+  if (A.pc && !vide()) return { html: tableau(), pied: "" };
   const n = vide();
   const cartes = () => `<b>${t("Choisis un mode")}</b><div class="car">${Object.keys(NOMS).map((k) => {
     const s = saisonDe(k), l = etagesDe(k, s), der = l[l.length - 1], e = teteDe(moitiesDe(k, s, der, "normal")[0].moitie), b = bilanSaison(k, s);
@@ -681,7 +709,7 @@ const F = { cyc: expliqueCycle, chg: tousChangements, sta: () => stats(), cal: c
 
 /* ---------------------------------- clics ---------------------------------- */
 
-const situer = () => { ctx.dernierMode = V.m; ctx.situer(V.e === "home" ? "accueil" : `mode-${V.m}`); };
+const situer = () => ctx.situer(V.e === "home" ? "accueil" : `mode-${V.m}`);
 function allerMode(m) {
   if (!D) { ctx.aller(`mode-${m}`); return; } // accueil affiché avant la fin des lectures
   V.m = m; V.d = "normal"; V.e = "avant"; V.n = (V.etages || {})[m] || null;
@@ -718,7 +746,7 @@ surClic((b, d) => {
   else if (d.eti) { const i = d.ei.indexOf(","); etiquette(d.eti, +d.ei.slice(0, i), d.ei.slice(i + 1)); }
   else if (d.p) { const i = d.p.indexOf(","); fiche(+d.p.slice(0, i), d.p.slice(i + 1)); }
   else if (d.pf) { ferme(); ctx.ouvrirPerso(d.pf); }
-  else if (d.m) allerMode(d.m);
+  else if (d.m) { allerMode(d.m); if (d.ze && D) { ouvrirEtage(d.ze); vue(); } }
   else if (d.me) { V.mem = +d.me; V.n = null; placer(); vue(); }
   else if ("ho" in d) allerMode(V.m);
   else if ("ex" in d) donnees().then(exemple, () => dit(t("Impossible de charger les données. Vérifie ta connexion.")));
@@ -801,8 +829,8 @@ function exemple() {
 /* ---------------------------------- entrée ---------------------------------- */
 
 async function donnees() {
-  const [chaos, fiction, ombre, arbitrage, ennemisD, decors, persos] = await Promise.all([...Object.values(FICHIERS).map((f) => charger(`data/modes/${f}`)), charger("data/modes/ennemis.json"), charger("data/decors.json"), charger("data/reference/persos.json")]);
-  D = { chaos, fiction, ombre, arbitrage, ennemis: ennemisD, decors, persos: persos.persos || {} };
+  const [chaos, fiction, ombre, arbitrage, ennemisD, decors, persos, bannieres] = await Promise.all([...Object.values(FICHIERS).map((f) => charger(`data/modes/${f}`)), charger("data/modes/ennemis.json"), charger("data/decors.json"), charger("data/reference/persos.json"), charger("data/bannieres.json").catch(() => ({ liste: [] }))]);
+  D = { chaos, fiction, ombre, arbitrage, ennemis: ennemisD, decors, persos: persos.persos || {}, bannieres: bannieres.liste };
 }
 /** Affiche l'accueil (`mode` vide) ou l'écran d'un mode. */
 export async function rendreCombats(c, mode, doux = false) {
