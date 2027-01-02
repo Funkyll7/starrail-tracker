@@ -28,7 +28,7 @@ export const BUFFS = ["force", "innervation", "momentum"];
  */
 export function vivier(personnages, exclus = [], { voies = false } = {}) {
   const l = Object.values(personnages)
-    .filter((p) => !p.supprime && !p.beta && niveauSim(p) && aDesStats(p) && !exclus.includes(p.id))
+    .filter((p) => !p.supprime && niveauSim(p) && aDesStats(p) && !exclus.includes(p.id))
     .map((p) => p.id)
     .sort();
   if (voies) return l;

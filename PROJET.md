@@ -3438,6 +3438,12 @@ Sons validés par Funkyll le 2027-01-01 sur une page d'écoute. 31 vrais enregis
 - Pulls : le fichier de 720 pixels, affiché à 648, était réduit deux fois et flou au survol. `petite()` garde une marge de 1,25 pour les grandes illustrations et une largeur de 1080 est ajoutée.
 - Bêta : sections « Boss » et « Ennemis », même rang que le filtre de la page Ennemis.
 
+### 1.271.0 : chercher autour de ses personnages, inclure la bêta (02/01/2027, accord de Funkyll)
+- « Choisir mes équipes » devient « Choisir mes personnages » : dès un personnage placé, « Trouver les autres » lance la recherche avec lui dans cette équipe (`fixes`, un tableau par équipe, de `combats.js` à `explorer`). Toutes les équipes jouées le contiennent ; les équipes de départ sont remaniées autour de lui. Grille pleine : 100 combats, comme avant.
+- Les personnages choisis à la suite restent dans l'équipe touchée (place ou nom de l'équipe) ; l'autre équipe seulement quand elle est pleine.
+- Réglages de la recherche : « Inclure la bêta 5.0 », désactivé par défaut, gardé avec le scénario (`srt.scenario-eidolons`). `vivier` n'écarte plus la bêta : elle n'y entre que si `chercher` la prête. Son équipement prêté n'est jamais changé, et un résultat avec elle ne devient pas un record.
+- Moteur de combat inchangé ; sans personnage imposé ni bêta, la recherche joue exactement les mêmes équipes.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
