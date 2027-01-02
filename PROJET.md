@@ -3447,6 +3447,11 @@ Sons validés par Funkyll le 2027-01-01 sur une page d'écoute. 31 vrais enregis
 ### 1.271.1 : décors des bannières de la tier list (02/01/2027, demande de Funkyll, rendu validé)
 - Ordinateur : le numéro 1 est montré dans son affiche officielle (`assets/img/affiches`), plus large que le bandeau et glissée sur son visage. Point du visage de chaque affiche dans `cadrages.js` (`visageAffiche`). Sans affiche (Natasha, Pionniers Destruction, Préservation, Harmonie) : l'illustration détourée, comme avant. Calcul de la tier list inchangé.
 
+### 1.272.0 : accueil de Combats sur ordinateur (02/01/2027, version A choisie par Funkyll)
+- `tableau` (`combats.js`) : en grand, le mode avec le plus d'étoiles à prendre, puis la saison qui finit le plus tôt ; son bouton ouvre l'étage manqué. À côté : les trois autres modes, les bannières datées (`data/bannieres.json`) et les cinq prochaines dates. Sans étoiles importées : la saison qui finit le plus tôt.
+- Boss en grand : `assets/img/ennemis_hd` (static.nanoka.cc, saisons en cours et suivantes) ; absent, l'image habituelle. `HAUT` : hauteur à montrer quand la tête n'est pas en haut de l'image.
+- Téléphone et nouveau visiteur : inchangés. La vraie page d'accueil du site reste à choisir (3 versions à proposer).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
