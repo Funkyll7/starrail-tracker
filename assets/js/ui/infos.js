@@ -50,13 +50,13 @@ const TYPES = { ennemis: ["Boss", "Élite", "Sbires"], reliques: ["Caverne", "Or
 const DECOR = (x) => `assets/img/decors/${x}.webp`;
 /** Images de chaque rubrique : le panneau de l'accueil, puis le bandeau de sa page. */
 const ART = {
-  beta: () => [(betas("persos")[0] || betas("ennemis")[0] || { src: DECOR("Arbitrage_12") }).src],
-  ennemis: () => [DECOR("Arbitrage_12")],
+  beta: () => { const p = betas("persos")[0]; return [p ? urlJeu(`image/character_portrait_hd/${p.id}.png`) : DECOR("Infos_ennemis")]; },
+  ennemis: () => [DECOR("Infos_ennemis")],
   persos: () => [urlJeu("image/character_portrait_hd/1408.png")],
-  cones: () => [urlCone("23044", "portrait")],
+  cones: () => [DECOR("Infos_cones")],
   reliques: () => [DECOR("AbyssSenceBgl_Red_13"), urlSet("301"), urlSet("124"), urlSet("306")],
   regles: () => [DECOR("AbyssAlternationBgNew"), DECOR("ChallengeBossQuestHourglass1")],
-  donjons: () => [DECOR("AbyssSenceBgl_Red_06")],
+  donjons: () => [DECOR("Infos_donjons")],
 };
 const fond = (k) => `<span class="fo fo-${k === "beta" ? "persos" : k}" aria-hidden="true">${ART[k]().map((x) => img(x)).join("")}</span>`;
 const OUTILS = [["pulls", "Pulls", "1513"], ["tierlist", "Tier list", "1506"], ["classement", "Classement", "1407"]];
@@ -86,7 +86,8 @@ const donjons = () => {
   const ty = V.don || typesDonjon()[0], l = J.don.map((d, i) => [d, i]).filter(([d]) => (V.q ? va({ nom: d.nom || "" }) || (d.ennemisResume || []).some((n) => va({ nom: n })) : d.type === ty));
   return l.length ? `<div class="djn">${l.map(([d, i]) => `<button data-id="${i}"><span class="fig">${figures(d).map((e) => img(urlMonstre(e.icone), "", "", true)).join("")}</span><span><b>${te(d.nom || String(d.id))}</b><small>${(d.ennemisResume || []).map(te).join(", ")}</small></span></button>`).join("")}</div>` : `<p class="vid0">${t("Rien ne correspond.")}</p>`;
 };
-const beta = () => BETAS.map((k) => [k, betas(k).filter(va)]).filter(([, l]) => l.length).map(([k, l]) => `<section data-de="${k}"><h3>${t(k === "reliques" ? "Reliques et ornements" : SECT.find(([y]) => y === k)[1])}</h3>${k === "reliques" ? `<div class="rlq">${l.map(ensemble).join("")}</div>` : galerie(k, l)}</section>`).join("") || `<p class="vid0">${t("Rien ne correspond.")}</p>`;
+/** La bêta par type ; les boss à part des autres ennemis, selon le même rang que le filtre de la page Ennemis. */
+const beta = () => BETAS.flatMap((k) => { const l = betas(k).filter(va), b = (x) => x.rang === "Boss"; return k === "ennemis" ? [[k, "Boss", l.filter(b)], [k, "Ennemis", l.filter((x) => !b(x))]] : [[k, k === "reliques" ? "Reliques et ornements" : SECT.find(([y]) => y === k)[1], l]]; }).filter(([, , l]) => l.length).map(([k, n, l]) => `<section data-de="${k}"><h3>${t(n)}</h3>${k === "reliques" ? `<div class="rlq">${l.map(ensemble).join("")}</div>` : galerie(k, l)}</section>`).join("") || `<p class="vid0">${t("Rien ne correspond.")}</p>`;
 const contenu = () => (V.s === "beta" ? beta() : V.s === "regles" ? regles() : V.s === "donjons" ? donjons() : grille());
 const filtres = () => {
   const ty = TYPES[V.s], puce = (a, k, on) => `<button ${a}="${esc(k)}" aria-pressed="${on}">${te(k)}</button>`;
