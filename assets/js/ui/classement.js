@@ -162,10 +162,13 @@ function barres(l) {
   const [a, b] = paire(l);
   return `<div class="brr">${lesCles([a, b]).map((k) => { const M = Math.max(a.stats[k] || 0, b ? b.stats[k] || 0 : 0) * 1.04, d = b ? (a.stats[k] || 0) - (b.stats[k] || 0) : 0, r = (x, c) => `<span>${qui(x)}</span><i class="${c}" style="--v:${x.stats[k] / M * 100}%"></i><b>${val(k, x.stats[k])}</b>`; return `<div><h5>${nomCle(k)}${b ? `<em class="${d < 0 ? "moins" : "plus"}">${signe(k, d)}</em>` : ""}</h5>${r(a, "a")}${b ? r(b, "b") : ""}</div>`; }).join("")}</div>`;
 }
-/** B : la course, chaque joueur posé à sa note, et le repère du guide. */
-function course(l) {
-  const H = Math.max(1.1, l[0].note * 1.03), B = Math.min(0.7, l[l.length - 1].note - 0.1), X = (n) => (n - B) / (H - B) * 100, moi = l.find((x) => x.moi);
-  return `<div class="crs"><i class="pis"><i style="--v:${X((moi || l[0]).note)}%"></i></i><span class="gd" style="--x:${X(1)}%">Build du guide<b>${note100(1)}</b></span>${l.slice(0, 8).map((x) => `<span class="jr${x.moi ? " moi" : ""}" style="--x:${X(x.note)}%">${visage(x.photo, x.pseudo)}<b>${note100(x.note)}</b></span>`).join("")}</div>`;
+/** La course : chaque joueur posé à sa note, le repère du guide, et moi qui avance du début de la piste jusqu'à ma note (style : .crs). */
+let couru = "";
+function course(l, cle) {
+  const H = Math.max(1.1, l[0].note * 1.03), B = Math.min(0.7, Math.floor((l[Math.min(l.length, 8) - 1].note - 0.1) * 10) / 10), X = (n) => Math.max(0, (n - B) / (H - B) * 100), moi = l.find((x) => x.moi), n = (v) => Math.round(v * 100);
+  const va = moi && cle !== couru;
+  couru = cle;
+  return `<div class="crs${va ? " va1" : ""}" style="--fin:${X((moi || l[0]).note)}%;--d:${n(B)};--n1:${n((moi || l[0]).note)}"><i class="pis"><i></i></i><span class="db">${note100(B)}</span><span class="gd" style="--x:${X(1)}%">Build du guide<b>${note100(1)}</b></span>${l.slice(0, 8).filter((x) => !x.moi).map((x) => `<span class="jr" style="--x:${X(x.note)}%">${visage(x.photo, x.pseudo)}<b>${note100(x.note)}</b></span>`).join("")}${moi ? `<span class="jr moi">${visage(moi.photo, moi.pseudo)}<b data-u="${pct("")}"><span class="vh">${note100(moi.note)}</span></b></span>` : ""}</div>`;
 }
 /** C : ce qui manque, en clair. */
 function manque(l) {
@@ -177,11 +180,11 @@ function scene() {
   const k = choisi(), p = D.P[k], v = visageAffiche(p.id), l = L && L.listes[`${k} ${V.cat}`], m = place(k), x = tete(k);
   const fo = v ? `<span class="fo aff" style="--vx:${v[0]};--vy:${v[1]}" aria-hidden="true">${img(`assets/img/affiches/${p.id}.webp`)}</span>` : `<span class="fo" aria-hidden="true">${img(urlJeu(`image/character_portrait_hd/${p.id}.png`))}</span>`;
   const pod = l ? podium(l).replace(/<table.*<\/table>|<span class="cls">.*/s, "") : "", n = l && l.length;
-  const corps = !l ? `<p class="att">${t("Chargement…")}</p>` : !n ? pod : VAR === "b" ? `${course(l)}${pod}${barres(l)}` : VAR === "c" ? `<div class="sce" style="--im:url('${new URL(urlJeu(`image/character_portrait_hd/${p.id}.png`), document.baseURI)}');${styleVisage(p.id)}">${pod}</div>${manque(l)}` : `${pod}${tableau(l)}`;
+  const corps = !l ? `<p class="att">${t("Chargement…")}</p>` : !n ? pod : VAR === "d" ? `${course(l, `${k} ${V.cat}`)}${pod}${tableau(l)}` : VAR === "b" ? `${course(l, "")}${pod}${barres(l)}` : VAR === "c" ? `<div class="sce" style="--im:url('${new URL(urlJeu(`image/character_portrait_hd/${p.id}.png`), document.baseURI)}');${styleVisage(p.id)}">${pod}</div>${manque(l)}` : `${pod}${tableau(l)}`;
   return `<header>${VAR === "c" ? "" : fo}<div><h2>${img(urlElement(ELEM_JEU[p.element]), "", "elt")}${nom(k)}</h2><p>${phrase2(k, l)}</p></div>${m ? `<div class="mano"><small>Ta note</small><b>${note100(maNote(k))}</b><small>100 % = build du guide</small></div>` : ""}</header>${cats()}<p class="q">${REGX[V.cat]}</p>
 <div class="podi">${corps}</div>${n > 3 ? `<ol class="cll" start="4">${l.slice(3).map(ligne).join("")}</ol>` : ""}${m || !mien(k) ? "" : `<div class="mien">${maPlace(k)}</div>`}`;
 }
-const page2 = () => `<div class="arc p2 v${VAR}" style="--el:${TEINTE[D.P[choisi()].element] || "#fff"}"><aside><h1>Classement</h1>${cherche()}<div id="kfl">${rail()}</div></aside><section>${scene()}</section></div>`;
+const page2 = () => `<div class="arc p2 v${VAR === "d" ? "a vb vd" : VAR}" style="--el:${TEINTE[D.P[choisi()].element] || "#fff"}"><aside><h1>Classement</h1>${cherche()}<div id="kfl">${rail()}</div></aside><section>${scene()}</section></div>`;
 
 /* 3. Les joueurs, puis mes duels */
 function joueurs() {
@@ -255,6 +258,9 @@ function rendre(doux) {
   peindre({ html: k ? fiche(k) : accueil(), doux });
   if (!k && de === "fiche") E.scrollTop = V.y || 0; // retour à la liste, au même endroit
   pilules(el("ec"));
+  // La course attend d'être à l'écran : sur téléphone, elle est plus bas que le premier écran.
+  const C1 = el("ec").querySelector(".va1");
+  if (C1) new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { C1.classList.add("vu"); o.disconnect(); } }, { threshold: 1 }).observe(C1);
   const lu = k || (MODELE === "2" && L && L.premiers ? choisi() : "");
   if (connecte()) lire(lu ? `${lu} ${V.cat}` : null);
 }
