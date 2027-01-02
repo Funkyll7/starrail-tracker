@@ -1,10 +1,19 @@
 {
-  "version": "1.272.1",
+  "version": "1.273.0",
   "date": "2027-01-02",
   "notes": [
-    "L'onglet Combats ouvre toujours sa page d'accueil, au lieu du dernier mode regardé."
+    "Classement : nouvelle page. Tes personnages sont à gauche ; à droite, le podium du personnage choisi devant son illustration, et tes statistiques comparées à celles du joueur à rattraper.",
+    "Classement : ta photo avance sur une barre jusqu'à ta note, et une phrase dit ta place et les points qu'il te manque. Les catégories ont un nom clair."
   ],
   "historique": [
+    {
+      "version": "1.273.0",
+      "date": "2027-01-02",
+      "notes": [
+        "Classement : nouvelle page. Tes personnages sont à gauche ; à droite, le podium du personnage choisi devant son illustration, et tes statistiques comparées à celles du joueur à rattraper.",
+        "Classement : ta photo avance sur une barre jusqu'à ta note, et une phrase dit ta place et les points qu'il te manque. Les catégories ont un nom clair."
+      ]
+    },
     {
       "version": "1.272.1",
       "date": "2027-01-02",
