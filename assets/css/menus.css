@@ -485,6 +485,9 @@ html, body { height: 100%; overflow: hidden; }
 .n .sup5 .on { background:var(--or);color:var(--sor) }
 .n .sup5 [aria-pressed=true] { box-shadow:0 0 0 1px var(--nui),0 0 0 3px #fff }
 .n .det small.k:has(b) { display:flex;flex-wrap:wrap;gap:3px 8px;margin-bottom:4px } .n .det small.k b { padding:0 7px;border-radius:5px;background:var(--cas);color:var(--ink) }
+/* Cône : en doré ce qui dépend de la superposition ; en vert l'aperçu d'une autre, après la valeur actuelle barrée. */
+.n .vsu { color:var(--or);font-weight:700;white-space:nowrap } .n s.vsu { color:var(--dim);font-weight:400 } .n .ape, .n .det small.k:has(b) b { color:#8fd6a0 }
+#dlg .vsu { color:#9c3d12 } .lay.pc #dlg .vsu { color:var(--or) }
 .n .aut { flex:none }
 .n .aut>p { font-size:14px;color:var(--dim);margin-bottom:5px }
 .n .aut>div { display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px }

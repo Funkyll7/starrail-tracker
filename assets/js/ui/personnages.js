@@ -9,7 +9,7 @@ import { h, toast } from "../core/dom.js";
 import { charger } from "./base.js";
 import { urlJeu, urlVoie, urlPerso, urlElement, urlCone, urlSet, idPerso, idSet, idCone, ordreJeu } from "./images.js";
 import { ELEMENTS, genre, libelleMineure } from "./commun.js";
-import { A, el, esc, te, nb, pct, par, img, badgeBeta, limiteBeta, bouge, suite, REB, RES, MONTE, SAUTE, pileF, fondu, ouvre, ferme, dit, tait, peindre, surClic, surRetour, surGlisse } from "./coque.js";
+import { A, el, esc, te, nb, pct, par, parCone, img, badgeBeta, limiteBeta, bouge, suite, REB, RES, MONTE, SAUTE, pileF, fondu, ouvre, ferme, dit, tait, peindre, surClic, surRetour, surGlisse } from "./coque.js";
 import { editerPerso, chargerDonneesJeu, kitDe, regleTraces } from "./persos.js";
 import { couvertureDe, poserStats } from "./scenario.js";
 import { blocRevue, chargerFichePerso } from "./revue.js";
@@ -155,7 +155,7 @@ ${aDesStats(p) || Number.isFinite(s.atk) ? `<div class="sts">${K.map((k) => `<di
 <div class="opt ${notable(p) ? "tr3" : ""}">${notable(p) ? `<button data-no>${t("Note du build")}${note ? `<small class="lno">${insigne(note.rang, note.rang)}${note.vieux ? ` ${t("à refaire")}` : ""}</small>` : ""}</button>` : ""}<button data-gu>${t("Builds")}${choisi ? `<small>${t("Simulé :")} ${te(nomBuild(p, choisi))}</small>` : ""}</button><button data-rs>${t("Réglages")}</button></div>${limiteBeta(p, "perso")}`;
 };
 /** Effet du cône porté, à sa superposition ou à celle regardée (V.sup, simple aperçu : rien n'est enregistré). */
-const effetCone = (q, c) => { const a = q.s || 1, k = V.sup || a; return `<small class="k">${t(`Effet, superposition ${k}`)}${k === a ? "" : `<b>${t(`Aperçu : ton cône est S${a}`)}</b>`}</small><h3>${te(c.passif)}</h3>${par((c.textes || [])[k - 1] || (c.textes || [])[0])}`; };
+const effetCone = (q, c) => { const a = q.s || 1, k = V.sup || a; return `<small class="k">${t(`Effet, superposition ${k}`)}${k === a ? "" : `<b>${t(`Aperçu : ton cône est S${a}`)}</b>`}</small><h3>${te(c.passif)}</h3>${parCone(c.textes || [], k, a)}`; };
 const oCone = (p) => {
   const q = p.cone, c = coneDe(q), autres = mesCones().filter((x) => x.voie === p.voie && !(q && x.gid === (q.idJeu || idCone(q.nom)))).sort((a, b) => b.r - a.r || b.s - a.s), b = c && c.base80;
   return `${q ? `<div class="con">${img(urlCone(q.idJeu || q.nom, "portrait"))}<div><h3>${te(c ? c.nom : q.nom)}</h3><p>${etoiles(c ? Number(c.rarete) : 0)}<br>${t(`Niveau ${q.niveau || 80}`)}</p>${b ? `<p>${t("PV")} ${nb(Math.round(b.hp))}, ${t("ATQ")} ${nb(Math.round(b.atk))}, ${t("DÉF")} ${nb(Math.round(b.def))}</p>` : ""}</div><div class="sup5" role="group" aria-label="${t(`Superposition ${q.s || 1} sur 5`)}">${[1, 2, 3, 4, 5].map((k) => `<button data-sp="${k}" class="${k <= (q.s || 1) ? "on" : ""}" aria-pressed="${k === (V.sup || q.s || 1)}" ${c && (c.textes || [])[k - 1] ? "" : "disabled"}>S${k}</button>`).join("")}</div></div>${c ? `<div class="det" aria-live="polite">${effetCone(q, c)}</div>` : ""}` : `<div class="det"><p>${t("Aucun cône porté lors de l'import.")}</p></div>`}${autres.length ? `<div class="aut"><p>${t("Tes autres cônes, essayés par la recherche")}</p><div>${autres.map((x) => `<button class="r${x.r}" data-ci="${esc(x.id)}" aria-label="${te(x.nom)}, S${x.s}"><span>${img(urlCone(x.gid))}</span><u>S${x.s}</u><em>${te(x.nom)}</em></button>`).join("")}</div></div>` : ""}`;
@@ -324,7 +324,7 @@ function feuilleCone(id, garde0) {
   ouvre(`<div class="dc">${img(urlCone(c.gid))}<div><h3>${te(c.nom)}</h3><p>${etoiles(c.r)} ${te(c.voie)}</p>${b ? `<p>${t("PV")} ${nb(Math.round(b.hp))}, ${t("ATQ")} ${nb(Math.round(b.atk))}, ${t("DÉF")} ${nb(Math.round(b.def))}</p>` : ""}</div></div>
 <p>${t("Superposition")}</p><div class="ong">${[1, 2, 3, 4, 5].map((k) => `<button data-cs="${k}" data-c="${esc(id)}" aria-pressed="${k === c.s}">S${k}</button>`).join("")}</div>
 <div class="hd exm"><p>${t("Exemplaires")}</p><div class="pas2"><button data-cn="-1" data-c="${esc(id)}" ${c.n <= Math.max(1, p.length) ? "disabled" : ""} aria-label="${t("Un de moins")}">−</button><b>${c.n}</b><button data-cn="1" data-c="${esc(id)}" ${c.n > 8 ? "disabled" : ""} aria-label="${t("Un de plus")}">+</button></div></div>
-<p><b>${te(c.jeu.passif || "")}</b></p>${par((c.jeu.textes || [])[c.s - 1] || c.cat.texte)}${p.length ? `<p>${t("Porté par :")} ${p.map((x) => `<button class="por" data-pf="${esc(x.id)}">${te(x.nom)}</button>`).join(" ")}</p>` : `<button class="lien" data-cr="${esc(id)}">${t("Je n'ai pas ce cône")}</button>`}`, { garde: garde0 });
+<p><b>${te(c.jeu.passif || "")}</b></p>${c.jeu.textes ? parCone(c.jeu.textes, c.s) : par(c.cat.texte)}${p.length ? `<p>${t("Porté par :")} ${p.map((x) => `<button class="por" data-pf="${esc(x.id)}">${te(x.nom)}</button>`).join(" ")}</p>` : `<button class="lien" data-cr="${esc(id)}">${t("Je n'ai pas ce cône")}</button>`}`, { garde: garde0 });
 }
 const sauverCones = (f) => { const l = ctx.compte.inventaireCones(trouverCone).map(({ id, s, n }) => ({ id, s, n: n || 1 })); ctx.compte.enregistrerCones(f(l)); };
 

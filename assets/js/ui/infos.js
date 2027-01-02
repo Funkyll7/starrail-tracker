@@ -8,7 +8,7 @@ import { charger, compter, elemSite, ELEM_JEU, VOIES, RANGS, effetsCone, effetsS
 import { genre, ELEMENTS, libelleMineure } from "./commun.js";
 import { betaEnTete } from "../domain/beta.js";
 import { urlJeu, urlVoie, urlElement, urlCone, urlSet, urlMonstre, ordreJeu } from "./images.js";
-import { A, el, esc, te, nb, pct, par, img, badgeBeta, limiteBeta, ouvre, ferme, peindre, surClic, surRetour, suite, SAUTE, MONTE, pilules } from "./coque.js";
+import { A, el, esc, te, nb, pct, par, parCone, img, badgeBeta, limiteBeta, ouvre, ferme, peindre, surClic, surRetour, suite, SAUTE, MONTE, pilules } from "./coque.js";
 import { blocRevue, chargerFicheEnnemi, chargerFicheMode, chargerFichePerso, chargerIndexRevue, chargerMecaniques } from "./revue.js";
 import { chargerEx } from "./arbre-traces.js";
 import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
@@ -124,7 +124,7 @@ const INACTIFS = ["21063", "21067", "332"]; // beta : cônes et ensemble sans ef
 /** Haut d'une fiche, comme dans le jeu : bandeau sombre à la couleur de la rareté, l'image à droite. `art` : grande image, sinon le portrait. */
 const tete = (x, sous, art = "") => `<div class="tfi${x.r ? ` r${x.r}` : ""} t-${V.f}">${img(art || x.src || "")}<div><h3>${te(x.nom)}</h3>${sous}</div></div>${limiteBeta(x.jeu || x.variantes[0], { persos: "perso", ennemis: "ennemi" }[V.f] || "objet", INACTIFS.includes(String(x.id)) && "inactif")}`;
 const chiffres = (l) => `<div class="chf">${l.map(([n, v]) => `<span>${t(n)}<b>${v}</b></span>`).join("")}</div>`;
-const bloc = (k, titre, texte) => `<section class="cap"><small class="k">${k}</small><h4>${te(titre)}</h4>${par(texte)}</section>`;
+const bloc = (k, titre, texte, corps = par(texte)) => `<section class="cap"><small class="k">${k}</small><h4>${te(titre)}</h4>${corps}</section>`;
 /** `fiche` de revue (jeu / simulateur), ajoutée sous la tête de la feuille une fois chargée. */
 function revue(html, promesse, prefixe, garde, joueur = null) {
   const z = h("div", {}), haut = document.createElement("div");
@@ -176,7 +176,7 @@ function fiche(garde = false) {
   }
   if (V.f === "cones") {
     const c = x.jeu, cat = CONES.find((y) => String(y.idJeu) === String(x.id)), e = cat ? effetsCone(cat) : [];
-    return ouvre(`${tete(x, `<p>${"★".repeat(x.r)} ${te(x.voie)}</p>`, urlCone(x.id, "portrait"))}${chiffres([["PV", nb(Math.round(c.base80.hp))], ["ATQ", nb(Math.round(c.base80.atk))], ["DÉF", nb(Math.round(c.base80.def))]])}<div class="ong">${[1, 2, 3, 4, 5].map((k) => `<button data-iu="${k}" aria-pressed="${V.sup === k}">S${k}</button>`).join("")}</div>${bloc(t("Effet"), c.passif, genre(c.textes[V.sup - 1] || c.textes[0]))}${e.length ? `<details class="plus"><summary>${t("Dans la simulation")}</summary><p>${e.map(te).join(" · ")}${cat.approx ? ` (${te(cat.approx)})` : ""}</p></details>` : ""}`, { garde });
+    return ouvre(`${tete(x, `<p>${"★".repeat(x.r)} ${te(x.voie)}</p>`, urlCone(x.id, "portrait"))}${chiffres([["PV", nb(Math.round(c.base80.hp))], ["ATQ", nb(Math.round(c.base80.atk))], ["DÉF", nb(Math.round(c.base80.def))]])}<div class="ong">${[1, 2, 3, 4, 5].map((k) => `<button data-iu="${k}" aria-pressed="${V.sup === k}">S${k}</button>`).join("")}</div>${bloc(t("Effet"), c.passif, "", parCone(c.textes, V.sup))}${e.length ? `<details class="plus"><summary>${t("Dans la simulation")}</summary><p>${e.map(te).join(" · ")}${cat.approx ? ` (${te(cat.approx)})` : ""}</p></details>` : ""}`, { garde });
   }
   if (V.f === "persos") {
     const p = x.jeu, fem = Number(p.id) >= 8000 ? Number(p.id) % 2 === 0 : undefined, g = (s) => genre(s, fem), b = p.base80 || {}, tj = TRACES_JEU[p.id] || {}, ex = J.ex[p.id];
