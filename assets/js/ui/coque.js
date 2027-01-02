@@ -37,11 +37,11 @@ export const par = (s) =>
     .map((x) => `<p>${esc(x)}</p>`)
     .join("");
 const NOMBRE = /\d+(?:[.,]\d+)?(?:\s?%)?/g;
-/** Effet d'un cône à la superposition `k`, en couleur ce qui change d'une superposition à l'autre. `a` : celle du cône porté, rappelée quand `k` n'est qu'un aperçu. */
-export const parCone = (textes, k, a = k) => {
-  const P = textes.map((x) => par(genre(x))), T = P.map((x) => x.match(NOMBRE) || []), ici = T[k - 1] ? k : 1;
+/** Effet d'un cône à la superposition `k`, en couleur ce qui change d'une superposition à l'autre. `apercu` : superposition que le joueur n'a pas, autre couleur. */
+export const parCone = (textes, k, apercu) => {
+  const P = textes.map((x) => par(genre(x))), T = P.map((x) => x.match(NOMBRE) || []);
   let i = -1;
-  return (P[ici - 1] || "").replace(NOMBRE, (v) => (i++, T.every((x) => x[i] === v) ? v : ici === a ? `<b class="vsu">${v}</b>` : `<s class="vsu">${T[a - 1][i]}</s> <b class="vsu ape">${v}</b>`));
+  return (P[k - 1] || P[0] || "").replace(NOMBRE, (v) => (i++, T.every((x) => x[i] === v) ? v : `<b class="vsu${apercu ? " ape" : ""}">${v}</b>`));
 };
 export const img = (src, alt = "", classe = "", tard = false) => `<img${classe ? ` class="${classe}"` : ""} loading="lazy" data-a="${tard ? "t" : ""}" src="${esc(src)}" alt="${esc(alt)}" decoding="async">`;
 
