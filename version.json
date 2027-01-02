@@ -1,10 +1,17 @@
 {
-  "version": "1.269.1",
+  "version": "1.269.2",
   "date": "2027-01-02",
   "notes": [
-    "Bêta 5.0 : règles de la Finalité d'après la fiche de Clockwork Princess (estimation). Le personnage de la Finalité placé le plus à gauche mène l'équipe : mets Luciole • Luminescence avant le Pionnier. Briser la faiblesse d'un ennemi déclenche aussi une contre-rupture, calculée sur sa robustesse max entière ; le bonus de +100% d'énergie de la Finalité ne vaut que pour les attaques de Luciole ; le Chœur s'arrête si le meneur tombe."
+    "Sur ordinateur, la fenêtre « Nouveautés » et les fenêtres à remplir (équipe, personnage, combat noté) sont sombres, comme le reste du site. Sur téléphone, elles restent claires."
   ],
   "historique": [
+    {
+      "version": "1.269.2",
+      "date": "2027-01-02",
+      "notes": [
+        "Sur ordinateur, la fenêtre « Nouveautés » et les fenêtres à remplir (équipe, personnage, combat noté) sont sombres, comme le reste du site. Sur téléphone, elles restent claires."
+      ]
+    },
     {
       "version": "1.269.1",
       "date": "2027-01-02",
