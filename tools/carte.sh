@@ -4,7 +4,7 @@
 #   bash tools/carte.sh section "titre"       autre commande graphify : section, explain, path
 # La carte reste dans graphify-out/ (hors du dépôt). Si l'outil ne s'installe pas : un message, jamais d'échec.
 cd "$(dirname "$0")/.." || exit 0
-g() { uvx -q --from graphifyy==0.9.138 graphify "$@"; }
+g() { uvx -q --from graphifyy==0.9.140 graphify "$@"; }
 indisponible() { echo "Carte indisponible ($1) : chercher avec grep." >&2; exit 0; }
 g --help >/dev/null 2>&1 || indisponible "installation de graphify impossible"
 etat=$( (git rev-parse HEAD; git diff HEAD; git ls-files -o --exclude-standard) | sha256sum)
