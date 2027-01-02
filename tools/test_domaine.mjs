@@ -613,6 +613,12 @@ const { vivier } = await import("../assets/js/domain/sim/recherche.js"), { explo
   assert.ok(jouees.length > 50 && jouees.every((m) => !(m.includes("A1") && m.includes("A2")))); assert.ok(r.meilleures.length);
   for (const x of r.meilleures) assert.equal(new Set(x.equipes.flatMap((e) => e.membres.map((y) => y[0]))).size, 8);
   ok2("une seule Voie du Pionnier et une seule March 7th par étage", () => {});
+  // Personnages imposés par le joueur : dans leur équipe à chaque combat, jamais dans l'autre ; l'autre Voie du même personnage non plus.
+  const vus = [], r2 = await explorer({ ids, nb: 2, fixes: [["l"], ["A2", "k"]], departs: [[["l", "b", "c", "d"]], [["A2", "k", "e", "f"]]], mode: "chaos", essais: 300, personne: (x) => x[0], score: () => 0,
+    jouer: async (l) => l.map((t) => { vus.push(t); return { choix: null, limite: 1000, l: Array.from({ length: t.n }, () => ({ v: true, p: 0, c: 1, ko: 0, av: 900 - 20 * t.membres.filter((x) => x < "h").length, pr: 1 })) }; }) });
+  assert.ok(vus.length > 50 && vus.every(({ k, membres: m }) => m.includes("l") === !k && m.includes("A2") === !!k && m.includes("k") === !!k && !m.includes("A1")));
+  assert.equal(r2.meilleures[0].equipes[0].membres.filter((x) => "bcdefg".includes(x)).length, 3);
+  ok2("recherche autour des personnages choisis par le joueur", () => {});
 }
 ok2("guide officiel (HoYoLAB) : palier Avancé, avec ou sans id du jeu", () => {
   for (const p of [{ id: "phainon", gameId: 1408 }, { id: "phainon", kit: "phainon", nom: "Phaénon" }]) {

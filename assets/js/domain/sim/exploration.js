@@ -115,6 +115,7 @@ export class Modele {
  * @param o.ids      persos disponibles
  * @param o.personne id → personnage du jeu (deux Voies du Pionnier : le même) ; sans lui, tous différents
  * @param o.nb       nombre de nœuds
+ * @param o.fixes    par nœud, persos imposés par le joueur [[id…]…] : toutes les équipes jouées du nœud les contiennent
  * @param o.departs  par nœud, équipes de départ [[id × 4]…] (dans l'ordre de priorité)
  * @param o.jouer    async (taches [{ k, membres, deb, n, choix, coupe }]) → [{ choix, limite, l: [{ v, p, c, ko, av, pr, coupe }] }]
  * @param o.connus   équipes déjà jouées par une autre recherche du même étage (son champ `vus`) : reprises telles quelles
@@ -126,7 +127,12 @@ export async function explorer(o) {
   const rang = new Map(ids.map((x, i) => [x, i]));
   // Voies d'un même personnage (Pionnier, March 7th) : `qui[i]` est le premier de son groupe. Jamais deux ensemble dans l'étage.
   const nomDe = ids.map((x) => (o.personne ? o.personne(x) : x)), qui = nomDe.map((x) => nomDe.indexOf(x));
-  const possible = (m) => { for (let i = 1; i < 4; i++) for (let j = 0; j < i; j++) if (qui[m[i]] === qui[m[j]]) return false; return true; };
+  const fixes = o.fixes && o.fixes.some((l) => l.length) ? o.fixes.map((l) => l.map((x) => rang.get(x))) : null;
+  const pour = new Map(fixes ? fixes.flatMap((l, k) => l.map((x) => [qui[x], k])) : []); // personnage imposé → son nœud
+  const possible = (k, m) => {
+    for (let i = 1; i < 4; i++) for (let j = 0; j < i; j++) if (qui[m[i]] === qui[m[j]]) return false;
+    return !fixes || (fixes[k].every((x) => m.includes(x)) && m.every((x) => (pour.get(qui[x]) ?? k) === k));
+  };
   const hasard = alea(graine * 7919 + 17);
   const vus = Array.from({ length: nb }, () => new Map()); // clé → équipe jouée
   const modeles = Array.from({ length: nb }, () => new Modele(N));
@@ -139,7 +145,7 @@ export async function explorer(o) {
   const cleDe = (m) => { const t = m.slice().sort((a, b) => a - b); return ((t[0] * N + t[1]) * N + t[2]) * N + t[3]; };
   // Une équipe arrêtée par une limite devenue trop sévère depuis est à rejouer : elle compte comme jamais vue.
   const pasVue = (k, m) => {
-    if (!possible(m)) return false; // jamais à jouer
+    if (!possible(k, m)) return false; // jamais à jouer
     const e = vus[k].get(cleDe(m));
     return !e || (e.l.every((x) => x.coupe) && (mode === "fiction" ? e.borne > coupe[k] * 1.15 : e.borne * 1.15 < coupe[k]));
   };
@@ -228,7 +234,7 @@ export async function explorer(o) {
 
   /** Valeur attendue d'une équipe : ses combats, tirés vers la prédiction tant qu'il y en a peu ; sans combat, la prédiction seule. */
   const attendu = (k, m, bruit = 0) => {
-    if (!possible(m)) return -1e6;
+    if (!possible(k, m)) return -1e6;
     const c = cleDe(m), e = vus[k].get(c), M = modeles[k], p = M.predire(m);
     if (e) return (e.n * e.moy + 0.6 * p) / (e.n + 0.6);
     return Math.min(p, plafond[k]) - 0.4 * M.ecart + (bruit ? bruit * M.ecart * (alea(c * 31 + k * 7 + sel)() * 2 - 1) : 0);
@@ -249,7 +255,7 @@ export async function explorer(o) {
       const l = tetes[k], d = Math.floor(hasard() * Math.min(12, l.length));
       const e = l.slice(d).concat(l.slice(0, d)).find((x) => !x.m.some((i) => pris[qui[i]]));
       if (e) eq[k] = e.m.slice();
-      else while (eq[k].length < 4) { const x = Math.floor(hasard() * N); if (!pris[qui[x]] && !eq[k].some((y) => qui[y] === qui[x])) eq[k].push(x); }
+      else for (eq[k] = fixes ? fixes[k].slice() : []; eq[k].length < 4;) { const x = Math.floor(hasard() * N); if (!pris[qui[x]] && !pour.has(qui[x]) && !eq[k].some((y) => qui[y] === qui[x])) eq[k].push(x); }
       for (const x of eq[k]) pris[qui[x]] = 1;
     }
     const v = eq.map((m, k) => juger(k, m));
@@ -355,7 +361,7 @@ export async function explorer(o) {
   const plus = Math.max(0, ...departs.map((l) => l.length));
   for (let i = 0; i < plus; i++) for (let k = 0; k < nb; k++) {
     const d = departs[k][i];
-    if (!d || new Set(d).size !== 4 || d.some((x) => !rang.has(x)) || !possible(d.map((x) => rang.get(x)))) continue;
+    if (!d || new Set(d).size !== 4 || d.some((x) => !rang.has(x)) || !possible(k, d.map((x) => rang.get(x)))) continue;
     const m = d.map((x) => rang.get(x)), c = `${k}:${cleDe(m)}`;
     if (!deja.has(c)) { deja.add(c); dep.push({ k, m }); }
   }

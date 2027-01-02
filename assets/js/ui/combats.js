@@ -10,7 +10,7 @@ import { A, el, esc, te, nb, pct, par, img, badgeBeta, limiteBeta, bouge, suite,
 import { animer, eclat } from "./effets.js";
 import { chercher, annuler, enCours, ranger, resultat, surProgres, oublierRecherches } from "./recherche.js";
 import { AIDE_MAIN, pasLisible, niveauAideAha } from "./simmode.js";
-import { blocScenario, lireScenario, poserStats } from "./scenario.js";
+import { blocScenario, lireScenario, poserStats, poserInclureBeta } from "./scenario.js";
 import { cleNiveau } from "../domain/performances.js";
 import { moitiesDe, objectifsDe, objectifsEtage } from "../domain/sim/modes.js";
 import { guideDe, guideUtile, ecartsGuide } from "../domain/sim/builds.js";
@@ -194,7 +194,7 @@ function etage() {
 ${aGagner()}
 <div class="opt">${OPTIONS.map((x) => `<button data-f="${x[0]}">${t(x[1])}</button>`).join("")}</div>`;
 }
-const OPTIONS = [["bon", "Bonus de l'étage"], ["reg", "Réglages"], ["com", "Choisir mes équipes"], ["don", "Détail des ennemis"]];
+const OPTIONS = [["bon", "Bonus de l'étage"], ["reg", "Réglages"], ["com", "Choisir mes personnages"], ["don", "Détail des ennemis"]];
 /** Une équipe : son titre et ses places. Sur ordinateur, l'ennemi est en face. */
 const rangee = (k, titre, sous, droite, places) => {
   const p = parties()[k], e = p && teteDe(p.moitie), seul = parties().length < 2;
@@ -206,10 +206,10 @@ function etagePc() {
   const l = parties(), places = `<span class="pvi">+</span>`.repeat(4), sc = lireScenario().stats || "reliques";
   const lignes = V.e === "rech" ? recherche() : V.e === "res" ? equipes() : l.map((_, k) => rangee(k, "", "", "", places)).join("");
   const b = (S.n.particularites || [])[0] || (S.n.buff && S.n.buff.texte ? S.n.buff : S.saison.buff), val = {
-    bon: b && b.nom ? te(b.nom) : "", reg: `${t(V.prof === "rapide" ? "Rapide" : "Approfondie")}, ${t({ mieux: "Guide si meilleur", choisis: "Mes builds", guides: "Guide" }[sc] || "Le mien")}`,
+    bon: b && b.nom ? te(b.nom) : "", reg: `${t(V.prof === "rapide" ? "Rapide" : "Approfondie")}, ${t({ mieux: "Guide si meilleur", choisis: "Mes builds", guides: "Guide" }[sc] || "Le mien")}${lireScenario().beta ? `, ${t("bêta incluse")}` : ""}`,
     don: nb(l.reduce((n, p) => n + p.moitie.vagues.flat().length, 0)) };
   const haut = V.e === "rech" ? avancement() + annulerB() : V.e === "res" ? verdict() + principal() + conseil() : `<p class="q">${vide() ? t("Importe tes personnages pour lancer une recherche.") : t("Layrical cherche tes meilleures équipes pour cet étage.")}</p>${principal()}`;
-  return `<div class="etp" style="--n:${l.length}"><div>${lignes}</div><aside>${haut}${vide() ? "" : `<button class="sec" data-f="com">${t("Choisir mes équipes")}</button>`}${aGagner()}<div class="opl">${OPTIONS.filter((x) => x[0] !== "com").map((x) => `<button data-f="${x[0]}"><b>${t(x[1])}</b><span>${val[x[0]] || ""}</span></button>`).join("")}</div></aside></div>`;
+  return `<div class="etp" style="--n:${l.length}"><div>${lignes}</div><aside>${haut}${vide() ? "" : `<button class="sec" data-f="com">${t("Choisir mes personnages")}</button>`}${aGagner()}<div class="opl">${OPTIONS.filter((x) => x[0] !== "com").map((x) => `<button data-f="${x[0]}"><b>${t(x[1])}</b><span>${val[x[0]] || ""}</span></button>`).join("")}</div></aside></div>`;
 }
 /** Objectifs de l'étage, avec ceux déjà obtenus en jeu. */
 function aGagner() {
@@ -346,9 +346,11 @@ function recherche() {
     return rangee(k, "", "", q ? `<span class="pro">${t("provisoire")}</span>` : "", q ? q.membres.map((id) => { const m = membre(id); return `<button>${img(m.src)}${esc(m.nom)}</button>`; }).join("") : "<span></span>".repeat(4));
   }).join("");
 }
+/** « Recherche autour de Castorice, Robin » */
+const autour = (fixes) => `${t("Recherche autour de")} ${esc(fixes.flat().map((id) => membre(id).nom).join(", "))}`;
 function avancement() {
   const T = enCours();
-  return `<div class="rch"><b>${T && T.choisies ? t("100 combats avec tes équipes") : t("Recherche de tes meilleures équipes")}</b><div class="bar"><i style="width:${T ? T.av : 0}%"></i></div><p>${T && T.choisies ? t("Quelques secondes. Tu peux continuer à naviguer.") : V.prof === "approfondie" ? t("Environ 15 minutes. Tu peux continuer à naviguer.") : t("1 à 2 minutes. Tu peux continuer à naviguer.")}</p></div>`;
+  return `<div class="rch"><b>${T && T.choisies ? t("100 combats avec tes équipes") : T && T.fixes ? autour(T.fixes) : t("Recherche de tes meilleures équipes")}</b><div class="bar"><i style="width:${T ? T.av : 0}%"></i></div><p>${T && T.choisies ? t("Quelques secondes. Tu peux continuer à naviguer.") : V.prof === "approfondie" ? t("Environ 15 minutes. Tu peux continuer à naviguer.") : t("1 à 2 minutes. Tu peux continuer à naviguer.")}</p></div>`;
 }
 const annulerB = () => `<button class="sec" style="width:100%;min-height:52px" data-an>${t("Annuler")}</button>`;
 
@@ -357,7 +359,8 @@ function principal() {
   const besoin = 4 * parties().length, a = ctx.compte.listePersos().filter((p) => niveauSim(p)).length;
   if (a < besoin) return `<button class="go mq" data-hy><span>${t("Lier HoYoLAB")}<small>${t(`Il faut ${besoin} personnages, tu en as ${a}`)}</small></span></button>`;
   if (V.e === "etage" && trouve()) return `<button class="go" data-rv>${t("Voir mes équipes")}</button>`;
-  return `${limiteBeta(S.saison, "saison")}<button class="go" data-go>${V.e === "res" && trouve() ? t("Relancer la recherche") : t("Trouver mon équipe")}</button>`;
+  const r = V.e === "res" && !V.vr && trouve();
+  return `${limiteBeta(S.saison, "saison")}${r && r.fixes ? `<p class="q">${autour(r.fixes)}</p>` : ""}<button class="go" data-go>${V.e === "res" && trouve() ? t("Relancer la recherche") : t("Trouver mon équipe")}</button>`;
 }
 
 function accueil() {
@@ -458,9 +461,10 @@ surProgres((T, genre) => {
     el("ec").querySelectorAll(".eq").forEach((q, k) => { if ([...q.querySelectorAll("img")].map((i) => i.dataset.g || i.getAttribute("src")).join() !== deja[k]) suite(".per button[data-p], .per>button", SAUTE, 50, { duration: 380 }, q); });
   } else { const i = el("ec").querySelector(".bar i"); if (i) i.style.width = `${T.av}%`; }
 });
-function lancer(choisies = null) {
+/** `choisies` : équipes complètes ; `fixes` : par équipe, les personnages à garder, la recherche trouve les autres. */
+function lancer(choisies = null, fixes = null) {
   V.vr = 0; V.main = 0; V.e = "rech";
-  chercher(ctx, { mode: V.m, saison: S.saison, niv: S.n, d: V.d, profondeur: V.prof, equipes: choisies });
+  chercher(ctx, { mode: V.m, saison: S.saison, niv: S.n, d: V.d, profondeur: V.prof, equipes: choisies, fixes });
   vue();
 }
 
@@ -614,10 +618,11 @@ async function bonus() {
   ouvre(`<h3>${t("Bonus de l'étage")}</h3>${b.map(bloc).join("")}${listes.map((l, i) => `<h4>${t("Bénédictions au choix")}${listes.length > 1 ? `, ${t(`équipe ${i + 1}`)}` : ""}</h4><div class="bns">${l.map(bloc).join("")}</div>`).join("")}${(s.buffsSecondaires || []).length ? `<h4>${t("Effets secondaires")}</h4><div class="bns">${s.buffsSecondaires.map(bloc).join("")}</div>` : ""}${!b.length && !listes.length ? `<p>${t("Cet étage n'a pas de bonus.")}</p>` : ""}${listes.length ? `<p>${t("La recherche choisit la meilleure pour chaque équipe.")}</p>` : ""}`, { large: true });
 }
 function reglages(garde) {
-  const aha = niveauAideAha(ctx.compte), src = lireScenario().stats || "reliques";
+  const aha = niveauAideAha(ctx.compte), src = lireScenario().stats || "reliques", beta = !!lireScenario().beta;
   const o = (k, v, l, a) => `<button data-${k}="${v}" aria-pressed="${a}">${t(l)}</button>`;
   ouvre(`<h3>${t("Réglages de la recherche")}</h3><div class="rgl"><h4>${t("Durée")}</h4><div class="ong">${o("rg", "rapide", "Rapide (1 à 2 min)", V.prof === "rapide")}${o("rg", "approfondie", "Approfondie (15 min)", V.prof === "approfondie")}</div><p>${V.prof === "rapide" ? t("Suffit presque toujours. Robin et Phaénon sont aussi essayés à la main.") : t("Quatre fois plus de combats, et tous tes équipements essayés un par un.")}</p></div>
 <div class="rgl"><h4>${t("Équipement des personnages")}</h4><div class="ong">${o("eq", "reliques", "Le mien", src === "reliques")}${o("eq", "mieux", "Guide si meilleur", src === "mieux")}${src === "choisis" || ctx.compte.listePersos().some((p) => p.buildChoisi && p.buildChoisi !== "reliques") ? o("eq", "choisis", "Mes builds", src === "choisis") : ""}</div><p>${t(src === "mieux" ? "Les personnages mal équipés, et les Voies du Pionnier jamais importées, sont joués avec le build de leur guide. Le résultat te dit quoi viser." : src === "choisis" ? "Chaque personnage est joué avec le build choisi sur sa fiche." : src === "guides" ? "Tous les personnages sont joués avec le build de leur guide." : "Tes personnages sont joués avec leurs reliques, et le meilleur cône de ton compte. Une Voie du Pionnier jamais importée n'est pas essayée : choisis « Guide si meilleur ».")}</p></div>
+<div class="rgl"><h4>${t("Personnages de la bêta 5.0")}</h4><div class="ong">${o("ib", 0, "Ne pas les essayer", !beta)}${o("ib", 1, "Inclure la bêta 5.0", beta)}</div><p>${t(beta ? "La recherche peut proposer Luciole • Luminescence, Apatris et le Pionnier de la Finalité, même si tu ne les as pas. Ils jouent sans eidolon, avec un équipement prêté. Leurs chiffres peuvent changer avant la sortie." : "La recherche n'utilise que tes personnages. Tu peux quand même placer toi-même un personnage de la bêta dans « Choisir mes personnages ».")}</p></div>
 <div class="rgl"><h4>${t("Aide d'Aha")}</h4><div class="ong">${[0, 1, 2, 3].map((x) => o("ah", x, x ? `Niv. ${x}` : "Aucune", aha === x)).join("")}</div><p>${t("Bonus de l'événement « Puissance des vœux », dans les étages touchés par la Voracité. Niveau 3 une fois l'événement terminé.")}</p></div>
 <button class="lien" data-f="sce">${t("Essayer d'autres eidolons ou statistiques")}</button>`, { garde, large: true });
 }
@@ -638,7 +643,7 @@ function ennemis() {
   ouvre(`<h3>${t("Détail des ennemis")}</h3>${limiteBeta(S.saison, "saison", "etage")}<div class="vgs">${l.map((p, i) => `<div>${l.length > 1 ? `<h4>${t(`Équipe ${i + 1}`)}</h4>` : ""}${p.moitie.vagues.map((v, j) => `${p.moitie.vagues.length > 1 ? `<h5>${t(`Vague ${j + 1}`)}</h5>` : ""}${compte(v).map(([k, n]) => carte(k, n)).join("")}`).join("")}</div>`).join("")}</div>`, { large: true });
 }
 
-/* Choisir mes équipes : on touche une place, puis un personnage. */
+/* Choisir mes personnages : on touche une place, puis un personnage. Les places laissées libres sont remplies par la recherche. */
 function composition() {
   const c = cleNiveau(V.m, S.saison.id, S.n.id, V.d !== "normal"), n = parties().length, x = ((V.compo ||= {})[c] ||= Array.from({ length: n }, () => [null, null, null, null]));
   // Équipes gardées d'une visite précédente : un personnage qui n'est plus dans le compte laisse sa place vide.
@@ -653,10 +658,10 @@ function composer(garde) {
   memoriser();
   const y = el("dlg").querySelector(".ros") ? el("dlg").querySelector(".ros").scrollTop : 0;
   const persos = [...persosBeta(), ...ctx.compte.listePersos().filter((p) => niveauSim(p)).sort(ordreJeu)];
-  ouvre(`<h3>${t("Choisir mes équipes")}</h3><div class="cpo${plein ? " fini" : ""}">${c.map((e, k) => { const x = adversaire(l[k]); return `<div><b>${l.length > 1 ? t(`Équipe ${k + 1}`) : t("Ton équipe")}</b><div class="adv">${img(imgEnnemi(x.e))}<span>${te(x.e ? x.e.nom : "?")}</span>${faiblesses(x.f)}</div>${e.map((id, j) => { const m = id && membre(id); return `<button data-pl="${k},${j}" aria-pressed="${!!V.place && V.place[0] === k && V.place[1] === j}" aria-label="${m ? `${t("Retirer")} ${esc(m.nom)}` : t("Place libre")}">${m ? `${img(m.src, "", rar(m))}<span>${esc(m.nom)}</span>` : "+"}</button>`; }).join("")}</div>`; }).join("")}</div>
+  ouvre(`<h3>${t("Choisir mes personnages")}</h3><p class="cph">${t("Choisis au moins un personnage dans l'équipe de ton choix : Layrical trouve les autres. Si tu remplis tout, il joue tes équipes.")}</p><div class="cpo${plein ? " fini" : ""}">${c.map((e, k) => { const x = adversaire(l[k]); return `<div><b>${l.length > 1 ? t(`Équipe ${k + 1}`) : t("Ton équipe")}</b><div class="adv">${img(imgEnnemi(x.e))}<span>${te(x.e ? x.e.nom : "?")}</span>${faiblesses(x.f)}</div>${e.map((id, j) => { const m = id && membre(id); return `<button data-pl="${k},${j}" aria-pressed="${!!V.place && V.place[0] === k && V.place[1] === j}" aria-label="${m ? `${t("Retirer")} ${esc(m.nom)}` : t("Place libre")}">${m ? `${img(m.src, "", rar(m))}<span>${esc(m.nom)}</span>` : "+"}</button>`; }).join("")}</div>`; }).join("")}</div>
 <input class="plq" id="roq" type="search" value="${esc(V.rq || "")}" placeholder="${t("Nom du personnage")}" aria-label="${t("Nom du personnage")}"><div class="ros">${persos.map((p) => { const m = membre(p.id); return `<button data-ch="${esc(p.id)}" ${plein || pris.has(p.id) || gens.has(personneDe(p)) ? "disabled" : ""}>${img(m.src, "", rar(m))}${badgeBeta(p)}<span>${esc(m.nom)}${Number(m.gid) >= 8000 && Number(m.gid) < 9000 && p.voie ? `<small>${t(p.voie)}</small>` : ""}</span></button>`; }).join("")}</div>
 <div class="cpb">${R && !plein ? `<button class="lien" data-rj>${t("Reprendre mes équipes en jeu")}</button>` : ""}${trouve() && !plein ? `<button class="lien" data-rt>${t("Reprendre les équipes trouvées")}</button>` : ""}${pris.size ? `<button class="lien" data-vi>${t("Tout enlever")}</button>` : ""}</div>
-<button class="go" data-te ${plein ? "" : "disabled"}>${t("Jouer 100 combats")}</button>`, { garde, annule: true, plein: true });
+<button class="go" data-te ${pris.size ? "" : "disabled"}>${t(plein ? "Jouer 100 combats" : "Trouver les autres")}</button>`, { garde, annule: true, plein: true });
   const r = el("dlg").querySelector(".ros");
   if (r) { filtrerRoster(); r.scrollTop = y; }
 }
@@ -721,7 +726,7 @@ surClic((b, d) => {
   else if ("hy" in d) lier(ctx);
   else if ("go" in d) lancer();
   else if ("rv" in d) { V.e = "res"; V.vr = 0; V.main = 0; vue(); }
-  else if ("te" in d) { const c = composition().map((e) => e.slice()); ferme(); lancer(c); }
+  else if ("te" in d) { const c = composition().map((e) => e.slice()); ferme(); if (c.every((e) => e.every(Boolean))) lancer(c); else lancer(null, c.map((e) => e.filter(Boolean))); }
   else if ("an" in d) { annuler(); V.e = "etage"; vue(); }
   else if ("bd" in d) {
     const T = enCours();
@@ -738,11 +743,12 @@ surClic((b, d) => {
   else if (d.z) zoomer(b, d.z);
   else if (d.rg) { V.prof = d.rg; if (A.pc) vue(true); else memoriser(); reglages(true); }
   else if (d.eq) { poserStats(d.eq); oublierRecherches(); if (A.pc) vue(true); reglages(true); }
+  else if (d.ib) { poserInclureBeta(d.ib === "1"); oublierRecherches(); if (A.pc) vue(true); reglages(true); }
   else if (d.ah) { ctx.compte.enregistrerJoueur({ aideAha: +d.ah }); oublierRecherches(); reglages(true); }
   else if (d.sa) { V.saisons[V.m] = +d.sa; V.n = null; placer(); ferme(); vue(); }
   else if ("su" in d) { ferme(); ctx.aller("mode-ombre", { sous: "runs" }); }
   else if (d.pl) { const [k, j] = d.pl.split(",").map(Number), c = composition(); c[k][j] = null; V.place = [k, j]; composer(true); }
-  else if (d.ch !== undefined && A.page === "combats") { const c = composition(); if (V.place) { c[V.place[0]][V.place[1]] = d.ch; V.place = null; V.rq = ""; } composer(true); }
+  else if (d.ch !== undefined && A.page === "combats") { const c = composition(); if (V.place) { const [k, j] = V.place; c[k][j] = d.ch; V.place = c[k].includes(null) ? [k, c[k].indexOf(null)] : null; V.rq = ""; } composer(true); }
   else if ("rj" in d) { record().eq.forEach((e, k) => { composition()[k] = [0, 1, 2, 3].map((j) => { const p = e.ids[j] && persoJeu(e.ids[j]); return p ? p.id : null; }); }); V.place = null; composer(true); }
   else if ("rt" in d) { trouve().equipes.forEach((e, k) => { composition()[k] = [0, 1, 2, 3].map((j) => e.membres[j] || null); }); V.place = null; composer(true); }
   else if ("vi" in d) { composition().forEach((e) => e.fill(null)); V.place = null; composer(true); }

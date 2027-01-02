@@ -301,12 +301,20 @@ function departsMode(propre, ids) {
   return [...refs, ...amorcesReference(propre.equipesRef, ids, prior), ...amorcesParCarry([prior], 0, ids), ...departsDivers(ids)];
 }
 
+/** L'équipe du nœud k respecte-t-elle les persos imposés par le joueur ? `fixes` : [[id…]…], un par nœud, ou rien. */
+const respecte = (fixes, k, membres) => !fixes || fixes.every((l, j) => l.every((x) => membres.includes(x) === (j === k)));
+/** Équipes de départ remaniées autour des persos imposés : celles qui les contiennent déjà, puis les autres sans leurs derniers ou leurs premiers membres. */
+function departsAutour(departs, fixes, k) {
+  const tous = new Set(fixes.flat()), f = fixes[k], n = 4 - f.length, deja = (m) => f.filter((x) => m.includes(x)).length;
+  return departs.slice().sort((a, b) => deja(b) - deja(a)).flatMap((m) => { const l = m.filter((x) => !tous.has(x)); return [[...f, ...l.slice(l.length - Math.min(n, l.length))], [...f, ...l.slice(0, n)]]; });
+}
+
 /**
  * Recherche des équipes de tous les nœuds ensemble (exploration.js), combats répartis sur les workers. `auto` : résultat de la recherche en
  * auto-combat ; Phaénon et Robin sont alors joués à la main, et seules les équipes qui les contiennent sont à rejouer.
  */
 export async function explorerMode(pool, propre, parties, { essais, fin, graine = 1, lot = 48, surMieux = () => {}, auto = null }) {
-  const { mode, saison, niv, difficulte, personnages, DATA } = propre;
+  const { mode, saison, niv, difficulte, personnages, DATA, fixes } = propre;
   const ids = [...new Set(vivier(personnages, propre.exclus || [], { voies: true }))];
   if (!auto && typeof pool !== "function") await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, nouveaux: propre.nouveaux, DATA } }))); // une fois par cœur
   const objectifs = objectifsEtage(mode, parties), cyclesMax = parties[0].niv.cycles || 0;
@@ -314,11 +322,11 @@ export async function explorerMode(pool, propre, parties, { essais, fin, graine 
   // Répertoire : les bonnes équipes déjà connues de cet étage, puis celles des autres étages du mode ; elles sont jouées avec les builds du compte.
   const ouv = (acquis && acquis.ouvertures) || {}, ici = `${mode}${saison.id}${niv.id}${difficulte}`;
   const autres = [...new Set(Object.keys(ouv).filter((x) => x !== ici).flatMap((x) => ouv[x].flatMap((l) => l.slice(0, 6))))];
-  const departs = parties.map((_, k) => [...((ouv[ici] && ouv[ici][k]) || []), ...autres].map((x) => x.split(",")).filter((m) => m.every((x) => ids.includes(x))).concat(deps));
+  const departs = parties.map((_, k) => [...((ouv[ici] && ouv[ici][k]) || []), ...autres].map((x) => x.split(",")).filter((m) => m.every((x) => ids.includes(x))).concat(deps)).map((l, k) => (fixes ? departsAutour(l, fixes, k) : l));
   const aMain = (m) => m.some((id) => seJoueALaMain(personnages[id], id));
   const tete = (k) => auto.vus.filter((e) => e.k === k && aMain(e.membres)).sort((a, b) => b.moy - a.moy).slice(0, 40).map((e) => e.membres);
   return explorer({
-    acquis: DATA.synergies && DATA.synergies[mode], ids, nb: parties.length, mode, essais, fin, graine, lot, surMieux, personne: (id) => personneDe(personnages[id]),
+    acquis: DATA.synergies && DATA.synergies[mode], ids, nb: parties.length, fixes, mode, essais, fin, graine, lot, surMieux, personne: (id) => personneDe(personnages[id]),
     departs: auto ? departs.map((l, k) => [...tete(k), ...l.filter(aMain)]) : departs,
     ...(auto ? { connus: auto.vus.filter((e) => !aMain(e.membres)), partDeparts: 0.3 } : {}),
     score: scoreEtage(mode, objectifs, cyclesMax),
@@ -419,12 +427,13 @@ async function rechercherMode({ reels = null, sansGuides = false, ...data }, pro
     pool = [];
   }
   suivi.push(...pool);
-  if (!pool.length) return calculer("mode", { ...data, fin: t0 + BUDGET }, progres);
+  const trop = propre.fixes && { parties: parties.length, equipes: [], message: "Impossible de chercher autour de tes personnages ici." }; // l'ancienne recherche ne sait pas les garder
+  if (!pool.length) return trop || calculer("mode", { ...data, fin: t0 + BUDGET }, progres);
   try {
     // Équipes de tous les nœuds ensemble (exploration.js). Trop peu de persos pour remplir l'étage : ancienne recherche, sur un worker.
     const objectifs = objectifsEtage(propre.mode, parties);
     const cyclesMax = parties[0].niv.cycles || 0; // même réserve que modes.js (finirMode)
-    if (!propre.equipes && new Set(vivier(propre.personnages, propre.exclus || [])).size < 4 * parties.length) return (await executerSur(pool.slice(0, 1), [{ type: "mode", data: { ...propre, fin: t0 + BUDGET } }]))[0];
+    if (!propre.equipes && new Set(vivier(propre.personnages, propre.exclus || [])).size < 4 * parties.length) return trop || (await executerSur(pool.slice(0, 1), [{ type: "mode", data: { ...propre, fin: t0 + BUDGET } }]))[0];
     const vers = (eqs) => ({ parties: parties.length, equipes: eqs.map((e) => candidatDe(propre.mode, e)) });
     const publier = (tr, etape, part = 0) => { const a = apercuDe(tr, objectifs, cyclesMax); if (a) progres({ etape, fait: Math.round(part * 100), total: 100, apercu: a }); };
     // Équipes choisies par le joueur : ni recherche ni essai d'équipement, seulement les 100 combats.
@@ -443,7 +452,7 @@ async function rechercherMode({ reels = null, sansGuides = false, ...data }, pro
       const permis = new Set(vivier(propre.personnages, propre.exclus || [], { voies: true }));
       for (const r of propre.repartitions || []) {
         const m = r.flat();
-        if (r.length === parties.length && r.every((e) => e.length === 4) && m.every((id) => permis.has(id)) && tousDifferents(m, propre.personnages)) candidats.push({ equipes: r.map((membres, k) => ({ k, membres })), main: false, connue: true });
+        if (r.length === parties.length && r.every((e, k) => e.length === 4 && respecte(propre.fixes, k, e)) && m.every((id) => permis.has(id)) && tousDifferents(m, propre.personnages)) candidats.push({ equipes: r.map((membres, k) => ({ k, membres })), main: false, connue: true });
       }
       if (deux) {
         const avecMain = await explorerMode(pool, propre, parties, { essais: aJouer * PART_MAIN, fin: Date.now() + BUDGET * PART_MAIN, auto: trouve, surMieux: (_, part) => progres({ etape: "équipes", fait: 60 + Math.round(part * 35), total: 100 }) });
@@ -536,7 +545,7 @@ export async function equipesARisque(pool, propre, trouve, retenues, essais, pro
   };
   const listes = retenues.map((q, k) => {
     const ailleurs = retenues.flatMap((x, j) => (j === k ? [] : x.membres)), vues = new Set([cle(q.membres)]), l = [];
-    const ajouter = (membres, choix) => { if (vues.has(cle(membres)) || !tousDifferents([...membres, ...ailleurs], personnages)) return; vues.add(cle(membres)); l.push({ k, membres, choix, l: [] }); };
+    const ajouter = (membres, choix) => { if (vues.has(cle(membres)) || !respecte(propre.fixes, k, membres) || !tousDifferents([...membres, ...ailleurs], personnages)) return; vues.add(cle(membres)); l.push({ k, membres, choix, l: [] }); };
     trouve.vus.filter((e) => e.k === k && e.l.length).sort((x, y) => haut(y.l) - haut(x.l)).slice(0, 40).forEach((e) => { if (l.length < 10) ajouter(e.membres, e.choix); });
     q.membres.forEach((x0, i) => { if (SURVIE.includes(x0)) for (const id of ids) if (!SURVIE.includes(id)) ajouter(q.membres.map((x, j) => (j === i ? id : x)), q.choix || null); });
     return l;

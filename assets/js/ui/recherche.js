@@ -73,10 +73,10 @@ export function annuler() {
 export const ranger = () => { if (tache && tache.fin) tache = null; };
 
 /** Lance la recherche. `tache` : { mode, saison, niv, d, av (0-100), apercu, fin, erreur, resultat }. */
-export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes = null }) {
+export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes = null, fixes = null }) {
   annuler();
   const { compte } = ctx;
-  const t = (tache = { mode, saison, niv, d, av: 0, apercu: null, fin: false, erreur: null, resultat: null, stop: new AbortController(), choisies: !!equipes });
+  const t = (tache = { mode, saison, niv, d, av: 0, apercu: null, fin: false, erreur: null, resultat: null, stop: new AbortController(), choisies: !!equipes, fixes });
   preparer("trouve", "rate");
   const dire = (genre) => { if (tache === t) ecoute(t, genre); };
   // Dernière étape sans mesure : la barre avance doucement.
@@ -86,15 +86,15 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
     if (tache !== t) return null;
     const { calage } = DATA;
     const persos = persosPourCalcul(compte), reels = persosPourCalcul(compte, "reliques");
-    // beta : seulement choisis à la main.
-    const pretes = [...new Set((equipes || []).flat())].filter(estBeta);
+    // beta : ceux choisis à la main, et tous si le réglage les inclut.
+    const choisis = (equipes || fixes || []).flat(), pretes = [...new Set([...choisis.filter(estBeta), ...(lireScenario().beta ? persosBeta().map((p) => p.id) : [])])];
     for (const id of pretes) persos[id] = reels[id] = compte.personnages[id];
-    // Équipe choisie à la main : un personnage jamais lu en jeu (autre Voie du Pionnier) joue avec son guide, il n'a aucune statistique.
-    for (const id of (equipes || []).flat()) if (persos[id]) persos[id] = guideSiNonLu(persos[id]);
+    // Personnage choisi à la main : un personnage jamais lu en jeu (autre Voie du Pionnier) joue avec son guide, il n'a aucune statistique.
+    for (const id of choisis) if (persos[id]) persos[id] = guideSiNonLu(persos[id]);
     const prevus = (ids) => ids.filter((id) => persos[id] && persos[id].buildUtilise);
     const commun = { mode, saison, niv, difficulte: d, signal: t.stop.signal };
     const res = await simulerMode({
-      ...(equipes ? { equipes } : {}), ...commun, profondeur, sansSets: true,
+      ...(equipes ? { equipes } : {}), ...(fixes ? { fixes } : {}), ...commun, profondeur, sansSets: true,
       personnages: persos, reels, DATA: { ...DATA, synergies }, inventaire: compte.inventaireCones(trouverCone),
       // Départs : les équipes du joueur (meilleures simulations, équipes jouées en jeu), puis les plus jouées.
       equipesRef: { compte: equipesDuCompte(compte, mode, saison.id), ...((prydwen && prydwen.equipes) || {}) }, forces: forcesMode(mode, prydwen),
@@ -107,7 +107,7 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
       dire(p.apercu ? "apercu" : "barre");
     });
     if (tache !== t) return null;
-    t.resultat = { ...res, calage, choisies: !!equipes, prevus: {} };
+    t.resultat = { ...res, calage, choisies: !!equipes, fixes, prevus: {} };
     // Personnages joués avec un autre build que le leur (guide, build choisi) : ce qu'il faut viser, et le même combat avec l'équipement actuel.
     const membres = (res.equipes || []).flatMap((q) => q.membres || []), autres = prevus(membres);
     for (const id of autres) t.resultat.prevus[id] = { id: persos[id].buildUtilise, stats: persos[id].stats, sets: persos[id].sets, cone: persos[id].cone };
@@ -122,7 +122,7 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
       faite = true;
       garder(compte, cle(mode, saison.id, niv.id, d), t.resultat);
       // Un résultat obtenu avec un build que le joueur n'a pas encore ne devient pas son record.
-      if (!autres.length && !pretes.length) t.record = compte.enregistrerMeilleure(cleNiveau(mode, saison.id, niv.id, d !== "normal"), perfDeResultat(mode, res, equipes ? "à la main" : profondeur), (x, y) => meilleureQue(mode, x, y));
+      if (!autres.length && !membres.some(estBeta)) t.record = compte.enregistrerMeilleure(cleNiveau(mode, saison.id, niv.id, d !== "normal"), perfDeResultat(mode, res, equipes ? "à la main" : profondeur), (x, y) => meilleureQue(mode, x, y));
     } else t.erreur = res.message || "Aucune équipe trouvée.";
   } catch (e) {
     if (e.name === "AbortError" || tache !== t) return null;

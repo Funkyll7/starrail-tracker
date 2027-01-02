@@ -47,7 +47,8 @@ export function candidatsMembre(p, inventaire, sansSets = false) {
   const cavernes = caverneConnue ? candidatsCaverne(kit).filter((c) => !memeCaverne(c, cfg.caverne)) : [];
   const planaires = planaireConnu ? PLANAIRES.map((x) => x.id).filter((x) => x !== cfg.planaire) : [];
   const actuel = coneActuel(p);
-  const cones = (inventaire || [])
+  // Bêta : équipement prêté, et son cône n'est pas au catalogue ; en essayer un autre compterait les deux.
+  const cones = (p.beta ? [] : inventaire || [])
     .filter((c) => c && c.id && (c.n || 1) > 0)
     .map((c) => ({ id: c.id, s: c.s || 1, cat: coneParId(c.id) }))
     .filter((c) => c.cat && (!p.voie || c.cat.voie === p.voie) && !(actuel && actuel.id === c.id && actuel.s === c.s))
