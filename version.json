@@ -1,11 +1,21 @@
 {
-  "version": "1.270.2",
+  "version": "1.271.0",
   "date": "2027-01-02",
   "notes": [
-    "Infos du jeu et Pulls : images plus nettes. Ennemis, Donjons et Bêta ont de nouvelles illustrations du jeu, en plus grande taille.",
-    "Bêta : les boss ont leur propre section, à part des ennemis."
+    "Combats, « Choisir mes personnages » : place un ou plusieurs personnages, et Layrical trouve les meilleures équipes autour d'eux.",
+    "Les personnages choisis à la suite restent dans l'équipe que tu as touchée.",
+    "Réglages de la recherche : tu peux inclure les personnages de la bêta 5.0 (désactivé au départ)."
   ],
   "historique": [
+    {
+      "version": "1.271.0",
+      "date": "2027-01-02",
+      "notes": [
+        "Combats, « Choisir mes personnages » : place un ou plusieurs personnages, et Layrical trouve les meilleures équipes autour d'eux.",
+        "Les personnages choisis à la suite restent dans l'équipe que tu as touchée.",
+        "Réglages de la recherche : tu peux inclure les personnages de la bêta 5.0 (désactivé au départ)."
+      ]
+    },
     {
       "version": "1.270.2",
       "date": "2027-01-02",
