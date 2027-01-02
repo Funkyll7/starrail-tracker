@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { lireReponse, fusionImport, tracesImportees } from "../assets/js/domain/mihomo.js";
 import { convertirHoyolab, importerDansCompte, voiesDesRecords, completerVoies, voiesNouvelles, fichesDesVoies, memeCompte, voiesNonLues, voiesIntactes } from "../assets/js/domain/hoyolab.js";
 import { fusionner, signature, Compte, VIDE } from "../assets/js/domain/compte.js";
+import { empreinte } from "../assets/js/core/langue.js";
 import { statsPourSim, kitPour, NOM_KIT, nomOfficiel, repondA } from "../assets/js/domain/sim/profils.js";
 import { ordreJeu } from "../assets/js/ui/images.js";
 import { deltaDepuisRolls } from "../assets/js/domain/sim/palier.js";
@@ -163,6 +164,13 @@ ok("fusion : les notes suivent le personnage gardé, d'un appareil à l'autre", 
   assert.notEqual(signature(neuf), signature(vieux));
   const pc = c(vieux, signature(vieux), 0.5, "2026-01-05"), tel = c(neuf, signature(neuf), 0.9, "2026-01-03"), apres = c(neuf, signature(neuf), 0.95, "2026-01-04");
   for (const [a, b, v] of [[pc, tel, 0.9], [tel, apres, 0.95], [{ ...vide, personnages: { x: neuf } }, tel, 0.9]]) for (const f of [fusionner(a, b), fusionner(b, a)]) assert.equal(f.notesBuild.x.reliques, v);
+  // Réimporter le même équipement ne change pas la signature ; une note d'avant la 1.269.0 (dates comprises dans sa signature) reste juste.
+  const avant = { ...neuf, importeLe: "2026-01-04" }, apresImport = { ...avant, importeLe: "2026-01-05T08:00:00.000Z", kitForce: false, nonLu: false }, { maj: _, nom: __, ...signe } = avant;
+  assert.equal(signature(apresImport), signature(neuf));
+  const ancienne = empreinte(JSON.stringify(Object.fromEntries(Object.entries({ ...signe, stats: { atk: 2, hp: 1 } }).sort((a, b) => (a[0] < b[0] ? -1 : 1)))));
+  const sigDe = (perso) => { const d = c(perso, ancienne, 0.9, "2026-01-04T10:00:00.000Z"); return fusionner(d, d).notesBuild.x.sig; };
+  assert.equal(sigDe(apresImport), signature(apresImport));
+  assert.equal(sigDe({ ...apresImport, stats: { hp: 1, atk: 3 } }), ancienne);
   assert.equal(fusionner(vide, vide).notesBuild, undefined);
   assert.equal(fusionner(tel, { ...vide, personnages: { x: { id: "x", supprime: true, maj: "2026-02-01" } } }).notesBuild, undefined);
 });
@@ -352,7 +360,6 @@ import { comparerVersions, notesEntre, peutRecharger } from "../assets/js/core/m
     const noms = ["E", "D", "C", "B", "A", "S", "SS", "SSS"].map((x) => x.toLowerCase());
     for (const m of code.matchAll(/\bsonVarie\("(\w+)", (\d)/g)) for (let i = 1; i <= +m[2]; i++) noms.push(m[1] + i);
     for (const m of code.matchAll(/\bson\((?:[^"();]*\? )?"(\w+)"(?: : "(\w+)")?/g)) noms.push(...m.slice(1).filter(Boolean));
-    for (const m of code.matchAll(/\bson\(r === "1" \? "(\w+)" : "(\w+)"/g)) noms.push(m[1], m[2]);
     const fichiers = readdirSync(new URL("assets/sons/", racine)).map((x) => x.replace(".mp3", "")).sort();
     assert.deepEqual([...new Set(noms)].filter((x) => x !== "1").sort(), fichiers);
   });

@@ -1,10 +1,23 @@
 {
-  "version": "1.268.2",
+  "version": "1.269.0",
   "date": "2027-01-02",
   "notes": [
-    "Bêta 5.0 : quatre effets mieux appliqués. L'ensemble Devil Hunter Who Kisses Sin compte aussi sur Luciole • Luminescence ; une barre de robustesse vidée profite de la PÉN de RÉS, de la DÉF ignorée et du cône Voyage Begins Where Roads End ; le coup supplémentaire du suivi du Pionnier compte pour 5 de robustesse, et non 20."
+    "Notes : réimporter le même équipement n'efface plus les lettres. Avant, un nouvel import, ou la relecture des Voies du Pionnier et de March 7th, suffisait à les mettre « à refaire ».",
+    "Sons : plus aucun son au simple clic, et volume par défaut à 40 %. Les cartes, l'import, la recherche et les messages gardent les leurs.",
+    "Version anglaise : « rate » et « ratings » pour les notes des builds.",
+    "Sur ordinateur, les textes presque noirs sur fond noir sont lisibles : mises à jour, thème choisi, note sur l'échelle, écarts du comparateur de builds."
   ],
   "historique": [
+    {
+      "version": "1.269.0",
+      "date": "2027-01-02",
+      "notes": [
+        "Notes : réimporter le même équipement n'efface plus les lettres. Avant, un nouvel import, ou la relecture des Voies du Pionnier et de March 7th, suffisait à les mettre « à refaire ».",
+        "Sons : plus aucun son au simple clic, et volume par défaut à 40 %. Les cartes, l'import, la recherche et les messages gardent les leurs.",
+        "Version anglaise : « rate » et « ratings » pour les notes des builds.",
+        "Sur ordinateur, les textes presque noirs sur fond noir sont lisibles : mises à jour, thème choisi, note sur l'échelle, écarts du comparateur de builds."
+      ]
+    },
     {
       "version": "1.268.2",
       "date": "2027-01-02",
