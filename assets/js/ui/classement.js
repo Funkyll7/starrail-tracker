@@ -4,6 +4,7 @@
  */
 import { t } from "../core/langue.js";
 import { charger, ELEM_JEU, nomPerso, norm } from "./base.js";
+import { visageAffiche } from "./cadrages.js";
 import { insigne } from "./insigne.js";
 import { urlJeu, urlElement, urlCone } from "./images.js";
 import { A, el, esc, te, nb, pct, img, dit, peindre, surClic, surRetour, pilules } from "./coque.js";
@@ -88,7 +89,86 @@ function grilles() {
 }
 /** Bandeau du haut : l'illustration du jeu derrière le titre. */
 const entete = (id, titre, sous, retour) => `<header class="bdo"><span class="fo" aria-hidden="true">${img(urlJeu(`image/character_portrait_hd/${id}.png`))}</span><button class="ret" ${retour} aria-label="${t("Retour")}">‹</button><div><h2>${titre}</h2>${sous ? `<p>${sous}</p>` : ""}</div></header>`;
-const accueil = () => `<div class="arc acp acl">${entete("1506", t("Classement"), t("Choisis un personnage et vois qui a le meilleur build parmi les joueurs de Layrical."), 'data-na="base"')}
+/* ---- maquettes : trois pages au choix, ?d=1|2|3 ---- */
+const MODELE = new URLSearchParams(location.search).get("d");
+const CATX = { e0s0: ["Build seul", "E0S0"], e0s1: ["Avec cône signature", "E0S1"], e2s1: ["E2 et signature", "E2S1"], libre: ["Compte réel", "sans limite"] };
+const REGX = { e0s0: "Tout le monde a E0 et le même cône : seules les reliques et les stats comptent.", e0s1: "Tout le monde a E0 et le cône signature S1.", e2s1: "Tout le monde a E2 et le cône signature S1.", libre: "Chacun garde ses vrais eidolons et son vrai cône." };
+const cats = () => `<div class="ctx" role="group" aria-label="${t("Catégorie")}">${CATS.map((c) => `<button data-kc="${c}" aria-pressed="${V.cat === c}"><b>${CATX[c][0]}</b><small>${CATX[c][1]}</small></button>`).join("")}</div>`;
+const tete = (k) => L && L.premiers && L.premiers[`${k} ${V.cat}`];
+const moiX = () => { const C = classementLu(); return C && C.pseudo ? C : null; };
+const filtre = (k) => { const q = norm(V.q); return !q || norm(`${t(nomPerso(D.P[k]))} ${D.P[k].nomEn}`).includes(q); };
+const tri = (a, b) => maNote(b) - maNote(a) || D.P[b].rarete - D.P[a].rarete || (Number(D.P[b].id) % 8000) - (Number(D.P[a].id) % 8000);
+/** Tous les personnages, selon ma situation : à rattraper, en tête, sans place, pas à moi. */
+function lots() {
+  const miens = new Set(ctx.compte.listePersos().map(kitDe)), r = { suit: [], tete: [], sans: [], pas: [] };
+  for (const k of Object.keys(D.P)) { const m = place(k); r[m ? (m.place === 1 ? "tete" : "suit") : miens.has(k) ? "sans" : "pas"].push(k); }
+  for (const l of Object.values(r)) l.sort(tri);
+  return r;
+}
+const ecart = (k) => { const x = tete(k), n = maNote(k); return x && n >= 0 ? Math.round(x.note * 100) - Math.round(n * 100) : null; };
+const cherche = () => `<input class="plq" id="kfq" type="search" value="${esc(V.q)}" placeholder="${t("Chercher un personnage")}" aria-label="${t("Chercher")}">`;
+const sur = (n) => (n > 1 ? `sur ${nb(n)} joueurs` : "seul joueur classé");
+
+/* 1. Le tableau */
+const FIL = [["miens", "Mes personnages"], ["suit", "À rattraper"], ["tete", "Je suis 1er"], ["sans", "Pas encore classés"], ["pas", "Je ne l'ai pas"]];
+function rang1(k) {
+  const m = place(k), n = maNote(k), x = tete(k), e = ecart(k), moi = moiX();
+  return `<tr data-kp="${k}"${m && m.place < 4 ? ` data-m="${m.place}"` : ""}><td class="pe"><button data-kp="${k}"><span class="im r${D.P[k].rarete}">${img(portrait(k), "", "", true)}</span><b>${nom(k)}</b></button></td>
+<td class="plx"><span>${m ? `${insigne(m.place) || `<b>${rangEn(m.place)}</b>`}<small>${m.total > 1 ? `sur ${nb(m.total)}` : "seul classé"}</small>` : `<small>–</small>`}</span></td>
+<td class="no">${n < 0 ? "<small>–</small>" : `<b>${note100(n)}</b><i style="--v:${Math.min(100, n / 1.4 * 100)}%"></i>`}</td>
+<td class="un">${x ? `<span>${visage(x.photo, x.pseudo)}<b>${m && m.place === 1 ? "Toi" : esc(x.pseudo)}</b><small>${note100(x.note)}</small></span>` : "<small>Place libre</small>"}</td>
+<td class="ec1">${m && m.place === 1 ? '<span class="ok">En tête</span>' : m && e !== null ? `<b>−${nb(e)}</b> <small>points</small>` : x ? "" : '<span class="li">À prendre</span>'}</td></tr>`;
+}
+function table1() {
+  const l = lots(), T = { ...l, miens: [...l.suit, ...l.tete, ...l.sans].sort(tri) }, f = V.f || "miens", x = T[f].filter(filtre);
+  return `<div class="fil" role="group">${FIL.map(([k, n]) => `<button data-kf="${k}" aria-pressed="${f === k}">${n} <b>${T[k].length}</b></button>`).join("")}</div>
+<table class="tb1"><thead><tr><th>Personnage</th><th>Ta place</th><th class="no"><span>Ta note</span><em>100 % = guide</em></th><th>Le premier</th><th>Écart</th></tr></thead><tbody>${x.map(rang1).join("")}</tbody></table>${x.length ? "" : `<p class="vid0">${t("Rien ne correspond.")}</p>`}`;
+}
+const page1 = () => `<div class="arc acp acl p1">${entete("1506", "Classement", "Le meilleur build de chaque personnage, entre joueurs de Layrical.", 'data-na="base"')}
+<div class="ba1">${cats()}<p>${REGX[V.cat]}</p>${cherche()}</div><div id="kfl">${table1()}</div></div>`;
+
+/* 2. Personnage à gauche, podium à droite */
+const choisi = () => { if (D.P[V.k]) return V.k; const l = lots(); return l.suit[0] || l.tete[0] || l.sans[0] || l.pas[0]; };
+function rail() {
+  const l = lots(), c = choisi();
+  return [["À rattraper", l.suit], ["Tu es premier", l.tete], ["Pas encore classés", l.sans], ["Tu ne les as pas", l.pas]].map(([n, x]) => [n, x.filter(filtre)]).filter(([, x]) => x.length).map(([n, x]) => `<h3>${n} <small>${x.length}</small></h3><div>${x.map((k) => {
+    const m = place(k), v = maNote(k);
+    return `<button data-kv="${k}" aria-pressed="${k === c}"><span class="im r${D.P[k].rarete}">${img(portrait(k), "", "", true)}</span><span class="nm"><b>${nom(k)}</b><small>${m ? `${m.total > 1 ? `${rangEn(m.place)} sur ${nb(m.total)}` : "Seul classé"}` : tete(k) ? `1er : ${esc(tete(k).pseudo)}` : "Place libre"}</small></span>${v < 0 ? "" : `<strong>${note100(v)}</strong>`}</button>`;
+  }).join("")}</div>`).join("");
+}
+const compare2 = (l) => { const K = [...STATS, "utiles"].filter((k) => l.some((x) => Number.isFinite((x.stats || {})[k]))); return K.length && l.length > 1 ? `<table class="cp2"><tr><th></th>${l.map((x) => `<th scope="col">${x.moi ? "Toi" : esc(x.pseudo)}</th>`).join("")}</tr>${K.map((k) => { const M = Math.max(...l.map((x) => x.stats[k] || 0)); return `<tr><th scope="row">${t(k === "utiles" ? "Améliorations utiles" : NOMS[k])}</th>${l.map((x) => `<td${x.stats[k] === M ? ' class="top"' : ""}>${k === "utiles" ? nb(x.stats[k]) : chiffre(k, x.stats[k])}</td>`).join("")}</tr>`; }).join("")}</table>` : ""; };
+function scene() {
+  const k = choisi(), p = D.P[k], v = visageAffiche(p.id), l = L && L.listes[`${k} ${V.cat}`], m = place(k), e = ecart(k);
+  const phrase = m ? (m.place === 1 ? (m.total > 1 && l && l[1] ? `Tu es <b>1er</b>, avec ${nb(Math.round(l[0].note * 100) - Math.round(l[1].note * 100))} points d'avance.` : "Tu es <b>seul</b> dans ce classement.") : `Tu es <b>${rangEn(m.place)}</b>. Il te manque <b>${nb(e)} points</b> pour prendre la première place.`) : mien(k) ? "Tu as ce personnage, mais tu n'es pas encore classé." : "Tu n'as pas ce personnage.";
+  return `<header>${v ? `<span class="fo aff" style="--vx:${v[0]};--vy:${v[1]}" aria-hidden="true">${img(`assets/img/affiches/${p.id}.webp`)}</span>` : `<span class="fo" aria-hidden="true">${img(urlJeu(`image/character_portrait_hd/${p.id}.png`))}</span>`}<div><h2>${nom(k)}</h2><p>${phrase}</p></div></header>${cats()}<p class="q">${REGX[V.cat]}</p>
+<div class="podi">${!l ? `<p class="att">${t("Chargement…")}</p>` : podium(l).replace(/<table.*<\/table>/s, "") + compare2(l.slice(0, 3))}</div>${l && l.length > 3 ? `<ol class="cll" start="4">${l.slice(3).map(ligne).join("")}</ol>` : ""}<p class="q ech2">100 % : aussi vite que le build conseillé par le guide. 120 % : 20 % plus vite.</p>`;
+}
+const page2 = () => `<div class="arc p2"><aside><h1>Classement</h1>${cherche()}<div id="kfl">${rail()}</div></aside><section>${scene()}</section></div>`;
+
+/* 3. Les joueurs, puis mes duels */
+function joueurs() {
+  const J = new Map(), C = moiX();
+  for (const [k, x] of Object.entries((L && L.premiers) || {})) if (k.endsWith(` ${V.cat}`)) { const j = J.get(x.pseudo) || { pseudo: x.pseudo, photo: x.photo, n: 0, persos: [] }; j.n++; j.persos.push([k.split(" ")[0], x.note]); J.set(x.pseudo, j); }
+  return [...J.values()].sort((a, b) => b.n - a.n).map((j) => ({ ...j, moi: C && j.pseudo === C.pseudo, persos: j.persos.sort((a, b) => b[1] - a[1]).map((x) => x[0]) }));
+}
+const duel = (k) => {
+  const x = tete(k), n = maNote(k), e = ecart(k), m = place(k), C = moiX(), v = visageAffiche(D.P[k].id), h = Math.max(x.note, n), C1 = (p, no, c) => `<div class="${c}">${visage(p.photo, p.pseudo)}<span><small>${c === "j" ? "Toi" : esc(p.pseudo)}</small><b>${note100(no)}</b></span><i style="--v:${no / h * 100}%"></i></div>`;
+  return `<button data-kp="${k}"><span class="fo" style="--vx:${(v || [0.5])[0]};--vy:${(v || [0, 0.3])[1]}">${img(v ? `assets/img/affiches/${D.P[k].id}.webp` : portrait(k))}</span><h4>${nom(k)}</h4><p>${rangEn(m.place)} sur ${nb(m.total)} · <b>encore ${nb(e)} points</b></p>${C1(x, x.note, "l")}${C1(C, n, "j")}</button>`;
+};
+const tuile = (k, bas) => `<button data-kp="${k}"><span class="im r${D.P[k].rarete}">${img(portrait(k), "", "", true)}</span><b>${nom(k)}</b><small>${bas}</small></button>`;
+function corps3() {
+  const l = lots(), f = (x) => x.filter(filtre), J = joueurs(), max = J.length ? J[0].n : 1, libre = f([...l.sans, ...l.pas]).filter((k) => !tete(k)), autres = f([...l.sans, ...l.pas]).filter((k) => tete(k));
+  const bloc = (n, s, x, h) => (x.length ? `<section><h3>${n} <small>${x.length}</small></h3><p class="q">${s}</p>${h}</section>` : "");
+  return `<section class="jou"><h3>Joueurs</h3><p class="q">Classés par nombre de premières places.</p><ol>${J.map((j, i) => `<li${j.moi ? ' class="moi"' : ""}>${insigne(i + 1) || `<b class="ra">${nb(i + 1)}</b>`}${visage(j.photo, j.pseudo)}<div><b class="psd">${esc(j.pseudo)}${j.moi ? " <em>Toi</em>" : ""}</b><i style="--v:${j.n / max * 100}%"></i></div><span class="tetes">${j.persos.slice(0, 5).map((k) => img(urlJeu(`icon/character/${D.P[k].id}.png`), nom(k))).join("")}</span><strong>${nb(j.n)}<small>${j.n > 1 ? "premières places" : "première place"}</small></strong></li>`).join("")}</ol></section>
+${bloc("À rattraper", "Un autre joueur est devant toi.", f(l.suit), `<div class="du">${f(l.suit).sort((a, b) => ecart(a) - ecart(b)).map(duel).join("")}</div>`)}
+${bloc("Tu es premier", "Ta note, et le nombre de joueurs classés.", f(l.tete), `<div class="tu">${f(l.tete).map((k) => tuile(k, `<strong>${note100(maNote(k))}</strong> ${place(k).total > 1 ? `sur ${nb(place(k).total)}` : "seul"}`)).join("")}</div>`)}
+${bloc("Tenues par un autre", "Tu n'es pas encore classé ici.", autres, `<div class="tu">${autres.map((k) => tuile(k, `${esc(tete(k).pseudo)} ${note100(tete(k).note)}`)).join("")}</div>`)}
+${bloc("Places libres", "Personne n'est classé : la première place est à prendre.", libre, `<div class="tu pt">${libre.map((k) => tuile(k, "")).join("")}</div>`)}`;
+}
+const page3 = () => `<div class="arc acp acl p3">${entete("1506", "Classement", "Qui a les meilleurs builds parmi les joueurs de Layrical ?", 'data-na="base"')}<div class="ba1">${cats()}<p>${REGX[V.cat]}</p>${cherche()}</div><div id="kfl">${corps3()}</div></div>`;
+const contenu = () => (MODELE === "1" ? table1() : MODELE === "2" ? rail() : MODELE === "3" ? corps3() : grilles());
+
+const accueil = () => MODELE === "1" ? page1() : MODELE === "2" ? page2() : MODELE === "3" ? page3() : `<div class="arc acp acl">${entete("1506", t("Classement"), t("Choisis un personnage et vois qui a le meilleur build parmi les joueurs de Layrical."), 'data-na="base"')}
 <aside>${participer()}${onglets()}<input class="plq" id="kfq" type="search" value="${esc(V.q)}" placeholder="${t("Chercher")}" aria-label="${t("Chercher")}"><div class="ong" role="group" aria-label="${t("Trier par")}">${[["note", "Par note"], ["recent", "Récents"]].map(([k, n]) => `<button data-kt="${k}" aria-pressed="${V.tri === k}">${t(n)}</button>`).join("")}</div></aside><div id="kfl">${grilles()}</div></div>`;
 
 const chiffre = (k, v) => (ENTIER.has(k) ? nb(v) : pct(nb(v, 1)));
@@ -137,7 +217,8 @@ function rendre(doux) {
   peindre({ html: k ? fiche(k) : accueil(), doux });
   if (!k && de === "fiche") E.scrollTop = V.y || 0; // retour à la liste, au même endroit
   pilules(el("ec"));
-  if (connecte()) lire(k ? `${k} ${V.cat}` : null);
+  const lu = k || (MODELE === "2" && L && L.premiers ? choisi() : "");
+  if (connecte()) lire(lu ? `${lu} ${V.cat}` : null);
 }
 
 export async function rendreClassement(c, doux = false) {
@@ -155,10 +236,12 @@ export async function rendreClassement(c, doux = false) {
 
 const apres = () => { L = null; if (ici()) rendre(true); };
 surRetour(() => { if (!ici() || A.pc && !ctx.sous) return false; ctx.aller(ctx.sous ? "classement" : "base"); return true; });
-document.addEventListener("input", (e) => { if (e.target.id === "kfq") { V.q = e.target.value; el("kfl").innerHTML = grilles(); } });
+document.addEventListener("input", (e) => { if (e.target.id === "kfq") { V.q = e.target.value; el("kfl").innerHTML = contenu(); } });
 surClic((b, d) => {
   if (!ici()) return false;
   if (d.kc) { V.cat = d.kc; rendre(true); }
+  else if (d.kf) { V.f = d.kf; rendre(true); }
+  else if (d.kv) { V.k = d.kv; rendre(true); }
   else if (d.kt) { V.tri = d.kt; rendre(true); }
   else if (d.kp) ctx.aller("classement", { sous: d.kp });
   else if ("kh" in d) ctx.aller("classement");
