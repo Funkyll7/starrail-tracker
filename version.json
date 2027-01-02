@@ -1,10 +1,17 @@
 {
-  "version": "1.268.1",
+  "version": "1.268.2",
   "date": "2027-01-02",
   "notes": [
-    "Bêta 5.0 : les DGT de contre-rupture suivent la table de la bêta (1 600 au niveau 80, et non 3 768). Ils étaient environ 2,4 fois trop forts, et jusqu'à 4,7 fois quand une Rupture devient contre-rupture ; la formule complète reste une estimation."
+    "Bêta 5.0 : quatre effets mieux appliqués. L'ensemble Devil Hunter Who Kisses Sin compte aussi sur Luciole • Luminescence ; une barre de robustesse vidée profite de la PÉN de RÉS, de la DÉF ignorée et du cône Voyage Begins Where Roads End ; le coup supplémentaire du suivi du Pionnier compte pour 5 de robustesse, et non 20."
   ],
   "historique": [
+    {
+      "version": "1.268.2",
+      "date": "2027-01-02",
+      "notes": [
+        "Bêta 5.0 : quatre effets mieux appliqués. L'ensemble Devil Hunter Who Kisses Sin compte aussi sur Luciole • Luminescence ; une barre de robustesse vidée profite de la PÉN de RÉS, de la DÉF ignorée et du cône Voyage Begins Where Roads End ; le coup supplémentaire du suivi du Pionnier compte pour 5 de robustesse, et non 20."
+      ]
+    },
     {
       "version": "1.268.1",
       "date": "2027-01-02",

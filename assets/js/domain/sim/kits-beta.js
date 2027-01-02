@@ -7,6 +7,7 @@
  *   - contre-robustesse pleine, et Rupture devenue contre-rupture : même base × (0,5 + robustesse max du moment / 40), sans multiplicateur d'élément
  *     (une seule source : github.com/Phap-Lee/ALL-FOR-FIREFLY, docs/ENGINE.md 5zh) ; la contre-robustesse frappe avec le meneur ;
  *   - rupture extrême devenue contre-rupture : même base, son multiplicateur gardé (non prouvé) ;
+ *   - coup supplémentaire du suivi du Pionnier : 5 de robustesse (« 5 (Single Target) » sur la fiche 8011 de gachabase, lien avec ce coup déduit) ;
  *   - trois zones séparées : « base augmentée », « DGT de contretemps augmentés », « amplification finale » ;
  *   - avec deux personnages de la Finalité, Luciole mène ; en auto, le Chœur part dès 1 000 points d'énergie de la Finalité.
  * shortcut: niveaux de compétence toujours au maximum et cônes 4★ de la Finalité non simulés, à reprendre à la sortie de la 5.0.
@@ -111,7 +112,7 @@ export function brancherBeta(J) {
     const f = s.fin, et = etat(s, u), t = tbf(s), l = s.get("luminescence"), ap = apa(s), b = { cr: 0, cd: 0, dmg: 0, pen: 0, ign: 0, brk: 0, mult: 1 };
     if (t && t.heraut === u.name) { b.cr += comp(t, "801102")[0]; if (etat(s, t) === "temps") b.dmg += comp(t, "801102")[3]; }
     if (u === t && et && E(t, 2)) { b.cr += eido(t, 2)[1]; b.cd += eido(t, 2)[0]; }
-    if (t && t.set4 === "136") b.cd += f.on ? 0.18 : 0.1;
+    b.cd += [lum(s), t].filter((x) => x && x.set4 === "136").length * (f.on ? 0.18 : 0.1); // le texte ne dit pas « sans cumul »
     if (l && l.alive && f.on) {
       if (u === l) b.cr += comp(l, "160104")[4];
       if (E(l, 4)) b.pen += eido(l, 4)[1];
@@ -187,8 +188,11 @@ export function brancherBeta(J) {
     if (!s.fin.on || !l || !u) return 1;
     s.fin.aube = true;
     const b = bonus(s, u, u, "rupture", {});
-    return (baseContre(u) / (baseRupt(u) * elem)) * contre(s, null, u, 1, true) * (s.rand() < (u.cr || 0) + b.cr ? 1 + (u.cd || 0) + b.cd : 1);
+    const t = tbf(s), cone = t && t.cone5 && etat(s, t) === "rupt" && (u === t || u === l) ? 1 + t.cone5[1] : 1;
+    return (baseContre(u) / (baseRupt(u) * elem)) * cone * contre(s, null, u, 1, true) * (s.rand() < (u.cr || 0) + b.cr ? 1 + (u.cd || 0) + b.cd : 1);
   }
+  /** PÉN de RÉS et DÉF ignorée des DGT d'une barre de robustesse vidée. */
+  const perce = (s, u) => bonus(s, u, u, "rupture", { contra: s.fin.on && !!lum(s) });
   /** Effet de Rupture en plus. */
   function be(s, u) {
     const l = lum(s), t = tbf(s);
@@ -399,8 +403,8 @@ export function brancherBeta(J) {
     const o = { kind: "fua", tbSuivi: true, dmg_bonus: T(t, 1) && etat(s, t) === "temps" ? trace(t, 1)[1] : 0 };
     frappe(s, t, p[3], p[4], tous(1, 20), 20, o);
     if (s.enc) for (const e of s.enc.vivants()) if (nbFaiblesses(s, e) >= p[7]) {
-      if (etat(s, t) === "rupt") s.hit(t, 0, "wind", [[e, p[5], 0]], { ...o, attack: false, contra: 20 });
-      else s.hit(t, t.atk * p[6], "wind", [[e, 1, 0]], { ...o, attack: false, contretemps: true });
+      if (etat(s, t) === "rupt") s.hit(t, 0, "wind", [[e, p[5], 5]], { ...o, attack: false, contra: 5 });
+      else s.hit(t, t.atk * p[6], "wind", [[e, 1, 5]], { ...o, attack: false, contretemps: true });
     }
     s.gain(t, 5);
     t.enSuivi = false;
@@ -445,7 +449,7 @@ export function brancherBeta(J) {
     apatris: { g: "dimension", prio: 80, f(s, u) { cap(u, comp(u, "160207")[1]); designer(s, u); } },
     mcfinalite: { g: "soutien", prio: 80, f(s, u) { const p = comp(u, "801107"); charge(s, p[0] + (mene(s, u) ? p[1] : 0)); } },
   };
-  return { techniques, verif, bonus, coup, rupture, be, robustesse, brisee, recuperable, reduction, apresUlt, apresAction, charge, plein: (s) => charge(s, MAX) };
+  return { techniques, verif, bonus, coup, rupture, perce, be, robustesse, brisee, recuperable, reduction, apresUlt, apresAction, charge, plein: (s) => charge(s, MAX) };
 }
 export const VIT_ATQ_BETA = { luminescence: [105, false], apatris: [102, true], mcfinalite: [106, true] };
 export const DEFAUTS_BETA = { luminescence: { hp: 3818, atk: 1406, df: 1094, spd: 157, cr: 0.53, cd: 1.8, brk: 1.7 }, apatris: { hp: 3203, atk: 2796, df: 948, spd: 152, cr: 0.25, cd: 1.86 }, mcfinalite: { hp: 3363, atk: 1531, df: 1111, spd: 154, cr: 0.85, cd: 1.04, brk: 0.75 } };

@@ -3400,6 +3400,12 @@ Sons validés par Funkyll le 2027-01-01 sur une page d'écoute. 31 vrais enregis
 - Reste « approche » : aucun chiffre comparé à une vidéo ; pour la rupture extrême devenue contre-rupture, le multiplicateur gardé n'est pas prouvé ; images de formule de Seele Leaks non lues.
 - Équipes sans personnage de la Finalité : résultats identiques avant et après.
 
+### 1.268.2 : quatre écarts des kits de la bêta (02/01/2027, accord de Funkyll)
+- Ensemble 136 : son bonus de DGT CRIT d'équipe compte aussi quand Luciole • Luminescence le porte ; deux porteurs s'ajoutent (le texte ne dit pas « sans cumul »).
+- Barre de robustesse vidée (`encRupture`, `perce`) : PÉN de RÉS de Luciole E4 et de l'ultime d'Apatris, DÉF ignorée de l'ensemble 135 et du cône 23068, + 20 % du cône 23070. Zones confirmées par les images de formule de Seele Leaks (4.8.51 v1), transmises par Funkyll.
+- Suivi du Pionnier : le coup supplémentaire compte pour 5 de robustesse et la retire. Les 5 points sont sur hsr.gachabase.net/characters/8011/nickname/beta ; leur lien avec ce coup est déduit.
+- Textes : static.nanoka.cc/hsr/4.8.52/en/{character,lightcone,relicset}. Équipes sans personnage de la Finalité : résultats identiques avant et après (3 équipes, Ombre et Chaos, 40 combats).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

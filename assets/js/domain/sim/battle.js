@@ -18877,10 +18877,11 @@ function encRupture(s, u, elem, robMax, tgt, facteur, seul = false) {
   const mult = (x, el) => {
     // Malus de l'ennemi (DÉF, RÉS, DGT subis) : ils valent aussi pour les DGT de rupture, qui passent par la DÉF et la RÉS de la cible.
     const mal = malusCoup(s, e, { elem: el, ign: 0, vuln: 0, pen: 0, dmg: 0, crit: 0, ela: true });
-    const ign = Math.min(1, (x.defIgn || 0) + ((x.defIgnKind && x.defIgnKind.rupture) || 0) + ignCavalerie(s, x, false) + ignEquipe(s));
+    const fin = s.fin ? FIN.perce(s, x) : { pen: 0, ign: 0 }; // beta
+    const ign = Math.min(1, (x.defIgn || 0) + ((x.defIgnKind && x.defIgnKind.rupture) || 0) + ignCavalerie(s, x, false) + ignEquipe(s) + fin.ign);
     const lvA = nivA(x) + 20;
     const defm = lvA / ((e.niv + 20) * Math.max(0, 1 - ign - mal.ign - defBasDe(e) + (e.fx ? fxStat(e, "DefenceAddedRatio") : 0) + (e.buffs.xuanGarde > 0 ? e.xuan.garde : 0)) + lvA);
-    const resm = 1 - Math.max(-1, Math.min(0.9, (e.res[el] || 0) + (e.fx ? fxRes(e, el) : 0) - mal.pen - (s.g.numi > 0 ? PJ(s.get("tribbie"), "comp.valeur", nv(s.get("tribbie"), 0.24, "BPSkill")) : 0) - (s.g.rmult > 0 ? PJ(s.get("ruanmei"), "ult.valeur", nv(s.get("ruanmei"), 0.25, "Ultra")) : 0)));
+    const resm = 1 - Math.max(-1, Math.min(0.9, (e.res[el] || 0) + (e.fx ? fxRes(e, el) : 0) - mal.pen - fin.pen - (s.g.numi > 0 ? PJ(s.get("tribbie"), "comp.valeur", nv(s.get("tribbie"), 0.24, "BPSkill")) : 0) - (s.g.rmult > 0 ? PJ(s.get("ruanmei"), "ult.valeur", nv(s.get("ruanmei"), 0.25, "Ultra")) : 0)));
     const vuln = 1 + roiRupt(s.enc, s.enc.slot(tgt) || {}) + ((s.enc.braises && s.enc.braises.rupture) || 0) + 0.05 * (s.enc.enchev || 0) + (s.g.zone > 0 ? PJ(s.get("tribbie"), "ult.valeur", 0.3) : 0) + mal.vuln + rappaSubi(s, e) + ruptSubis(s) + (s.g.vulnGen || 0) + vulnRencontre(s.enc, e) + vulnConquis(e, x.owner) + (e.couronne ? e.couronne.rupture : 0);
     const kindB = (x.dmgKind && x.dmgKind.rupture) || 0;
     return baseRupt(x) * MULT_ELEM[el] * (0.5 + robMax / 40) * (1 + effetRupture(s, x) + kindB) * dgtRuptureX(s, x, MULT_ELEM[el]) * defm * resm * (vuln + (x.dgtRupture || 0) + (x.dgtSubisRupt || 0) + etatEnnemi(e, "vulnRupt")) * (x.over > 0 ? 0.1 : 1); // Luciole : Ultra_BreakDamageAddRatio, AllDamageTypeTakenRatio +20 % pour ElementDamage

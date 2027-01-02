@@ -55,4 +55,16 @@ const faux = brancherBeta({ KITS: {}, nivA: () => 80, baseRupt: () => 3767.55, E
 const meneuse = { name: "luminescence", alive: true, buffs: {} };
 const part = (on) => faux.rupture({ fin: { on }, g: {}, rand: () => 1, get: (n) => (n === "luminescence" ? meneuse : null) }, meneuse, 2);
 verif(BASE_CONTRE.length === 80 && Math.abs(part(true) * 3767.55 * 2 - 1600 * 1.15) < 1e-6 && part(false) === 1, "contre-rupture : base 1 600, sans élément, seulement pendant le Chœur");
+
+// Ensemble 136 porté par Luciole, ensemble 135, cônes signature, E4 de Luciole et ultime d'Apatris : aussi sur une barre de robustesse vidée.
+const kits = brancherBeta({ KITS: {}, nivA: () => 80, baseRupt: () => 3767.55, E: (u, n) => !!u && n <= (u.e || 0), T: () => false });
+const scene = (lu, tb, ap) => ({ fin: { on: true, aube: true }, g: {}, rand: () => 1, get: (n) => ({ luminescence: lu, mcfinalite: tb, apatris: ap })[n] || null });
+const perso = (name, plus) => ({ name, alive: true, buffs: {}, ...plus });
+const egal = (a, b) => Math.abs(a - b) < 1e-9;
+const lu136 = perso("luminescence", { set4: "136" }), lu = perso("luminescence", { set4: "135", cone5: [0.3, 0.5, 0.12], e: 4, buffs: { apaPen: 3 } });
+verif(egal(kits.bonus(scene(lu136), lu136, lu136, "ult", {}).cd, 0.18), "ensemble 136 : DGT CRIT de l'équipe aussi quand Luciole le porte");
+const pc = kits.perce(scene(lu, null, perso("apatris")), lu);
+verif(egal(pc.pen, 0.35) && egal(pc.ign, 0.27), "barre vidée : PÉN de RÉS (E4, Apatris) et DÉF ignorée (135, cône 23068)");
+const tb = (cone5) => perso("mcfinalite", { heraut: "luminescence", cone5 }), seule = perso("luminescence", {});
+verif(egal(kits.rupture(scene(seule, tb([0.4, 0.2, 20, 0.3, 0])), seule, 2) / kits.rupture(scene(seule, tb(null)), seule, 2), 1.2), "barre vidée : + 20 % de DGT de Rupture du cône 23070");
 if (ko) process.exit(1);
