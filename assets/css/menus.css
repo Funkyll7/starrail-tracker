@@ -735,7 +735,7 @@ body:has(#charge:not(.va)) .n .rou :is(.exp img,.now,.gue) { animation-play-stat
 .n .cpb { display:flex;flex-wrap:wrap;gap:4px 16px } #dlg .n .go { margin-top:10px }
 /* Choisir mes équipes : sur téléphone, une feuille ; sur ordinateur, tout l'écran, les équipes à gauche et les personnages à droite. */
 .lay:not(.pc) .n .cpo :is(.adv,button>span), .lay:not(.pc) .n .cpo.fini~:is(.plq,.ros), .lay:not(.pc) .n .go[data-te]:disabled { display:none }
-.lay.pc #dlg.plein { width:100%;padding:0;overflow:hidden;background:var(--bg);color:var(--ink) } .lay.pc #dlg.plein :focus-visible { outline-color:var(--or) }
+.lay.pc #dlg.plein { width:100%;height:92%;padding:0;overflow:hidden;background:var(--bg);color:var(--ink) } .lay.pc #dlg.plein :focus-visible { outline-color:var(--or) }
 .lay.pc #dlg.plein .n { height:100%;display:grid;grid-template:"h q q q" auto "o r r r" minmax(0,1fr) "b b f g" auto/minmax(430px,37%) minmax(0,1fr) auto auto;gap:16px clamp(20px,2cqw,48px);padding:20px 28px 18px }
 .lay.pc #dlg.plein h3 { grid-area:h;align-self:center;margin:0;font-size:clamp(28px,1.7cqw,42px);font-weight:800;letter-spacing:-.02em } .lay.pc #dlg.plein .plq { grid-area:q;margin:0;min-height:52px;font-size:17px;background:var(--nui);color:var(--ink);border-color:var(--bor) }
 .lay.pc #dlg.plein .cpo { grid-area:o;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--bor) #0000;grid-auto-rows:minmax(120px,1fr);gap:clamp(8px,1.8cqh,18px);padding:3px } .lay.pc #dlg.plein .cpo>div { grid-template-rows:auto minmax(0,1fr);gap:8px 10px;max-height:min(46cqh,30cqw) }

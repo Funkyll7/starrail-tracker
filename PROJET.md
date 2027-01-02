@@ -3430,6 +3430,9 @@ Sons validés par Funkyll le 2027-01-01 sur une page d'écoute. 31 vrais enregis
 - Sert dans l'onglet Cône d'un personnage, la feuille d'un cône possédé et Infos du jeu. Vérifié dans le navigateur sur les 174 cônes, en français et en anglais.
 - Cône 22006 : le texte brut « {M#…}{F#…} » s'affichait dans l'onglet Cône, corrigé.
 
+### 1.270.1 : « Choisir mes équipes » défile de nouveau sur ordinateur (02/01/2027, demande de Funkyll)
+- La fenêtre `#dlg.plein` n'avait plus de hauteur fixe, seulement un maximum : son contenu prenait toute la longueur de la liste (2 600 px), rien ne défilait et l'équipe 2 passait sous l'écran. Hauteur fixée dans `menus.css`, mesurée à 1366, 1920 et 2540 pixels de large.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

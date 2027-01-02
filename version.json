@@ -1,10 +1,17 @@
 {
-  "version": "1.270.0",
+  "version": "1.270.1",
   "date": "2027-01-02",
   "notes": [
-    "Cônes : les valeurs qui dépendent de la superposition sont en couleur. En doré pour ta superposition, en vert quand tu en regardes une que tu n'as pas."
+    "Choisir mes équipes, sur ordinateur : la liste des personnages défile de nouveau, et toutes les équipes sont visibles en même temps."
   ],
   "historique": [
+    {
+      "version": "1.270.1",
+      "date": "2027-01-02",
+      "notes": [
+        "Choisir mes équipes, sur ordinateur : la liste des personnages défile de nouveau, et toutes les équipes sont visibles en même temps."
+      ]
+    },
     {
       "version": "1.270.0",
       "date": "2027-01-02",
