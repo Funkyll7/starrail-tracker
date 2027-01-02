@@ -4,7 +4,8 @@
  * Écrans : home (accueil), avant (étages), etage, rech (recherche en cours), res (équipes).
  */
 import { t, EN, dictionnaire } from "../core/langue.js";
-import { charger } from "./base.js";
+import { charger, nomPerso } from "./base.js";
+import { styleVisage } from "./cadrages.js";
 import { urlJeu, urlMonstre, urlPerso, urlCone, urlSet, idSet, idPerso, ordreJeu } from "./images.js";
 import { A, el, esc, te, nb, pct, par, img, badgeBeta, limiteBeta, bouge, suite, MONTE, SAUTE, RM, pilules, pose, morph, anim, ouvre, ferme, dit, peindre, surClic, surRetour } from "./coque.js";
 import { animer, eclat } from "./effets.js";
@@ -363,7 +364,42 @@ function principal() {
   return `${limiteBeta(S.saison, "saison")}${r && r.fixes ? `<p class="q">${autour(r.fixes)}</p>` : ""}<button class="go" data-go>${V.e === "res" && trouve() ? t("Relancer la recherche") : t("Trouver mon équipe")}</button>`;
 }
 
+const VM = new URLSearchParams(location.search).get("v");
+const GR = (e) => e ? `graphify-out/gr/${e.icone.match(/\d{7}/)[0]}.webp` : "";
+function infoMode(k) {
+  const s = saisonDe(k), l = etagesDe(k, s), der = l[l.length - 1], ms = moitiesDe(k, s, der, "normal"), e = teteDe(ms[0].moitie);
+  const fl = l.map((n) => ({ n, nom: nomEtage(k, s, n), x: (etoiles(k, s, n) || { n: 0 }).n })), a = fl.reduce((q, y) => q + y.x, 0), max = l.length * 3;
+  return { k, s, l, der, ms, e, fl, a, max, manque: fl.filter((y) => y.x < 3), fin: s.dates ? serveur(s.dates.fin) : null };
+}
+const pl = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;
+const jr = (d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+const et = (x) => `<i class="e3">${[1, 2, 3].map((i) => `<u class="${i <= x ? "on" : ""}">★</u>`).join("")}</i>`;
+const jauge = (i) => `<span class="jg"><i style="width:${i.a / i.max * 100}%"></i></span>`;
+const nomB = (id) => { const p = D.persos[id]; return te(nomPerso(p)); };
+const ban = () => D.ban.liste.filter((b) => b.fin && Date.parse(b.fin) > Date.now()).sort((a, b) => Date.parse(a.debut) - Date.parse(b.debut) || Date.parse(a.fin) - Date.parse(b.fin));
+const dans = (d) => { const j = Math.floor((d - Date.now()) / 864e5); return j < 2 ? "demain" : `dans ${j} jours`; };
+const panB = (b) => { const av = Date.parse(b.debut) > Date.now(); return `<button data-na="pulls"><span class="vg" style="${styleVisage(b.id)}">${img(urlJeu(`image/character_portrait_hd/${b.id}.png`))}</span><span class="t"><b>${nomB(b.id)}</b><small>${av ? `Arrive le ${jr(b.debut)}` : `Jusqu'au ${jr(b.fin)}`}</small></span></button>`; };
+function maquette() {
+  const M = Object.keys(NOMS).map(infoMode), nomM = (i) => te(NOMS[i.k]);
+  const etat = (i) => i.manque.length ? `<em>${pl(i.max - i.a, "étoile")} à prendre</em>` : `<span class="ok">Terminé</span>`;
+  if (VM === "A") {
+    const tri = M.slice().sort((a, b) => (b.max - b.a) - (a.max - a.a) || (a.fin || 9e15) - (b.fin || 9e15)), h = tri[0], au = M.filter((i) => i !== h);
+    const dates = [...M.filter((i) => i.fin).map((i) => [i.fin, `Fin de ${nomM(i)}`, i.manque.length ? `${pl(i.max - i.a, "étoile")} à prendre` : "Terminé"]), ...ban().map((b) => Date.parse(b.debut) > Date.now() ? [new Date(b.debut), `${nomB(b.id)} arrive`, "Bannière"] : [new Date(b.fin), `${nomB(b.id)} s’en va`, "Bannière"])].sort((a, b) => a[0] - b[0]).slice(0, 5);
+    return `<div class="mA"><button class="her" data-m="${h.k}"><img src="${GR(h.e)}" alt=""><span class="zt"><small class="tag">À finir en premier</small><b class="zti">${nomM(h)}</b><span class="so">Il te manque ${pl(h.max - h.a, "étoile")}. ${reste(h.s)}.</span><span class="et">${h.fl.map((y) => `<span class="${y.x < 3 ? "mq" : ""}">${esc(y.nom)}${et(y.x)}</span>`).join("")}</span><span class="go">Trouver mon équipe</span></span></button>
+<div class="zau">${au.map((i) => `<button data-m="${i.k}"><img src="${GR(i.e)}" alt=""><span class="zt"><b>${nomM(i)}</b><small>${reste(i.s)}</small><span class="li"><strong>${i.a}/${i.max} ★</strong>${etat(i)}</span>${jauge(i)}</span></button>`).join("")}</div>
+<section class="bns"><h3>Bannières</h3><div>${ban().map(panB).join("")}</div></section>
+<section class="cal"><h3>Dates à retenir</h3><ol>${dates.map(([d, a, b]) => `<li><time>${new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</time><span><b>${a}</b><small>${b}</small></span><em>${dans(d)}</em></li>`).join("")}</ol></section></div>`;
+  }
+  if (VM === "B") return `<div class="mB"><header><h2>Trouve ta meilleure équipe</h2><p>Layrical essaie tes personnages contre chaque étage et te dit lesquels jouer.</p></header><div class="pn">${M.map((i, q) => `<button data-m="${i.k}" class="${q === 3 && new URLSearchParams(location.search).get("s") ? "sv" : ""}"><span class="fo" style="background-image:url(${esc((D.decors[i.k] || {})[i.s.id] && i.k !== "fiction" && i.k !== "ombre" ? D.decors[i.k][i.s.id] : i.k === "fiction" ? "assets/img/decors/AbyssSenceBgl_Red_08.webp" : i.k === "ombre" ? "assets/img/decors/AbyssAlternationBgNew.webp" : "assets/img/decors/AbyssSenceBgl_Red_13.webp")})"><img class="f-${i.k}" src="${GR(i.e)}" alt=""></span><span class="zt"><small>${reste(i.s)}</small><b>${nomM(i)}</b><span class="li"><strong>${i.a}/${i.max} ★</strong>${etat(i)}</span>${jauge(i)}<span class="zpl">${i.manque.length ? `À refaire : ${i.manque.map((y) => esc(y.nom)).join(", ")}` : "Toutes les étoiles sont prises"}</span></span></button>`).join("")}</div></div>`;
+  const c = M.find((i) => i.k === (new URLSearchParams(location.search).get("m") || "arbitrage")), f = (c.manque[0] || c.fl[c.fl.length - 1]), fm = moitiesDe(c.k, c.s, f.n, "normal"), j = etoilesJeu(c.k, c.s, f.n);
+  const bg = { chaos: D.decors.chaos[c.s.id], fiction: "assets/img/decors/AbyssSenceBgl_Red_08.webp", ombre: "assets/img/decors/AbyssAlternationBgNew.webp", arbitrage: "assets/img/decors/AbyssSenceBgl_Red_13.webp" }[c.k] || "assets/img/decors/AbyssSenceBgl_Red_14.webp";
+  return `<div class="mC"><div class="bg" style="background-image:url(${bg})"></div><img class="bo" src="${GR(c.e)}" alt=""><div class="vo"></div>
+<nav><h2>Choisis ton combat</h2>${M.map((i) => `<button data-m="${i.k}" aria-current="${i === c}"><img src="assets/img/icones/mode-${i.k}.webp" alt=""><span><b>${nomM(i)}</b><small>${reste(i.s)}</small></span><span class="dr"><strong>${i.a}/${i.max} ★</strong>${etat(i)}</span></button>`).join("")}</nav>
+<section><small class="tag">${c.manque.length ? "Ton prochain objectif" : "Toutes les étoiles sont prises"}</small><h3>${esc(f.nom)} ${et(f.x)}</h3><div class="zen">${fm.map((p) => { const e = teteDe(p.moitie), fa = (p.moitie.faiblesses && p.moitie.faiblesses.length ? p.moitie.faiblesses : p.niv.faiblesses) || e.faiblesses; return `<div><img src="${esc(imgEnnemi(e))}" alt=""><span><b>${te(e.nom)}</b>${faiblesses(fa)}</span></div>`; }).join("")}</div>${j ? `<p class="lb">Ta dernière équipe</p>${j.noeuds.map((x) => `<div class="zeq">${x.ids.map((g) => { const m = membre(g, true); return `<span>${img(m.src)}</span>`; }).join("")}</div>`).join("")}` : ""}<button class="go" data-m="${c.k}">Trouver mieux</button></section>
+<footer><h3>Bannières</h3>${ban().map(panB).join("")}</footer></div>`;
+}
 function accueil() {
+  if (VM && VM !== "0") return { html: maquette(), pied: "" };
   const n = vide();
   const cartes = () => `<b>${t("Choisis un mode")}</b><div class="car">${Object.keys(NOMS).map((k) => {
     const s = saisonDe(k), l = etagesDe(k, s), der = l[l.length - 1], e = teteDe(moitiesDe(k, s, der, "normal")[0].moitie), b = bilanSaison(k, s);
@@ -802,7 +838,8 @@ function exemple() {
 
 async function donnees() {
   const [chaos, fiction, ombre, arbitrage, ennemisD, decors, persos] = await Promise.all([...Object.values(FICHIERS).map((f) => charger(`data/modes/${f}`)), charger("data/modes/ennemis.json"), charger("data/decors.json"), charger("data/reference/persos.json")]);
-  D = { chaos, fiction, ombre, arbitrage, ennemis: ennemisD, decors, persos: persos.persos || {} };
+  const ban = await charger("data/bannieres.json");
+  D = { chaos, fiction, ombre, arbitrage, ennemis: ennemisD, decors, persos: persos.persos || {}, ban };
 }
 /** Affiche l'accueil (`mode` vide) ou l'écran d'un mode. */
 export async function rendreCombats(c, mode, doux = false) {
