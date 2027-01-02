@@ -5,11 +5,14 @@
  * formule de la contre-rupture. Tout ce fichier reste donc une « approche » ; hypothèses :
  *   - DGT de contre-rupture = base de contre-rupture (BASE_CONTRE) × robustesse retirée / 10 × (1 + effet de Rupture) × % de la capacité, avec CRIT ;
  *   - contre-robustesse pleine, et Rupture devenue contre-rupture : même base × (0,5 + robustesse max du moment / 40), sans multiplicateur d'élément
- *     (une seule source : github.com/Phap-Lee/ALL-FOR-FIREFLY, docs/ENGINE.md 5zh) ; la contre-robustesse frappe avec le meneur ;
+ *     (une seule source : github.com/Phap-Lee/ALL-FOR-FIREFLY, docs/ENGINE.md 5zh) ; la contre-robustesse frappe toujours avec Luciole ;
  *   - rupture extrême devenue contre-rupture : même base, son multiplicateur gardé (non prouvé) ;
  *   - coup supplémentaire du suivi du Pionnier : 5 de robustesse (« 5 (Single Target) » sur la fiche 8011 de gachabase, lien avec ce coup déduit) ;
  *   - trois zones séparées : « base augmentée », « DGT de contretemps augmentés », « amplification finale » ;
- *   - avec deux personnages de la Finalité, Luciole mène ; en auto, le Chœur part dès 1 000 points d'énergie de la Finalité.
+ *   - fiche « Path of Finality Mechanics 5.0v1 » de Clockwork Princess (créateur, une seule source) : le personnage de la Finalité le plus à gauche mène ;
+ *     vider la robustesse déclenche aussi une contre-rupture, et le surplus remplit la contre-robustesse ; elle se calcule sur la robustesse max entière,
+ *     même en « Songe » ; si le Pionnier mène, une seule par ennemi et par Chœur ; le Chœur finit si le meneur tombe ;
+ *   - en auto, le Chœur part dès 1 000 points d'énergie de la Finalité.
  * shortcut: niveaux de compétence toujours au maximum et cônes 4★ de la Finalité non simulés, à reprendre à la sortie de la 5.0.
  */
 import { VALEURS, VAL_CONES } from "../beta-donnees.js";
@@ -33,7 +36,7 @@ export function brancherBeta(J) {
   const eido = (u, n) => VALEURS[u.name].eidolons[n - 1];
   const vit = (s, n) => { const u = s.get(n); return u && u.alive && !u.parti ? u : null; };
   const lum = (s) => vit(s, "luminescence"), tbf = (s) => vit(s, "mcfinalite"), apa = (s) => vit(s, "apatris");
-  const meneur = (s) => s.get("luminescence") || s.get("mcfinalite");
+  const meneur = (s) => s.allies.find((x) => x.name === "luminescence" || x.name === "mcfinalite");
   const mene = (s, u) => !!u && meneur(s) === u;
   const second = (s, u) => { const a = apa(s); return !!a && !!a.second && (u.name === a.second || (u === a && E(a, 6))); };
   const baseContre = (u) => BASE_CONTRE[Math.min(80, Math.max(1, nivA(u))) - 1];
@@ -47,11 +50,11 @@ export function brancherBeta(J) {
     return u.name === "apatris" ? "temps" : null;
   }
 
-  /** Énergie de la Finalité ; `fixe` : sans le taux de récupération. */
-  function charge(s, v, fixe = true) {
+  /** Énergie de la Finalité ; `par` : l'attaquant, dont le taux de récupération compte (absent : gain fixe). */
+  function charge(s, v, par = null) {
     const f = s.fin, l = meneur(s), a = s.get("apatris");
     if (!l) return;
-    if (!fixe) v *= 1 + (l.name === "luminescence" && !f.on ? comp(l, "160132")[3] : 0) + (a && a.cone5 ? a.cone5[4] : 0);
+    if (par) v *= 1 + (l.name === "luminescence" && par === l ? comp(l, "160132")[3] : 0) + (a && a.cone5 ? a.cone5[4] : 0);
     f.e = Math.min(MAX, f.e + v);
   }
 
@@ -100,6 +103,7 @@ export function brancherBeta(J) {
       if (t && t.cone5) gainFixe(s, t, t.cone5[2]);
     }
     if (s.enc) for (const e of s.enc.champ) if (e.songe && e.songe.phase !== e.phase) reveil(e);
+    if (f.on && !l.alive) fin(s);
     if (s.tourEnnemiEnCours || s.dansTourEnnemi || s.enUlts || (s.enc && (s.enc.finie || !s.enc.vivants().length))) return;
     if (!f.on && f.e >= MAX && l && l.alive && !l.parti) choeur(s);
     if (t && f.on) suiviPionnier(s, t);
@@ -113,11 +117,12 @@ export function brancherBeta(J) {
     if (t && t.heraut === u.name) { b.cr += comp(t, "801102")[0]; if (etat(s, t) === "temps") b.dmg += comp(t, "801102")[3]; }
     if (u === t && et && E(t, 2)) { b.cr += eido(t, 2)[1]; b.cd += eido(t, 2)[0]; }
     b.cd += [lum(s), t].filter((x) => x && x.set4 === "136").length * (f.on ? 0.18 : 0.1); // le texte ne dit pas « sans cumul »
+    const luMene = mene(s, l);
     if (l && l.alive && f.on) {
       if (u === l) b.cr += comp(l, "160104")[4];
       if (E(l, 4)) b.pen += eido(l, 4)[1];
-      if (l.cone5) b.brk += l.cone5[1];
-    } else if (u === l && l.cone5) b.brk += l.cone5[1];
+      if (luMene && l.cone5) b.brk += l.cone5[1];
+    } else if (luMene && u === l && l.cone5) b.brk += l.cone5[1];
     if (s.buff === "fission" && (o.contra || kind === "rupture")) b.cd += f.on ? 0.8 : 0.4; // Ombre 3024
     if (o.contra) b.ign += (u.set4 === "135" ? 0.15 : 0) + (u === l && f.aube && l.cone5 ? l.cone5[2] : 0);
     if (!ap) return b;
@@ -164,7 +169,7 @@ export function brancherBeta(J) {
     if (x.attack) {
       const cle = `${s.cleCapa()}|${x.att ? x.att.name : u.name}|${x.kind}`;
       if (a && a.second === u.name && a.capCle !== cle) { a.capCle = cle; cap(a, 1); }
-      if (t && mene(s, t) && !f.on && f.tb5 < comp(t, "801132")[2] && f.tbCle !== cle && s.hasWeak(e, x.elem)) { f.tbCle = cle; f.tb5 += 1; charge(s, comp(t, "801132")[1], false); }
+      if (t && mene(s, t) && !f.on && f.tb5 < comp(t, "801132")[2] && f.tbCle !== cle && s.hasWeak(e, x.elem)) { f.tbCle = cle; f.tb5 += 1; charge(s, comp(t, "801132")[1], nomFin(u)); }
     }
     const crit6 = x.o.tbSuivi && x.crit > 1 && E(t, 6) && nbFaiblesses(s, e) >= 3 ? (x.crit + eido(t, 6)[0]) / x.crit : 1;
     if (x.o.contra) {
@@ -183,20 +188,20 @@ export function brancherBeta(J) {
     return c.d * ((temps ? contre(s, e, u, c.vu, false) : 1) * crit6 - 1);
   }
   /** Rupture et rupture extrême pendant le Chœur de Luciole : ce sont des contre-ruptures, qui peuvent être critiques. Remplace la base de Rupture et le multiplicateur d'élément `elem`. */
-  function rupture(s, u, elem) {
+  function rupture(s, u, elem, e = null, vu = 1) {
     const l = lum(s);
     if (!s.fin.on || !l || !u) return 1;
     s.fin.aube = true;
     const b = bonus(s, u, u, "rupture", {});
     const t = tbf(s), cone = t && t.cone5 && etat(s, t) === "rupt" && (u === t || u === l) ? 1 + t.cone5[1] : 1;
-    return (baseContre(u) / (baseRupt(u) * elem)) * cone * contre(s, null, u, 1, true) * (s.rand() < (u.cr || 0) + b.cr ? 1 + (u.cd || 0) + b.cd : 1);
+    return (baseContre(u) / (baseRupt(u) * elem)) * cone * contre(s, e, u, vu, true) * (s.rand() < (u.cr || 0) + b.cr ? 1 + (u.cd || 0) + b.cd : 1);
   }
   /** PÉN de RÉS et DÉF ignorée des DGT d'une barre de robustesse vidée. */
   const perce = (s, u) => bonus(s, u, u, "rupture", { contra: s.fin.on && !!lum(s) });
   /** Effet de Rupture en plus. */
   function be(s, u) {
     const l = lum(s), t = tbf(s);
-    return (l && s.fin.on ? comp(l, "160128")[0] : 0) + (t && t.heraut === u.name && etat(s, u) === "rupt" ? comp(t, "801102")[2] : 0)
+    return (l && s.fin.on && mene(s, l) ? comp(l, "160128")[0] : 0) + (t && t.heraut === u.name && etat(s, u) === "rupt" ? comp(t, "801102")[2] : 0)
       + ((u.buffs || {}).finBE > 0 ? 0.45 : 0) + (u === t && t.enSuivi && T(t, 1) && etat(s, t) === "rupt" ? trace(t, 1)[0] : 0);
   }
   /** E4 de Luciole pendant son Chœur : DGT subis par les alliés réduits, et elle ne craint plus les contrôles. */
@@ -204,8 +209,8 @@ export function brancherBeta(J) {
   /** Robustesse retirée par un allié : énergie de la Finalité, Lueurs de braise, contre-robustesse. */
   function robustesse(s, e, x, rob) {
     const f = s.fin, l = lum(s);
-    if (!l || !(rob > 0)) return;
-    if (!f.on) { const p = comp(l, "160132"); charge(s, (rob / p[1]) * p[2], false); return; }
+    if (!l || !(rob > 0) || x.suite) return; // suite : reste d'une attaque qui vient de rompre, déjà compté en entier
+    if (!f.on) { if (mene(s, l)) { const p = comp(l, "160132"); charge(s, (rob / p[1]) * p[2], nomFin(x.owner)); } return; }
     if (!l.enUlt) {
       const p = comp(l, "160104"), cle = s.cleCapa();
       if (l.brCle !== cle) { l.brCle = cle; l.br = 0; }
@@ -213,22 +218,35 @@ export function brancherBeta(J) {
       l.br += v;
       if (v > 0) gainFixe(s, l, v);
     }
-    if (!e.broken) return;
+    if (!e.broken) { e.surplus = Math.max(0, rob - e.tough); return; }
     e.contreRob = (e.contreRob || 0) + rob;
     const seuil = e.toughMax * recuperable(s, e);
     if (seuil > 0 && e.contreRob >= seuil) { // une seule contre-rupture par coup, le reste compte pour la suivante
       e.contreRob = Math.min(e.contreRob - seuil, seuil);
-      s.say(`Contre-rupture : ${e.nom}`);
-      encRupture(s, l, "fire", seuil, e, E(l, 1) ? 1 + eido(l, 1)[2] : 1, true);
-      if (e.alive) brisee(s, e, x.o);
+      contreRupture(s, e, x.o);
     }
+  }
+  /** Contre-robustesse pleine ou robustesse vidée. Une seule par ennemi et par Chœur si le Pionnier mène. */
+  function contreRupture(s, e, o) {
+    const l = lum(s);
+    if (!mene(s, l)) { if (e.contrePile === s.fin.n) return; e.contrePile = s.fin.n; }
+    s.say(`Contre-rupture : ${e.nom}`);
+    encRupture(s, l, "fire", e.toughMax, e, E(l, 1) ? 1 + eido(l, 1)[2] : 1, true);
+    if (e.alive) brisee(s, e, o);
+  }
+  /** Robustesse vidée (Rupture) : effets de la faiblesse brisée, puis contre-rupture ; le surplus remplit la contre-robustesse. */
+  function rompue(s, e) {
+    if (!s.fin.on || !lum(s) || !e.alive) return;
+    brisee(s, e);
+    e.contreRob = e.surplus || 0;
+    contreRupture(s, e);
   }
   /** Faiblesse brisée ou contre-rupture. */
   function brisee(s, e, o) {
     const l = lum(s);
     if (!s.fin.on || !l) return;
     if (T(l, 1) && !l.enUlt) gainFixe(s, l, trace(l, 1)[1] + (/Elite|Boss/.test(e.d.rang || "") ? trace(l, 1)[0] : 0));
-    if (!e.songe) { const v = comp(l, "160128")[2] * (e.vitBase || e.spd); e.songe = { vit: v, phase: e.phase }; changerVit(e, -v); }
+    if (!e.songe && mene(s, l)) { const v = comp(l, "160128")[2] * (e.vitBase || e.spd); e.songe = { vit: v, phase: e.phase }; changerVit(e, -v); }
     if ((o && o.renf) || l.renfEnCours) e2Luciole(s, l);
   }
   function e2Luciole(s, l) { if (E(l, 2) && !l.e2Pris) { l.e2Pris = true; l.supDu = (l.supDu || 0) + 1; } }
@@ -252,7 +270,7 @@ export function brancherBeta(J) {
   function apresAction(s, u) {
     const a = apa(s), l = lum(s), f = s.fin;
     if (a && a.second === u.name && u.lastSkill && T(a, 1) && !a.a2Pris) { a.a2Pris = true; renforcee(s, a, true); }
-    if (u === l && f.on && E(l, 1) && f.e1 < eido(l, 1)[3]) { f.e1 += eido(l, 1)[1]; charge(s, eido(l, 1)[1]); }
+    if (u === l && f.on && mene(s, l) && E(l, 1) && f.e1 < eido(l, 1)[3]) { f.e1 += eido(l, 1)[1]; charge(s, eido(l, 1)[1]); }
   }
 
   /* ---------------------------- kits ---------------------------- */
@@ -449,7 +467,7 @@ export function brancherBeta(J) {
     apatris: { g: "dimension", prio: 80, f(s, u) { cap(u, comp(u, "160207")[1]); designer(s, u); } },
     mcfinalite: { g: "soutien", prio: 80, f(s, u) { const p = comp(u, "801107"); charge(s, p[0] + (mene(s, u) ? p[1] : 0)); } },
   };
-  return { techniques, verif, bonus, coup, rupture, perce, be, robustesse, brisee, recuperable, reduction, apresUlt, apresAction, charge, plein: (s) => charge(s, MAX) };
+  return { techniques, verif, bonus, coup, rupture, perce, be, robustesse, rompue, recuperable, reduction, apresUlt, apresAction, charge, plein: (s) => charge(s, MAX) };
 }
 export const VIT_ATQ_BETA = { luminescence: [105, false], apatris: [102, true], mcfinalite: [106, true] };
 export const DEFAUTS_BETA = { luminescence: { hp: 3818, atk: 1406, df: 1094, spd: 157, cr: 0.53, cd: 1.8, brk: 1.7 }, apatris: { hp: 3203, atk: 2796, df: 948, spd: 152, cr: 0.25, cd: 1.86 }, mcfinalite: { hp: 3363, atk: 1531, df: 1111, spd: 154, cr: 0.85, cd: 1.04, brk: 0.75 } };

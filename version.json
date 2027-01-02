@@ -1,13 +1,17 @@
 {
-  "version": "1.269.0",
+  "version": "1.269.1",
   "date": "2027-01-02",
   "notes": [
-    "Notes : réimporter le même équipement n'efface plus les lettres. Avant, un nouvel import, ou la relecture des Voies du Pionnier et de March 7th, suffisait à les mettre « à refaire ».",
-    "Sons : plus aucun son au simple clic, et volume par défaut à 40 %. Les cartes, l'import, la recherche et les messages gardent les leurs.",
-    "Version anglaise : « rate » et « ratings » pour les notes des builds.",
-    "Sur ordinateur, les textes presque noirs sur fond noir sont lisibles : mises à jour, thème choisi, note sur l'échelle, écarts du comparateur de builds."
+    "Bêta 5.0 : règles de la Finalité d'après la fiche de Clockwork Princess (estimation). Le personnage de la Finalité placé le plus à gauche mène l'équipe : mets Luciole • Luminescence avant le Pionnier. Briser la faiblesse d'un ennemi déclenche aussi une contre-rupture, calculée sur sa robustesse max entière ; le bonus de +100% d'énergie de la Finalité ne vaut que pour les attaques de Luciole ; le Chœur s'arrête si le meneur tombe."
   ],
   "historique": [
+    {
+      "version": "1.269.1",
+      "date": "2027-01-02",
+      "notes": [
+        "Bêta 5.0 : règles de la Finalité d'après la fiche de Clockwork Princess (estimation). Le personnage de la Finalité placé le plus à gauche mène l'équipe : mets Luciole • Luminescence avant le Pionnier. Briser la faiblesse d'un ennemi déclenche aussi une contre-rupture, calculée sur sa robustesse max entière ; le bonus de +100% d'énergie de la Finalité ne vaut que pour les attaques de Luciole ; le Chœur s'arrête si le meneur tombe."
+      ]
+    },
     {
       "version": "1.269.0",
       "date": "2027-01-02",

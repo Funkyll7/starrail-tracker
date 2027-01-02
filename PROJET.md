@@ -3412,6 +3412,16 @@ Sons validés par Funkyll le 2027-01-01 sur une page d'écoute. 31 vrais enregis
 - Anglais : « rate » (verbe) et « rating(s) » (nom) remplacent grade et score pour la note d'un build. Français inchangé.
 - Fenêtres sur ordinateur : couleurs écrites en dur pour le papier clair (`#152033`, `#fff` sur `--enc`) remplacées par `--enc` et `--pap`, qui suivent le thème. Contraste mesuré sur 11 fenêtres et 3 thèmes : plus rien sous 3,5.
 
+### 1.269.1 : règles de la Finalité d'après Clockwork Princess (02/01/2027, accord de Funkyll)
+- Source : image « Path of Finality Mechanics 5.0v1 », transmise par Funkyll. Fiche d'un créateur, une seule source : reste « approche ».
+- Meneur : le personnage de la Finalité le plus à gauche de l'équipe (`meneur`). Si le Pionnier mène avec Luciole : ses gains d'énergie, son Chœur, pas de « Songe » ni de + 30 % d'effet de Rupture, une contre-robustesse par ennemi et par Chœur.
+- Robustesse vidée : contre-rupture de Luciole en plus, surplus gardé pour la suivante (`rompue`, `contreRupture`) ; DGT sur la robustesse max entière, même en « Songe ».
+- + 100 % de récupération d'énergie de la Finalité pour les attaques de Luciole seulement. Le Chœur finit si le meneur tombe.
+- Une attaque qui rompt au milieu de ses coups comptait deux fois pour l'énergie de la Finalité et les « Lueurs de braise » : corrigé.
+- Les DGT de contretemps subis en plus (Pionnier meneur, son E1) comptent aussi sur une robustesse vidée.
+- Hypothèse : la Rupture et la contre-rupture qu'elle déclenche donnent chacune des « Lueurs de braise » (A2 de Luciole).
+- Mesure (40 combats, E0, Ombre, 2 moitiés, Luciole / Pionnier / Dahlia / Ruan Mei) : 3 567 et 3 713 avant, 3 638 et 3 762 après ; Pionnier placé à gauche : 793 et 1 706. Équipes sans Finalité : identiques.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

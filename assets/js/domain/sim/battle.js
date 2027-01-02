@@ -16097,7 +16097,7 @@ class Rencontre {
     rupturePropre(s, e);
     if (e.feuille) e.feuille = null; // MMonster_W2_Xuanlu_02_Break : contre retiré, AIFlag = 1
     if (s.surRupture) s.surRupture(par, e);
-    if (s.fin && par) FIN.brisee(s, e); // beta
+    if (s.fin && par) FIN.rompue(s, e); // beta
     if (s.buff === "tempete" && par) for (const x of avecMnemesprits(s)) if (x.alive && !x.parti && x.spd > 0) { // Ombre : Tempête rapide, durée remise à neuf
       const b = (x.lcTemp || []).find((y) => y.tag === "tempete" && y.fin > (x.toursJoues || 0)), fin = (x.toursJoues || 0) + s.tours(x, 2);
       if (b) b.fin = fin; else { changerVit(x, 0.2 * x.vitBase); (x.lcTemp ||= []).push({ t: "spd", v: 0.2 * x.vitBase, fin, tag: "tempete" }); }
@@ -17319,7 +17319,7 @@ function encCoup0(s, x) {
     if (e.broken || (s.g.dahZone > 0 && (faible || s.estBeni(x.owner.name)))) { // zone du Dahlia (STAT_ForceSuperBreakDamage) : aussi sur une cible pas encore en Rupture
       const sb = superRuptureDe(s, x.owner) + (s.has("fugue") ? PJ(s.get("fugue"), "talent.valeur", nv(s.get("fugue"), 1, "Talent")) : 0) + (s.g.soutienScene > 0 ? mchSuper(s) : 0)
         + (x.owner.name === "rappa" && x.owner.sceau && T(x.owner, 2) ? 0.6 : 0) + dahSuper(s, x.owner.name, x.kind);
-      if (sb) d += baseRupt(x.owner) * ((x.tg * x.brkEff * (e.broken || faible ? 1 : 0.5)) / 10) * (e.broken ? 1 : 0.9) * (1 + effetRupture(s, x.owner)) * sb * dgtRuptureX(s, x.owner) * (x.owner.cavalerie > 0 ? defIgn(x.ign + ignCavalerie(s, x.owner, true)) : defm) * resm * (vTot + va + roiRupt(enc, e) + rappaSubi(s, e) + avecMalusDe(s, e, () => ruptSubis(s)) + (x.owner.dgtRupture || 0) + (x.owner.dgtSubisRupt || 0) + etatEnnemi(e, "vulnRupt") + (enc.braises ? (enc.braises.rupture || 0) + (enc.braises.superRupture || 0) : 0)) * facteurEnnemi(enc, e);
+      if (sb) d += baseRupt(x.owner) * ((x.tg * x.brkEff * (e.broken || faible ? 1 : 0.5)) / 10) * (e.broken ? 1 : 0.9) * (1 + effetRupture(s, x.owner)) * sb * dgtRuptureX(s, x.owner, 1, e, vTot + va) * (x.owner.cavalerie > 0 ? defIgn(x.ign + ignCavalerie(s, x.owner, true)) : defm) * resm * (vTot + va + roiRupt(enc, e) + rappaSubi(s, e) + avecMalusDe(s, e, () => ruptSubis(s)) + (x.owner.dgtRupture || 0) + (x.owner.dgtSubisRupt || 0) + etatEnnemi(e, "vulnRupt") + (enc.braises ? (enc.braises.rupture || 0) + (enc.braises.superRupture || 0) : 0)) * facteurEnnemi(enc, e);
     }
     if (e.broken) {
       if (e.marque > 0 && (faible || demi)) { // Marque de feu des nuages (StackRedStance) : la robustesse retirée après la Rupture l'entame
@@ -18830,7 +18830,7 @@ function effetRupture(s, x) {
     + (b.lingE2 > 0 ? 0.4 : 0) + (s.fin ? FIN.be(s, x) : 0); // beta
 }
 /** Multiplicateur des DGT de rupture et de rupture extrême (Attacker_BreakDamageExtraAddedRatio) : Pérégrine E4. Luciole renforcée passe par les DGT subis (dgtRupture). */
-const dgtRuptureX = (s, x, elem = 1) => (1 + (x.ruptX || 0) + (E(s.get("fugue"), 4) && s.estBeni(x.name) ? PJ(s.get("fugue"), "e4.valeur3", 0.2) : 0)) * (s.fin ? FIN.rupture(s, x, elem) : 1); // beta
+const dgtRuptureX = (s, x, elem = 1, e = null, vu = 1) => (1 + (x.ruptX || 0) + (E(s.get("fugue"), 4) && s.estBeni(x.name) ? PJ(s.get("fugue"), "e4.valeur3", 0.2) : 0)) * (s.fin ? FIN.rupture(s, x, elem, e, vu) : 1); // beta
 /** Pérégrine : un ennemi subit une Rupture infligée par l'équipe. A6 avant les DGT (OnBeforeBeingBreak), puis retard (A2) et énergie (E2). */
 function fugueRupture(s, e, avant) {
   const fu = s.get("fugue");
@@ -18884,7 +18884,7 @@ function encRupture(s, u, elem, robMax, tgt, facteur, seul = false) {
     const resm = 1 - Math.max(-1, Math.min(0.9, (e.res[el] || 0) + (e.fx ? fxRes(e, el) : 0) - mal.pen - fin.pen - (s.g.numi > 0 ? PJ(s.get("tribbie"), "comp.valeur", nv(s.get("tribbie"), 0.24, "BPSkill")) : 0) - (s.g.rmult > 0 ? PJ(s.get("ruanmei"), "ult.valeur", nv(s.get("ruanmei"), 0.25, "Ultra")) : 0)));
     const vuln = 1 + roiRupt(s.enc, s.enc.slot(tgt) || {}) + ((s.enc.braises && s.enc.braises.rupture) || 0) + 0.05 * (s.enc.enchev || 0) + (s.g.zone > 0 ? PJ(s.get("tribbie"), "ult.valeur", 0.3) : 0) + mal.vuln + rappaSubi(s, e) + ruptSubis(s) + (s.g.vulnGen || 0) + vulnRencontre(s.enc, e) + vulnConquis(e, x.owner) + (e.couronne ? e.couronne.rupture : 0);
     const kindB = (x.dmgKind && x.dmgKind.rupture) || 0;
-    return baseRupt(x) * MULT_ELEM[el] * (0.5 + robMax / 40) * (1 + effetRupture(s, x) + kindB) * dgtRuptureX(s, x, MULT_ELEM[el]) * defm * resm * (vuln + (x.dgtRupture || 0) + (x.dgtSubisRupt || 0) + etatEnnemi(e, "vulnRupt")) * (x.over > 0 ? 0.1 : 1); // Luciole : Ultra_BreakDamageAddRatio, AllDamageTypeTakenRatio +20 % pour ElementDamage
+    return baseRupt(x) * MULT_ELEM[el] * (0.5 + robMax / 40) * (1 + effetRupture(s, x) + kindB) * dgtRuptureX(s, x, MULT_ELEM[el], e, vuln) * defm * resm * (vuln + (x.dgtRupture || 0) + (x.dgtSubisRupt || 0) + etatEnnemi(e, "vulnRupt")) * (x.over > 0 ? 0.1 : 1); // Luciole : Ultra_BreakDamageAddRatio, AllDamageTypeTakenRatio +20 % pour ElementDamage
   };
   let total = facteur * etat(true) * avecMalusDe(s, e, () => mult(u, elem));
   const rm = s.get("ruanmei");
