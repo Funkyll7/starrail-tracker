@@ -4,6 +4,7 @@
  * data-… : chaque écran inscrit son gestionnaire avec `surClic`. Les autres pages (h() de dom.js) vivent dans #vue.
  * Animations : courtes, élastiques, coupées si le système demande moins de mouvement.
  */
+import { genre } from "./commun.js";
 import { t, EN } from "../core/langue.js";
 import { nb as nombre, remplir } from "../core/dom.js";
 import { son } from "../core/son.js";
@@ -35,6 +36,13 @@ export const par = (s) =>
     .filter((x) => x.trim())
     .map((x) => `<p>${esc(x)}</p>`)
     .join("");
+const NOMBRE = /\d+(?:[.,]\d+)?(?:\s?%)?/g;
+/** Effet d'un cône à la superposition `k`, en couleur ce qui change d'une superposition à l'autre. `apercu` : superposition que le joueur n'a pas, autre couleur. */
+export const parCone = (textes, k, apercu) => {
+  const P = textes.map((x) => par(genre(x))), T = P.map((x) => x.match(NOMBRE) || []);
+  let i = -1;
+  return (P[k - 1] || P[0] || "").replace(NOMBRE, (v) => (i++, T.every((x) => x[i] === v) ? v : `<b class="vsu${apercu ? " ape" : ""}">${v}</b>`));
+};
 export const img = (src, alt = "", classe = "", tard = false) => `<img${classe ? ` class="${classe}"` : ""} loading="lazy" data-a="${tard ? "t" : ""}" src="${esc(src)}" alt="${esc(alt)}" decoding="async">`;
 
 const CS = getComputedStyle(document.documentElement);
