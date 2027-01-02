@@ -7,6 +7,7 @@ import { t, dictionnaire } from "../core/langue.js";
 import { comparerVersions } from "../core/maj.js";
 import { charger, ELEM_JEU, VOIES, nomPerso } from "./base.js";
 import { urlJeu, urlElement, urlCone } from "./images.js";
+import { visageAffiche } from "./cadrages.js";
 import { A, el, te, nb, pct, img, ouvre, peindre, surClic, surRetour, suite, SAUTE, pilules } from "./coque.js";
 
 const MODES = [["global", "Global"], ["chaos", "Mémoire du Chaos"], ["fiction", "Pure fiction"], ["ombre", "Fantômes de l'apocalypse"], ["arbitrage", "Arbitre de l'instable"]];
@@ -74,10 +75,12 @@ const versions = () => `<div class="tlv" role="group" aria-label="${t("Version d
 const roles = () => `<div class="ong">${ROLES.map(([k, n]) => `<button data-tr="${k}" aria-pressed="${k === V.r}">${t(n)}</button>`).join("")}</div>`;
 const icone = (k) => img(`assets/img/icones/${k === "global" ? "nav-tierlist" : `mode-${k}`}.webp`);
 const rangs = (l) => RANGS.map((r, i) => [r, l.filter((x) => x.rang === r), i]).filter(([, x]) => x.length).map(([r, x, i]) => `<section class="tlr" data-rang="${r}"><h3><span class="vh">${t("Rang")} </span>${r}</h3><p>${sens(i)}</p><div class="gri">${x.map(case_).join("")}</div></section>`).join("");
+/** Le premier devant son décor : son affiche officielle, cadrée sur le visage ; sans affiche, son illustration détourée. */
+const decor = (id) => { const v = visageAffiche(id); return v ? `<span class="fo aff" style="--vx:${v[0]};--vy:${v[1]}" aria-hidden="true">${img(`assets/img/affiches/${id}.webp`)}</span>` : `<span class="fo" aria-hidden="true">${img(urlJeu(`image/character_portrait_hd/${id}.png`))}</span>`; };
 const page = () => {
   const l = cadre().liste, [texte, calcul] = explication(l), pied = `<p class="q">${t("« ? » : rang incertain, la fiche dit pourquoi.")} ${t(`Calculé le ${T.date.split("-").reverse().join("/")}, version ${T.version} du site.`)}</p>`;
   // Ordinateur : même page que le Classement, le premier du rang S derrière le titre.
-  if (A.pc) return `<div class="arc acp acl tla"><header class="bdo"><span class="fo" aria-hidden="true">${img(urlJeu(`image/character_portrait_hd/${l[0].id}.png`))}</span><div><h2>${t("Tier list")}</h2><p>${t("N° 1 :")} <b>${nomLigne(l[0])}</b>, ${chiffre(l[0])}</p></div></header>
+  if (A.pc) return `<div class="arc acp acl tla"><header class="bdo">${decor(l[0].id)}<div><h2>${t("Tier list")}</h2><p>${t("N° 1 :")} <b>${nomLigne(l[0])}</b>, ${chiffre(l[0])}</p></div></header>
 <aside><nav aria-label="${t("Tier list")}">${MODES.map(([k, n]) => `<button data-tm="${k}" aria-current="${k === V.m}"><span>${icone(k)}${t(n)}</span></button>`).join("")}</nav>${texte}</aside>
 <div class="tls"><div class="tlo">${roles()}${versions()}</div>${rangs(l)}${calcul}${pied}</div></div>`;
   return `<div class="inf tls"><div class="tet"><button class="ret" data-na="base" aria-label="${t("Retour")}">‹</button><h2>${t("Tier list")}</h2></div>
