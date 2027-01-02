@@ -54,12 +54,25 @@ export function unionVoeux(...listes) {
 }
 
 /**
- * Ce qui compte dans la note d'un build : tout le personnage, sauf ses notes, ses dates, ses autres builds, et son nom et sa Voie (complétés à la lecture).
+ * Ce qui compte dans la note d'un build : tout le personnage, sauf ses notes, ses dates, ses autres builds, son nom et sa Voie (complétés à la lecture),
+ * et ce que chaque import réécrit (importeLe, kitForce, nonLu) : sans cela, réimporter le même équipement effaçait toutes les lettres.
  * Clés triées : la base les range autrement, et la même fiche doit donner la même signature sur tous les appareils.
  */
 export function signature(p) {
+  const { importeLe, kitForce, nonLu, ...x } = p;
+  return ancienneSignature(x);
+}
+/** Signature d'avant la 1.269.0. */
+function ancienneSignature(p) {
   const { builds, buildChoisi, notes, maj, exMaj, source, nom, voie, ...x } = p;
   return empreinte(JSON.stringify(x, (_, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort((a, b) => (a[0] < b[0] ? -1 : 1))) : v)));
+}
+
+/** Note d'avant la 1.269.0 dont le build n'a pas changé : elle prend la nouvelle signature au lieu d'être à refaire. La date d'import a pu changer depuis : celle du jour de la note est essayée aussi. */
+function noteAJour(n, p, sig) {
+  if (!n || n.sig === sig) return n;
+  const { importeLe, kitForce, nonLu, ...x } = p, jour = String(n.maj || "").slice(0, 10);
+  return [p, { ...x, importeLe }, { ...p, importeLe: jour }, { ...x, importeLe: jour }].some((y) => ancienneSignature(y) === n.sig) ? { ...n, sig } : n;
 }
 
 /** Le plus utile de deux résultats de la page Pulls : la méthode la plus récente, puis le plus complet pour les mêmes personnages et les mêmes saisons, sinon le dernier calculé. */
@@ -117,9 +130,9 @@ export function fusionner(a, b) {
   }
   // Notes des builds : celle du personnage tel qu'il est après la fusion ; à égalité, la plus récente.
   for (const id of new Set([...Object.keys(a.notesBuild || {}), ...Object.keys(b.notesBuild || {})])) {
-    const x = (a.notesBuild || {})[id], y = (b.notesBuild || {})[id], p = out.personnages[id];
+    const p = out.personnages[id];
     if (!p || p.supprime) continue;
-    const sig = signature(p), juste = [x, y].filter((n) => n && n.sig === sig);
+    const sig = signature(p), [x, y] = [a, b].map((c) => noteAJour((c.notesBuild || {})[id], p, sig)), juste = [x, y].filter((n) => n && n.sig === sig);
     (out.notesBuild ||= {})[id] = structuredClone(juste.length === 1 ? juste[0] : x && y ? plusRecent(x, y) : x || y);
   }
   if (a.pulls || b.pulls) out.pulls = structuredClone(meilleurPulls(a.pulls, b.pulls));
@@ -178,7 +191,7 @@ export class Compte {
         }
       }
     } catch { /* stockage indisponible */ }
-    this.data = fusionner(null, local) || VIDE();
+    this.data = fusionner(local, local) || VIDE(); // avec elle-même : les notes d'avant la 1.269.0 prennent leur nouvelle signature
     if (!local) this.sale = false;
     this.enregistrerLocal();
     this.emettre("charge");

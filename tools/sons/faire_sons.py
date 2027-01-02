@@ -99,21 +99,11 @@ SONS = {
   "pose2": dict(couches=lambda: [C(K + "card-place-3.ogg", 0, 0, 1, dur=0.14, sortie=0.06, hp=180)], niv=-39),
   "pose3": dict(couches=lambda: [C(K + "card-slide-6.ogg", 0, 0, 1, dur=0.14, sortie=0.06, hp=180)], niv=-39),
   "neuf": dict(couches=lambda: [bois("G4", 0, -6, 12), glock("C6", 0.05, -8, dur=0.9, sortie=0.7)], niv=-27, mouille=0.12, duree=0.6),
-  "garde": dict(couches=lambda: [C(K + "card-place-4.ogg", 0, -6, hp=150), bois("C4", 0, -3, 12), bois("G4", 0.09, -3, 12)], niv=-27),
-  "retire": dict(couches=lambda: [C(K + "card-shove-3.ogg", 0, -5, dur=0.4, hp=150), bois("G4", 0, -4), bois("C4", 0.1, -4)], niv=-28),
   # Recherche d'équipes et calcul des notes
-  "lance": dict(couches=lambda: [C(L + "cloth1.ogg", 0, -10, 5, hp=300), *harpe(["C5", "G5", "D6"], 0, 0.07, -3, dur=1, sortie=0.7)], niv=-25, mouille=0.15, duree=0.7, fin=1.2),
   "trouve": dict(couches=lambda: [*harpe(["C3", "G3", "C5", "E5", "G5"], 0, 0.06, -3), glock("G5", 0.3, -8), glock("C6", 0.42, -7), C("TB_hit_C5_v4_rr1.wav", 0.42, -14, dur=1.8, sortie=1.4)], niv=-21, mouille=0.25, duree=1.2, fin=2.2),
   "rate": dict(couches=lambda: [bois("F3", 0, 0), bois("C4", 0.13, -2, -5)], niv=-26),
-  # Gestes courants : très bas, courts, jamais aigus.
-  "touche1": dict(couches=lambda: [C(K + "chip-lay-1.ogg", 0, 0, -7, dur=0.09, sortie=0.06, hp=200, lp=3200), C("Claves1_Hit_v2_rr1_Sum.wav", 0, -14, -10, dur=0.08, sortie=0.06, lp=2500)], niv=-42),
-  "touche2": dict(couches=lambda: [C(K + "chip-lay-2.ogg", 0, 0, -7, dur=0.09, sortie=0.06, hp=200, lp=3200), C("Claves1_Hit_v2_rr2_Sum.wav", 0, -14, -11, dur=0.08, sortie=0.06, lp=2500)], niv=-42),
-  "onglet": dict(couches=lambda: [C(K + "chip-lay-1.ogg", 0, -5, -7, dur=0.09, sortie=0.06, hp=200, lp=3200), bois("C4", 0, 0, 7, dur=0.22, sortie=0.18, lp=2500)], niv=-35),
-  "choix": dict(couches=lambda: [C(K + "chip-lay-3.ogg", 0, -3, -5, dur=0.09, sortie=0.06, hp=200, lp=3600), bois("C4", 0, -5, 12, dur=0.14, sortie=0.12, lp=3000)], niv=-39),
-  "ouvre": dict(couches=lambda: [C(K + "card-slide-7.ogg", 0, 0, -3, dur=0.35, sortie=0.15, hp=200, lp=5000), bois("C4", 0.06, -6, 7, dur=0.3, sortie=0.25, lp=2500)], niv=-34),
-  "ferme": dict(couches=lambda: [C(K + "card-slide-7.ogg", 0, -1, -6, dur=0.28, sortie=0.15, hp=200, lp=4000), bois("C4", 0.03, -7, 0, dur=0.25, sortie=0.2, lp=2000)], niv=-35),
+  # Message (changement enregistré). Aucun son au simple clic (demande du joueur, 02/01/2027).
   "message": dict(couches=lambda: [bois("C4", 0, -2, 7), bois("C4", 0.08, -2, 12)], niv=-29),
-  "eclat": dict(couches=lambda: [C("BellTree_Stroke1_v1_Sum.wav", 0, -4, dur=1.3, sortie=0.9, lp=9000), C("susCymb1-hit_pp_rr1.wav", 0, 0, dur=1.3, sortie=1)], niv=-27, mouille=0.2, duree=0.9, fin=1.5),
 }
 
 if __name__ == "__main__":

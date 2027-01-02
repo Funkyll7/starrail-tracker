@@ -35,7 +35,7 @@ export function arrivee(persos, { change = () => null, manuels = [], choisir } =
     d.className = "arr";
     d.setAttribute("aria-label", t("Import en cours"));
     d.style.setProperty("--case", `${taille(l.length, innerWidth, innerHeight)}px`);
-    preparer("pose1", "pose2", "pose3", "neuf", "trouve", ...(manuels.length ? ["carte1", "carte2", "carte3", "garde", "retire"] : []));
+    preparer("pose1", "pose2", "pose3", "neuf", "trouve", ...(manuels.length ? ["carte1", "carte2", "carte3"] : []));
     d.innerHTML = `<div class="arr-ciel"><i></i><i></i><i></i></div>${boutonSon(t("Sons"))}<div class="arr-tete"><b>${t("Tes personnages arrivent")}</b><span>0 / ${l.length}</span></div>
 <div class="arr-corps"><div class="arr-sol">${l.map((p) => `<span class="arr-c r${p.rarete === 4 ? 4 : 5}">${img(urlPerso(p, "icon"))}${cone(p) ? `<em>${img(cone(p))}</em>` : ""}${pastille(change(p))}</span>`).join("")}</div></div><div class="arr-scene" hidden></div><button class="arr-passe">${t("Passer")}</button>`;
     d.addEventListener("close", () => { ferme = true; taire(); d.remove(); }, { once: true });
@@ -84,7 +84,6 @@ export function arrivee(persos, { change = () => null, manuels = [], choisir } =
       if (r === null) return;
       if (r === "2") { for (const q of manuels.slice(i)) choisir(q, true); break; }
       choisir(p, r === "1");
-      son(r === "1" ? "garde" : "retire");
       await bouge(z.querySelector(".arr-v"), r === "1" ? [{ scale: 1 }, { scale: 0.2, translate: "0 -30dvh", opacity: 0 }] : [{ scale: 1 }, { scale: 0.7, rotate: "9deg", translate: "0 60dvh", opacity: 0, filter: "grayscale(1)" }], { duration: 320, fill: "forwards" })?.finished.catch(() => {});
     }
     z.hidden = true;

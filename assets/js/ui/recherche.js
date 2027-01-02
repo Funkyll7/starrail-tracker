@@ -77,7 +77,6 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
   annuler();
   const { compte } = ctx;
   const t = (tache = { mode, saison, niv, d, av: 0, apercu: null, fin: false, erreur: null, resultat: null, stop: new AbortController(), choisies: !!equipes });
-  son("lance");
   preparer("trouve", "rate");
   const dire = (genre) => { if (tache === t) ecoute(t, genre); };
   // Dernière étape sans mesure : la barre avance doucement.

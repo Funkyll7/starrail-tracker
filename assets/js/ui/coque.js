@@ -272,7 +272,6 @@ let surFerme = null;
 export const ferme = () => {
   const D = el("dlg");
   if (!D.open) return;
-  son("ferme");
   const k = ++fg,
     fin = () => {
       if (k == fg) {
@@ -310,7 +309,6 @@ export const ouvre = (h, o = {}) => {
   if (!D.open) { D.show(); D.focus({ preventScroll: true }); } // sans cela, le premier réglage prend le contour de sélection dès l'ouverture
   if (!o.garde || !deja) D.scrollTo({ top: 0, behavior: "instant" }); // l'ouverture vise le premier bouton, parfois tout en bas
   pilules(D);
-  if (!deja) son("ouvre");
   if (deja) [...D.firstChild.children].forEach((x) => x.matches(".fer,.ong") || bouge(x, [{ opacity: 0.2 }, { opacity: 1 }], { duration: 220 }));
   else {
     bouge(D, [{ translate: glisse() }, { translate: "0 0" }], { duration: 320 });

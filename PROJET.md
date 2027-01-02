@@ -3406,6 +3406,12 @@ Sons validés par Funkyll le 2027-01-01 sur une page d'écoute. 31 vrais enregis
 - Suivi du Pionnier : le coup supplémentaire compte pour 5 de robustesse et la retire. Les 5 points sont sur hsr.gachabase.net/characters/8011/nickname/beta ; leur lien avec ce coup est déduit.
 - Textes : static.nanoka.cc/hsr/4.8.52/en/{character,lightcone,relicset}. Équipes sans personnage de la Finalité : résultats identiques avant et après (3 équipes, Ombre et Chaos, 40 combats).
 
+### 1.269.0 : notes gardées après un import, sons, anglais (02/01/2027, demande de Funkyll)
+- Notes : `signature` (compte.js) comptait `importeLe`, `kitForce` et `nonLu`, réécrits par chaque import. Une Voie relue en arrière-plan reçoit une date à la milliseconde : sa note était à refaire après chaque lecture ; les autres, à un import d'un autre jour. `noteAJour`, dans `fusionner`, reprend les notes d'avant quand le build n'a pas changé.
+- Sons : plus rien au simple clic (touche, onglet, choix, feuille ouverte ou fermée, garder ou retirer, lancer, bouton Stellaire), 10 fichiers retirés ; volume par défaut 40 %. Restent les cartes, l'import, le résultat d'une recherche, les messages et l'essai du volume.
+- Anglais : « rate » (verbe) et « rating(s) » (nom) remplacent grade et score pour la note d'un build. Français inchangé.
+- Fenêtres sur ordinateur : couleurs écrites en dur pour le papier clair (`#152033`, `#fff` sur `--enc`) remplacées par `--enc` et `--pap`, qui suivent le thème. Contraste mesuré sur 11 fenêtres et 3 thèmes : plus rien sous 3,5.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
