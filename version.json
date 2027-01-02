@@ -1,12 +1,17 @@
 {
-  "version": "1.271.0",
+  "version": "1.271.1",
   "date": "2027-01-02",
   "notes": [
-    "Combats, « Choisir mes personnages » : place un ou plusieurs personnages, et Layrical trouve les meilleures équipes autour d'eux.",
-    "Les personnages choisis à la suite restent dans l'équipe que tu as touchée.",
-    "Réglages de la recherche : tu peux inclure les personnages de la bêta 5.0 (désactivé au départ)."
+    "Tier list, sur ordinateur : chaque numéro 1 apparaît devant le décor de son affiche officielle, comme Aventurine."
   ],
   "historique": [
+    {
+      "version": "1.271.1",
+      "date": "2027-01-02",
+      "notes": [
+        "Tier list, sur ordinateur : chaque numéro 1 apparaît devant le décor de son affiche officielle, comme Aventurine."
+      ]
+    },
     {
       "version": "1.271.0",
       "date": "2027-01-02",
