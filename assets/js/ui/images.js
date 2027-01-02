@@ -61,7 +61,7 @@ export const PETITES = {
   "jeu/icon/property": [1, 32, 64],
   "jeu/icon/relic": [1, 48, 80, 136],
   "jeu/icon/skill": [1, 48],
-  "jeu/image/character_portrait_hd": [1, 720],
+  "jeu/image/character_portrait_hd": [1, 720, 1080],
   "jeu/image/character_preview": [0.73, 136, 240],
   "jeu/image/light_cone_portrait": [0.72, 256],
   "jeu/image/light_cone_preview": [0.85, 64, 136, 240]
@@ -70,7 +70,8 @@ export const PETITES = {
 export function petite(src, large, haut = 0) {
   const m = /^assets\/img\/(.+)\/([^/]+\.webp)$/.exec(src || ""), l = m && PETITES[m[1]];
   if (!l || !large) return src;
-  const w = l.slice(1).find((x) => x >= Math.max(large, haut * l[0]));
+  const marge = m[1].endsWith("_hd") ? 1.25 : 1; // grandes illustrations : floues si le fichier fait à peine la taille affichée
+  const w = l.slice(1).find((x) => x >= Math.max(large, haut * l[0]) * marge);
   return w ? `assets/img/petites/${w}/${m[1]}/${m[2]}` : src;
 }
 /** Choisit la taille des images posées par img() (`data-a`), dès leur arrivée dans la page et avant leur chargement. Une image agrandie ensuite reprend une version plus grande, jamais l'inverse. */

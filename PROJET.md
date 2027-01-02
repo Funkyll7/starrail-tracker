@@ -3433,6 +3433,11 @@ Sons validés par Funkyll le 2027-01-01 sur une page d'écoute. 31 vrais enregis
 ### 1.270.1 : « Choisir mes équipes » défile de nouveau sur ordinateur (02/01/2027, demande de Funkyll)
 - La fenêtre `#dlg.plein` n'avait plus de hauteur fixe, seulement un maximum : son contenu prenait toute la longueur de la liste (2 600 px), rien ne défilait et l'équipe 2 passait sous l'écran. Hauteur fixée dans `menus.css`, mesurée à 1366, 1920 et 2540 pixels de large.
 
+### 1.270.2 : images nettes dans Infos du jeu et Pulls, boss de la bêta à part (02/01/2027, demande de Funkyll, choix « Tout publier »)
+- Infos du jeu : images plus petites que leur panneau, donc étirées. Nouvelles sources, sans retouche : static.nanoka.cc/assets/hsr, `monsterfigure/Monster_5035010` (Ennemis) et `Monster_5035020` (Donjons) en 2048, `lightconemaxfigures/23044` en 904 × 1260, cadre blanc coupé (Cônes) ; Bêta prend l'illustration entière du premier personnage.
+- Pulls : le fichier de 720 pixels, affiché à 648, était réduit deux fois et flou au survol. `petite()` garde une marge de 1,25 pour les grandes illustrations et une largeur de 1080 est ajoutée.
+- Bêta : sections « Boss » et « Ennemis », même rang que le filtre de la page Ennemis.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

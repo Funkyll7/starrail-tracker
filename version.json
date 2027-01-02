@@ -1,10 +1,19 @@
 {
-  "version": "1.270.1",
+  "version": "1.270.2",
   "date": "2027-01-02",
   "notes": [
-    "Choisir mes équipes, sur ordinateur : la liste des personnages défile de nouveau, et toutes les équipes sont visibles en même temps."
+    "Infos du jeu et Pulls : images plus nettes. Ennemis, Donjons et Bêta ont de nouvelles illustrations du jeu, en plus grande taille.",
+    "Bêta : les boss ont leur propre section, à part des ennemis."
   ],
   "historique": [
+    {
+      "version": "1.270.2",
+      "date": "2027-01-02",
+      "notes": [
+        "Infos du jeu et Pulls : images plus nettes. Ennemis, Donjons et Bêta ont de nouvelles illustrations du jeu, en plus grande taille.",
+        "Bêta : les boss ont leur propre section, à part des ennemis."
+      ]
+    },
     {
       "version": "1.270.1",
       "date": "2027-01-02",
