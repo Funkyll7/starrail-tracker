@@ -3455,6 +3455,12 @@ Sons validés par Funkyll le 2027-01-01 sur une page d'écoute. 31 vrais enregis
 ### 1.272.1 : l'onglet Combats ouvre son accueil (02/01/2027, signalé par Funkyll)
 - Depuis une autre page, le menu rouvrait le dernier mode (`dernierMode`, retiré) : l'accueil de Combats n'était presque jamais vu. Même règle sur ordinateur et téléphone.
 
+### 1.273.0 : nouvelle page Classement (02/01/2027, design choisi par Funkyll après trois puis quatre maquettes)
+- `classement.js` : une seule page au lieu d'une grille et d'une fiche. Liste à gauche (à rattraper, premier, pas classés, les autres ; bande à faire glisser sur téléphone), personnage choisi à droite (`?sous=`), d'abord celui où un autre joueur est devant.
+- `course` : chaque joueur à sa note, repère à 100 % (build du guide), et la photo du joueur qui avance avec le % (`--pos` et `--num` animés ensemble en CSS). Elle part quand la barre est à l'écran, une fois par personnage et catégorie. Deux notes proches : les étiquettes s'écartent (`--e`, `--s`).
+- `ecarts` : moi, l'autre (le premier, ou le deuxième si je suis premier) et l'écart. Sans affiche officielle (Natasha, premiers Pionniers) : l'illustration détourée.
+- Catégories nommées (Build seul, Avec cône signature, E2 et signature, Compte réel), le code E0S0 dessous. Base et calcul inchangés.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
