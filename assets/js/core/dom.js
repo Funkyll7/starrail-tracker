@@ -107,7 +107,7 @@ export function dialogue(titre, contenu, actions = []) {
     )
   );
   d.addEventListener("close", () => d.remove());
-  document.body.appendChild(d);
+  (document.getElementById("lay") || document.body).appendChild(d); // dans .lay : la boîte suit ses couleurs, téléphone ou ordinateur
   d.showModal();
   return d;
 }
